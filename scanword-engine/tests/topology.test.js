@@ -114,7 +114,7 @@ test('coordinate helper permits only right and down answer directions', () => {
   assert.equal(getAnswerCoordinates({ row: 2, col: 2 }, 'up', 2), null);
 });
 
-test('supports dynamic top-row clue omissions while covering all 96 cells', () => {
+test('uses the three fixed top anchors from the reference while covering all 96 cells', () => {
   const rows = [
     '.#..#..#',
     '#..#.##.',
@@ -149,7 +149,7 @@ test('supports dynamic top-row clue omissions while covering all 96 cells', () =
   assert.ok(result.errors.length === 0);
 });
 
-test('requires the top-left anchor and complete left border, but not every top-row cell', () => {
+test('requires the three top anchors and complete left border', () => {
   const grid = makeGrid('letter');
   grid[0][0] = { row: 0, col: 0, type: 'corner', letter: null, questionIds: [], wordIds: [] };
   setQuestion(grid, 0, 1);
@@ -157,20 +157,20 @@ test('requires the top-left anchor and complete left border, but not every top-r
 
   const result = validateTopology(grid);
   assert.ok(result.errors.some(item => item.type === 'QUESTION_WITHOUT_SLOT'));
-  assert.ok(!result.errors.some(item => item.type === 'TOP_ROW_NOT_QUESTION'));
+  assert.ok(result.errors.some(item => item.type === 'TOP_ROW_ANCHOR_LAYOUT_MISMATCH'));
 
   grid[0][1] = { row: 0, col: 1, type: 'letter', letter: 'А', questionIds: [], wordIds: [] };
   const missingAnchor = validateTopology(grid);
   assert.ok(missingAnchor.errors.some(item => item.type === 'TOP_LEFT_BORDER_ANCHOR_MISSING'));
 });
 
-test('the 8x12 preflight permits the dynamically generated top border', () => {
+test('the 8x12 preflight fixes the three top anchors and complete left border', () => {
   const result = analyzeRequiredBorderFeasibility();
   assert.equal(result.feasible, true);
-  assert.equal(result.reason, 'DYNAMIC_TOP_BORDER_SUPPORTED');
+  assert.equal(result.reason, 'THREE_FIXED_TOP_ANCHORS');
   assert.equal(result.width, 8);
   assert.equal(result.height, 12);
-  assert.deepEqual(result.requiredTopAnchor, { row: 0, col: 1 });
+  assert.deepEqual(result.requiredTopAnchors, [{ row: 0, col: 1 }, { row: 0, col: 4 }, { row: 0, col: 7 }]);
   assert.deepEqual(result.requiredLeftBorderRows, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
 
   const unsupported = analyzeRequiredBorderFeasibility({ width: 9, height: 12 });
@@ -189,7 +189,7 @@ test('generates varied, connected topologies rather than one fixed board layout'
     assert.ok(result.topology.slots.length >= 19);
     assert.ok(result.topology.slots.filter(slot => slot.length === 2).length <= 8);
     assert.ok(result.topology.metrics.questionCells >= 20);
-    assert.ok(result.topology.metrics.centerQuestionCells >= 3);
+    assert.ok(result.topology.metrics.centerQuestionCells >= 5);
     patterns.add(result.topology.pattern.join('/'));
   }
   assert.ok(patterns.size >= 3, 'expected multiple distinct topologies, got ' + patterns.size);

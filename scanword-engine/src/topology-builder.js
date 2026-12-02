@@ -71,7 +71,7 @@ const LOW_SHORT_SCAFFOLD = Object.freeze([
   '#...#...',
   '#...#...',
   '#...#...',
-  '#......#',
+  '#...#..#',
   '#....##.',
   '#...#...',
   '#...#...',
@@ -113,10 +113,11 @@ function toRoleGrid(matrix) {
 function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6) {
   if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
   if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
-  if (countTopQuestions(matrix) < 3) return null;
+  if (!includeSpecialEleven && ![1, 4, 7].every(col => matrix[0][col] === '#')) return null;
+  if (!includeSpecialEleven && countTopQuestions(matrix) !== 3) return null;
   const interiorQuestionCells = countInteriorQuestions(matrix);
   const centerQuestionCells = countCenterQuestions(matrix);
-  if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < 3) return null;
+  if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < 5) return null;
   // Keep column 3 letter-only for special puzzles: otherwise a left-border
   // crossing can become a short slot dictated by the eleven-letter answer.
   if (includeSpecialEleven && matrix.some(row => row[3] === '#')) return null;
@@ -222,7 +223,10 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
   }
 
   const requiredInterior = 6;
-  if ((candidate?.metrics.interiorQuestionCells ?? 0) < requiredInterior) {
+  if (
+    (candidate?.metrics.interiorQuestionCells ?? 0) < requiredInterior
+    || (candidate?.metrics.centerQuestionCells ?? 0) < 5
+  ) {
     return { candidate: null, accepted, tried };
   }
   return { candidate, accepted, tried };

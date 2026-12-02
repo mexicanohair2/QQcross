@@ -453,6 +453,32 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     questionIdsByCell.get(key).add(question.id);
   }
 
+  for (const [cellKey, ids] of questionIdsByCell) {
+    if (ids.size > 1) {
+      const [row, col] = cellKey.split(',').map(Number);
+      add('MULTIPLE_QUESTIONS_IN_CELL', 'В одной вопросной клетке допускается только один вопрос.', {
+        row, col, questionIds: [...ids].sort()
+      });
+    }
+  }
+
+  const outgoingWordsByCell = new Map();
+  for (const word of words) {
+    if (!word?.clue) continue;
+    const key = pointKey(word.clue);
+    if (!outgoingWordsByCell.has(key)) outgoingWordsByCell.set(key, []);
+    outgoingWordsByCell.get(key).push(word);
+  }
+  for (const [cellKey, outgoing] of outgoingWordsByCell) {
+    if (outgoing.length > 1) {
+      const [row, col] = cellKey.split(',').map(Number);
+      add('MULTIPLE_OUTGOING_ANSWERS_FROM_CELL', 'Из одной вопросной клетки может начинаться только один ответ.', {
+        row, col, wordIds: outgoing.map(word => word.id),
+        directions: outgoing.map(word => word.direction)
+      });
+    }
+  }
+
   for (const word of words) {
     const linked = questionRecordsByWord.get(word.id) ?? [];
     if (linked.length !== 1) {

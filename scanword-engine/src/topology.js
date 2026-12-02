@@ -22,14 +22,13 @@ export function analyzeRequiredBorderFeasibility(options = {}) {
   }
   return {
     feasible: true,
-    reason: 'DYNAMIC_TOP_BORDER_SUPPORTED',
+    reason: 'THREE_FIXED_TOP_ANCHORS',
     width,
     height,
-    requiredTopAnchor: { row: 0, col: 1 },
+    requiredTopAnchors: [1, 4, 7].map(col => ({ row: 0, col })),
     requiredLeftBorderRows: Array.from({ length: height - 1 }, (_, index) => index + 1),
-    optionalTopCells: Array.from({ length: width - 2 }, (_, index) => ({ row: 0, col: index + 2 })),
     conflicts: [],
-    message: 'Верхняя строка может содержать буквы между корректными горизонтальными вопросными границами; расположение внутренних вопросных клеток генерируется динамически.'
+    message: 'Обычная раскладка использует три верхние опорные вопросные клетки в столбцах 1, 4 и 7; левый столбец занят вопросными клетками со строк 1 по 11.'
   };
 }
 
@@ -292,8 +291,25 @@ export function validateTopology(grid, options = {}) {
     });
   }
 
-  // The top row is intentionally dynamic. Letter cells are permitted only
-  // when a horizontal slot between two question cells covers them.
+  // Standard boards reproduce the reference's three top anchors. The
+  // eleven-letter layout is a separately validated sparse-edge exception.
+  if (options.allowSpecialElevenBoundary !== true) {
+    const expectedTopQuestions = new Set([1, 4, 7]);
+    for (let col = 1; col < CONFIG.WIDTH; col++) {
+      const expected = expectedTopQuestions.has(col) ? 'question' : 'letter';
+      if (grid[0][col].type !== expected) {
+        errors.push({
+          type: 'TOP_ROW_ANCHOR_LAYOUT_MISMATCH',
+          message: 'Верхняя строка обычного поля должна повторять три опорные вопросные клетки образца: столбцы 1, 4 и 7.',
+          row: 0,
+          col,
+          expected,
+          actual: grid[0][col].type
+        });
+      }
+    }
+  }
+
   for (let row = 1; row < CONFIG.HEIGHT; row++) {
     if (grid[row][0].type !== 'question') {
       errors.push({
@@ -361,6 +377,30 @@ export function validateTopology(grid, options = {}) {
   const derived = deriveWordSlots(grid, options);
   errors.push(...derived.errors);
   warnings.push(...derived.warnings);
+
+  // A clue cell may start one answer only. It can still be the terminal
+  // endpoint of a crossing answer; that does not count as another question.
+  const outgoingByClue = new Map();
+  for (const slot of derived.slots) {
+    const clue = slot.directionOptions?.[0]?.clueCell;
+    if (!clue) continue;
+    const key = keyOf(clue);
+    if (!outgoingByClue.has(key)) outgoingByClue.set(key, []);
+    outgoingByClue.get(key).push(slot);
+  }
+  for (const [key, outgoing] of outgoingByClue) {
+    if (outgoing.length > 1) {
+      const [row, col] = key.split(',').map(Number);
+      errors.push({
+        type: 'QUESTION_CELL_MULTIPLE_OUTGOING_ANSWERS',
+        message: 'Из одной вопросной клетки может начинаться только один ответ.',
+        row,
+        col,
+        directions: outgoing.map(slot => slot.directionOptions?.[0]?.direction).filter(Boolean),
+        slotIds: outgoing.map(slot => slot.id)
+      });
+    }
+  }
 
   const coverage = collectSlotCoverage(derived.slots);
 
