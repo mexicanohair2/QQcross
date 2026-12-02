@@ -22,13 +22,14 @@ export function analyzeRequiredBorderFeasibility(options = {}) {
   }
   return {
     feasible: true,
-    reason: 'THREE_FIXED_TOP_ANCHORS',
+    reason: 'FIXED_KRYSS_EDGE_LAYOUTS',
     width,
     height,
     requiredTopAnchors: [1, 4, 7].map(col => ({ row: 0, col })),
+    specialTopAnchors: [1, 2, 5, 6, 7].map(col => ({ row: 0, col })),
     requiredLeftBorderRows: Array.from({ length: height - 1 }, (_, index) => index + 1),
     conflicts: [],
-    message: 'Обычная раскладка использует три верхние опорные вопросные клетки в столбцах 1, 4 и 7; левый столбец занят вопросными клетками со строк 1 по 11.'
+    message: 'Обычная раскладка использует верхние опоры 1, 4 и 7; специальная раскладка с ответом из 11 букв использует опоры 1, 2, 5, 6 и 7. Все 11 клеток левого края остаются вопросными.'
   };
 }
 
@@ -132,6 +133,13 @@ export function deriveWordSlots(grid, options = {}) {
     for (let index = 0; index < questionPositions.length - 1; index++) {
       const from = questionPositions[index];
       const to = questionPositions[index + 1];
+
+      // Normal top anchors point right and must not also start a downward
+      // answer. On special boards, the explicit top mask separates the
+      // downward eleven-letter clue, the short rightward clue, and the
+      // remaining downward anchors.
+      if (!horizontal && from === 0 && options.allowSpecialElevenBoundary !== true) continue;
+
       const length = to - from - 1;
       if (length <= 0) continue;
 
@@ -291,22 +299,23 @@ export function validateTopology(grid, options = {}) {
     });
   }
 
-  // Standard boards reproduce the reference's three top anchors. The
-  // eleven-letter layout is a separately validated sparse-edge exception.
-  if (options.allowSpecialElevenBoundary !== true) {
-    const expectedTopQuestions = new Set([1, 4, 7]);
-    for (let col = 1; col < CONFIG.WIDTH; col++) {
-      const expected = expectedTopQuestions.has(col) ? 'question' : 'letter';
-      if (grid[0][col].type !== expected) {
-        errors.push({
-          type: 'TOP_ROW_ANCHOR_LAYOUT_MISMATCH',
-          message: 'Верхняя строка обычного поля должна повторять три опорные вопросные клетки образца: столбцы 1, 4 и 7.',
-          row: 0,
-          col,
-          expected,
-          actual: grid[0][col].type
-        });
-      }
+  // Ordinary boards use rightward top-row answers 1→4→7.
+  // The special eleven-letter layout has a separate top pattern: (0,1)
+  // points down, (0,2) points right to (0,5), and (0,5..7) point down.
+  const expectedTop = options.allowSpecialElevenBoundary === true
+    ? '.##..###'
+    : '.#..#..#';
+  for (let col = 0; col < CONFIG.WIDTH; col++) {
+    const expected = expectedTop[col] === '#' ? 'question' : (col === 0 ? 'corner' : 'letter');
+    if (grid[0][col].type !== expected) {
+      errors.push({
+        type: 'TOP_ROW_LAYOUT_MISMATCH',
+        message: 'Верхний ряд должен точно соответствовать проверенной схеме обычного или специального поля.',
+        row: 0,
+        col,
+        expected,
+        actual: grid[0][col].type
+      });
     }
   }
 
@@ -377,6 +386,27 @@ export function validateTopology(grid, options = {}) {
   const derived = deriveWordSlots(grid, options);
   errors.push(...derived.errors);
   warnings.push(...derived.warnings);
+
+  const outgoingSlotsByClue = new Map();
+  for (const slot of derived.slots) {
+    const clue = slot.directionOptions?.[0]?.clueCell;
+    if (!clue) continue;
+    const key = keyOf(clue);
+    if (!outgoingSlotsByClue.has(key)) outgoingSlotsByClue.set(key, []);
+    outgoingSlotsByClue.get(key).push(slot);
+  }
+  for (const [key, outgoing] of outgoingSlotsByClue) {
+    if (outgoing.length > 1) {
+      const [row, col] = key.split(',').map(Number);
+      errors.push({
+        type: 'QUESTION_CELL_MULTIPLE_OUTGOING_ANSWERS',
+        message: 'Из одной вопросной клетки может начинаться только один ответ.',
+        row,
+        col,
+        slotIds: outgoing.map(slot => slot.id)
+      });
+    }
+  }
 
   const coverage = collectSlotCoverage(derived.slots);
 

@@ -107,8 +107,16 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       }
     }
   }
-  // Top-row question placement is deliberately dynamic. Any non-question
-  // cell must still be covered by a reconstructed answer slot below.
+  const hasSpecialEleven = words.some(word => word?.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY');
+  const expectedTop = hasSpecialEleven ? '.##..###' : '.#..#..#';
+  for (let col = 0; col < CONFIG.WIDTH; col++) {
+    const expected = expectedTop[col] === '#' ? 'question' : (col === 0 ? 'corner' : 'letter');
+    if (grid[0][col]?.type !== expected) {
+      add('TOP_ROW_LAYOUT_MISMATCH', 'Верхний ряд не совпадает с утверждённой геометрией обычного или специального поля.', {
+        row: 0, col, expected, actual: grid[0][col]?.type ?? null
+      });
+    }
+  }
 
   let questionCells = 0;
   let letterCells = 0;
@@ -504,6 +512,10 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     for (let index = 0; index < positions.length - 1; index++) {
       const start = positions[index];
       const end = positions[index + 1];
+
+      // Normal top anchors point right (not both right and down).
+      if (!horizontal && start === 0 && !hasSpecialEleven) continue;
+
       const length = end - start - 1;
       if (length < 2) continue;
 

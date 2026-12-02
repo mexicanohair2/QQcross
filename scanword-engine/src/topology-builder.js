@@ -16,7 +16,7 @@ const STANDARD_SCAFFOLD = Object.freeze([
   '#....#..',
   '#....#..',
   '#....#..',
-  '#.....#.',
+  '#....##.',
   '#.....#.',
   '#...#...',
   '#...#...',
@@ -31,7 +31,7 @@ const STANDARD_SCAFFOLD_VARIANT_2 = Object.freeze([
   '#....#..',
   '#....#..',
   '#...#...',
-  '#.....#.',
+  '#....##.',
   '#.....#.',
   '#...#.#.',
   '#...#...',
@@ -67,11 +67,11 @@ const SCAFFOLD_VARIANTS = Object.freeze([
  * question column.
  */
 const LOW_SHORT_SCAFFOLD = Object.freeze([
-  '.#...###',
+  '.##..###',
   '#...#...',
   '#...#...',
   '#...#...',
-  '#......#',
+  '#...#..#',
   '#....##.',
   '#...#...',
   '#...#...',
@@ -82,10 +82,9 @@ const LOW_SHORT_SCAFFOLD = Object.freeze([
 ]);
 
 function createScaffold(extraRows) {
-  const variantIndex = Array.isArray(extraRows)
-    ? extraRows.reduce((sum, row) => sum + Number(row || 0), 0) % SCAFFOLD_VARIANTS.length
-    : 0;
-  return SCAFFOLD_VARIANTS[variantIndex].map(row => row);
+  // Special 11-letter boards require the exact split top edge: the 11-letter
+  // word starts down from (0,1), and the top-row filler word starts at (0,2).
+  return LOW_SHORT_SCAFFOLD.map(row => row);
 }
 
 const SCAFFOLDS = Object.freeze([
@@ -113,14 +112,15 @@ function toRoleGrid(matrix) {
 function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6) {
   if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
   if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
-  if (!includeSpecialEleven && ![1, 4, 7].every(col => matrix[0][col] === '#')) return null;
+  const expectedTop = includeSpecialEleven ? '.##..###' : '.#..#..#';
+  if (matrix[0].join('') !== expectedTop) return null;
   if (!includeSpecialEleven && countTopQuestions(matrix) !== 3) return null;
   const interiorQuestionCells = countInteriorQuestions(matrix);
   const centerQuestionCells = countCenterQuestions(matrix);
-  if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < 3) return null;
+  if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < 5) return null;
   // Keep column 3 letter-only for special puzzles: otherwise a left-border
   // crossing can become a short slot dictated by the eleven-letter answer.
-  if (includeSpecialEleven && matrix.some(row => row[3] === '#')) return null;
+  if (includeSpecialEleven && matrix.slice(1).some(row => row[3] === '#')) return null;
 
   for (let row = 1; row < CONFIG.HEIGHT; row++) {
     if (matrix[row][0] !== '#') return null;
@@ -223,7 +223,10 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
   }
 
   const requiredInterior = 6;
-  if ((candidate?.metrics.interiorQuestionCells ?? 0) < requiredInterior) {
+  if (
+    (candidate?.metrics.interiorQuestionCells ?? 0) < requiredInterior
+    || (candidate?.metrics.centerQuestionCells ?? 0) < 5
+  ) {
     return { candidate: null, accepted, tried };
   }
   return { candidate, accepted, tried };

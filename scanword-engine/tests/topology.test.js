@@ -157,20 +157,21 @@ test('requires the three top anchors and complete left border', () => {
 
   const result = validateTopology(grid);
   assert.ok(result.errors.some(item => item.type === 'QUESTION_WITHOUT_SLOT'));
-  assert.ok(result.errors.some(item => item.type === 'TOP_ROW_ANCHOR_LAYOUT_MISMATCH'));
+  assert.ok(result.errors.some(item => item.type === 'TOP_ROW_LAYOUT_MISMATCH'));
 
   grid[0][1] = { row: 0, col: 1, type: 'letter', letter: 'А', questionIds: [], wordIds: [] };
   const missingAnchor = validateTopology(grid);
   assert.ok(missingAnchor.errors.some(item => item.type === 'TOP_LEFT_BORDER_ANCHOR_MISSING'));
 });
 
-test('the 8x12 preflight fixes the three top anchors and complete left border', () => {
+test('the 8x12 preflight fixes normal and special top anchors plus the complete left border', () => {
   const result = analyzeRequiredBorderFeasibility();
   assert.equal(result.feasible, true);
-  assert.equal(result.reason, 'THREE_FIXED_TOP_ANCHORS');
+  assert.equal(result.reason, 'FIXED_KRYSS_EDGE_LAYOUTS');
   assert.equal(result.width, 8);
   assert.equal(result.height, 12);
   assert.deepEqual(result.requiredTopAnchors, [{ row: 0, col: 1 }, { row: 0, col: 4 }, { row: 0, col: 7 }]);
+  assert.deepEqual(result.specialTopAnchors, [{ row: 0, col: 1 }, { row: 0, col: 2 }, { row: 0, col: 5 }, { row: 0, col: 6 }, { row: 0, col: 7 }]);
   assert.deepEqual(result.requiredLeftBorderRows, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
 
   const unsupported = analyzeRequiredBorderFeasibility({ width: 9, height: 12 });

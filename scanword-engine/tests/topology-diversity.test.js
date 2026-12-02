@@ -77,11 +77,11 @@ test('low-short scaffold is accepted only with its mandatory 11-letter crossing 
   assert.equal(scaffolds.length, 4);
   const specialPattern = scaffolds[3];
   assert.deepEqual(specialPattern, [
-    '.#...###',
+    '.##..###',
     '#...#...',
     '#...#...',
     '#...#...',
-    '#......#',
+    '#...#..#',
     '#....##.',
     '#...#...',
     '#...#...',
@@ -101,7 +101,8 @@ test('low-short scaffold is accepted only with its mandatory 11-letter crossing 
 
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(result.topology.validation.valid, true);
-  assert.ok(result.topology.metrics.interiorQuestionCells >= 3);
+  assert.ok(result.topology.metrics.interiorQuestionCells >= 6);
+  assert.ok(result.topology.metrics.centerQuestionCells >= 5);
   assert.equal(result.topology.metrics.totalCells, 96);
   assert.equal(result.topology.pattern.length, 12);
   assert.ok(result.topology.pattern.every(row => row.length === 8));
