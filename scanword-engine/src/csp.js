@@ -224,7 +224,10 @@ function makePlacementCandidates(slot, state, indexes, options, random) {
     if (options.allowedDirections instanceof Set && !options.allowedDirections.has(orientation.direction)) continue;
     const clueKey = pointKey(orientation.clueCell);
     const usedDirections = state.directionUse.get(clueKey);
-    if (usedDirections?.has(orientation.direction)) continue;
+    // One clue cell owns exactly one question/answer, regardless of axis.
+    // A direction-only lock still allowed one horizontal AND one vertical
+    // answer to start from the same cell, producing duplicate clue records.
+    if (usedDirections?.size) continue;
 
     const constraints = crossingConstraints(orientation, state.letters);
     const candidates = findCandidates(indexes, slot.length, constraints);
