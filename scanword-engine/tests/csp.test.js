@@ -34,19 +34,23 @@ const fourWords = [
 ];
 
 test('solves a right/down-only acyclic clue topology and assigns every non-terminal clue an outgoing answer', () => {
-  const a = { row: 1, col: 1 };
-  const b = { row: 1, col: 5 };
-  const c = { row: 5, col: 1 };
-  const d = { row: 5, col: 5 };
-  const e = { row: 9, col: 5 };
-  const words = [...fourWords, entry('sleep', 'СОН', 'Состояние отдыха организма.')];
+  const start = { row: 0, col: 1 };
+  const a = { row: 3, col: 1 };
+  const b = { row: 3, col: 5 };
+  const c = { row: 7, col: 1 };
+  const d = { row: 7, col: 5 };
+  const end = { row: 11, col: 5 };
+  const words = [
+    entry('mind', 'УМ', 'Способность человека мыслить.'),
+    ...fourWords
+  ];
 
   const slots = [
-    slot('ab', a, b, [{ row: 1, col: 2 }, { row: 1, col: 3 }, { row: 1, col: 4 }], 'right', 'left'),
-    slot('ac', a, c, [{ row: 2, col: 1 }, { row: 3, col: 1 }, { row: 4, col: 1 }], 'down', 'up'),
-    slot('bd', b, d, [{ row: 2, col: 5 }, { row: 3, col: 5 }, { row: 4, col: 5 }], 'down', 'up'),
-    slot('cd', c, d, [{ row: 5, col: 2 }, { row: 5, col: 3 }, { row: 5, col: 4 }], 'right', 'left'),
-    slot('de', d, e, [{ row: 6, col: 5 }, { row: 7, col: 5 }, { row: 8, col: 5 }], 'down', 'up')
+    slot('start-a', start, a, [{ row: 1, col: 1 }, { row: 2, col: 1 }], 'down', 'up'),
+    slot('ab', a, b, [{ row: 3, col: 2 }, { row: 3, col: 3 }, { row: 3, col: 4 }], 'right', 'left'),
+    slot('bd', b, d, [{ row: 4, col: 5 }, { row: 5, col: 5 }, { row: 6, col: 5 }], 'down', 'up'),
+    slot('cd', c, d, [{ row: 7, col: 2 }, { row: 7, col: 3 }, { row: 7, col: 4 }], 'right', 'left'),
+    slot('de', d, end, [{ row: 8, col: 5 }, { row: 9, col: 5 }, { row: 10, col: 5 }], 'down', 'up')
   ];
 
   const result = solveSlotsCsp(slots, words, {
@@ -61,8 +65,8 @@ test('solves a right/down-only acyclic clue topology and assigns every non-termi
   assert.equal(result.ok, true, result.message);
   assert.equal(result.words.length, 5);
   assert.equal(new Set(result.words.map(word => word.answer)).size, 5);
-  for (const key of ['1,1', '1,5', '5,1', '5,5']) {
-    assert.ok(result.clueDirections.get(key)?.size > 0, 'missing outgoing clue at ' + key);
+  for (const key of ['0,1', '3,1', '3,5', '7,1', '7,5']) {
+    assert.equal(result.clueDirections.get(key)?.size, 1, 'each clue cell must own exactly one outgoing answer at ' + key);
   }
 });
 
