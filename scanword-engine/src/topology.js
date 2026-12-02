@@ -392,27 +392,11 @@ export function validateTopology(grid, options = {}) {
   errors.push(...derived.errors);
   warnings.push(...derived.warnings);
 
-  const outgoingSlotsByClue = new Map();
-  for (const slot of derived.slots) {
-    const clue = slot.directionOptions?.[0]?.clueCell;
-    if (!clue) continue;
-    const key = keyOf(clue);
-    if (!outgoingSlotsByClue.has(key)) outgoingSlotsByClue.set(key, []);
-    outgoingSlotsByClue.get(key).push(slot);
-  }
-  for (const [key, outgoing] of outgoingSlotsByClue) {
-    if (outgoing.length > 1) {
-      const [row, col] = key.split(',').map(Number);
-      errors.push({
-        type: 'QUESTION_CELL_MULTIPLE_OUTGOING_ANSWERS',
-        message: 'Из одной вопросной клетки может начинаться только один ответ.',
-        row,
-        col,
-        slotIds: outgoing.map(slot => slot.id)
-      });
-    }
-  }
-
+  // A role mask can expose more than one *candidate* geometric slot from a
+  // question cell. These are not yet assigned answers: CSP chooses the actual
+  // placements, and validateScanword independently rejects multiple answers
+  // or question records at the same clue cell. Rejecting the role mask here
+  // would incorrectly discard otherwise valid layouts before CSP can decide.
   const coverage = collectSlotCoverage(derived.slots);
 
   for (let row = 0; row < CONFIG.HEIGHT; row++) {
