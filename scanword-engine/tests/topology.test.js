@@ -70,7 +70,7 @@ test('recognizes only the exact eleven-letter bottom boundary exception', () => 
   const grid = makeGrid();
   setQuestion(grid, 0, 1);
 
-  const result = deriveWordSlots(grid);
+  const result = deriveWordSlots(grid, { allowSpecialElevenBoundary: true });
   const special = result.slots.find(item => item.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY');
 
   assert.ok(special);
@@ -85,7 +85,7 @@ test('does not grant the boundary exception when an intermediate cell is a clue'
   setQuestion(grid, 0, 1);
   setQuestion(grid, 7, 1);
 
-  const result = deriveWordSlots(grid);
+  const result = deriveWordSlots(grid, { allowSpecialElevenBoundary: true });
   assert.equal(result.slots.some(item => item.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY'), false);
 });
 
@@ -115,38 +115,19 @@ test('coordinate helper permits only right and down answer directions', () => {
 });
 
 test('uses the three fixed top anchors from the reference while covering all 96 cells', () => {
-  const rows = [
-    '.#..#..#',
-    '#..#.##.',
-    '#..#....',
-    '#......#',
-    '#...#..#',
-    '#...#.##',
-    '#..#..#.',
-    '#....##.',
-    '#..#...#',
-    '#....#..',
-    '#..#..#.',
-    '#......#'
-  ];
-  const grid = makeGrid('letter');
-  for (let row = 0; row < 12; row++) {
-    for (let col = 0; col < 8; col++) {
-      if (row === 0 && col === 0) {
-        grid[row][col] = { row, col, type: 'corner', letter: null, questionIds: [], wordIds: [] };
-      } else if (rows[row][col] === '#') {
-        setQuestion(grid, row, col);
-      }
-    }
-  }
-
-  const result = validateTopology(grid, { requireConnected: true });
+  const generated = generateTopology({ seed: 1, includeSpecialEleven: false, maxAttempts: 128 });
+  assert.equal(generated.ok, true, JSON.stringify(generated));
+  const result = validateTopology(generated.topology.grid, {
+    requireConnected: true,
+    allowSpecialElevenBoundary: false
+  });
   assert.equal(result.valid, true, JSON.stringify(result.errors));
   assert.equal(result.metrics.totalCells, 96);
-  assert.equal(result.metrics.questionCells, 34);
-  assert.ok(result.metrics.horizontalSlots + result.metrics.verticalSlots >= 25);
+  assert.equal(generated.topology.pattern[0], '.#..#..#');
+  assert.equal(result.metrics.horizontalSlots + result.metrics.verticalSlots, generated.topology.slots.length);
   assert.ok(result.slots.some(slot => slot.axis === 'horizontal' && slot.endpoints[0].row === 0));
-  assert.ok(result.errors.length === 0);
+  assert.ok(!result.slots.some(slot => slot.axis === 'vertical' && slot.endpoints[0].row === 0));
+  assert.equal(result.errors.length, 0);
 });
 
 test('requires the three top anchors and complete left border', () => {

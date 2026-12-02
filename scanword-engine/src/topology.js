@@ -201,7 +201,7 @@ export function deriveWordSlots(grid, options = {}) {
 
   // The only permitted answer that ends at the outer board edge:
   // clue (0,1), direction down, exactly eleven letters at (1,1)..(11,1).
-  if (options.allowSpecialElevenBoundary !== false) {
+  if (options.allowSpecialElevenBoundary === true) {
     const clue = grid[0][1];
     const coordinates = Array.from({ length: 11 }, (_, index) => point(index + 1, 1));
     const uninterrupted = clue.type === 'question'
