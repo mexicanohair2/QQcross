@@ -138,7 +138,7 @@ export function deriveWordSlots(grid, options = {}) {
       // answer. On special boards, the explicit top mask separates the
       // downward eleven-letter clue, the short rightward clue, and the
       // remaining downward anchors.
-      if (!horizontal && from === 0 && options.allowSpecialElevenBoundary !== true) continue;
+      if (!horizontal && from === 0 && options.topRowDirections === 'right') continue;
 
       const length = to - from - 1;
       if (length <= 0) continue;

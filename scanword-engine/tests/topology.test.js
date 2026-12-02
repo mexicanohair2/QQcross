@@ -119,7 +119,8 @@ test('uses the three fixed top anchors from the reference while covering all 96 
   assert.equal(generated.ok, true, JSON.stringify(generated));
   const result = validateTopology(generated.topology.grid, {
     requireConnected: true,
-    allowSpecialElevenBoundary: false
+    allowSpecialElevenBoundary: false,
+    topRowDirections: 'right'
   });
   assert.equal(result.valid, true, JSON.stringify(result.errors));
   assert.equal(result.metrics.totalCells, 96);
