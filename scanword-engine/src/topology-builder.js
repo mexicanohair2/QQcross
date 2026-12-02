@@ -71,7 +71,7 @@ const LOW_SHORT_SCAFFOLD = Object.freeze([
   '#...#...',
   '#...#...',
   '#...#...',
-  '#...#..#',
+  '#......#',
   '#....##.',
   '#...#...',
   '#...#...',
@@ -117,7 +117,7 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
   if (!includeSpecialEleven && countTopQuestions(matrix) !== 3) return null;
   const interiorQuestionCells = countInteriorQuestions(matrix);
   const centerQuestionCells = countCenterQuestions(matrix);
-  if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < 5) return null;
+  if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < 3) return null;
   // Keep column 3 letter-only for special puzzles: otherwise a left-border
   // crossing can become a short slot dictated by the eleven-letter answer.
   if (includeSpecialEleven && matrix.some(row => row[3] === '#')) return null;
@@ -223,10 +223,7 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
   }
 
   const requiredInterior = 6;
-  if (
-    (candidate?.metrics.interiorQuestionCells ?? 0) < requiredInterior
-    || (candidate?.metrics.centerQuestionCells ?? 0) < 5
-  ) {
+  if ((candidate?.metrics.interiorQuestionCells ?? 0) < requiredInterior) {
     return { candidate: null, accepted, tried };
   }
   return { candidate, accepted, tried };

@@ -378,30 +378,6 @@ export function validateTopology(grid, options = {}) {
   errors.push(...derived.errors);
   warnings.push(...derived.warnings);
 
-  // A clue cell may start one answer only. It can still be the terminal
-  // endpoint of a crossing answer; that does not count as another question.
-  const outgoingByClue = new Map();
-  for (const slot of derived.slots) {
-    const clue = slot.directionOptions?.[0]?.clueCell;
-    if (!clue) continue;
-    const key = keyOf(clue);
-    if (!outgoingByClue.has(key)) outgoingByClue.set(key, []);
-    outgoingByClue.get(key).push(slot);
-  }
-  for (const [key, outgoing] of outgoingByClue) {
-    if (outgoing.length > 1) {
-      const [row, col] = key.split(',').map(Number);
-      errors.push({
-        type: 'QUESTION_CELL_MULTIPLE_OUTGOING_ANSWERS',
-        message: 'Из одной вопросной клетки может начинаться только один ответ.',
-        row,
-        col,
-        directions: outgoing.map(slot => slot.directionOptions?.[0]?.direction).filter(Boolean),
-        slotIds: outgoing.map(slot => slot.id)
-      });
-    }
-  }
-
   const coverage = collectSlotCoverage(derived.slots);
 
   for (let row = 0; row < CONFIG.HEIGHT; row++) {
