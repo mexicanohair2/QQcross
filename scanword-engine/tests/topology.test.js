@@ -127,7 +127,12 @@ test('uses the three fixed top anchors from the reference while covering all 96 
   assert.equal(generated.topology.pattern[0], '.#..#..#');
   assert.equal(result.metrics.horizontalSlots + result.metrics.verticalSlots, generated.topology.slots.length);
   assert.ok(result.slots.some(slot => slot.axis === 'horizontal' && slot.endpoints[0].row === 0));
-  assert.ok(!result.slots.some(slot => slot.axis === 'vertical' && slot.endpoints[0].row === 0));
+  assert.ok(!result.slots.some(slot =>
+    slot.axis === 'vertical' && slot.endpoints[0].row === 0 && slot.endpoints[0].col !== 7
+  ));
+  assert.ok(result.slots.some(slot =>
+    slot.axis === 'vertical' && slot.endpoints[0].row === 0 && slot.endpoints[0].col === 7
+  ));
   assert.equal(result.errors.length, 0);
 });
 

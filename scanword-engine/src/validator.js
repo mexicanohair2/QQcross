@@ -513,8 +513,9 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       const start = positions[index];
       const end = positions[index + 1];
 
-      // Normal top anchors point right (not both right and down).
-      if (!horizontal && start === 0 && !hasSpecialEleven) continue;
+      // Normal top anchors at columns 1 and 4 point right. The top-right
+      // anchor at column 7 starts the long vertical answer down to (11,7).
+      if (!horizontal && start === 0 && !hasSpecialEleven && fixedIndex !== CONFIG.WIDTH - 1) continue;
 
       const length = end - start - 1;
       if (length < 2) continue;
