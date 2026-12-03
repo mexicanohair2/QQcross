@@ -186,6 +186,11 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
         wordId: word.id, length: answer.length
       });
     }
+    if (word.special == null && answer.length > CONFIG.MAX_STANDARD_ANSWER_LENGTH) {
+      add('ORDINARY_ANSWER_TOO_LONG', 'Обычные ответы не могут быть длиннее пяти букв; исключение — специальный ответ из 11 букв.', {
+        wordId: word.id, length: answer.length, maximum: CONFIG.MAX_STANDARD_ANSWER_LENGTH
+      });
+    }
     const allowedShortAnswers = new Set((options.allowedShortAnswers ?? [
       'ЁЖ', 'ЯД', 'УМ', 'ЮГ', 'УС'
     ]).map(canonicalAnswerKey));
@@ -541,15 +546,13 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
           && word.answer.length === length;
       });
 
-      if (matches.length !== 1) {
-        add(
-          matches.length === 0 ? 'UNREGISTERED_ANSWER_SLOT' : 'DUPLICATE_ANSWER_SLOT',
-          matches.length === 0
-            ? 'Между вопросными клетками найден ответный слот без зарегистрированного слова.'
-            : 'Один геометрический слот назначен нескольким ответам.',
-          { axis, first, last, length, wordIds: matches.map(word => word.id) }
-        );
-      } else {
+      // A clue cell may expose multiple geometric directions, but the CSP
+      // selects only one outgoing answer. Unselected candidate runs are valid.
+      if (matches.length > 1) {
+        add('DUPLICATE_ANSWER_SLOT', 'Один геометрический слот назначен нескольким ответам.', {
+          axis, first, last, length, wordIds: matches.map(word => word.id)
+        });
+      } else if (matches.length === 1) {
         discoveredSlots.add(key);
       }
     }
