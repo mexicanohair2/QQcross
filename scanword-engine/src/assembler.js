@@ -58,6 +58,12 @@ export function assembleScanword(assignments, options = {}) {
       });
       continue;
     }
+    if (sourceWord.special == null && answer.length > CONFIG.MAX_STANDARD_ANSWER_LENGTH) {
+      fail('ORDINARY_ANSWER_TOO_LONG', 'Обычные ответы не могут быть длиннее пяти букв.', {
+        wordId: sourceWord.id, length: answer.length, maximum: CONFIG.MAX_STANDARD_ANSWER_LENGTH
+      });
+      continue;
+    }
     if (!ANSWER_DIRECTIONS.includes(sourceWord.direction)) {
       fail('DISALLOWED_ANSWER_DIRECTION', 'Ответы QQCross могут идти только вправо или вниз.', {
         wordId: sourceWord.id, direction: sourceWord.direction
