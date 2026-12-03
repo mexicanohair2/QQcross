@@ -631,6 +631,80 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
     }
 
     const unassigned = slots.filter(slot => !state.assignments.has(slot.id));
+
+    // The optional eleven-letter answer is pinned first so the remaining
+    // domains are built against the exact special answer selected by its plan.
+    const specialElevenSlot = unassigned.find(slot =>
+      slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
+    );
+    if (specialElevenSlot) {
+      const candidates = makePlacementCandidates(specialElevenSlot, state, indexes, {
+        requiredImageCount,
+        minimumLogicClueCells,
+        history: options.history,
+        allowedDirections,
+        repeatWordPenalty: options.repeatWordPenalty,
+        repeatQuestionPenalty: options.repeatQuestionPenalty,
+        allowedEntryIdsBySlot: options.allowedEntryIdsBySlot
+      }, random);
+      if (candidates.length === 0) {
+        recordDeadEnd({
+          reason: 'EMPTY_CANDIDATE_DOMAIN',
+          slotId: specialElevenSlot.id,
+          slotLength: specialElevenSlot.length
+        });
+        return false;
+      }
+      const ranked = prioritizeSpecialElevenCandidates(
+        candidates,
+        specialElevenSlot,
+        slots,
+        indexes,
+        allowedDirections,
+        options.preferredSpecialAnswer
+      );
+      const preferredKey = options.preferredSpecialAnswer
+        ? canonicalAnswerKey(options.preferredSpecialAnswer, { foldYo: options.foldYo === true })
+        : null;
+      const selected = preferredKey
+        ? ranked.filter(candidate =>
+            canonicalAnswerKey(candidate.entry.answer, { foldYo: options.foldYo === true }) === preferredKey
+          )
+        : ranked;
+      const supported = selected.filter(candidate => candidate.specialSupport.unsupported === 0);
+      recordSearchChoice(specialElevenSlot, supported);
+      if (supported.length === 0) {
+        recordDeadEnd({
+          reason: preferredKey ? 'PREFERRED_SPECIAL_ANSWER_UNAVAILABLE' : 'SPECIAL_CANDIDATES_UNSUPPORTED_AT_CROSSINGS',
+          slotId: specialElevenSlot.id,
+          preferredAnswer: options.preferredSpecialAnswer ?? null
+        });
+        return false;
+      }
+      for (const candidate of supported) {
+        let conflict = false;
+        for (let index = 0; index < candidate.coordinates.length; index++) {
+          const key = pointKey(candidate.coordinates[index]);
+          const existing = state.letters.get(key);
+          if (existing !== undefined && existing !== candidate.entry.answer[index]) {
+            conflict = true;
+            break;
+          }
+        }
+        if (conflict) continue;
+        addPlacement(candidate);
+        if (search()) return true;
+        undoPlacement(candidate);
+        if (cancelled || budgetExceeded) return false;
+      }
+      recordDeadEnd({
+        reason: 'SPECIAL_ANSWER_BACKTRACK_EXHAUSTED',
+        slotId: specialElevenSlot.id,
+        candidateCount: supported.length
+      });
+      return false;
+    }
+
     const clueGroups = new Map(remainingClues.map(key => [key, []]));
     const groupDegrees = new Map(remainingClues.map(key => [key, 0]));
 
