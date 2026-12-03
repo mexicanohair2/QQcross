@@ -233,7 +233,77 @@ export function deriveWordSlots(grid, options = {}) {
     }
   }
 
-  return { slots, errors, warnings };
+  let selectedSlots = slots;
+  if (options.enforceSingleQuestionPerClue !== false) {
+    const clueKeyOf = slot => keyOf(slot.directionOptions?.[0]?.clueCell ?? slot.endpoints?.[0]);
+    const groups = new Map();
+    for (const slot of slots) {
+      const clueKey = clueKeyOf(slot);
+      if (!groups.has(clueKey)) groups.set(clueKey, []);
+      groups.get(clueKey).push(slot);
+    }
+
+    const pruned = [];
+    const retained = [];
+    const groupKeys = new Set(groups.keys());
+    for (const [clueKey, group] of groups) {
+      if (group.length === 1) {
+        retained.push(group[0]);
+        continue;
+      }
+
+      // A question cell may start only one answer. A geometric slot can be
+      // removed only when every letter in it is already covered by slots
+      // starting in other question cells. This removes impossible duplicate
+      // starts without leaving orphan letters behind.
+      const outsideCoverage = new Set();
+      for (const other of slots) {
+        if (clueKeyOf(other) === clueKey) continue;
+        for (const coordinate of other.coordinates) outsideCoverage.add(keyOf(coordinate));
+      }
+      const essential = group.filter(slot =>
+        slot.coordinates.some(coordinate => !outsideCoverage.has(keyOf(coordinate)))
+      );
+
+      if (essential.length > 1) {
+        errors.push({
+          type: 'MULTIPLE_SLOTS_FROM_CLUE_CELL',
+          message: 'Одна вопросная клетка открывает несколько ответов, и ни один из них нельзя убрать без появления непокрытых букв.',
+          clueCell: slotPointFromKey(clueKey),
+          slotIds: group.map(slot => slot.id),
+          independentlyRequiredSlotIds: essential.map(slot => slot.id)
+        });
+        // Keep a deterministic candidate for diagnostics; the topology is
+        // rejected because the error above remains in the validation result.
+        retained.push([...essential].sort((a, b) => a.length - b.length || a.id.localeCompare(b.id))[0]);
+        continue;
+      }
+
+      const keep = essential.length === 1
+        ? essential[0]
+        : [...group].sort((a, b) => a.length - b.length || a.id.localeCompare(b.id))[0];
+      retained.push(keep);
+      for (const slot of group) {
+        if (slot !== keep) pruned.push(slot.id);
+      }
+    }
+
+    selectedSlots = retained;
+    if (pruned.length) {
+      warnings.push({
+        type: 'REDUNDANT_OUTGOING_SLOTS_REMOVED',
+        message: 'Удалены избыточные направления из вопросных клеток, чтобы сохранить правило одного вопроса на клетку.',
+        slotIds: pruned
+      });
+    }
+  }
+
+  return { slots: selectedSlots, errors, warnings };
+}
+
+function slotPointFromKey(value) {
+  const [row, col] = value.split(',').map(Number);
+  return { row, col };
 }
 
 function collectSlotCoverage(slots) {
@@ -392,11 +462,8 @@ export function validateTopology(grid, options = {}) {
   errors.push(...derived.errors);
   warnings.push(...derived.warnings);
 
-  // A role mask can expose more than one *candidate* geometric slot from a
-  // question cell. These are not yet assigned answers: CSP chooses the actual
-  // placements, and validateScanword independently rejects multiple answers
-  // or question records at the same clue cell. Rejecting the role mask here
-  // would incorrectly discard otherwise valid layouts before CSP can decide.
+  // deriveWordSlots enforces one outgoing answer per clue cell and removes
+  // only redundant candidate slots whose letters remain covered elsewhere.
   const coverage = collectSlotCoverage(derived.slots);
 
   for (let row = 0; row < CONFIG.HEIGHT; row++) {
