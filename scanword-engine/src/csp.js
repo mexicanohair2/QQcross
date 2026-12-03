@@ -218,6 +218,7 @@ function makePlacementCandidates(slot, state, indexes, options, random) {
   const allowedShortAnswers = new Set((options.allowedShortAnswers ?? [
     'ЁЖ', 'ЯД', 'УМ', 'ЮГ', 'УС'
   ]).map(canonicalAnswerKey));
+  if (slot.special !== 'ELEVEN_LETTER_BOTTOM_BOUNDARY' && slot.length > CONFIG.MAX_STANDARD_ANSWER_LENGTH) return result;
   for (const orientation of slot.directionOptions ?? []) {
     // The production contract is enforced here, not only by the generator caller.
     if (slot.requiredDirection && orientation.direction !== slot.requiredDirection) continue;
@@ -362,9 +363,12 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
     }))
   }));
 
-  const questionKeys = [...new Set(slots.flatMap(slot =>
-    slot.endpoints.filter(point => !point.boundary).map(pointKey)
-  ))];
+  const questionKeys = [...new Set(slots
+    .filter(slot => slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY' || slot.length <= CONFIG.MAX_STANDARD_ANSWER_LENGTH)
+    .flatMap(slot => slot.directionOptions.map(option => pointKey(option.clueCell)))
+  )];
+  const requiredLetterKeys = new Set((options.requiredLetterCells ?? []).map(pointKey));
+  const requiredQuestionKeys = new Set((options.requiredQuestionCells ?? []).map(pointKey));
 
   const state = {
     letters: new Map(),
@@ -566,22 +570,43 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
     nodes++;
     deepest = Math.max(deepest, state.assignments.size);
 
-    if (state.assignments.size === slots.length) {
-      const contentValid = (!requireEveryClueStarts || questionKeys.every(key => (state.directionUse.get(key)?.size ?? 0) > 0))
+    const remainingClues = questionKeys.filter(key => (state.directionUse.get(key)?.size ?? 0) === 0);
+    if (remainingClues.length === 0) {
+      const coveredQuestionKeys = new Set(state.directionUse.keys());
+      for (const assignment of state.assignments.values()) {
+        if (assignment.terminalCell && !assignment.terminalCell.boundary) {
+          coveredQuestionKeys.add(pointKey(assignment.terminalCell));
+        }
+      }
+      const lettersCovered = [...requiredLetterKeys].every(key => state.letters.has(key));
+      const questionsCovered = [...requiredQuestionKeys].every(key => coveredQuestionKeys.has(key));
+      const contentValid = lettersCovered
+        && questionsCovered
         && state.usedImages.size === requiredImageCount
         && state.usedImageClueCells.size === requiredImageCount
         && state.usedLogicClues.size >= minimumLogicClueCells;
-      if (!contentValid) return false;
 
-      const completedStructure = slots.map(slot => {
-        const assignment = state.assignments.get(slot.id);
-        return {
-          entryId: assignment.entry.id,
-          clueCell: assignment.clueCell,
-          direction: assignment.direction,
-          coordinates: assignment.coordinates
-        };
-      });
+      if (!contentValid) {
+        recordDeadEnd({
+          reason: !lettersCovered ? 'UNCOVERED_LETTER_CELLS'
+            : !questionsCovered ? 'UNCOVERED_QUESTION_CELLS'
+              : 'CONTENT_REQUIREMENTS_UNMET',
+          uncoveredLetters: [...requiredLetterKeys].filter(key => !state.letters.has(key)).slice(0, 12),
+          uncoveredQuestions: [...requiredQuestionKeys].filter(key => !coveredQuestionKeys.has(key)).slice(0, 12),
+          usedImages: state.usedImages.size,
+          requiredImages: requiredImageCount,
+          usedLogicClues: state.usedLogicClues.size,
+          minimumLogicClueCells
+        });
+        return false;
+      }
+
+      const completedStructure = [...state.assignments.values()].map(assignment => ({
+        entryId: assignment.entry.id,
+        clueCell: assignment.clueCell,
+        direction: assignment.direction,
+        coordinates: assignment.coordinates
+      }));
       if (options.history?.hasStructure?.(completedStructure)) {
         recordDeadEnd({ reason: 'RECENT_STRUCTURE_REPEAT' });
         return false;
@@ -589,42 +614,29 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
       return true;
     }
 
-    const unassigned = slots.filter(slot => !state.assignments.has(slot.id));
     if (!hasEnoughContentCapacity(
-      unassigned.length,
+      remainingClues.length,
       state.usedImages,
       state.usedLogicClues,
       requiredImageCount,
       minimumLogicClueCells
     )) {
-      recordDeadEnd({ reason: 'CONTENT_REQUIREMENTS_UNREACHABLE', openSlots: unassigned.length, usedImages: state.usedImages.size, usedLogicClues: state.usedLogicClues.size });
+      recordDeadEnd({
+        reason: 'CONTENT_REQUIREMENTS_UNREACHABLE',
+        openClues: remainingClues.length,
+        usedImages: state.usedImages.size,
+        usedLogicClues: state.usedLogicClues.size
+      });
       return false;
     }
 
-    if (requireEveryClueStarts && !hasUnassignedOutgoingOption(questionKeys, unassigned, state.directionUse)) {
-      recordDeadEnd({ reason: 'CLUE_WITHOUT_OUTGOING_SLOT' });
-      return false;
-    }
+    const unassigned = slots.filter(slot => !state.assignments.has(slot.id));
 
-    const specialAlreadyAssigned = slots.some(slot =>
-      slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY' && state.assignments.has(slot.id)
-    );
-    if (specialAlreadyAssigned) {
-      const remainingShortSlots = unassigned.filter(slot => slot.length === 2);
-      if (remainingShortSlots.length) return completeSpecialShortSlots(remainingShortSlots);
-    }
-
-    let chosenSlot = null;
-    let chosenCandidates = null;
-    let chosenDegree = -1;
-
-    // The optional eleven-letter edge answer intersects every horizontal
-    // word in the left column. Assign it first and rank candidates by how
-    // many real dictionary answers remain available at those crossings.
+    // The optional eleven-letter answer is pinned first so the remaining
+    // domains are built against the exact special answer selected by its plan.
     const specialElevenSlot = unassigned.find(slot =>
       slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
     );
-
     if (specialElevenSlot) {
       const candidates = makePlacementCandidates(specialElevenSlot, state, indexes, {
         requiredImageCount,
@@ -636,75 +648,120 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
         allowedEntryIdsBySlot: options.allowedEntryIdsBySlot
       }, random);
       if (candidates.length === 0) {
-        recordDeadEnd({ reason: 'EMPTY_CANDIDATE_DOMAIN', slotId: specialElevenSlot.id, slotLength: specialElevenSlot.length });
+        recordDeadEnd({
+          reason: 'EMPTY_CANDIDATE_DOMAIN',
+          slotId: specialElevenSlot.id,
+          slotLength: specialElevenSlot.length
+        });
         return false;
       }
-      chosenSlot = specialElevenSlot;
-      const rankedSpecialCandidates = prioritizeSpecialElevenCandidates(
-        candidates, specialElevenSlot, slots, indexes, allowedDirections, options.preferredSpecialAnswer
+      const ranked = prioritizeSpecialElevenCandidates(
+        candidates,
+        specialElevenSlot,
+        slots,
+        indexes,
+        allowedDirections,
+        options.preferredSpecialAnswer
       );
       const preferredKey = options.preferredSpecialAnswer
         ? canonicalAnswerKey(options.preferredSpecialAnswer, { foldYo: options.foldYo === true })
         : null;
-      const selectedPlanCandidates = preferredKey
-        ? rankedSpecialCandidates.filter(candidate =>
+      const selected = preferredKey
+        ? ranked.filter(candidate =>
             canonicalAnswerKey(candidate.entry.answer, { foldYo: options.foldYo === true }) === preferredKey
           )
-        : rankedSpecialCandidates;
-      if (preferredKey && selectedPlanCandidates.length === 0) {
+        : ranked;
+      const supported = selected.filter(candidate => candidate.specialSupport.unsupported === 0);
+      recordSearchChoice(specialElevenSlot, supported);
+      if (supported.length === 0) {
         recordDeadEnd({
-          reason: 'PREFERRED_SPECIAL_ANSWER_UNAVAILABLE',
+          reason: preferredKey ? 'PREFERRED_SPECIAL_ANSWER_UNAVAILABLE' : 'SPECIAL_CANDIDATES_UNSUPPORTED_AT_CROSSINGS',
           slotId: specialElevenSlot.id,
-          preferredAnswer: options.preferredSpecialAnswer
+          preferredAnswer: options.preferredSpecialAnswer ?? null
         });
         return false;
       }
-      // A candidate with an empty domain at any mandatory crossing can never
-      // be completed. Use the exact selected plan answer and prune all crossing
-      // candidates that the planner's arc-consistency pass already removed.
-      chosenCandidates = selectedPlanCandidates.filter(candidate =>
-        candidate.specialSupport.unsupported === 0
-      );
-      recordSearchChoice(chosenSlot, chosenCandidates);
-      if (chosenCandidates.length === 0) {
-        recordDeadEnd({
-          reason: 'SPECIAL_CANDIDATES_UNSUPPORTED_AT_CROSSINGS',
-          slotId: specialElevenSlot.id,
-          candidates: candidates.length
-        });
-        return false;
-      }
-    } else {
-      const selectionOrder = shuffle(unassigned, random);
-      for (const slot of selectionOrder) {
-        const candidates = makePlacementCandidates(slot, state, indexes, {
-          requiredImageCount,
-          minimumLogicClueCells,
-          history: options.history,
-          allowedDirections,
-          repeatWordPenalty: options.repeatWordPenalty,
-          repeatQuestionPenalty: options.repeatQuestionPenalty,
-          allowedEntryIdsBySlot: options.allowedEntryIdsBySlot
-        }, random);
-
-        if (candidates.length === 0) {
-          recordDeadEnd({ reason: 'EMPTY_CANDIDATE_DOMAIN', slotId: slot.id, slotLength: slot.length });
-          return false;
+      for (const candidate of supported) {
+        let conflict = false;
+        for (let index = 0; index < candidate.coordinates.length; index++) {
+          const key = pointKey(candidate.coordinates[index]);
+          const existing = state.letters.get(key);
+          if (existing !== undefined && existing !== candidate.entry.answer[index]) {
+            conflict = true;
+            break;
+          }
         }
-
-        const slotDegree = degrees[slots.findIndex(item => item.id === slot.id)] ?? 0;
-        if (
-          chosenCandidates === null
-          || candidates.length < chosenCandidates.length
-          || (candidates.length === chosenCandidates.length && slotDegree > chosenDegree)
-        ) {
-          chosenSlot = slot;
-          chosenCandidates = candidates;
-          chosenDegree = slotDegree;
-        }
+        if (conflict) continue;
+        addPlacement(candidate);
+        if (search()) return true;
+        undoPlacement(candidate);
+        if (cancelled || budgetExceeded) return false;
       }
-      recordSearchChoice(chosenSlot, chosenCandidates);
+      recordDeadEnd({
+        reason: 'SPECIAL_ANSWER_BACKTRACK_EXHAUSTED',
+        slotId: specialElevenSlot.id,
+        candidateCount: supported.length
+      });
+      return false;
     }
+
+    const clueGroups = new Map(remainingClues.map(key => [key, []]));
+    const groupDegrees = new Map(remainingClues.map(key => [key, 0]));
+
+    // A topology can expose both a horizontal and a vertical candidate from
+    // one clue cell. These are alternatives, not mandatory separate words.
+    // Group their domains by clue cell; CSP commits to exactly one direction.
+    for (const slot of unassigned) {
+      if (slot.special !== 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
+        && slot.length > CONFIG.MAX_STANDARD_ANSWER_LENGTH) continue;
+
+      const candidates = makePlacementCandidates(slot, state, indexes, {
+        requiredImageCount,
+        minimumLogicClueCells,
+        history: options.history,
+        allowedDirections,
+        repeatWordPenalty: options.repeatWordPenalty,
+        repeatQuestionPenalty: options.repeatQuestionPenalty,
+        allowedEntryIdsBySlot: options.allowedEntryIdsBySlot
+      }, random);
+
+      const degree = degrees[slots.findIndex(item => item.id === slot.id)] ?? 0;
+      for (const candidate of candidates) {
+        const clueKey = pointKey(candidate.clueCell);
+        const group = clueGroups.get(clueKey);
+        if (!group) continue;
+        group.push(candidate);
+        groupDegrees.set(clueKey, Math.max(groupDegrees.get(clueKey) ?? 0, degree));
+      }
+    }
+
+    const unresolvedGroups = [...clueGroups.entries()].map(([clueKey, candidates]) => ({
+      clueKey,
+      candidates,
+      degree: groupDegrees.get(clueKey) ?? 0
+    }));
+    const emptyGroup = unresolvedGroups.find(group => group.candidates.length === 0);
+    if (emptyGroup) {
+      recordDeadEnd({
+        reason: 'EMPTY_CANDIDATE_DOMAIN',
+        clueCell: emptyGroup.clueKey,
+        candidateCount: 0,
+        remainingClues: remainingClues.length
+      });
+      return false;
+    }
+
+    unresolvedGroups.sort((a, b) =>
+      a.candidates.length - b.candidates.length
+      || b.degree - a.degree
+      || a.clueKey.localeCompare(b.clueKey)
+    );
+    const chosenGroup = unresolvedGroups[0];
+    const chosenCandidates = chosenGroup.candidates;
+    const representativeSlot = unassigned.find(slot =>
+      chosenCandidates.some(candidate => candidate.slotId === slot.id)
+    ) ?? null;
+    recordSearchChoice(representativeSlot ?? { id: chosenGroup.clueKey, length: 0 }, chosenCandidates);
 
     for (const candidate of chosenCandidates) {
       if (options.signal?.aborted) {
@@ -712,7 +769,6 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
         return false;
       }
 
-      const additions = [];
       let conflict = false;
       for (let index = 0; index < candidate.coordinates.length; index++) {
         const key = pointKey(candidate.coordinates[index]);
@@ -731,10 +787,15 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
       if (cancelled || budgetExceeded) return false;
     }
 
-    recordDeadEnd({ reason: 'BACKTRACK_EXHAUSTED', slotId: chosenSlot?.id ?? null, slotLength: chosenSlot?.length ?? null, candidateCount: chosenCandidates?.length ?? 0 });
+    recordDeadEnd({
+      reason: 'BACKTRACK_EXHAUSTED',
+      clueCell: chosenGroup.clueKey,
+      slotId: representativeSlot?.id ?? null,
+      slotLength: representativeSlot?.length ?? null,
+      candidateCount: chosenCandidates.length
+    });
     return false;
   }
-
   const solved = search();
   const elapsedMs = Date.now() - started;
 
@@ -758,7 +819,8 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
     };
   }
 
-  const words = slots.map((slot, index) => {
+  const assignedSlots = slots.filter(slot => state.assignments.has(slot.id));
+  const words = assignedSlots.map((slot, index) => {
     const assignment = state.assignments.get(slot.id);
     return {
       id: 'w' + (index + 1),
