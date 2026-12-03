@@ -136,6 +136,56 @@ test('uses the three fixed top anchors from the reference while covering all 96 
   assert.equal(result.errors.length, 0);
 });
 
+test('keeps one answer per clue cell by pruning only fully covered redundant slots', () => {
+  const rows = [
+    '.#..#..#',
+    '#..#..#.',
+    '#....#..',
+    '#....#..',
+    '#...##..',
+    '#.....#.',
+    '#...#.#.',
+    '#...#...',
+    '#...##..',
+    '#....#..',
+    '#.....#.',
+    '#..#...#'
+  ];
+  const grid = makeGrid('letter');
+  for (let row = 0; row < 12; row++) {
+    for (let col = 0; col < 8; col++) {
+      if (row === 0 && col === 0) {
+        grid[row][col] = { row, col, type: 'corner', letter: null, questionIds: [], wordIds: [] };
+      } else if (rows[row][col] === '#') {
+        setQuestion(grid, row, col);
+      }
+    }
+  }
+
+  const result = validateTopology(grid, {
+    requireConnected: true,
+    allowSpecialElevenBoundary: false,
+    topRowDirections: 'right',
+    enforceSingleQuestionPerClue: true
+  });
+  assert.equal(result.valid, true, JSON.stringify(result.errors));
+  assert.equal(result.slots.length, 19);
+  const clueStarts = result.slots.map(slot => {
+    const clue = slot.directionOptions[0].clueCell;
+    return clue.row + ',' + clue.col;
+  });
+  assert.equal(new Set(clueStarts).size, clueStarts.length);
+  assert.ok(result.slots.some(slot => slot.axis === 'horizontal'
+    && slot.endpoints[0].row === 1 && slot.endpoints[0].col === 3));
+  assert.equal(result.slots.some(slot => slot.axis === 'vertical'
+    && slot.endpoints[0].row === 1 && slot.endpoints[0].col === 3), false);
+  for (let row = 2; row <= 10; row++) {
+    assert.ok(result.slots.some(slot => slot.coordinates.some(point => point.row === row && point.col === 3)),
+      'the pruned vertical slot must remain covered at row ' + row);
+  }
+  assert.ok(result.warnings.some(item => item.type === 'REDUNDANT_OUTGOING_SLOTS_REMOVED'));
+});
+
 test('requires the three top anchors and complete left border', () => {
   const grid = makeGrid('letter');
   grid[0][0] = { row: 0, col: 0, type: 'corner', letter: null, questionIds: [], wordIds: [] };
