@@ -7,8 +7,11 @@ export const CONFIG = Object.freeze({
   MAX_GENERATION_MS: 2500,
   MIN_WORD_LENGTH: 2,
   MAX_WORD_LENGTH: 11,
+  MAX_STANDARD_ANSWER_LENGTH: 5,
   HISTORY_LIMIT: 100
 });
+export const ANSWER_DIRECTIONS = Object.freeze(['right', 'down']);
+
 export const DIRECTIONS = Object.freeze({
   right: Object.freeze({ dr: 0, dc: 1 }),
   left: Object.freeze({ dr: 0, dc: -1 }),

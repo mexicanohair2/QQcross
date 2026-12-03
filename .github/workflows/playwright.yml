@@ -57,19 +57,19 @@ jobs:
         with:
           name: wordle-dictionary
           path: data/wordle-words.json
-          retention-days: 1
+          retention-days: 30
       - name: Upload 100k Russian lexicon
         uses: actions/upload-artifact@v4
         with:
           name: russian-lexicon
           path: data/russian-words-100000.json
-          retention-days: 1
+          retention-days: 30
       - name: Upload 25k common Russian lexicon
         uses: actions/upload-artifact@v4
         with:
           name: russian-common-lexicon
           path: data/russian-words-common-25000.json
-          retention-days: 1
+          retention-days: 30
 
   party-games:
     name: Team Word and QQ Draw unit tests

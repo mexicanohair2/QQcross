@@ -1,4 +1,4 @@
-import { CONFIG, DIRECTIONS } from './config.js';
+import { ANSWER_DIRECTIONS, CONFIG, DIRECTIONS } from './config.js';
 
 export const CELL_ROLES = Object.freeze(['corner', 'question', 'letter']);
 export const MIN_ANSWER_LENGTH = 2;
@@ -22,14 +22,14 @@ export function analyzeRequiredBorderFeasibility(options = {}) {
   }
   return {
     feasible: true,
-    reason: 'DYNAMIC_TOP_BORDER_SUPPORTED',
+    reason: 'FIXED_KRYSS_EDGE_LAYOUTS',
     width,
     height,
-    requiredTopAnchor: { row: 0, col: 1 },
+    requiredTopAnchors: [1, 4, 7].map(col => ({ row: 0, col })),
+    specialTopAnchors: [1, 2, 5, 6, 7].map(col => ({ row: 0, col })),
     requiredLeftBorderRows: Array.from({ length: height - 1 }, (_, index) => index + 1),
-    optionalTopCells: Array.from({ length: width - 2 }, (_, index) => ({ row: 0, col: index + 2 })),
     conflicts: [],
-    message: 'Верхняя строка может содержать буквы между корректными горизонтальными вопросными границами; расположение внутренних вопросных клеток генерируется динамически.'
+    message: 'Обычная раскладка использует верхние опоры 1, 4 и 7; специальная раскладка с ответом из 11 букв использует опоры 1, 2, 5, 6 и 7. Все 11 клеток левого края остаются вопросными.'
   };
 }
 
@@ -50,9 +50,7 @@ function hasValidShape(grid) {
 function makeSlot(axis, first, last, coordinates) {
   const horizontal = axis === 'horizontal';
   const forwardDirection = horizontal ? 'right' : 'down';
-  const reverseDirection = horizontal ? 'left' : 'up';
   const forward = coordinates.map(item => ({ ...item }));
-  const reverse = [...coordinates].reverse().map(item => ({ ...item }));
 
   const endsAtRightEdge = horizontal && last.col === CONFIG.WIDTH - 1;
   const endsAtBottomEdge = last.row === CONFIG.HEIGHT - 1;
@@ -68,20 +66,12 @@ function makeSlot(axis, first, last, coordinates) {
     length: coordinates.length,
     endpoints: [{ ...first }, { ...last }],
     coordinates: forward,
-    directionOptions: [
-      {
-        clueCell: { ...first },
-        terminalCell: { ...last },
-        direction: forwardDirection,
-        coordinates: forward.map(item => ({ ...item }))
-      },
-      {
-        clueCell: { ...last },
-        terminalCell: { ...first },
-        direction: reverseDirection,
-        coordinates: reverse.map(item => ({ ...item }))
-      }
-    ],
+    directionOptions: [{
+      clueCell: { ...first },
+      terminalCell: { ...last },
+      direction: forwardDirection,
+      coordinates: forward.map(item => ({ ...item }))
+    }],
     special: null
   };
 }
@@ -92,7 +82,7 @@ function makeSlot(axis, first, last, coordinates) {
  */
 export function getAnswerCoordinates(clueCell, direction, length) {
   const vector = DIRECTIONS[direction];
-  if (!vector || !Number.isInteger(length) || length < 1) return null;
+  if (!ANSWER_DIRECTIONS.includes(direction) || !vector || !Number.isInteger(length) || length < 1) return null;
 
   const coordinates = [];
   for (let index = 1; index <= length; index++) {
@@ -108,8 +98,8 @@ export function getAnswerCoordinates(clueCell, direction, length) {
  * Derives geometric candidate slots from a role grid.
  *
  * A normal answer slot is a run of at least two letter cells between two
- * consecutive question cells on one row or column. Both endpoint orientations
- * are retained, allowing the CSP stage to choose right/left/down/up.
+ * consecutive question cells on one row or column. The clue is always the
+ * first endpoint, so horizontal answers run right and vertical answers down.
  *
  * One-letter gaps are intentionally not promoted to answers.
  */
@@ -143,6 +133,18 @@ export function deriveWordSlots(grid, options = {}) {
     for (let index = 0; index < questionPositions.length - 1; index++) {
       const from = questionPositions[index];
       const to = questionPositions[index + 1];
+
+      // Normal top anchors point right and must not also start a downward
+      // answer. On special boards, the explicit top mask separates the
+      // downward eleven-letter clue, the short rightward clue, and the
+      // remaining downward anchors.
+      if (
+        !horizontal
+        && from === 0
+        && options.topRowDirections === 'right'
+        && fixedIndex !== CONFIG.WIDTH - 1
+      ) continue;
+
       const length = to - from - 1;
       if (length <= 0) continue;
 
@@ -204,7 +206,7 @@ export function deriveWordSlots(grid, options = {}) {
 
   // The only permitted answer that ends at the outer board edge:
   // clue (0,1), direction down, exactly eleven letters at (1,1)..(11,1).
-  if (options.allowSpecialElevenBoundary !== false) {
+  if (options.allowSpecialElevenBoundary === true) {
     const clue = grid[0][1];
     const coordinates = Array.from({ length: 11 }, (_, index) => point(index + 1, 1));
     const uninterrupted = clue.type === 'question'
@@ -228,37 +230,6 @@ export function deriveWordSlots(grid, options = {}) {
         }],
         special: 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
       });
-    }
-  }
-
-  // Opt-in exception for the two forced horizontal answers from the left edge.
-  // It is disabled by default and is accepted only for rows 1 and 2.
-  if (options.allowLeftBorderRightBoundary === true) {
-    for (const row of [1, 2]) {
-      const clue = grid[row][0];
-      const coordinates = Array.from({ length: CONFIG.WIDTH - 1 }, (_, index) => point(row, index + 1));
-      const uninterrupted = clue.type === 'question'
-        && coordinates.every(item => grid[item.row][item.col].type === 'letter');
-
-      if (uninterrupted) {
-        slots.push({
-          id: 'special-left-right:' + row + ',0>right-boundary',
-          axis: 'horizontal',
-          length: CONFIG.WIDTH - 1,
-          endpoints: [
-            point(row, 0),
-            { row, col: CONFIG.WIDTH, boundary: true }
-          ],
-          coordinates,
-          directionOptions: [{
-            clueCell: point(row, 0),
-            terminalCell: { row, col: CONFIG.WIDTH, boundary: true },
-            direction: 'right',
-            coordinates: coordinates.map(item => ({ ...item }))
-          }],
-          special: 'LEFT_BORDER_RIGHT_BOUNDARY'
-        });
-      }
     }
   }
 
@@ -333,8 +304,26 @@ export function validateTopology(grid, options = {}) {
     });
   }
 
-  // The top row is intentionally dynamic. Letter cells are permitted only
-  // when a horizontal slot between two question cells covers them.
+  // Ordinary boards use rightward top-row answers 1→4→7.
+  // The special eleven-letter layout has a separate top pattern: (0,1)
+  // points down, (0,2) points right to (0,5), and (0,5..7) point down.
+  const expectedTop = options.allowSpecialElevenBoundary === true
+    ? '.##..###'
+    : '.#..#..#';
+  for (let col = 0; col < CONFIG.WIDTH; col++) {
+    const expected = expectedTop[col] === '#' ? 'question' : (col === 0 ? 'corner' : 'letter');
+    if (grid[0][col].type !== expected) {
+      errors.push({
+        type: 'TOP_ROW_LAYOUT_MISMATCH',
+        message: 'Верхний ряд должен точно соответствовать проверенной схеме обычного или специального поля.',
+        row: 0,
+        col,
+        expected,
+        actual: grid[0][col].type
+      });
+    }
+  }
+
   for (let row = 1; row < CONFIG.HEIGHT; row++) {
     if (grid[row][0].type !== 'question') {
       errors.push({
@@ -403,6 +392,11 @@ export function validateTopology(grid, options = {}) {
   errors.push(...derived.errors);
   warnings.push(...derived.warnings);
 
+  // A role mask can expose more than one *candidate* geometric slot from a
+  // question cell. These are not yet assigned answers: CSP chooses the actual
+  // placements, and validateScanword independently rejects multiple answers
+  // or question records at the same clue cell. Rejecting the role mask here
+  // would incorrectly discard otherwise valid layouts before CSP can decide.
   const coverage = collectSlotCoverage(derived.slots);
 
   for (let row = 0; row < CONFIG.HEIGHT; row++) {
