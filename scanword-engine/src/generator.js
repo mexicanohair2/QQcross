@@ -530,7 +530,13 @@ export function generateScanword(inputDictionary, options = {}) {
       maxTimeMs: useSpecialTopology ? specialMaxCspTimeMs : maxCspTimeMs,
       requiredImageCount,
       minimumLogicClueCells,
-      requireEveryClueStarts: false,
+      requireEveryClueStarts: true,
+      requiredLetterCells: topology.grid.flatMap(row => row
+        .filter(cell => cell.type === 'letter')
+        .map(cell => ({ row: cell.row, col: cell.col }))),
+      requiredQuestionCells: topology.grid.flatMap(row => row
+        .filter(cell => cell.type === 'question')
+        .map(cell => ({ row: cell.row, col: cell.col }))),
       allowedDirections: ['right', 'down'],
       history,
       signal: options.signal,
