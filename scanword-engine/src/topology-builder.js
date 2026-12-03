@@ -131,7 +131,8 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
   const topologyOptions = {
     requireConnected: true,
     allowSpecialElevenBoundary: includeSpecialEleven,
-    topRowDirections: includeSpecialEleven ? 'special' : 'right'
+    topRowDirections: includeSpecialEleven ? 'special' : 'right',
+    enforceSingleQuestionPerClue: true
   };
   const validation = validateTopology(grid, topologyOptions);
   if (!validation.valid || validation.metrics.totalCells !== CONFIG.TOTAL_CELLS) return null;
@@ -139,7 +140,8 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
 
   const derived = deriveWordSlots(grid, {
     allowSpecialElevenBoundary: includeSpecialEleven,
-    topRowDirections: includeSpecialEleven ? 'special' : 'right'
+    topRowDirections: includeSpecialEleven ? 'special' : 'right',
+    enforceSingleQuestionPerClue: true
   });
   const minimumSlots = 19 + (includeSpecialEleven ? 1 : 0);
   const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
