@@ -49,13 +49,14 @@ async function main() {
   for (let run = 1; run <= requestedRuns; run++) {
     const seed = 2000000 + run * 7919;
     const requiredImageCount = (run - 1) % 5;
+    const previousHistorySnapshot = historySnapshot;
     const started = performance.now();
     const result = generateScanword(dictionary, {
       ...options,
       requiredImageCount,
       seed,
       sequenceIndex: run,
-      historySnapshot,
+      historySnapshot: previousHistorySnapshot,
       historyLimit: 100,
       historyCooldownBoards: 100
     });
@@ -118,7 +119,7 @@ async function main() {
         historySnapshot = result.historySnapshot ?? historySnapshot;
 
         if (run <= 3) {
-          const repeated = generateScanword(dictionary, { ...options, requiredImageCount, seed, sequenceIndex: run, historySnapshot });
+          const repeated = generateScanword(dictionary, { ...options, requiredImageCount, seed, sequenceIndex: run, historySnapshot: previousHistorySnapshot });
           assert.equal(repeated.ok, true, "same-seed replay failed");
           assert.equal(signature(repeated.scanword), signature(scanword), "same seed produced a different puzzle");
         }
@@ -172,7 +173,7 @@ async function main() {
   console.log(JSON.stringify(report, null, 2));
 
   assert.equal(report.successfulRuns, requestedRuns, "not every scanword passed the independent validation gate");
-  assert.equal(specialElevenCount, requestedRuns / 4, "one in five puzzles must contain exactly one eleven-letter answer");
+  assert.equal(specialElevenCount, requestedRuns / 5, "one in five puzzles must contain exactly one eleven-letter answer");
   assert.ok(directionCounts.right > 0 && directionCounts.down > 0, "both permitted directions must be used");
   assert.equal(directionCounts.left, 0, "leftward answers are forbidden");
   assert.equal(directionCounts.up, 0, "upward answers are forbidden");
