@@ -10,6 +10,7 @@ async function main() {
   const failures = [];
   const timings = [];
   let specialElevenCount = 0;
+  let historySnapshot = [];
   const directionCounts = { right: 0, down: 0, left: 0, up: 0, other: 0 };
   const imageCountDistribution = Array(5).fill(0);
   const generationOptions = {
@@ -49,7 +50,10 @@ async function main() {
       ...generationOptions,
       requiredImageCount,
       seed,
-      sequenceIndex: run
+      sequenceIndex: run,
+      historySnapshot,
+      historyLimit: 100,
+      historyCooldownBoards: 100
     });
     const elapsedMs = Math.round(performance.now() - started);
     timings.push(elapsedMs);
@@ -69,6 +73,7 @@ async function main() {
     }
 
     const scanword = result.scanword;
+    const previousHistorySnapshot = historySnapshot;
     const validation = validateScanword(scanword, dictionary, {
         minimumLogicClueCells: 3,
       requireLeftBorderClues: true,
@@ -87,6 +92,11 @@ async function main() {
     assert.ok(scanword.words.filter(word => word.length === 2).length <= 5, "too many short answers on seed " + seed);
     assert.ok(!scanword.words.some(word => ['ДО','РЕ','МИ','ФА','ЛЯ','СИ'].includes(word.answer)), "musical note used as a filler on seed " + seed);
     assert.equal(scanword.metadata.specialElevenLetterQuestion, run % 5 === 0, "every fifth puzzle must contain the eleven-letter answer: run=" + run);
+    assert.equal(scanword.grid.every(row => row[7].type !== "question"), true, "rightmost column must not contain question cells");
+    assert.ok(scanword.words.filter(word => word.special === "RIGHT_EDGE_STANDARD_BOUNDARY").length === 12, "each row must have one right-edge answer");
+    assert.ok(scanword.words.every(word => word.special === "ELEVEN_LETTER_BOTTOM_BOUNDARY" || word.length <= 5), "ordinary answer exceeds five letters");
+    assert.ok(scanword.grid.slice(1).filter(row => row[0].type === "question").length >= 6, "left clue zone is too sparse");
+    assert.ok(scanword.grid.slice(3, 9).reduce((sum, row) => sum + row.slice(2, 6).filter(cell => cell.type === "question").length, 0) >= 5, "central clue zone is too sparse");
     assert.equal(new Set(scanword.words.map(word => word.answer)).size, scanword.words.length);
     for (const word of scanword.words) {
       if (Object.prototype.hasOwnProperty.call(directionCounts, word.direction)) directionCounts[word.direction]++;
@@ -109,12 +119,16 @@ async function main() {
         ...generationOptions,
         requiredImageCount,
         seed,
-        sequenceIndex: run
+        sequenceIndex: run,
+        historySnapshot: previousHistorySnapshot,
+        historyLimit: 100,
+        historyCooldownBoards: 100
       });
       assert.equal(repeated.ok, true, "same-seed replay failed for " + seed);
       assert.equal(stablePuzzle(repeated.scanword), stablePuzzle(scanword), "same seed must produce identical puzzle content: " + seed);
     }
 
+    historySnapshot = result.historySnapshot ?? historySnapshot;
     summaries.push({
       run,
       seed,
