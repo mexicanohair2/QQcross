@@ -540,6 +540,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
 
   // Reconstruct every geometric run between consecutive question cells.
   // Each run with at least two letters must map to exactly one registered word.
+  const hasSpecialEleven = words.some(word => word?.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY');
   const discoveredSlots = new Set();
   function inspectLine(axis, fixedIndex) {
     const horizontal = axis === 'horizontal';
@@ -555,9 +556,10 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       const start = positions[index];
       const end = positions[index + 1];
 
-      // Normal top anchors at columns 1 and 4 point right. The top-right
-      // anchor at column 7 starts the long vertical answer down to (11,7).
-      if (!horizontal && start === 0 && !hasSpecialEleven && fixedIndex !== CONFIG.WIDTH - 1) continue;
+      // Ordinary top-row clues point right. A special board may expose
+      // downward slots from the top row while its dedicated 11-letter path
+      // is validated separately at (0,1).
+      if (!horizontal && start === 0 && !hasSpecialEleven) continue;
 
       const length = end - start - 1;
       if (length < 2) continue;
