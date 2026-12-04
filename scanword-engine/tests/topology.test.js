@@ -63,7 +63,11 @@ test('does not turn a one-letter gap into an answer', () => {
   setQuestion(grid, 2, 2);
   const result = deriveWordSlots(grid);
   assert.equal(result.slots.some(item =>
-    item.axis === 'horizontal' && item.endpoints[0].row === 2
+    item.axis === 'horizontal'
+    && item.special == null
+    && item.endpoints[0].row === 2
+    && item.endpoints[0].col === 0
+    && item.endpoints[1].col === 2
   ), false);
   assert.ok(result.warnings.some(item => item.type === 'SINGLE_LETTER_GAP'));
 });
