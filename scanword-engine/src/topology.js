@@ -22,14 +22,28 @@ export function analyzeRequiredBorderFeasibility(options = {}) {
   }
   return {
     feasible: true,
-    reason: 'FIXED_KRYSS_EDGE_LAYOUTS',
+    reason: 'RIGHT_EDGE_TERMINAL_ANSWERS',
     width,
     height,
-    requiredTopAnchors: [1, 4, 7].map(col => ({ row: 0, col })),
-    specialTopAnchors: [1, 2, 5, 6, 7].map(col => ({ row: 0, col })),
-    requiredLeftBorderRows: Array.from({ length: height - 1 }, (_, index) => index + 1),
+    requiredTopAnchor: { row: 0, col: 1 },
+    minimumTopQuestionCells: 2,
+    minimumLeftBorderQuestionCells: 6,
+    minimumCentralQuestionCells: 5,
+    rightmostQuestionCells: [],
+    rightEdgeAnswer: {
+      direction: 'right',
+      minimumLength: CONFIG.MIN_WORD_LENGTH,
+      maximumLength: CONFIG.MAX_STANDARD_ANSWER_LENGTH,
+      terminalColumn: CONFIG.WIDTH - 1
+    },
+    specialElevenLetterAnswer: {
+      enabled: true,
+      clue: { row: 0, col: 1 },
+      direction: 'down',
+      coordinates: Array.from({ length: 11 }, (_, index) => ({ row: index + 1, col: 1 }))
+    },
     conflicts: [],
-    message: 'Обычная раскладка использует верхние опоры 1, 4 и 7; специальная раскладка с ответом из 11 букв использует опоры 1, 2, 5, 6 и 7. Все 11 клеток левого края остаются вопросными.'
+    message: 'Правый столбец состоит только из букв и покрывается ответами вправо с терминальной границей за полем; вопросные зоны формируются сверху, слева и в центре.'
   };
 }
 
