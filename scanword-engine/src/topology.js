@@ -199,10 +199,10 @@ export function deriveWordSlots(grid, options = {}) {
         continue;
       }
 
-      if (length > CONFIG.MAX_WORD_LENGTH) {
+      if (length > CONFIG.MAX_STANDARD_ANSWER_LENGTH) {
         errors.push({
           type: 'SLOT_TOO_LONG',
-          message: 'Длина слота превышает максимальную длину словаря.',
+          message: 'Обычный ответ не может быть длиннее пяти букв; исключение из 11 букв проверяется отдельным правилом.',
           axis,
           first,
           last,
