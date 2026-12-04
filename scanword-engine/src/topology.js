@@ -375,15 +375,15 @@ export function validateTopology(grid, options = {}) {
     }
   }
 
-  for (let row = 1; row < CONFIG.HEIGHT; row++) {
-    if (grid[row][0].type !== 'question') {
-      errors.push({
-        type: 'LEFT_COLUMN_NOT_QUESTION',
-        message: 'Весь левый столбец, кроме (0,0), должен содержать вопросные клетки.',
-        row,
-        col: 0
-      });
-    }
+  const leftBorderQuestionCount = grid.slice(1).filter(row => row[0]?.type === 'question').length;
+  const minimumLeftBorderQuestionCells = options.minimumLeftBorderQuestionCells ?? 0;
+  if (leftBorderQuestionCount < minimumLeftBorderQuestionCells) {
+    errors.push({
+      type: 'INSUFFICIENT_LEFT_BORDER_QUESTIONS',
+      message: 'В левом столбце недостаточно вопросных клеток для сохранения основной зоны подсказок.',
+      expected: minimumLeftBorderQuestionCells,
+      actual: leftBorderQuestionCount
+    });
   }
 
   let questionCells = 0;
