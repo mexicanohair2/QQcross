@@ -204,7 +204,56 @@ export function deriveWordSlots(grid, options = {}) {
   for (let row = 0; row < CONFIG.HEIGHT; row++) scanLine('horizontal', row);
   for (let col = 0; col < CONFIG.WIDTH; col++) scanLine('vertical', col);
 
-  // The only permitted answer that ends at the outer board edge:
+  // A standard horizontal answer may close at the right boundary. The
+  // rightmost column is letter-only, so every row must have one final clue
+  // anchor at columns 2..5 and a 2..5-letter run to column 7.
+  for (let row = 0; row < CONFIG.HEIGHT; row++) {
+    const questionColumns = [];
+    for (let col = 0; col < CONFIG.WIDTH; col++) {
+      if (grid[row][col].type === 'question') questionColumns.push(col);
+    }
+    const clueCol = questionColumns.at(-1);
+    if (clueCol === undefined) {
+      if (options.requireRightEdgeCoverage) errors.push({
+        type: 'ROW_WITHOUT_RIGHT_EDGE_CLUE',
+        message: 'В каждой строке нужен горизонтальный ответ, покрывающий правый край.',
+        row
+      });
+      continue;
+    }
+    const length = CONFIG.WIDTH - 1 - clueCol;
+    const coordinates = Array.from({ length }, (_, index) => point(row, clueCol + index + 1));
+    const lettersOnly = coordinates.every(item => grid[item.row][item.col]?.type === 'letter');
+    if (length < MIN_ANSWER_LENGTH || length > CONFIG.MAX_STANDARD_ANSWER_LENGTH || !lettersOnly) {
+      if (options.requireRightEdgeCoverage) errors.push({
+        type: 'INVALID_RIGHT_EDGE_RUN',
+        message: 'Ответ до правой границы должен содержать от двух до пяти букв без вопросных клеток.',
+        row,
+        clueCol,
+        length
+      });
+      continue;
+    }
+    const clue = point(row, clueCol);
+    const terminal = { row, col: CONFIG.WIDTH, boundary: true };
+    slots.push({
+      id: 'right-boundary:' + row + ':' + clueCol,
+      axis: 'horizontal',
+      requiredDirection: 'right',
+      length,
+      endpoints: [clue, terminal],
+      coordinates,
+      directionOptions: [{
+        clueCell: { ...clue },
+        terminalCell: { ...terminal },
+        direction: 'right',
+        coordinates: coordinates.map(item => ({ ...item }))
+      }],
+      special: 'RIGHT_EDGE_STANDARD_BOUNDARY'
+    });
+  }
+
+  // The only permitted answer that ends at the bottom boundary:
   // clue (0,1), direction down, exactly eleven letters at (1,1)..(11,1).
   if (options.allowSpecialElevenBoundary === true) {
     const clue = grid[0][1];
@@ -304,22 +353,24 @@ export function validateTopology(grid, options = {}) {
     });
   }
 
-  // Ordinary boards use rightward top-row answers 1→4→7.
-  // The special eleven-letter layout has a separate top pattern: (0,1)
-  // points down, (0,2) points right to (0,5), and (0,5..7) point down.
-  const expectedTop = options.allowSpecialElevenBoundary === true
-    ? '.##..###'
-    : '.#..#..#';
-  for (let col = 0; col < CONFIG.WIDTH; col++) {
-    const expected = expectedTop[col] === '#' ? 'question' : (col === 0 ? 'corner' : 'letter');
-    if (grid[0][col].type !== expected) {
+  // Keep a clear top clue zone without fixing the exact interior pattern.
+  // Different validated masks may place their top-row anchors differently.
+  const topQuestionCount = grid[0].slice(1).filter(cell => cell?.type === 'question').length;
+  if (topQuestionCount < 2) {
+    errors.push({
+      type: 'INSUFFICIENT_TOP_QUESTION_CELLS',
+      message: 'Верхняя строка должна содержать не менее двух вопросных клеток.',
+      expected: 2,
+      actual: topQuestionCount
+    });
+  }
+  for (let row = 0; row < CONFIG.HEIGHT; row++) {
+    if (grid[row][CONFIG.WIDTH - 1]?.type === 'question') {
       errors.push({
-        type: 'TOP_ROW_LAYOUT_MISMATCH',
-        message: 'Верхний ряд должен точно соответствовать проверенной схеме обычного или специального поля.',
-        row: 0,
-        col,
-        expected,
-        actual: grid[0][col].type
+        type: 'RIGHTMOST_COLUMN_QUESTION_FORBIDDEN',
+        message: 'В правом столбце не допускаются вопросные клетки.',
+        row,
+        col: CONFIG.WIDTH - 1
       });
     }
   }
