@@ -172,6 +172,23 @@ export function assembleScanword(assignments, options = {}) {
           wordId: sourceWord.id, terminal
         });
       }
+    } else if (sourceWord.special === 'RIGHT_EDGE_STANDARD_BOUNDARY') {
+      const exactCoordinates = sourceWord.coordinates.every((point, index) =>
+        point.row === clue.row && point.col === clue.col + index + 1
+      );
+      if (
+        answer.length < CONFIG.MIN_WORD_LENGTH
+        || answer.length > CONFIG.MAX_STANDARD_ANSWER_LENGTH
+        || sourceWord.direction !== 'right'
+        || terminal.row !== clue.row
+        || terminal.col !== CONFIG.WIDTH
+        || clue.col + answer.length !== CONFIG.WIDTH - 1
+        || !exactCoordinates
+      ) {
+        fail('INVALID_RIGHT_EDGE_BOUNDARY_WORD', 'Обычный ответ на правом краю должен идти вправо, содержать 2–5 букв и заканчиваться в последнем столбце.', {
+          wordId: sourceWord.id, terminal, clue, length: answer.length
+        });
+      }
     } else {
       if (sourceWord.special != null) {
         fail('UNKNOWN_SPECIAL_RULE', 'Указан неизвестный тип специального ответа.', {
