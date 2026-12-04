@@ -89,12 +89,17 @@ async function main() {
         assert.ok(cells.slice(1).every(cell => cell.type === "question" || cell.type === "letter"));
         assert.ok(scanword.words.length >= 18);
         assert.ok(scanword.words.every(word => word.length >= 2 && word.length <= 11));
+        assert.ok(scanword.words.every(word => word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY' || word.length <= 5));
         assert.ok(scanword.words.filter(word => word.length === 2).length <= 5);
+        assert.ok(scanword.grid.every(row => row[7].type !== 'question'));
+        assert.equal(scanword.words.filter(word => word.special === 'RIGHT_EDGE_STANDARD_BOUNDARY').length, 12);
+        assert.ok(scanword.grid.slice(1).filter(row => row[0].type === 'question').length >= 6);
+        assert.ok(scanword.grid.slice(3, 9).reduce((sum, row) => sum + row.slice(2, 6).filter(cell => cell.type === 'question').length, 0) >= 5);
         assert.equal(new Set(scanword.words.map(word => word.answer.replace(/Ё/g, "Е"))).size, scanword.words.length);
         assert.ok(!scanword.words.some(word => ["ДО", "РЕ", "МИ", "ФА", "ЛЯ", "СИ"].includes(word.answer)));
         assert.ok(!scanword.words.some(word => ["МЫ", "ВЫ", "ТЫ", "ОН", "ЕЕ", "ЕЙ"].includes(word.answer)));
         assert.equal(scanword.metadata.specialElevenLetterQuestion, run % 5 === 0);
-        assert.equal(scanword.words.filter(word => word.length === 11).length, run % 4 === 0 ? 1 : 0);
+        assert.equal(scanword.words.filter(word => word.length === 11).length, run % 5 === 0 ? 1 : 0);
 
         for (const word of scanword.words) {
           if (word.direction === "right" || word.direction === "down") directionCounts[word.direction]++;
