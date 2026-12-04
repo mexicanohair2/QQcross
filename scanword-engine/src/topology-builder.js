@@ -211,6 +211,52 @@ function inspectCandidate(rows, includeSpecialEleven, maxTwoLetterSlots = 5, min
   };
 }
 
+function diagnoseRejectedScaffold(rows, includeSpecialEleven, maxTwoLetterSlots = 5) {
+  const matrix = rows.map(row => rowCells(row));
+  const grid = toRoleGrid(matrix);
+  const options = {
+    requireConnected: true,
+    requireRightEdgeCoverage: true,
+    minimumLeftBorderQuestionCells: 6,
+    allowSpecialElevenBoundary: includeSpecialEleven,
+    topRowDirections: includeSpecialEleven ? 'special' : 'right'
+  };
+  const validation = validateTopology(grid, options);
+  const derived = deriveWordSlots(grid, options);
+  const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
+  const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
+  const details = [];
+  if (matrix[0].join('') !== (includeSpecialEleven ? '.##..#..' : '.#..#...')) details.push('TOP_MASK');
+  if (matrix.some(row => row[7] === '#')) details.push('RIGHTMOST_QUESTION');
+  if (matrix.slice(1).filter(row => row[0] === '#').length < 6) details.push('LEFT_BORDER_COUNT');
+  if (countInteriorQuestions(matrix) < 6) details.push('INTERIOR_COUNT');
+  if (countCenterQuestions(matrix) < 5) details.push('CENTER_COUNT');
+  if (!validation.valid) details.push(...validation.errors.map(error => error.type));
+  if (derived.errors.length) details.push(...derived.errors.map(error => error.type));
+  if (derived.slots.length < 19 + (includeSpecialEleven ? 1 : 0)) details.push('TOO_FEW_SLOTS');
+  if (twoLetterSlots < 2 || twoLetterSlots > maxTwoLetterSlots) details.push('TWO_LETTER_SLOT_COUNT');
+  if (longSlots < 12) details.push('TOO_FEW_LONG_SLOTS');
+  const longOrdinary = derived.slots.filter(slot =>
+    slot.special !== 'ELEVEN_LETTER_BOTTOM_BOUNDARY' && slot.length > CONFIG.MAX_STANDARD_ANSWER_LENGTH
+  );
+  if (longOrdinary.length) details.push('ORDINARY_SLOT_OVER_FIVE');
+  return {
+    reasons: [...new Set(details)],
+    validationErrors: validation.errors.slice(0, 12).map(error => ({
+      type: error.type, row: error.row, col: error.col,
+      connectedQuestionCells: error.connectedQuestionCells,
+      totalQuestionCells: error.totalQuestionCells
+    })),
+    slots: {
+      total: derived.slots.length,
+      twoLetter: twoLetterSlots,
+      long: longSlots,
+      longOrdinary: longOrdinary.map(slot => ({ id: slot.id, length: slot.length }))
+    },
+    metrics: validation.metrics
+  };
+}
+
 function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget = 96, maxTwoLetterSlots = 5) {
   const matrix = cloneRows(baseRows);
   let candidate = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots);
@@ -288,7 +334,11 @@ export function generateTopology(options = {}) {
       maxTwoLetterSlots
     );
     if (!mutated.candidate) {
-      history.push('TOPOLOGY_REJECTED');
+      history.push({
+        type: 'TOPOLOGY_REJECTED',
+        scaffoldIndex,
+        diagnostic: diagnoseRejectedScaffold(normalized, includeSpecialEleven, maxTwoLetterSlots)
+      });
       continue;
     }
 
