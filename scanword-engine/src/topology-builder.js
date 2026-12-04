@@ -191,7 +191,7 @@ function createRandomMask(random, includeSpecialEleven, specialSplitRows = []) {
   for (let row = 1; row < CONFIG.HEIGHT; row++) {
     // The final question anchor is placed at column 3 or 4 (occasionally 5),
     // giving a 3–4 (rarely 2) letter run to the letter-only right border.
-    const edgeCol = random() < 0.12 ? 5 : (random() < 0.55 ? 3 : 4);
+    const edgeCol = random() < 0.5 ? 3 : 4;
     edgeColumnByRow[row] = edgeCol;
     setQuestion(matrix, row, edgeCol);
 
