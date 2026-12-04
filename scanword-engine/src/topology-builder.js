@@ -82,14 +82,14 @@ function toRoleGrid(matrix) {
 
 function countInteriorQuestions(matrix) {
   return matrix.slice(1).reduce(
-    (total, row) => total + row.slice(1, CONFIG.WIDTH - 1).filter(value => value === '#').length,
+    (total, row) => total + row.slice(1, CONFIG.WIDTH - 1).split('').filter(value => value === '#').length,
     0
   );
 }
 
 function countCenterQuestions(matrix) {
   return matrix.slice(3, 9).reduce(
-    (total, row) => total + row.slice(2, 6).filter(value => value === '#').length,
+    (total, row) => total + row.slice(2, 6).split('').filter(value => value === '#').length,
     0
   );
 }
@@ -102,7 +102,7 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5) {
   if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
   if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
   if (matrix.some(row => row[CONFIG.WIDTH - 1] === '#')) return null;
-  if (matrix[0].filter(value => value === '#').length < 2) return null;
+  if (matrix[0].split('').filter(value => value === '#').length < 2) return null;
   if (countLeftQuestions(matrix) < 6) return null;
   if (countCenterQuestions(matrix) < 5) return null;
 
