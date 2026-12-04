@@ -115,14 +115,29 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     });
   }
   let centralQuestionCells = 0;
+  const centralQuestionRows = new Set();
+  const centralQuestionColumns = new Set();
   for (let row = 3; row <= 8; row++) {
     for (let col = 2; col <= 5; col++) {
-      if (grid[row][col]?.type === 'question') centralQuestionCells++;
+      if (grid[row][col]?.type === 'question') {
+        centralQuestionCells++;
+        centralQuestionRows.add(row);
+        centralQuestionColumns.add(col);
+      }
     }
   }
-  if (centralQuestionCells < 5) {
-    add('INSUFFICIENT_CENTRAL_QUESTION_CELLS', 'В центральной области должно быть не менее пяти вопросных клеток.', {
-      expected: 5, actual: centralQuestionCells
+  if (
+    centralQuestionCells < 5
+    || centralQuestionRows.size < 3
+    || centralQuestionColumns.size < 2
+  ) {
+    add('CENTRAL_QUESTION_DISTRIBUTION_INVALID', 'В центральной области нужны минимум пять вопросных клеток, распределённых минимум по трём строкам и двум столбцам.', {
+      expected: { cells: 5, rows: 3, columns: 2 },
+      actual: {
+        cells: centralQuestionCells,
+        rows: centralQuestionRows.size,
+        columns: centralQuestionColumns.size
+      }
     });
   }
   for (let row = 0; row < CONFIG.HEIGHT; row++) {
