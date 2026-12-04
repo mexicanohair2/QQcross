@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/qqcross-scanword-engine
+      - feature/qqcross-scanword-engine-v3
   pull_request:
     branches:
       - main
