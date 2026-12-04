@@ -25,18 +25,16 @@ function makeScanword() {
       special: 'RIGHT_EDGE_STANDARD_BOUNDARY'
     }
   ];
-  // Keep the example geometrically unambiguous: each clue cell starts one word.
-  words[1].clue = { row: 0, col: 3 };
-  words[1].coordinates = [{ row: 1, col: 3 }, { row: 2, col: 3 }];
+  // Each clue cell owns exactly one outgoing word.
   words[2].clue = { row: 0, col: 5 };
   words[2].coordinates = [{ row: 0, col: 6 }, { row: 0, col: 7 }];
   words[2].answer = 'ДО';
   words[2].question = 'До правого края';
   words[2].special = 'RIGHT_EDGE_STANDARD_BOUNDARY';
   for (const word of words) grid[word.clue.row][word.clue.col].type = 'question';
-  // Ordinary answers terminate at an in-board question cell.
+  // Ordinary answers terminate at in-board question cells.
   grid[2][3].type = 'question';
-  grid[3][3].type = 'question';
+  grid[3][4].type = 'question';
   return { width: 8, height: 12, grid, words, metadata: { seed: 7 } };
 }
 
