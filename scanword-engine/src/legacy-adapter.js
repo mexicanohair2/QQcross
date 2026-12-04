@@ -1,4 +1,4 @@
-const DIRECTION_INDEX = Object.freeze({ right: 0, down: 1, left: 2, up: 3 });
+const DIRECTION_INDEX = Object.freeze({ right: 0, down: 1 });
 
 function compactClue(value) {
   const text = String(value ?? '').trim().replace(/\s+/gu, ' ');
@@ -39,15 +39,17 @@ export function toLegacyPuzzle(scanword, options = {}) {
       const key = row + ',' + col;
       if (row === 0 && col === 0) {
         if (cell.type !== 'corner') throw new Error('Клетка (0,0) должна оставаться пустым углом.');
-      } else if (cell.type === 'question') clueKeys.add(key);
-      else if (cell.type === 'letter') used.add(key);
+      } else if (cell.type === 'question') {
+        if (col === 7) throw new Error('В правом столбце запрещены вопросные клетки.');
+        clueKeys.add(key);
+      } else if (cell.type === 'letter') used.add(key);
       else throw new Error('Клетка ' + key + ' не имеет роли.');
     }
   }
 
   const words = scanword.words.map(word => {
     if (!Object.prototype.hasOwnProperty.call(DIRECTION_INDEX, word.direction)) {
-      throw new Error('У ответа ' + word.id + ' неизвестное направление.');
+      throw new Error('У ответа ' + word.id + ' запрещённое направление: разрешены только вправо и вниз.');
     }
     if (!Array.isArray(word.coordinates) || word.coordinates.length !== word.answer.length) {
       throw new Error('Координаты ответа ' + word.id + ' не совпадают с его длиной.');
@@ -62,13 +64,8 @@ export function toLegacyPuzzle(scanword, options = {}) {
     if (scanword.grid[clueRow][clueCol]?.type !== 'question') {
       throw new Error('Вопрос ответа ' + word.id + ' не находится в клетке-вопросе.');
     }
-    const isTopRightAnchor = clueRow === 0 && clueCol === 7 && word.direction === 'down';
-    const isBottomLeftAnchor = clueRow === 11 && clueCol === 0 && word.direction === 'right';
-    if ((clueCol === 7 && !isTopRightAnchor) || (clueRow === 11 && !isBottomLeftAnchor)) {
-      throw new Error('Вопрос ответа ' + word.id + ' ошибочно расположен на правом или нижнем краю сетки.');
-    }
     const delta = {
-      right: [0, 1], down: [1, 0], left: [0, -1], up: [-1, 0]
+      right: [0, 1], down: [1, 0]
     }[word.direction];
     word.coordinates.forEach((point, index) => {
       const row = clueRow + delta[0] * (index + 1);
@@ -80,10 +77,36 @@ export function toLegacyPuzzle(scanword, options = {}) {
         throw new Error('Ответ ' + word.id + ' пересекает клетку, которая не является буквой.');
       }
     });
+
+    const terminalRow = clueRow + delta[0] * (word.answer.length + 1);
+    const terminalCol = clueCol + delta[1] * (word.answer.length + 1);
+    if (word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY') {
+      if (
+        word.answer.length !== 11
+        || clueRow !== 0 || clueCol !== 1
+        || word.direction !== 'down'
+        || terminalRow !== 12 || terminalCol !== 1
+      ) throw new Error('Нарушена геометрия специального ответа из 11 букв.');
+    } else if (word.special === 'RIGHT_EDGE_STANDARD_BOUNDARY') {
+      if (
+        word.direction !== 'right'
+        || word.answer.length < 2 || word.answer.length > 5
+        || terminalRow !== clueRow
+        || terminalCol !== 8
+        || clueCol + word.answer.length !== 7
+      ) throw new Error('Нарушена геометрия обычного ответа на правой границе.');
+    } else {
+      if (word.special != null || terminalRow < 0 || terminalRow >= 12 || terminalCol < 0 || terminalCol >= 8) {
+        throw new Error('Обычный ответ не может завершаться за пределами сетки.');
+      }
+      if (scanword.grid[terminalRow][terminalCol]?.type !== 'question') {
+        throw new Error('После обычного ответа должна находиться вопросная клетка.');
+      }
+    }
     return {
       id: String(word.id), answer: String(word.answer), sourceAnswer: String(word.answer),
       clue, clueShort: String(word.clueShort || compactClue(clue)), isEmoji: hasEmoji(clue),
-      logic: word.logic === true, imageKey: word.imageKey ?? null,
+      logic: word.logic === true, imageKey: word.imageKey ?? null, category: word.category ?? 'other', familiarity: word.familiarity ?? 'familiar',
       dir: word.direction, dirIndex: DIRECTION_INDEX[word.direction],
       cells: word.coordinates.map(point => [point.row, point.col]),
       clueCell: [word.clue.row, word.clue.col], special: word.special ?? null
@@ -92,5 +115,5 @@ export function toLegacyPuzzle(scanword, options = {}) {
 
   const id = 'scanword-' + String(scanword.metadata?.seed ?? Date.now())
     + '-' + String(options.sequence ?? Math.floor(Math.random() * 1e6));
-  return { id, title: 'Сканворд', w: 8, h: 12, words, used, clueKeys, reservedKeys, coverage: 1 };
+  return { id, title: 'Сканворд', w: 8, h: 12, words, used, clueKeys, reservedKeys, coverage: 1, qualityScore: scanword.metadata?.score ?? null, quality: scanword.metadata?.quality ?? null };
 }
