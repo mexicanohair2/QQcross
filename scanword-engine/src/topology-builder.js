@@ -64,7 +64,7 @@ const LOW_SHORT_SCAFFOLD = Object.freeze([
 ]);
 
 function cloneRows(rows) {
-  return rows.map(row => row.split(''));
+  return rows.map(row => rowCells(row));
 }
 
 function toRoleGrid(matrix) {
@@ -158,7 +158,7 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5) {
     grid,
     slots: derived.slots,
     validation,
-    pattern: matrix.map(row => row.join('')),
+    pattern: matrix.map(row => rowCells(row).join('')),
     metrics: {
       totalCells: CONFIG.TOTAL_CELLS,
       questionCells: validation.metrics.questionCells,
