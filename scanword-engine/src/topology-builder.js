@@ -80,29 +80,37 @@ function toRoleGrid(matrix) {
   return grid;
 }
 
+function rowCells(row) {
+  return Array.isArray(row) ? row : String(row ?? '').split('');
+}
+
+function countQuestionsInRange(row, start, end) {
+  return rowCells(row).slice(start, end).filter(value => value === '#').length;
+}
+
 function countInteriorQuestions(matrix) {
   return matrix.slice(1).reduce(
-    (total, row) => total + row.slice(1, CONFIG.WIDTH - 1).split('').filter(value => value === '#').length,
+    (total, row) => total + countQuestionsInRange(row, 1, CONFIG.WIDTH - 1),
     0
   );
 }
 
 function countCenterQuestions(matrix) {
   return matrix.slice(3, 9).reduce(
-    (total, row) => total + row.slice(2, 6).split('').filter(value => value === '#').length,
+    (total, row) => total + countQuestionsInRange(row, 2, 6),
     0
   );
 }
 
 function countLeftQuestions(matrix) {
-  return matrix.slice(1).filter(row => row[0] === '#').length;
+  return matrix.slice(1).filter(row => rowCells(row)[0] === '#').length;
 }
 
 function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5) {
   if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
-  if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
-  if (matrix.some(row => row[CONFIG.WIDTH - 1] === '#')) return null;
-  if (matrix[0].split('').filter(value => value === '#').length < 2) return null;
+  if (rowCells(matrix[0])[0] !== '.' || rowCells(matrix[0])[1] !== '#') return null;
+  if (matrix.some(row => rowCells(row)[CONFIG.WIDTH - 1] === '#')) return null;
+  if (rowCells(matrix[0]).filter(value => value === '#').length < 2) return null;
   if (countLeftQuestions(matrix) < 6) return null;
   const centralQuestionCount = countCenterQuestions(matrix);
   const centralRows = new Set();
@@ -119,7 +127,7 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5) {
 
   if (includeSpecialEleven) {
     if (matrix[0][1] !== '#') return null;
-    if (matrix.slice(1).some(row => row[1] !== '.')) return null;
+    if (matrix.slice(1).some(row => rowCells(row)[1] !== '.')) return null;
   }
 
   const grid = toRoleGrid(matrix);
