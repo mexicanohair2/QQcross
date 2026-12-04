@@ -3,68 +3,95 @@ import { createEmptyGrid } from './grid.js';
 import { createRng } from './rng.js';
 import { deriveWordSlots, validateTopology } from './topology.js';
 
-const STANDARD_SEEDS = Object.freeze([
+const STANDARD_SCAFFOLDS = Object.freeze([
   [
-    '.#..#...',
-    '#..#....',
-    '#...#...',
+    '.#..#..#',
+    '#..#..#.',
     '#....#..',
-    '#..#....',
-    '#...#...',
     '#....#..',
-    '#..#....',
+    '#...##..',
+    '#.....#.',
+    '#...#.#.',
     '#...#...',
+    '#...##..',
     '#....#..',
-    '#..#....',
-    '#...#...'
+    '#.....#.',
+    '#..#...#'
   ],
   [
-    '.#...#..',
-    '#...#...',
-    '#..#....',
+    '.#..#..#',
+    '#..#..#.',
     '#....#..',
-    '#...#...',
-    '#..#....',
     '#....#..',
+    '#...##..',
+    '#...#.#.',
+    '#...#.#.',
     '#...#...',
-    '#..#....',
+    '#...#...',
     '#....#..',
-    '#...#...',
-    '#..#....'
+    '#.....#.',
+    '#..#...#'
   ],
   [
-    '.#..#...',
-    '#...#...',
+    '.#..#..#',
+    '#..#..#.',
     '#....#..',
-    '#..#....',
-    '#...#...',
     '#....#..',
-    '#..#....',
-    '#...#...',
     '#....#..',
-    '#..#....',
+    '#.....#.',
     '#...#...',
-    '#....#..'
+    '#...#...',
+    '#...##..',
+    '#....#..',
+    '#.....#.',
+    '#..#...#'
   ]
 ]);
 
-const LOW_SHORT_SCAFFOLD = Object.freeze([
-  '.##..#..',
-  '#.###...',
-  '#....#..',
-  '#....#..',
-  '#.###...',
-  '#....#..',
-  '#....#..',
-  '#.###...',
-  '#....#..',
-  '#....#..',
+const SPECIAL_SCAFFOLD = Object.freeze([
+  '.##..###',
   '#...#...',
-  '#..#....'
+  '#...#...',
+  '#...#...',
+  '#...#..#',
+  '#....##.',
+  '#...#...',
+  '#...#...',
+  '#......#',
+  '#....##.',
+  '#.....#.',
+  '#......#'
 ]);
+
+function rowCells(row) {
+  return Array.isArray(row) ? [...row] : String(row ?? '').split('');
+}
 
 function cloneRows(rows) {
   return rows.map(row => rowCells(row));
+}
+
+/**
+ * The right edge is letter-only. Convert legacy scaffold shapes to the
+ * QQCross terminal-answer contract instead of preserving edge clue cells.
+ */
+function normalizeScaffold(rows, includeSpecialEleven) {
+  if (!Array.isArray(rows) || rows.length !== CONFIG.HEIGHT) return null;
+  const matrix = rows.map(row => rowCells(row));
+  if (matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
+
+  matrix[0] = (includeSpecialEleven ? '.##..#..' : '.#..#...').split('');
+
+  for (let row = 1; row < CONFIG.HEIGHT; row++) {
+    matrix[row][CONFIG.WIDTH - 1] = '.';
+    matrix[row][CONFIG.WIDTH - 2] = '.';
+    if (includeSpecialEleven) matrix[row][1] = '.';
+
+    const lastEdgeAnchor = [5, 4, 3].find(col => matrix[row][col] === '#');
+    if (lastEdgeAnchor === undefined) matrix[row][4] = '#';
+  }
+
+  return matrix.map(row => row.join(''));
 }
 
 function toRoleGrid(matrix) {
@@ -73,15 +100,11 @@ function toRoleGrid(matrix) {
     for (let col = 0; col < CONFIG.WIDTH; col++) {
       if (row === 0 && col === 0) continue;
       const cell = grid[row][col];
-      cell.type = matrix[row][col] === '#' ? 'question' : 'letter';
+      cell.type = rowCells(matrix[row])[col] === '#' ? 'question' : 'letter';
       cell.letter = cell.type === 'letter' ? 'А' : null;
     }
   }
   return grid;
-}
-
-function rowCells(row) {
-  return Array.isArray(row) ? row : String(row ?? '').split('');
 }
 
 function countQuestionsInRange(row, start, end) {
@@ -102,17 +125,22 @@ function countCenterQuestions(matrix) {
   );
 }
 
-function countLeftQuestions(matrix) {
-  return matrix.slice(1).filter(row => rowCells(row)[0] === '#').length;
-}
+function inspectCandidate(rows, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6) {
+  if (!Array.isArray(rows) || rows.length !== CONFIG.HEIGHT) return null;
+  const matrix = rows.map(row => rowCells(row));
+  if (matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
+  if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
 
-function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5) {
-  if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
-  if (rowCells(matrix[0])[0] !== '.' || rowCells(matrix[0])[1] !== '#') return null;
-  if (matrix.some(row => rowCells(row)[CONFIG.WIDTH - 1] === '#')) return null;
-  if (rowCells(matrix[0]).filter(value => value === '#').length < 2) return null;
-  if (countLeftQuestions(matrix) < 6) return null;
-  const centralQuestionCount = countCenterQuestions(matrix);
+  const expectedTop = includeSpecialEleven ? '.##..#..' : '.#..#...';
+  if (matrix[0].join('') !== expectedTop) return null;
+  if (matrix.some(row => row[CONFIG.WIDTH - 1] === '#')) return null;
+  if (matrix.slice(1).some(row => row[0] !== '#')) return null;
+
+  if (includeSpecialEleven && matrix.slice(1).some(row => row[1] !== '.')) return null;
+
+  const leftBorderQuestionCells = matrix.slice(1).filter(row => row[0] === '#').length;
+  const interiorQuestionCells = countInteriorQuestions(matrix);
+  const centralQuestionCells = countCenterQuestions(matrix);
   const centralRows = new Set();
   const centralColumns = new Set();
   for (let row = 3; row <= 8; row++) {
@@ -123,12 +151,14 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5) {
       }
     }
   }
-  if (centralQuestionCount < 5 || centralRows.size < 3 || centralColumns.size < 2) return null;
 
-  if (includeSpecialEleven) {
-    if (matrix[0][1] !== '#') return null;
-    if (matrix.slice(1).some(row => rowCells(row)[1] !== '.')) return null;
-  }
+  if (leftBorderQuestionCells < 6) return null;
+  if (interiorQuestionCells < minimumInteriorQuestionCells) return null;
+  if (
+    centralQuestionCells < 5
+    || centralRows.size < 3
+    || centralColumns.size < 2
+  ) return null;
 
   const grid = toRoleGrid(matrix);
   const topologyOptions = {
@@ -147,24 +177,24 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5) {
     allowSpecialElevenBoundary: includeSpecialEleven,
     topRowDirections: includeSpecialEleven ? 'special' : 'right'
   });
+  const minimumSlots = 19 + (includeSpecialEleven ? 1 : 0);
   const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
   const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
-  const minimumSlots = includeSpecialEleven ? 20 : 19;
   if (derived.errors.length || derived.slots.length < minimumSlots) return null;
-  if (twoLetterSlots > maxTwoLetterSlots || longSlots < 10) return null;
-  if (includeSpecialEleven && validation.metrics.specialElevenLetterSlots !== 1) return null;
+  if (twoLetterSlots < 2 || twoLetterSlots > maxTwoLetterSlots || longSlots < 12) return null;
 
+  const pattern = matrix.map(row => row.join(''));
   return {
     grid,
     slots: derived.slots,
     validation,
-    pattern: matrix.map(row => rowCells(row).join('')),
+    pattern,
     metrics: {
       totalCells: CONFIG.TOTAL_CELLS,
       questionCells: validation.metrics.questionCells,
-      interiorQuestionCells: countInteriorQuestions(matrix),
-      centerQuestionCells: countCenterQuestions(matrix),
-      leftBorderQuestionCells: countLeftQuestions(matrix),
+      interiorQuestionCells,
+      centerQuestionCells: centralQuestionCells,
+      leftBorderQuestionCells,
       letterCells: validation.metrics.letterCells,
       slotCount: derived.slots.length,
       horizontalSlots: validation.metrics.horizontalSlots,
@@ -175,103 +205,89 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5) {
   };
 }
 
-function setQuestion(matrix, row, col) {
-  if (row >= 0 && row < CONFIG.HEIGHT && col >= 0 && col < CONFIG.WIDTH - 2) {
-    matrix[row][col] = '#';
+function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget = 96, maxTwoLetterSlots = 5) {
+  const matrix = cloneRows(baseRows);
+  let candidate = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots);
+  if (!candidate) return { candidate: null, accepted: 0, tried: 0 };
+
+  // Keep special geometry stable. Ordinary boards can receive seeded,
+  // validator-approved changes to interior anchors only.
+  const targetMutations = includeSpecialEleven ? 0 : 2 + Math.floor(random() * 5);
+  const touched = new Set();
+  let accepted = 0;
+  let tried = 0;
+
+  for (let attempt = 0; attempt < budget && accepted < targetMutations; attempt++) {
+    const row = 1 + Math.floor(random() * (CONFIG.HEIGHT - 1));
+    const col = 3 + Math.floor(random() * 3); // columns 3..5; never the rightmost border
+    const key = row + ',' + col;
+    if (touched.has(key)) continue;
+    touched.add(key);
+    tried++;
+
+    const previous = matrix[row][col];
+    matrix[row][col] = previous === '#' ? '.' : '#';
+    const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6);
+
+    if (next) {
+      candidate = next;
+      accepted++;
+    } else {
+      matrix[row][col] = previous;
+    }
   }
+
+  if (
+    candidate.metrics.interiorQuestionCells < 6
+    || candidate.metrics.centerQuestionCells < 5
+    || candidate.metrics.leftBorderQuestionCells < 6
+  ) return { candidate: null, accepted, tried };
+
+  return { candidate, accepted, tried };
 }
 
-function createRandomMask(random, includeSpecialEleven, specialSplitRows = []) {
-  const matrix = Array.from({ length: CONFIG.HEIGHT }, () => Array(CONFIG.WIDTH).fill('.'));
-  const edgeColumnByRow = [];
-
-  if (includeSpecialEleven) {
-    // (0,1) is reserved for the special eleven-letter vertical answer.
-    setQuestion(matrix, 0, 1);
-    setQuestion(matrix, 0, 2);
-    setQuestion(matrix, 0, 5);
-    edgeColumnByRow[0] = 5;
-  } else {
-    setQuestion(matrix, 0, 1);
-    setQuestion(matrix, 0, 4);
-    edgeColumnByRow[0] = 4;
-  }
-
-  const forcedLeftRows = new Set([1, 2, 4, 6, 9, 11]);
-  const splitRows = new Set(
-    Array.isArray(specialSplitRows)
-      ? specialSplitRows.filter(row => Number.isInteger(row) && row > 0 && row < CONFIG.HEIGHT)
-      : []
-  );
-
-  for (let row = 1; row < CONFIG.HEIGHT; row++) {
-    // The final question anchor is placed at column 3 or 4 (occasionally 5),
-    // giving a 3–4 (rarely 2) letter run to the letter-only right border.
-    const hasLeftClue = forcedLeftRows.has(row) || (![3, 7].includes(row) && random() < 0.42);
-    const edgeCol = hasLeftClue ? 4 : (random() < 0.5 ? 3 : 4);
-    edgeColumnByRow[row] = edgeCol;
-    setQuestion(matrix, row, edgeCol);
-
-    if (hasLeftClue) setQuestion(matrix, row, 0);
-
-    // Interior anchors are sampled sparsely. A candidate is retained only
-    // when all single-cell gaps are covered by real crossing slots.
-    const minCol = includeSpecialEleven ? 2 : 1;
-    for (let col = minCol; col <= edgeCol - 2; col++) {
-      const probability = splitRows.has(row) ? 0.48 : 0.22;
-      if (random() < probability) setQuestion(matrix, row, col);
-    }
-
-    // A seeded split anchor can create alternate vertical crossings while
-    // preserving the final right-edge run.
-    if (splitRows.has(row) && edgeCol >= 4) {
-      const splitCol = edgeCol - 2;
-      setQuestion(matrix, row, splitCol);
-    }
-  }
-
-  // A paired centre column creates a real down slot at (3,2)–(7,2),
-  // so the central question distribution is irregular and still connected.
-  setQuestion(matrix, 3, 2);
-  setQuestion(matrix, 7, 2);
-
-  // The centre rule is a hard mask constraint, not a score bonus.
-  let centerCount = countCenterQuestions(matrix);
-  for (let attempts = 0; centerCount < 5 && attempts < 24; attempts++) {
-    const row = 3 + Math.floor(random() * 6);
-    const maxCol = Math.max(2, edgeColumnByRow[row] - 2);
-    const col = 2 + Math.floor(random() * Math.max(1, maxCol - 1));
-    if (matrix[row][col] !== '#') {
-      setQuestion(matrix, row, col);
-      centerCount = countCenterQuestions(matrix);
-    }
-  }
-
-  return matrix.map(row => row.join(''));
-}
-
-/**
- * Seeded topology sampler. A role mask is accepted only after independent
- * geometry, full-cell coverage, right-edge, border-zone and connectivity
- * checks. Failed masks are discarded; no partial topology is returned.
- */
 export function generateTopology(options = {}) {
   const seed = options.seed ?? 1;
   const random = createRng(seed);
   const includeSpecialEleven = options.includeSpecialEleven === true;
-  const maxAttempts = Math.max(1, Math.min(2048, options.maxAttempts ?? 256));
-  const maxTwoLetterSlots = Math.max(2, Math.min(10, options.maxTwoLetterSlots ?? 5));
+  const maxAttempts = Math.max(1, Math.min(512, options.maxAttempts ?? 96));
+  const mutationBudget = Math.max(1, Math.min(512, options.mutationBudget ?? 96));
+  const maxTwoLetterSlots = Math.max(2, Math.min(5, options.maxTwoLetterSlots ?? 5));
+  const requestedScaffoldIndex = Number.isInteger(options.scaffoldIndex)
+    && options.scaffoldIndex >= 0
+    && options.scaffoldIndex < STANDARD_SCAFFOLDS.length
+    ? options.scaffoldIndex
+    : null;
   const history = [];
   const requestedPattern = Array.isArray(options.specialPattern) ? options.specialPattern : null;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    const matrix = requestedPattern && includeSpecialEleven
-      ? cloneRows(requestedPattern)
-      : createRandomMask(random, includeSpecialEleven, options.specialSplitRows);
-    const candidate = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots);
+    const scaffoldIndex = includeSpecialEleven
+      ? -1
+      : requestedScaffoldIndex ?? Math.floor(random() * STANDARD_SCAFFOLDS.length);
+    const sourceRows = includeSpecialEleven
+      ? (requestedPattern ?? SPECIAL_SCAFFOLD)
+      : STANDARD_SCAFFOLDS[scaffoldIndex];
+    const normalized = normalizeScaffold(sourceRows, includeSpecialEleven);
+    if (!normalized) {
+      history.push('INVALID_SCAFFOLD_DIMENSIONS');
+      continue;
+    }
 
-    if (!candidate) {
+    const mutated = mutateValidatedScaffold(
+      normalized,
+      includeSpecialEleven,
+      random,
+      mutationBudget,
+      maxTwoLetterSlots
+    );
+    if (!mutated.candidate) {
       history.push('TOPOLOGY_REJECTED');
+      continue;
+    }
+
+    if (!includeSpecialEleven && mutated.accepted === 0) {
+      history.push('VALID_SCAFFOLD_WITHOUT_MUTATION');
       continue;
     }
 
@@ -279,12 +295,35 @@ export function generateTopology(options = {}) {
       ok: true,
       seed,
       attempts: attempt,
-      scaffoldIndex: includeSpecialEleven ? -1 : Math.floor(random() * STANDARD_SEEDS.length),
-      mutationCount: 0,
-      mutationTries: attempt,
-      topology: candidate,
+      scaffoldIndex,
+      mutationCount: mutated.accepted,
+      mutationTries: mutated.tried,
+      topology: mutated.candidate,
       rejectedAttempts: attempt - 1,
       diagnostics: history.slice(-8)
+    };
+  }
+
+  // A known-valid, independently checked scaffold may be returned as a
+  // fallback only after it passes the same validator. No unvalidated masks.
+  const scaffoldIndex = includeSpecialEleven ? -1 : (requestedScaffoldIndex ?? 0);
+  const sourceRows = includeSpecialEleven ? (requestedPattern ?? SPECIAL_SCAFFOLD) : STANDARD_SCAFFOLDS[scaffoldIndex];
+  const normalized = normalizeScaffold(sourceRows, includeSpecialEleven);
+  const fallback = normalized
+    ? inspectCandidate(normalized, includeSpecialEleven, maxTwoLetterSlots)
+    : null;
+
+  if (fallback) {
+    return {
+      ok: true,
+      seed,
+      attempts: maxAttempts + 1,
+      scaffoldIndex,
+      mutationCount: 0,
+      mutationTries: mutationBudget,
+      topology: fallback,
+      rejectedAttempts: maxAttempts,
+      diagnostics: ['VALIDATED_SCAFFOLD_FALLBACK', ...history.slice(-6)]
     };
   }
 
@@ -295,13 +334,13 @@ export function generateTopology(options = {}) {
     attempts: maxAttempts,
     rejectedAttempts: maxAttempts,
     diagnostics: history.slice(-12),
-    message: 'Не удалось построить геометрически корректную топологию 8×12 без вопросных клеток в правом столбце.'
+    message: 'Ни одна исходная схема не прошла независимую проверку топологии 8×12.'
   };
 }
 
 export function getTopologyScaffolds() {
   return [
-    ...STANDARD_SEEDS.map(rows => [...rows]),
-    [...LOW_SHORT_SCAFFOLD]
+    ...STANDARD_SCAFFOLDS.map(rows => normalizeScaffold(rows, false)),
+    normalizeScaffold(SPECIAL_SCAFFOLD, true)
   ];
 }
