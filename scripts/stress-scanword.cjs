@@ -33,6 +33,7 @@ async function main() {
   let totalCrossings = 0;
   let maxAnswers = 0;
   let minAnswers = Number.POSITIVE_INFINITY;
+  let historySnapshot = [];
 
   function signature(scanword) {
     const stable = {
@@ -53,7 +54,10 @@ async function main() {
       ...options,
       requiredImageCount,
       seed,
-      sequenceIndex: run
+      sequenceIndex: run,
+      historySnapshot,
+      historyLimit: 100,
+      historyCooldownBoards: 100
     });
     const elapsedMs = Math.round(performance.now() - started);
     timings.push(elapsedMs);
@@ -66,7 +70,8 @@ async function main() {
             minimumLogicClueCells: 3,
         requireLeftBorderClues: true,
         requireTopAnchor: true,
-        requireConnected: true
+        requireConnected: true,
+        minimumLeftBorderQuestionCells: 6
       });
 
       try {
@@ -110,9 +115,10 @@ async function main() {
         maxAnswers = Math.max(maxAnswers, scanword.words.length);
         minAnswers = Math.min(minAnswers, scanword.words.length);
         signatures.add(signature(scanword));
+        historySnapshot = result.historySnapshot ?? historySnapshot;
 
         if (run <= 3) {
-          const repeated = generateScanword(dictionary, { ...options, requiredImageCount, seed, sequenceIndex: run });
+          const repeated = generateScanword(dictionary, { ...options, requiredImageCount, seed, sequenceIndex: run, historySnapshot });
           assert.equal(repeated.ok, true, "same-seed replay failed");
           assert.equal(signature(repeated.scanword), signature(scanword), "same seed produced a different puzzle");
         }
@@ -170,6 +176,7 @@ async function main() {
   assert.ok(directionCounts.right > 0 && directionCounts.down > 0, "both permitted directions must be used");
   assert.equal(directionCounts.left, 0, "leftward answers are forbidden");
   assert.equal(directionCounts.up, 0, "upward answers are forbidden");
+  assert.equal(report.duplicatePuzzleSignatures, 0, "duplicate full puzzle structures were generated within the rolling history");
   assert.equal(directionCounts.other, 0, "unknown answer direction detected");
   assert.ok(report.p95Ms <= 4000, "p95 generation time exceeded the 4-second mobile budget");
   assert.ok(report.maxMs <= 16000, "a generation exceeded the 16-second worker timeout");
