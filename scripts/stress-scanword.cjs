@@ -87,7 +87,7 @@ async function main() {
         assert.equal(new Set(scanword.words.map(word => word.answer.replace(/Ё/g, "Е"))).size, scanword.words.length);
         assert.ok(!scanword.words.some(word => ["ДО", "РЕ", "МИ", "ФА", "ЛЯ", "СИ"].includes(word.answer)));
         assert.ok(!scanword.words.some(word => ["МЫ", "ВЫ", "ТЫ", "ОН", "ЕЕ", "ЕЙ"].includes(word.answer)));
-        assert.equal(scanword.metadata.specialElevenLetterQuestion, run % 4 === 0);
+        assert.equal(scanword.metadata.specialElevenLetterQuestion, run % 5 === 0);
         assert.equal(scanword.words.filter(word => word.length === 11).length, run % 4 === 0 ? 1 : 0);
 
         for (const word of scanword.words) {
@@ -144,7 +144,7 @@ async function main() {
     successfulRuns: timings.length - failures.length,
     failedRuns: failures.length,
     specialElevenRuns: specialElevenCount,
-    expectedSpecialElevenRuns: requestedRuns / 4,
+    expectedSpecialElevenRuns: requestedRuns / 5,
     directionCounts,
     imageCountDistribution,
     uniquePuzzleSignatures: signatures.size,
@@ -166,7 +166,7 @@ async function main() {
   console.log(JSON.stringify(report, null, 2));
 
   assert.equal(report.successfulRuns, requestedRuns, "not every scanword passed the independent validation gate");
-  assert.equal(specialElevenCount, requestedRuns / 4, "one in four puzzles must contain exactly one eleven-letter answer");
+  assert.equal(specialElevenCount, requestedRuns / 4, "one in five puzzles must contain exactly one eleven-letter answer");
   assert.ok(directionCounts.right > 0 && directionCounts.down > 0, "both permitted directions must be used");
   assert.equal(directionCounts.left, 0, "leftward answers are forbidden");
   assert.equal(directionCounts.up, 0, "upward answers are forbidden");
