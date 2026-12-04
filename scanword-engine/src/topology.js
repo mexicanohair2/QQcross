@@ -389,6 +389,35 @@ export function validateTopology(grid, options = {}) {
     }
   }
 
+  let centralQuestionCount = 0;
+  const centralQuestionRows = new Set();
+  const centralQuestionColumns = new Set();
+  for (let row = 3; row <= 8; row++) {
+    for (let col = 2; col <= 5; col++) {
+      if (grid[row][col]?.type === 'question') {
+        centralQuestionCount++;
+        centralQuestionRows.add(row);
+        centralQuestionColumns.add(col);
+      }
+    }
+  }
+  if (
+    centralQuestionCount < 5
+    || centralQuestionRows.size < 3
+    || centralQuestionColumns.size < 2
+  ) {
+    errors.push({
+      type: 'CENTRAL_QUESTION_DISTRIBUTION_INVALID',
+      message: 'В центральной области нужны минимум пять вопросных клеток, распределённых минимум по трём строкам и двум столбцам.',
+      expected: { cells: 5, rows: 3, columns: 2 },
+      actual: {
+        cells: centralQuestionCount,
+        rows: centralQuestionRows.size,
+        columns: centralQuestionColumns.size
+      }
+    });
+  }
+
   const leftBorderQuestionCount = grid.slice(1).filter(row => row[0]?.type === 'question').length;
   const minimumLeftBorderQuestionCells = options.minimumLeftBorderQuestionCells ?? 0;
   if (leftBorderQuestionCount < minimumLeftBorderQuestionCells) {
