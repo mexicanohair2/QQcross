@@ -104,7 +104,18 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5) {
   if (matrix.some(row => row[CONFIG.WIDTH - 1] === '#')) return null;
   if (matrix[0].split('').filter(value => value === '#').length < 2) return null;
   if (countLeftQuestions(matrix) < 6) return null;
-  if (countCenterQuestions(matrix) < 5) return null;
+  const centralQuestionCount = countCenterQuestions(matrix);
+  const centralRows = new Set();
+  const centralColumns = new Set();
+  for (let row = 3; row <= 8; row++) {
+    for (let col = 2; col <= 5; col++) {
+      if (matrix[row][col] === '#') {
+        centralRows.add(row);
+        centralColumns.add(col);
+      }
+    }
+  }
+  if (centralQuestionCount < 5 || centralRows.size < 3 || centralColumns.size < 2) return null;
 
   if (includeSpecialEleven) {
     if (matrix[0][1] !== '#') return null;
@@ -178,10 +189,7 @@ function createRandomMask(random, includeSpecialEleven, specialSplitRows = []) {
     edgeColumnByRow[0] = 4;
   }
 
-  const forcedLeftRows = new Set();
-  while (forcedLeftRows.size < 6) {
-    forcedLeftRows.add(1 + Math.floor(random() * (CONFIG.HEIGHT - 1)));
-  }
+  const forcedLeftRows = new Set([1, 2, 4, 6, 9, 11]);
   const splitRows = new Set(
     Array.isArray(specialSplitRows)
       ? specialSplitRows.filter(row => Number.isInteger(row) && row > 0 && row < CONFIG.HEIGHT)
@@ -191,7 +199,7 @@ function createRandomMask(random, includeSpecialEleven, specialSplitRows = []) {
   for (let row = 1; row < CONFIG.HEIGHT; row++) {
     // The final question anchor is placed at column 3 or 4 (occasionally 5),
     // giving a 3–4 (rarely 2) letter run to the letter-only right border.
-    const hasLeftClue = forcedLeftRows.has(row) || random() < 0.42;
+    const hasLeftClue = forcedLeftRows.has(row) || (![3, 7].includes(row) && random() < 0.42);
     const edgeCol = hasLeftClue ? 4 : (random() < 0.5 ? 3 : 4);
     edgeColumnByRow[row] = edgeCol;
     setQuestion(matrix, row, edgeCol);
@@ -213,6 +221,11 @@ function createRandomMask(random, includeSpecialEleven, specialSplitRows = []) {
       setQuestion(matrix, row, splitCol);
     }
   }
+
+  // A paired centre column creates a real down slot at (3,2)–(7,2),
+  // so the central question distribution is irregular and still connected.
+  setQuestion(matrix, 3, 2);
+  setQuestion(matrix, 7, 2);
 
   // The centre rule is a hard mask constraint, not a score bonus.
   let centerCount = countCenterQuestions(matrix);
