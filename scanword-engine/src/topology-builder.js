@@ -91,6 +91,12 @@ function normalizeScaffold(rows, includeSpecialEleven) {
     if (lastEdgeAnchor === undefined) matrix[row][4] = '#';
   }
 
+  // Normal boards use a three-node vertical bridge at column 3. Its two
+  // segments are four letters long and cross the horizontal answers in the
+  // upper and lower row groups, keeping the clue graph connected without
+  // relying on the forbidden rightmost-column clue chain.
+  if (!includeSpecialEleven) matrix[6][3] = '#';
+
   return matrix.map(row => row.join(''));
 }
 
