@@ -100,18 +100,29 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
   }
   const requireLeftBorderClues = options.requireLeftBorderClues
     ?? (options.requireBorderClues !== false);
-  if (requireLeftBorderClues) {
-    for (let row = 1; row < CONFIG.HEIGHT; row++) {
-      if (grid[row][0]?.type !== 'question') {
-        add('LEFT_COLUMN_NOT_QUESTION', 'Левый столбец должен содержать вопросные клетки, кроме угла.', { row, col: 0 });
-      }
-    }
+  const minimumLeftBorderQuestionCells = options.minimumLeftBorderQuestionCells
+    ?? (requireLeftBorderClues ? 6 : 0);
+  const leftBorderQuestionCells = grid.slice(1).filter(row => row[0]?.type === 'question').length;
+  if (leftBorderQuestionCells < minimumLeftBorderQuestionCells) {
+    add('INSUFFICIENT_LEFT_BORDER_QUESTIONS', 'В левом столбце недостаточно вопросных клеток для основной зоны подсказок.', {
+      expected: minimumLeftBorderQuestionCells, actual: leftBorderQuestionCells
+    });
   }
-  const hasSpecialEleven = words.some(word => word?.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY');
   const topQuestionCount = grid[0].slice(1).filter(cell => cell?.type === 'question').length;
   if (topQuestionCount < 2) {
     add('INSUFFICIENT_TOP_QUESTION_CELLS', 'Верхняя строка должна содержать не менее двух вопросных клеток.', {
       expected: 2, actual: topQuestionCount
+    });
+  }
+  let centralQuestionCells = 0;
+  for (let row = 3; row <= 8; row++) {
+    for (let col = 2; col <= 5; col++) {
+      if (grid[row][col]?.type === 'question') centralQuestionCells++;
+    }
+  }
+  if (centralQuestionCells < 5) {
+    add('INSUFFICIENT_CENTRAL_QUESTION_CELLS', 'В центральной области должно быть не менее пяти вопросных клеток.', {
+      expected: 5, actual: centralQuestionCells
     });
   }
   for (let row = 0; row < CONFIG.HEIGHT; row++) {
