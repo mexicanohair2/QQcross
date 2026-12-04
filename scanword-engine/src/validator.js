@@ -108,12 +108,16 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     }
   }
   const hasSpecialEleven = words.some(word => word?.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY');
-  const expectedTop = hasSpecialEleven ? '.##..###' : '.#..#..#';
-  for (let col = 0; col < CONFIG.WIDTH; col++) {
-    const expected = expectedTop[col] === '#' ? 'question' : (col === 0 ? 'corner' : 'letter');
-    if (grid[0][col]?.type !== expected) {
-      add('TOP_ROW_LAYOUT_MISMATCH', 'Верхний ряд не совпадает с утверждённой геометрией обычного или специального поля.', {
-        row: 0, col, expected, actual: grid[0][col]?.type ?? null
+  const topQuestionCount = grid[0].slice(1).filter(cell => cell?.type === 'question').length;
+  if (topQuestionCount < 2) {
+    add('INSUFFICIENT_TOP_QUESTION_CELLS', 'Верхняя строка должна содержать не менее двух вопросных клеток.', {
+      expected: 2, actual: topQuestionCount
+    });
+  }
+  for (let row = 0; row < CONFIG.HEIGHT; row++) {
+    if (grid[row][CONFIG.WIDTH - 1]?.type === 'question') {
+      add('RIGHTMOST_COLUMN_QUESTION_FORBIDDEN', 'В правом столбце не допускаются вопросные клетки.', {
+        row, col: CONFIG.WIDTH - 1
       });
     }
   }
@@ -186,9 +190,13 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
         wordId: word.id, length: answer.length
       });
     }
-    if (word.special == null && answer.length > CONFIG.MAX_STANDARD_ANSWER_LENGTH) {
-      add('ORDINARY_ANSWER_TOO_LONG', 'Обычные ответы не могут быть длиннее пяти букв; исключение — специальный ответ из 11 букв.', {
-        wordId: word.id, length: answer.length, maximum: CONFIG.MAX_STANDARD_ANSWER_LENGTH
+    if (
+      word.special !== 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
+      && answer.length > CONFIG.MAX_STANDARD_ANSWER_LENGTH
+    ) {
+      add('ORDINARY_ANSWER_TOO_LONG', 'Обычные ответы не могут быть длиннее пяти букв; единственное исключение — специальный ответ из 11 букв.', {
+        wordId: word.id, length: answer.length, maximum: CONFIG.MAX_STANDARD_ANSWER_LENGTH,
+        special: word.special ?? null
       });
     }
     const allowedShortAnswers = new Set((options.allowedShortAnswers ?? [
@@ -340,6 +348,24 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
           wordId: word.id, answer, clue, direction: word.direction, terminal
         });
       }
+    } else if (word.special === 'RIGHT_EDGE_STANDARD_BOUNDARY') {
+      const exactCoordinates = word.coordinates.every((coordinate, index) =>
+        coordinate.row === clue.row && coordinate.col === clue.col + index + 1
+      );
+      if (
+        answer.length < CONFIG.MIN_WORD_LENGTH
+        || answer.length > CONFIG.MAX_STANDARD_ANSWER_LENGTH
+        || word.direction !== 'right'
+        || terminal.row !== clue.row
+        || terminal.col !== CONFIG.WIDTH
+        || clue.col + answer.length !== CONFIG.WIDTH - 1
+        || !exactCoordinates
+      ) {
+        add('INVALID_RIGHT_EDGE_BOUNDARY_WORD', 'Обычный ответ на правой границе должен идти вправо, иметь длину 2–5 букв и покрывать последний столбец.', {
+          wordId: word.id, answer, clue, direction: word.direction, terminal
+        });
+      }
+      registeredNormalSlots.add(slotKey('horizontal', clue, terminal));
     } else {
       if (word.special != null) {
         add('UNKNOWN_SPECIAL_RULE', 'Указан неизвестный тип специального ответа.', {
@@ -534,6 +560,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
           || typeof word.answer !== 'string'
           || !word.clue
           || word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
+          || word.special === 'RIGHT_EDGE_STANDARD_BOUNDARY'
         ) return false;
         if (!samePoint(word.clue, first) && !samePoint(word.clue, last)) return false;
         const vector = DIRECTIONS[word.direction];
@@ -561,9 +588,43 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
   for (let row = 0; row < CONFIG.HEIGHT; row++) inspectLine('horizontal', row);
   for (let col = 0; col < CONFIG.WIDTH; col++) inspectLine('vertical', col);
 
+  // Independently reconstruct the required right-edge run in every row.
+  for (let row = 0; row < CONFIG.HEIGHT; row++) {
+    const questionColumns = [];
+    for (let col = 0; col < CONFIG.WIDTH; col++) {
+      if (grid[row][col]?.type === 'question') questionColumns.push(col);
+    }
+    const clueCol = questionColumns.at(-1);
+    if (clueCol === undefined) continue;
+    const length = CONFIG.WIDTH - 1 - clueCol;
+    if (length < CONFIG.MIN_WORD_LENGTH || length > CONFIG.MAX_STANDARD_ANSWER_LENGTH) {
+      add('INVALID_RIGHT_EDGE_RUN', 'Каждая строка должна завершаться горизонтальным ответом из 2–5 букв.', {
+        row, clueCol, length
+      });
+      continue;
+    }
+    const clue = { row, col: clueCol };
+    const terminal = { row, col: CONFIG.WIDTH };
+    const matches = words.filter(word =>
+      word.special === 'RIGHT_EDGE_STANDARD_BOUNDARY'
+      && samePoint(word.clue, clue)
+      && word.direction === 'right'
+      && word.answer.length === length
+    );
+    if (matches.length !== 1) {
+      add('RIGHT_EDGE_WORD_COUNT', 'В каждой строке должен быть ровно один ответ, покрывающий правый край.', {
+        row, clue, expectedLength: length, matches: matches.map(word => word.id)
+      });
+    } else {
+      discoveredSlots.add(slotKey('horizontal', clue, terminal));
+    }
+  }
+
   for (const word of words) {
-    if (word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
-      ) continue;
+    if (
+      word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
+      || word.special === 'RIGHT_EDGE_STANDARD_BOUNDARY'
+    ) continue;
     const vector = DIRECTIONS[word.direction];
     if (!vector || !word.clue) continue;
     const terminal = {
@@ -656,7 +717,9 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     const ownersByQuestionCell = new Map();
     for (const word of words) {
       const endpoints = [word.clue];
-      if (word.special !== 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
+      if (
+        word.special !== 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
+        && word.special !== 'RIGHT_EDGE_STANDARD_BOUNDARY'
       ) {
         const vector = DIRECTIONS[word.direction];
         if (vector) {
