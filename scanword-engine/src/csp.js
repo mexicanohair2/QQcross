@@ -27,6 +27,36 @@ function validateSlotGeometry(slot) {
   const firstKey = pointKey(slot.endpoints[0]);
   const lastKey = pointKey(slot.endpoints[1]);
 
+  if (slot.special === 'RIGHT_EDGE_STANDARD_BOUNDARY') {
+    if (
+      slot.axis !== 'horizontal'
+      || slot.length < CONFIG.MIN_WORD_LENGTH
+      || slot.length > CONFIG.MAX_STANDARD_ANSWER_LENGTH
+      || slot.directionOptions.length !== 1
+      || slot.endpoints[0]?.boundary
+      || slot.endpoints[1]?.row !== slot.endpoints[0]?.row
+      || slot.endpoints[1]?.col !== CONFIG.WIDTH
+      || slot.endpoints[1]?.boundary !== true
+    ) return false;
+    const option = slot.directionOptions[0];
+    if (
+      option.direction !== 'right'
+      || pointKey(option.clueCell) !== pointKey(slot.endpoints[0])
+      || !option.terminalCell?.boundary
+      || option.terminalCell.row !== slot.endpoints[0].row
+      || option.terminalCell.col !== CONFIG.WIDTH
+      || option.coordinates.length !== slot.length
+    ) return false;
+    const expectedStart = slot.endpoints[0].col + 1;
+    return option.coordinates.every((coordinate, index) =>
+      coordinate.row === slot.endpoints[0].row
+      && coordinate.col === expectedStart + index
+      && coordinate.col <= CONFIG.WIDTH - 1
+      && slot.coordinates[index]?.row === coordinate.row
+      && slot.coordinates[index]?.col === coordinate.col
+    ) && slot.endpoints[0].col + slot.length === CONFIG.WIDTH - 1;
+  }
+
   if (slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY') {
     if (
       slot.length !== 11
