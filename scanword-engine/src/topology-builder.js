@@ -191,11 +191,12 @@ function createRandomMask(random, includeSpecialEleven, specialSplitRows = []) {
   for (let row = 1; row < CONFIG.HEIGHT; row++) {
     // The final question anchor is placed at column 3 or 4 (occasionally 5),
     // giving a 3–4 (rarely 2) letter run to the letter-only right border.
-    const edgeCol = random() < 0.5 ? 3 : 4;
+    const hasLeftClue = forcedLeftRows.has(row) || random() < 0.42;
+    const edgeCol = hasLeftClue ? 4 : (random() < 0.5 ? 3 : 4);
     edgeColumnByRow[row] = edgeCol;
     setQuestion(matrix, row, edgeCol);
 
-    if (forcedLeftRows.has(row) || random() < 0.42) setQuestion(matrix, row, 0);
+    if (hasLeftClue) setQuestion(matrix, row, 0);
 
     // Interior anchors are sampled sparsely. A candidate is retained only
     // when all single-cell gaps are covered by real crossing slots.
