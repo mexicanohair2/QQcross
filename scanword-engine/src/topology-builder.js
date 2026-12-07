@@ -1,7 +1,7 @@
 import { CONFIG } from './config.js';
 import { createEmptyGrid } from './grid.js';
 import { createRng } from './rng.js';
-import { deriveWordSlots, validateTopology } from './topology.js';
+import { deriveWordSlots, selectDirectedWordSlots, validateTopology } from './topology.js';
 
 const STANDARD_SCAFFOLDS = Object.freeze([
   [
@@ -80,7 +80,7 @@ function normalizeScaffold(rows, includeSpecialEleven) {
   const matrix = rows.map(row => rowCells(row));
   if (matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
 
-  matrix[0] = (includeSpecialEleven ? '.##..#..' : '.#..#...').split('');
+  matrix[0] = (includeSpecialEleven ? '.##..#..' : '.#..##..').split('');
 
   for (let row = 1; row < CONFIG.HEIGHT; row++) {
     matrix[row][CONFIG.WIDTH - 1] = '.';
@@ -137,7 +137,7 @@ function inspectCandidate(rows, includeSpecialEleven, maxTwoLetterSlots = 5, min
   if (matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
   if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
 
-  const expectedTop = includeSpecialEleven ? '.##..#..' : '.#..#...';
+  const expectedTop = includeSpecialEleven ? '.##..#..' : '.#..##..';
   if (matrix[0].join('') !== expectedTop) return null;
   if (matrix.some(row => row[CONFIG.WIDTH - 1] === '#')) return null;
   if (matrix.slice(1).some(row => row[0] !== '#')) return null;
@@ -172,27 +172,29 @@ function inspectCandidate(rows, includeSpecialEleven, maxTwoLetterSlots = 5, min
     requireRightEdgeCoverage: true,
     minimumLeftBorderQuestionCells: 6,
     allowSpecialElevenBoundary: includeSpecialEleven,
-    topRowDirections: includeSpecialEleven ? 'special' : 'right'
+    topRowDirections: includeSpecialEleven ? 'special' : 'mixed'
   };
-  const validation = validateTopology(grid, topologyOptions);
+  const selection = selectDirectedWordSlots(grid, topologyOptions);
+  if (!selection.ok) return null;
+
+  const validation = validateTopology(grid, {
+    ...topologyOptions,
+    selectedSlots: selection.slots
+  });
   if (!validation.valid || validation.metrics.totalCells !== CONFIG.TOTAL_CELLS) return null;
   if (validation.metrics.questionCells < 20 || validation.metrics.letterCells < 30) return null;
 
-  const derived = deriveWordSlots(grid, {
-    requireRightEdgeCoverage: true,
-    allowSpecialElevenBoundary: includeSpecialEleven,
-    topRowDirections: includeSpecialEleven ? 'special' : 'right'
-  });
+  const selectedSlots = selection.slots;
   const minimumSlots = 19 + (includeSpecialEleven ? 1 : 0);
-  const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
-  const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
-  if (derived.errors.length || derived.slots.length < minimumSlots) return null;
+  const twoLetterSlots = selectedSlots.filter(slot => slot.length === 2).length;
+  const longSlots = selectedSlots.filter(slot => slot.length >= 3).length;
+  if (selectedSlots.length < minimumSlots) return null;
   if (twoLetterSlots < 2 || twoLetterSlots > maxTwoLetterSlots || longSlots < 12) return null;
 
   const pattern = matrix.map(row => row.join(''));
   return {
     grid,
-    slots: derived.slots,
+    slots: selectedSlots,
     validation,
     pattern,
     metrics: {
@@ -202,10 +204,10 @@ function inspectCandidate(rows, includeSpecialEleven, maxTwoLetterSlots = 5, min
       centerQuestionCells: centralQuestionCells,
       leftBorderQuestionCells,
       letterCells: validation.metrics.letterCells,
-      slotCount: derived.slots.length,
+      slotCount: selectedSlots.length,
       horizontalSlots: validation.metrics.horizontalSlots,
       verticalSlots: validation.metrics.verticalSlots,
-      rightEdgeSlots: derived.slots.filter(slot => slot.special === 'RIGHT_EDGE_STANDARD_BOUNDARY').length,
+      rightEdgeSlots: selectedSlots.filter(slot => slot.special === 'RIGHT_EDGE_STANDARD_BOUNDARY').length,
       crossingsPotential: validation.metrics.coveredLetters
     }
   };
@@ -221,12 +223,19 @@ function diagnoseRejectedScaffold(rows, includeSpecialEleven, maxTwoLetterSlots 
     allowSpecialElevenBoundary: includeSpecialEleven,
     topRowDirections: includeSpecialEleven ? 'special' : 'right'
   };
-  const validation = validateTopology(grid, options);
-  const derived = deriveWordSlots(grid, options);
+  const selection = selectDirectedWordSlots(grid, options);
+  const validation = validateTopology(grid, {
+    ...options,
+    selectedSlots: selection.ok ? selection.slots : []
+  });
+  const derived = selection.ok
+    ? { slots: selection.slots, errors: [] }
+    : { slots: [], errors: [{ type: selection.reason }] };
   const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
   const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
   const details = [];
-  if (matrix[0].join('') !== (includeSpecialEleven ? '.##..#..' : '.#..#...')) details.push('TOP_MASK');
+  if (!selection.ok) details.push(selection.reason);
+  if (matrix[0].join('') !== (includeSpecialEleven ? '.##..#..' : '.#..##..')) details.push('TOP_MASK');
   if (matrix.some(row => row[7] === '#')) details.push('RIGHTMOST_QUESTION');
   if (matrix.slice(1).filter(row => row[0] === '#').length < 6) details.push('LEFT_BORDER_COUNT');
   if (countInteriorQuestions(matrix) < 6) details.push('INTERIOR_COUNT');
