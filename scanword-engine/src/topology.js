@@ -401,9 +401,11 @@ export function selectDirectedWordSlots(grid, options = {}) {
   function search(index) {
     if (++nodes > maxNodes) return false;
     if (index === groups.length) {
-      for (let row = 0; row < CONFIG.HEIGHT; row++) {
-        for (let col = 0; col < CONFIG.WIDTH; col++) {
-          if (grid[row][col]?.type === 'letter' && !covered.has(row + ',' + col)) return false;
+      if (options.requireLetterCoverage !== false) {
+        for (let row = 0; row < CONFIG.HEIGHT; row++) {
+          for (let col = 0; col < CONFIG.WIDTH; col++) {
+            if (grid[row][col]?.type === 'letter' && !covered.has(row + ',' + col)) return false;
+          }
         }
       }
       return connected(selected);
