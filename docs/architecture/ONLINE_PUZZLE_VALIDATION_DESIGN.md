@@ -101,9 +101,9 @@ Suggested order:
 - Normalize answer letters only if the generator contract explicitly defines normalization. Do not silently uppercase arbitrary input or change `Ё` to `Е` unless the same normalization is guaranteed by generation and gameplay.
 - Avoid relying on JSON object key order.
 - Compare arrays as sets/multisets where order is not semantically meaningful.
-- Ensure all helper functions are non-public, revoked from `public`, `anon`, and `authenticated`; only the security-definer RPC should call them. Confirm the repository's existing private-schema and grant conventions before migration.
+- The repository already moves privileged implementations into the `private` schema, revokes broad access, and exposes authenticated public wrappers. Preserve that pattern. If validation is inlined into `private.create_qqcross_match`, no helper grant is needed. If a separate helper is introduced, decide its privilege model together with the wrapper: an existing `SECURITY INVOKER` public wrapper needs the caller to have helper EXECUTE; alternatively, use a narrowly scoped `SECURITY DEFINER` wrapper with an empty search path and keep helper execution restricted to its owner. Do not blindly revoke authenticated EXECUTE while retaining an invoker wrapper, and do not expose the `private` schema through PostgREST.
 - Keep `create_qqcross_match` authorization and friend checks intact. Add validation before the `matches` insert. Do not weaken existing checks.
-- `start_qqcross_match` and `get_qqcross_match` can continue returning the stored immutable snapshot after creation validation. Verify no client role can directly update `puzzle_snapshot`; if direct mutation is possible, close that path or revalidate before start.
+- The initial schema revokes direct INSERT/UPDATE/DELETE on `public.matches` from client roles, and the privileged-RPC migration relocates implementations to `private` behind public wrappers. Preserve these restrictions. `start_qqcross_match` and `get_qqcross_match` can return the stored snapshot after creation validation only while no client path can mutate `puzzle_snapshot`; verify all later migrations and live grants before relying on that assumption.
 - Do not disable RLS or broaden table grants to make the helper work.
 
 ## What structural SQL validation cannot prove
