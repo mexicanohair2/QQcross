@@ -4,6 +4,7 @@ import {
   analyzeRequiredBorderFeasibility,
   deriveWordSlots,
   getAnswerCoordinates,
+  selectDirectedWordSlots,
   validateTopology
 } from '../src/topology.js';
 import { generateTopology } from '../src/topology-builder.js';
@@ -222,4 +223,41 @@ test('feasibility contract describes a right-edge letter run and no right-column
   const unsupported = analyzeRequiredBorderFeasibility({ width: 9, height: 12 });
   assert.equal(unsupported.feasible, null);
   assert.equal(unsupported.reason, 'UNSUPPORTED_DIMENSIONS');
+});
+
+test('directed slot selection assigns exactly one outgoing answer to each clue', () => {
+  const grid = makeGrid();
+  grid[0][0] = { row: 0, col: 0, type: 'corner', letter: null, questionIds: [], wordIds: [] };
+  setQuestion(grid, 0, 1);
+  setQuestion(grid, 0, 4);
+  setQuestion(grid, 3, 1);
+  setQuestion(grid, 3, 4);
+
+  const result = selectDirectedWordSlots(grid, {
+    requireConnected: false,
+    requireRightEdgeCoverage: false,
+    requireLetterCoverage: false
+  });
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(result.slots.length, 4);
+  const outgoing = new Map();
+  for (const slot of result.slots) {
+    const clue = slot.endpoints[0];
+    const key = clue.row + ',' + clue.col;
+    outgoing.set(key, (outgoing.get(key) ?? 0) + 1);
+  }
+  assert.deepEqual([...outgoing.values()], [1, 1, 1, 1]);
+  assert.equal(new Set(result.slots.map(slot => slot.endpoints[0].row + ',' + slot.endpoints[0].col)).size, 4);
+});
+
+test('directed topology validator rejects two answers starting at the same clue', () => {
+  const grid = makeGrid();
+  grid[0][0] = { row: 0, col: 0, type: 'corner', letter: null, questionIds: [], wordIds: [] };
+  setQuestion(grid, 2, 0);
+  setQuestion(grid, 2, 4);
+  const derived = deriveWordSlots(grid);
+  const slot = derived.slots.find(item => item.axis === 'horizontal' && item.endpoints[0].row === 2);
+  assert.ok(slot);
+  const result = validateTopology(grid, { selectedSlots: [slot, slot] });
+  assert.ok(result.errors.some(error => error.type === 'QUESTION_OUTGOING_COUNT'));
 });
