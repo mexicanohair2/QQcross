@@ -61,3 +61,16 @@ A candidate mask must not be declared valid merely because every letter is cover
 ## Safety against false progress
 
 Do not change `requireConnected`, lower the central-question minimum, raise the ordinary word limit, reintroduce left/up, or add right-column clues to make a test green. Do not count a topology-only pass as a completed scanword. Full acceptance requires dictionary assignment and the independent final validator.
+
+
+## Results after the first directed-selection implementation (2026-12-07)
+
+The first code iteration was pushed to the existing draft PR #120 branch, not to main.
+
+- Directed selector unit tests: both new focused tests pass.
+- Full engine unit suite on the latest tested revision: 91 passed, 6 failed.
+- 10,000-run workflow: stopped at the first requested board; 0/10,000 valid boards. This is an early failure, not a completed stress run.
+- Main blocker after adding one-outgoing-per-clue selection: the current scaffold masks still do not provide a connected selected-slot graph for the special board. A coverage-complete selection was found, but it remained disconnected.
+- A separate special-board topology issue was exposed: the horizontal clue chain in the top row can become a disconnected component from the mandatory (0,1)-down 11-letter answer when each clue is restricted to one outgoing answer.
+
+The attempted vertical-spine mask changes are exploratory and have not passed the full test suite. Do not treat them as accepted topology. The next step is to redesign the special top-row topology constructively, with every top-row cell assigned a role and every top clue's single outgoing direction specified before mask generation. Then run the focused topology tests before changing ordinary scaffolds again.
