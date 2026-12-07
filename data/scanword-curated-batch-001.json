@@ -1,0 +1,2398 @@
+{
+  "dataset_id": "qqcross_scanword_curated_001",
+  "version": "1.0.0",
+  "language": "ru",
+  "minimum_target": 10000,
+  "batch_number": 1,
+  "record_count": 78,
+  "status": "curated_batch_not_final_dictionary",
+  "normalization": "Ответы приведены к верхнему регистру; ё сохраняется в отображаемом ответе; длина считается по буквам.",
+  "source_basis": [
+    {
+      "name": "QQCross existing scanword dictionary",
+      "url": "https://github.com/mexicanohair2/QQcross/blob/main/data/scanword-dictionary.json",
+      "usage": "Deduplication baseline; legacy entries excluded from this new batch."
+    },
+    {
+      "name": "Digital Pushkin Lab Russian frequency list",
+      "url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children",
+      "license": "CC0-1.0",
+      "usage": "Frequency reference for future candidate ranking; this batch is manually curated."
+    }
+  ],
+  "records": [
+    {
+      "answer": "АВТОР",
+      "clue": "Человек, создавший книгу или другое произведение.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "культура",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "АДРЕС",
+      "clue": "Сведения о месте, куда доставляют письмо.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "АКУЛА",
+      "clue": "Крупная хищная рыба морей и океанов.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "БОЧКА",
+      "clue": "Большая цилиндрическая ёмкость для хранения жидкостей.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ВАРЕНЬЕ",
+      "clue": "Сладкая заготовка из ягод или фруктов, сваренных с сахаром.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ВЕРБЛЮД",
+      "clue": "Пустынное животное с одним или двумя горбами.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ВЕРЁВКА",
+      "clue": "Длинное прочное изделие из скрученных волокон.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ВИШНЯ",
+      "clue": "Плодовое дерево и его небольшая красная кисло-сладкая ягода.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "растения",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ВОРОНА",
+      "clue": "Крупная чёрная или серо-чёрная городская птица.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ВОРОТНИК",
+      "clue": "Деталь одежды вокруг шеи.",
+      "length": 8,
+      "difficulty": "средняя",
+      "category": "одежда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ДОЖДЕВИК",
+      "clue": "Непромокаемая одежда для защиты от дождя.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "одежда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ДОКТОР",
+      "clue": "Врач, который лечит людей.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "профессии",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ДОСКА",
+      "clue": "Плоский длинный кусок дерева.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ДЯТЕЛ",
+      "clue": "Лесная птица, которая долбит клювом стволы деревьев.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ЁЛКА",
+      "clue": "Хвойное дерево, которое часто украшают к Новому году.",
+      "length": 4,
+      "difficulty": "лёгкая",
+      "category": "растения",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ЖУРАВЛЬ",
+      "clue": "Крупная длинноногая птица с длинной шеей.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ЗАКАТ",
+      "clue": "Время и вид захода солнца за горизонт.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "природа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ЗАПЯТАЯ",
+      "clue": "Знак препинания в виде небольшого крючка.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "язык",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ИЗЮМ",
+      "clue": "Высушенные ягоды винограда.",
+      "length": 4,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ИНДЮК",
+      "clue": "Крупная домашняя птица, которую разводят ради мяса.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "КАБАЧОК",
+      "clue": "Овощ продолговатой формы с мягкой мякотью.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "КАПУСТА",
+      "clue": "Овощ с плотным кочаном из множества листьев.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "КАСТРЮЛЯ",
+      "clue": "Кухонная посуда для варки еды.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "КАЧЕЛИ",
+      "clue": "Подвесное сиденье, на котором раскачиваются.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "досуг",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "КЛАВИША",
+      "clue": "Нажимаемая часть клавиатуры или музыкального инструмента.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "техника",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "КОРОВА",
+      "clue": "Домашнее животное, которое даёт молоко.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "КОСМОНАВТ",
+      "clue": "Человек, совершающий полёт в космос.",
+      "length": 9,
+      "difficulty": "лёгкая",
+      "category": "космос",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "КОФЕМОЛКА",
+      "clue": "Прибор для измельчения кофейных зёрен.",
+      "length": 9,
+      "difficulty": "средняя",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "КРЫЛЬЦО",
+      "clue": "Наружная площадка со ступенями перед входом в дом.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "дом",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "КУЗНЕЦ",
+      "clue": "Мастер, который обрабатывает металл нагреванием и ударами.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "профессии",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "КУКУРУЗА",
+      "clue": "Высокое злаковое растение с початками крупных зёрен.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "растения",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "КУРИЦА",
+      "clue": "Домашняя птица, которая несёт яйца.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ЛОПУХ",
+      "clue": "Растение с очень крупными листьями и цепкими семенами.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "растения",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "МАЙКА",
+      "clue": "Лёгкая одежда без рукавов.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "одежда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "МАЛИНА",
+      "clue": "Мягкая сладкая ягода, состоящая из маленьких долек.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "МАРКЕР",
+      "clue": "Пишущий инструмент с толстым цветным стержнем.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "школа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "МЕТЕЛЬ",
+      "clue": "Сильный ветер со снегом.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "природа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "МОРОЖЕНОЕ",
+      "clue": "Холодный сладкий десерт из молочных продуктов или фруктовой основы.",
+      "length": 9,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ОЗЕРО",
+      "clue": "Естественный водоём, окружённый сушей.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "география",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ОСИНА",
+      "clue": "Лиственное дерево с округлыми листьями на длинных черешках.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "растения",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ПАВЛИН",
+      "clue": "Птица с ярким хвостом, который самец раскрывает веером.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ПАПОРОТНИК",
+      "clue": "Растение, которое размножается спорами и не цветёт.",
+      "length": 10,
+      "difficulty": "средняя",
+      "category": "растения",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ПАРАШЮТ",
+      "clue": "Купол, который замедляет падение человека или груза.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "техника",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ПАРОХОД",
+      "clue": "Судно, движимое паровой машиной.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "транспорт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ПЕТУХ",
+      "clue": "Самец домашней курицы.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ПИСТОЛЕТ",
+      "clue": "Ручное огнестрельное оружие.",
+      "length": 8,
+      "difficulty": "средняя",
+      "category": "история",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ПЛОТИНА",
+      "clue": "Сооружение, которое удерживает или регулирует поток воды.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "техника",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ПОЧТАЛЬОН",
+      "clue": "Работник, который разносит письма и газеты.",
+      "length": 9,
+      "difficulty": "лёгкая",
+      "category": "профессии",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ПРАЧЕЧНАЯ",
+      "clue": "Место, где стирают и обрабатывают бельё.",
+      "length": 9,
+      "difficulty": "средняя",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ПЫЛЕСОС",
+      "clue": "Бытовой прибор для уборки пыли с помощью всасывания воздуха.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "РАКОВИНА",
+      "clue": "Чаша с краном для мытья рук или посуды.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "дом",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "РЕМЕНЬ",
+      "clue": "Полоса материала с застёжкой для поддержания одежды или фиксации груза.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "одежда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "САПОГИ",
+      "clue": "Высокая обувь, закрывающая голень.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "одежда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "СВЁКЛА",
+      "clue": "Корнеплод тёмно-красного цвета.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "СВИРЕЛЬ",
+      "clue": "Духовой музыкальный инструмент в виде простой трубки.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "музыка",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "СИНИЦА",
+      "clue": "Небольшая птица, часто встречающаяся в садах и парках.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "СКВОРЕЦ",
+      "clue": "Перелётная птица, которая часто селится в скворечниках.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "СКОВОРОДА",
+      "clue": "Кухонная посуда с плоским дном и ручкой для жарки.",
+      "length": 9,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "СКРЕПКА",
+      "clue": "Небольшая согнутая проволочная деталь для скрепления бумаг.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "школа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "СМЕТАНА",
+      "clue": "Кисломолочный продукт из сливок.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "СНЕГИРЬ",
+      "clue": "Птица с ярко-красной грудкой у самца, заметная зимой.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "СОЛНЦЕЗАЩИТА",
+      "clue": "Защита от солнечных лучей.",
+      "length": 12,
+      "difficulty": "средняя",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "СОСУЛЬКА",
+      "clue": "Ледяной нарост, свисающий с крыши или ветки.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "природа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "СПИЧКА",
+      "clue": "Небольшая палочка с головкой для получения огня.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "СТАТУЯ",
+      "clue": "Объёмное изображение человека или животного.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "искусство",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "СТОЛЯР",
+      "clue": "Мастер, который изготавливает изделия из дерева.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "профессии",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "СТРЕКОЗА",
+      "clue": "Насекомое с длинным телом и двумя парами прозрачных крыльев.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ТАБУРЕТ",
+      "clue": "Небольшой стул без спинки.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "дом",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ТРОПИНКА",
+      "clue": "Узкая дорожка для пешеходов.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "природа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ФОТОГРАФ",
+      "clue": "Человек, который делает снимки фотоаппаратом.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "профессии",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ХОМЯК",
+      "clue": "Небольшой грызун, которого часто держат дома.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ХОРОВОД",
+      "clue": "Танец, при котором участники движутся по кругу, часто держась за руки.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "культура",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ЧЕРНИКА",
+      "clue": "Лесная ягода тёмно-синего цвета.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ЧЕРНИЛЬНИЦА",
+      "clue": "Сосуд для хранения чернил.",
+      "length": 11,
+      "difficulty": "средняя",
+      "category": "школа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ШВЕЙЦАР",
+      "clue": "Работник, который встречает посетителей у входа в здание.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "профессии",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ШИШКА",
+      "clue": "Плод хвойного дерева с чешуйками.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "растения",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ЭСКИМО",
+      "clue": "Мороженое на палочке, покрытое глазурью.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    },
+    {
+      "answer": "ЯЩЕРИЦА",
+      "clue": "Пресмыкающееся с длинным хвостом и чешуйчатой кожей.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      }
+    }
+  ],
+  "rejected_candidates": [
+    {
+      "answer": "арбуз",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "аптека",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "автобус",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "алмаз",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "апельсин",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "бабочка",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "балкон",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "барабан",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "батарея",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "бегемот",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "белка",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "билет",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "блин",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "болото",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "ботинок",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "бумага",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "вагон",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "ваза",
+      "reasons": [
+        "ответ уже есть в основном словаре",
+        "повтор вопроса"
+      ]
+    },
+    {
+      "answer": "ведро",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "веер",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "ветер",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "виноград",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "витрина",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "вокзал",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "газета",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "гвоздь",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "гитара",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "глобус",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "гнездо",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "горох",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "градус",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "груша",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "дворец",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "ежевика",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "жираф",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "завод",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "замок",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "заяц",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "зонт",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "изба",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "кактус",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "календарь",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "камин",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "карман",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "картина",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "картофель",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "кисть",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "клетка",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "клубника",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "клюква",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "кнопка",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "ковёр",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "колесо",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "колокол",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "комар",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "комета",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "корзина",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "корона",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "костёр",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "кран",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "кролик",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "лавина",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "лампочка",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "лебедь",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "лестница",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "лимон",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "линейка",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "лиса",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "ложка",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "мандарин",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "медведь",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "мельница",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "микрофон",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "мозаика",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "морковь",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "мост",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "муравей",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "мяч",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "насос",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "облако",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "огурец",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "орех",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "открытка",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "палатка",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "пальто",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "памятник",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "песок",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "пианино",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "пирог",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "платок",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "плита",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "погода",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "подвал",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "подкова",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "подъезд",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "полотенце",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "помидор",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "попугай",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "портфель",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "пружина",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "радио",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "ракета",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "рисунок",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "рюкзак",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "сахар",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "свитер",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "свеча",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "собака",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "стакан",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "струна",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "сумка",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "тарелка",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "телефон",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "тетрадь",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "трамвай",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "туман",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "тыква",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "утюг",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "факел",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "фартук",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "фонарь",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "халат",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "цветок",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "циркуль",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "чайник",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "чемодан",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "чертёж",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "часы",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "шахматы",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "шоколад",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "шоссе",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "щётка",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "экран",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "яблоко",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    },
+    {
+      "answer": "ягода",
+      "reasons": [
+        "ответ уже есть в основном словаре"
+      ]
+    }
+  ]
+}
