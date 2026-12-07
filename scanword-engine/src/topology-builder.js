@@ -265,7 +265,8 @@ function diagnoseRejectedScaffold(rows, includeSpecialEleven, maxTwoLetterSlots 
       disconnectedCoverageSolutions: selection.disconnectedCoverageSolutions ?? null,
       bestUncoveredLetters: selection.bestUncoveredLetters ?? null,
       missing: selection.missing ?? null,
-      candidateCounts: selection.candidateCounts ?? null
+      candidateCounts: selection.candidateCounts ?? null,
+      disconnectedComponents: selection.disconnectedComponents ?? []
     },
     validationErrors: validation.errors.slice(0, 12).map(error => ({
       type: error.type, row: error.row, col: error.col,
