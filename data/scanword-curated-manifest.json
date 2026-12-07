@@ -1,0 +1,60 @@
+{
+  "project": "QQCross",
+  "dataset": "curated Russian scanword content",
+  "language": "ru",
+  "minimum_target": 10000,
+  "accepted_total": 251,
+  "batch_count": 2,
+  "batches": [
+    {
+      "path": "data/scanword-curated-batch-001.json",
+      "records": 78,
+      "commit": "(verified in repository)"
+    },
+    {
+      "path": "data/scanword-curated-batch-002.json",
+      "records": 173,
+      "commit": "0d07faaf06216b06b5916534075a78cd10d9b51b"
+    }
+  ],
+  "status": "in_progress_not_integrated_into_live_dictionary",
+  "integration_policy": "Do not append these batches to data/scanword-dictionary.json until the full batch validation and generator compatibility review are complete.",
+  "required_record_fields": [
+    "answer",
+    "clue",
+    "length",
+    "difficulty",
+    "category",
+    "validation"
+  ],
+  "hard_filters": {
+    "language": "Russian",
+    "answer_length_min": 2,
+    "answer_length_max": 12,
+    "unique_answers": true,
+    "unique_clues": true,
+    "reject_rare_or_artificial_words": true,
+    "reject_ambiguous_clues": true
+  },
+  "qa_summary": {
+    "batch_001": {
+      "accepted": 78,
+      "rejected": 135,
+      "duplicate_answers_with_legacy_or_batch": 0,
+      "duplicate_clues_with_legacy_or_batch": 0,
+      "structural_issues": 0
+    },
+    "batch_002": {
+      "accepted": 173,
+      "rejected": 109,
+      "duplicate_answers_with_legacy_or_batches": 0,
+      "duplicate_clues_with_legacy_or_batches": 0,
+      "structural_issues": 0
+    }
+  },
+  "notes": [
+    "Accepted means editorially selected and structurally validated, not independently certified by a lexicographic authority.",
+    "The 100,000-word general lexicon and 25,000-word common-frequency list are candidate sources, not approved scanword answer banks.",
+    "Existing legacy bank contains duplicate answers and many entries without difficulty metadata; it must not be blindly merged."
+  ]
+}
