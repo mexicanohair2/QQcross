@@ -1,7 +1,7 @@
 import { CONFIG } from './config.js';
 import { createEmptyGrid } from './grid.js';
 import { createRng } from './rng.js';
-import { deriveWordSlots, validateTopology } from './topology.js';
+import { deriveWordSlots, selectDirectedWordSlots, validateTopology } from './topology.js';
 
 const STANDARD_SCAFFOLDS = Object.freeze([
   [
@@ -174,25 +174,27 @@ function inspectCandidate(rows, includeSpecialEleven, maxTwoLetterSlots = 5, min
     allowSpecialElevenBoundary: includeSpecialEleven,
     topRowDirections: includeSpecialEleven ? 'special' : 'right'
   };
-  const validation = validateTopology(grid, topologyOptions);
+  const selection = selectDirectedWordSlots(grid, topologyOptions);
+  if (!selection.ok) return null;
+
+  const validation = validateTopology(grid, {
+    ...topologyOptions,
+    selectedSlots: selection.slots
+  });
   if (!validation.valid || validation.metrics.totalCells !== CONFIG.TOTAL_CELLS) return null;
   if (validation.metrics.questionCells < 20 || validation.metrics.letterCells < 30) return null;
 
-  const derived = deriveWordSlots(grid, {
-    requireRightEdgeCoverage: true,
-    allowSpecialElevenBoundary: includeSpecialEleven,
-    topRowDirections: includeSpecialEleven ? 'special' : 'right'
-  });
+  const selectedSlots = selection.slots;
   const minimumSlots = 19 + (includeSpecialEleven ? 1 : 0);
-  const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
-  const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
-  if (derived.errors.length || derived.slots.length < minimumSlots) return null;
+  const twoLetterSlots = selectedSlots.filter(slot => slot.length === 2).length;
+  const longSlots = selectedSlots.filter(slot => slot.length >= 3).length;
+  if (selectedSlots.length < minimumSlots) return null;
   if (twoLetterSlots < 2 || twoLetterSlots > maxTwoLetterSlots || longSlots < 12) return null;
 
   const pattern = matrix.map(row => row.join(''));
   return {
     grid,
-    slots: derived.slots,
+    slots: selectedSlots,
     validation,
     pattern,
     metrics: {
@@ -202,10 +204,10 @@ function inspectCandidate(rows, includeSpecialEleven, maxTwoLetterSlots = 5, min
       centerQuestionCells: centralQuestionCells,
       leftBorderQuestionCells,
       letterCells: validation.metrics.letterCells,
-      slotCount: derived.slots.length,
+      slotCount: selectedSlots.length,
       horizontalSlots: validation.metrics.horizontalSlots,
       verticalSlots: validation.metrics.verticalSlots,
-      rightEdgeSlots: derived.slots.filter(slot => slot.special === 'RIGHT_EDGE_STANDARD_BOUNDARY').length,
+      rightEdgeSlots: selectedSlots.filter(slot => slot.special === 'RIGHT_EDGE_STANDARD_BOUNDARY').length,
       crossingsPotential: validation.metrics.coveredLetters
     }
   };
