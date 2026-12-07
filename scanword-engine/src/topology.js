@@ -200,14 +200,16 @@ export function deriveWordSlots(grid, options = {}) {
       }
 
       if (length > CONFIG.MAX_STANDARD_ANSWER_LENGTH) {
-        errors.push({
-          type: 'SLOT_TOO_LONG',
-          message: 'Обычный ответ не может быть длиннее пяти букв; исключение из 11 букв проверяется отдельным правилом.',
-          axis,
-          first,
-          last,
-          length
-        });
+        if (options.ignoreOverlongCandidates !== true) {
+          errors.push({
+            type: 'SLOT_TOO_LONG',
+            message: 'Обычный ответ не может быть длиннее пяти букв; исключение из 11 букв проверяется отдельным правилом.',
+            axis,
+            first,
+            last,
+            length
+          });
+        }
         continue;
       }
 
@@ -325,7 +327,7 @@ function collectSlotCoverage(slots) {
  * that would force one clue cell to own multiple questions.
  */
 export function selectDirectedWordSlots(grid, options = {}) {
-  const derived = deriveWordSlots(grid, options);
+  const derived = deriveWordSlots(grid, { ...options, ignoreOverlongCandidates: true });
   if (derived.errors.length) return { ok: false, reason: 'INVALID_CANDIDATE_GEOMETRY', errors: derived.errors, slots: [] };
 
   const questionKeys = [];
