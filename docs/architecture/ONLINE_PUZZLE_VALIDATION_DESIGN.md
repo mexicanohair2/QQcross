@@ -1,0 +1,162 @@
+# Online Puzzle Snapshot Validation — Design
+
+Status: design only. No SQL migration has been applied.
+
+## Purpose
+
+Define the server-side structural validation required before `create_qqcross_match` stores a client-supplied puzzle snapshot in `public.matches.puzzle_snapshot`.
+
+This document is an implementation design, not an assertion that the current database enforces these rules. Supabase was previously observed as inactive; no live database or RLS behavior is claimed here.
+
+## Verified client payload
+
+The current `app.js` function `puzzleSnapshot()` sends:
+
+```json
+{
+  "puzzle": {
+    "id": "...",
+    "title": "Сканворд",
+    "w": 8,
+    "h": 12,
+    "words": [
+      {
+        "id": "...",
+        "answer": "...",
+        "sourceAnswer": "...",
+        "clue": "...",
+        "clueShort": "...",
+        "isEmoji": false,
+        "logic": false,
+        "imageKey": null,
+        "dir": "right",
+        "dirIndex": 0,
+        "cells": [[0, 1]],
+        "clueCell": [0, 0],
+        "special": null
+      }
+    ],
+    "clueKeys": ["0,0"],
+    "reservedKeys": ["0,0"]
+  },
+  "expected": {"0,1": "А"},
+  "letterBag": ["А"]
+}
+```
+
+The example is illustrative, not a valid complete board. Actual `cells` length must equal answer length. The snapshot does not include the canonical `grid` array or a trusted dictionary revision. The local-only `puzzle.used` set is not serialized.
+
+Source of truth inspected: `app.js` `puzzleSnapshot()`, `createOnlineMatch()`, and `startOnlineMatch()`; `scanword-engine/src/legacy-adapter.js`.
+
+## Hard invariants for the current contract
+
+1. `puzzle.w = 8` and `puzzle.h = 12`; exactly 96 board positions.
+2. There is at least one answer and a bounded maximum answer count (implementation should set a conservative limit, e.g. 96).
+3. Every answer has a non-empty unique ID, non-empty Russian answer, non-empty clue, valid direction and a clue coordinate.
+4. Allowed directions are exactly `right` and `down`. Never accept `left` or `up`.
+5. `cells` is an array of exactly `char_length(answer)` coordinate pairs.
+6. Coordinates are integer pairs, in bounds, unique within the answer, and follow the direction step exactly from the clue cell:
+   - right: row = clueRow, col = clueCol + index + 1
+   - down: row = clueRow + index + 1, col = clueCol
+7. Every answer's clue coordinate is in bounds and belongs to a question cell.
+8. A question cell starts at most one answer total. Duplicate `clueCell` coordinates are rejected even if the answers have different directions.
+9. Every answer cell is a letter cell, never a question or reserved cell.
+10. Intersections are allowed only when all answers place the same letter at the shared coordinate.
+11. `expected` is exactly the map of all distinct answer-cell coordinates to their resolved letters. No missing keys, extra keys, malformed keys or conflicting values.
+12. The multiset of `letterBag` entries equals the multiset of values in `expected`. Order need not match because the client shuffles the bag.
+13. `clueKeys` is exactly the unique set of all answer clue coordinates; it contains no duplicates and no extra positions.
+14. `reservedKeys` contains only valid, unique, non-overlapping reserved positions. Under the current agreed layout, (0,0) is the reserved corner. Do not silently infer or invent additional reserved cells.
+15. Every one of the 96 positions is accounted for exactly once as a question, letter, or reserved cell. No gaps and no role overlaps.
+16. Bound total JSON size, word count, answer length, clue length, and array sizes before expensive loops. Keep limits compatible with real generated boards; tune only from measured generator output.
+
+## Important unresolved contract conflict
+
+The current adapter on `main` still maps four directions. The newer right/down-only PR is not merged and has had generation/validation failures. The server must reject forbidden directions, but this alone will not make the generator produce valid boards.
+
+The current game UI also supports multiple answers from one clue cell by rendering a direction chooser. That behavior conflicts with invariant 8. The generator owner and game owner must update generator validation, adapter validation, fixtures and popup behavior together.
+
+## Recommended validation sequence
+
+Perform validation inside a private helper such as `private.validate_qqcross_puzzle_snapshot(jsonb)` (exact schema/name to be checked against repository conventions before implementation). The helper should return normally only for a valid snapshot and raise a stable, user-safe exception for invalid data.
+
+Suggested order:
+
+1. **Envelope:** require JSON object; require exactly the expected top-level keys or explicitly document tolerated additive keys; require `puzzle`, `expected`, and `letterBag` of correct JSON types.
+2. **Resource limits:** enforce byte size and bounded counts/lengths before iterating.
+3. **Dimensions:** require integer 8 × 12.
+4. **Reserved and clue sets:** parse coordinate strings strictly as canonical `row,col`; reject duplicates and malformed/out-of-range values.
+5. **Words:** validate object shape, unique IDs, answer/clue strings, allowed direction, clue coordinate, cell count, and coordinate sequence.
+6. **Question ownership:** reject any second answer assigned to an already claimed clue coordinate.
+7. **Letter map:** construct expected coordinate→letter mapping from answers; permit equal-letter intersections only; reject conflicts.
+8. **Role coverage:** ensure clue, reserved and letter coordinate sets are pairwise disjoint and their union contains all 96 positions.
+9. **Client map equality:** compare submitted `expected` exactly with the server-derived map; do not trust it as the source of truth.
+10. **Bag equality:** compare character frequencies of `letterBag` with the derived letter map's values.
+11. Return valid; only then insert the match and invitations in the same transaction.
+
+## SQL implementation notes
+
+- Use `jsonb_typeof` before casting or calling array/object operations.
+- Validate integer syntax and range before casting JSON text to integer; catch conversion errors and convert them to a single validation exception.
+- Do not use client-provided `dirIndex` as authority. Derive direction from `dir`; if `dirIndex` is retained, require it to match the canonical mapping.
+- Normalize answer letters only if the generator contract explicitly defines normalization. Do not silently uppercase arbitrary input or change `Ё` to `Е` unless the same normalization is guaranteed by generation and gameplay.
+- Avoid relying on JSON object key order.
+- Compare arrays as sets/multisets where order is not semantically meaningful.
+- Ensure all helper functions are non-public, revoked from `public`, `anon`, and `authenticated`; only the security-definer RPC should call them. Confirm the repository's existing private-schema and grant conventions before migration.
+- Keep `create_qqcross_match` authorization and friend checks intact. Add validation before the `matches` insert. Do not weaken existing checks.
+- `start_qqcross_match` and `get_qqcross_match` can continue returning the stored immutable snapshot after creation validation. Verify no client role can directly update `puzzle_snapshot`; if direct mutation is possible, close that path or revalidate before start.
+- Do not disable RLS or broaden table grants to make the helper work.
+
+## What structural SQL validation cannot prove
+
+Without a trusted server-side dictionary or signed generator artifact, SQL cannot establish that:
+- a clue is factually correct or unambiguous;
+- a word is an ordinary, accepted Russian word;
+- the clue and answer semantically correspond;
+- an image key exists and depicts the intended answer;
+- the board was generated by the approved generator version.
+
+Those require a versioned, immutable dictionary/asset manifest and/or a trusted generation service. A client-supplied `validatorPassed: true` flag is not evidence.
+
+## Required tests before migration approval
+
+Create SQL-level positive and negative fixtures and run them against a disposable Supabase database after the canonical payload is frozen.
+
+Positive cases:
+- valid 8×12 board with only right/down answers;
+- multiple answers crossing at a shared letter coordinate with matching letters;
+- exact clue/reserved/letter coverage;
+- shuffled letter bag with correct frequencies.
+
+Negative cases:
+- wrong dimensions, missing fields, wrong JSON types, oversized payload;
+- empty/duplicate answer IDs;
+- forbidden directions;
+- clue outside board or not listed in clue keys;
+- two answers starting at the same clue cell (including right+down);
+- wrong coordinate sequence, non-contiguous cells, repeated cell, out-of-bounds cell;
+- answer length/cell count mismatch;
+- answer crossing a clue or reserved cell;
+- conflicting intersection letters;
+- missing, extra, malformed or wrong-valued `expected` entries;
+- wrong `letterBag` frequencies;
+- duplicate, overlapping or out-of-range role coordinates;
+- any unassigned board cell;
+- non-Russian or malformed answer according to the agreed alphabet policy;
+- direct unauthorized attempt to mutate a stored snapshot.
+
+Also run authenticated integration tests: a non-member cannot read/start a match; an invited user cannot replace the snapshot; failed validation creates neither a match nor invitation rows; valid creation preserves current friendship and player-limit behavior.
+
+## Gates before implementation
+
+Do not write or apply the migration until all are true:
+
+- Generator owner confirms the final word/puzzle schema and coordinate semantics.
+- Architecture owner approves the single-question-cell invariant and 8×12 role partition.
+- Main game and adapter agree on right/down-only and no shared clue cells.
+- Representative real snapshots are supplied and pass a local/reference validator.
+- Existing SQL schema, private helper schema and grants are rechecked.
+- Supabase is active and the user explicitly authorizes any operation that could incur charges or alter the live project.
+
+## Current status
+
+Design only. No database changes, runtime code changes, RLS changes or merges were performed as part of this document.
