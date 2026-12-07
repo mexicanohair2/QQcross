@@ -14,7 +14,7 @@ This document records the current implementation and the acceptance contract for
 - The top-left cell (0,0) is the reserved corner.
 - Every other cell has an explicit role: question or letter.
 - Every answer has one question cell, a non-empty clue and a contiguous sequence of letter coordinates.
-- A question cell must not start multiple answers in the same direction.
+- Each question cell starts at most one answer total; it cannot carry separate right and down questions.
 - No invalid, incomplete or unvalidated puzzle may enter a playable game or an online match.
 - Existing account, profile, inventory, store, friend, match, Team Word and QQ Draw behavior must remain intact.
 
@@ -99,7 +99,7 @@ Before conversion to the legacy game representation, reject unless all of the fo
 - every answer coordinate points to a letter cell with the corresponding answer character;
 - clue coordinates point to question cells;
 - every letter cell is owned by at least one answer, and no question/corner cell is used as an answer letter;
-- no answer or clue-direction ownership is duplicated;
+- no question cell is assigned to more than one answer, regardless of direction;
 - top-row/left-column clue placement and other approved board rules pass the canonical validator.
 
 The adapter must fail closed: throw a clear error and never return a partially adapted puzzle.
