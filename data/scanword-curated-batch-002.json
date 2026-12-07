@@ -1,0 +1,4150 @@
+{
+  "dataset_id": "qqcross_scanword_curated_002",
+  "version": "1.0.0",
+  "language": "ru",
+  "minimum_target": 10000,
+  "batch_number": 2,
+  "record_count": 173,
+  "status": "curated_batch_not_final_dictionary",
+  "normalization": "Ответы приведены к верхнему регистру; ё сохраняется; длина считается по буквам.",
+  "source_basis": [
+    {
+      "name": "QQCross legacy scanword dictionary",
+      "url": "https://github.com/mexicanohair2/QQcross/blob/main/data/scanword-dictionary.json",
+      "usage": "Deduplication baseline."
+    },
+    {
+      "name": "QQCross curated batch 001",
+      "usage": "Deduplication baseline."
+    },
+    {
+      "name": "Digital Pushkin Lab Russian frequency list",
+      "url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children",
+      "license": "CC0-1.0",
+      "usage": "Frequency reference for subsequent candidate ranking."
+    }
+  ],
+  "records": [
+    {
+      "answer": "БАКЛАЖАН",
+      "clue": "Продолговатый овощ с тёмно-фиолетовой кожурой.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "БАШМАК",
+      "clue": "Обувь, закрывающая стопу.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "одежда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "БЕСЕДКА",
+      "clue": "Лёгкое садовое сооружение для отдыха.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "сад",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "БИЗОН",
+      "clue": "Крупный дикий бык Северной Америки.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "БУБЛИК",
+      "clue": "Круглое хлебное изделие с отверстием посередине.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "БУЛАВКА",
+      "clue": "Тонкая металлическая игла с головкой для скрепления ткани.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "БУЛЬОН",
+      "clue": "Отвар из мяса, рыбы или овощей.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "БУСЫ",
+      "clue": "Украшение из нанизанных на нить деталей.",
+      "length": 4,
+      "difficulty": "лёгкая",
+      "category": "одежда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ВАЛЕНОК",
+      "clue": "Тёплая зимняя обувь из свалянной шерсти.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "одежда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ВИРУС",
+      "clue": "Микроскопический инфекционный агент, размножающийся внутри клеток.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "наука",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ВИШЕНКА",
+      "clue": "Небольшой плод вишни.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ВОДОЛАЗ",
+      "clue": "Человек, работающий под водой в специальном снаряжении.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "профессии",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ВПАДИНА",
+      "clue": "Углубление на поверхности земли или другого предмета.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "география",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ВЫВЕСКА",
+      "clue": "Табличка с названием магазина или учреждения.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "город",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ГАРМОШКА",
+      "clue": "Ручной музыкальный инструмент с мехами и клавишами или кнопками.",
+      "length": 8,
+      "difficulty": "средняя",
+      "category": "музыка",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ГВОЗДИКА",
+      "clue": "Пряность в виде высушенных бутонов или садовый цветок.",
+      "length": 8,
+      "difficulty": "средняя",
+      "category": "растения",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ГИМНАСТ",
+      "clue": "Спортсмен, занимающийся гимнастикой.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "спорт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ГНОМ",
+      "clue": "Сказочный маленький человечек, часто живущий под землёй.",
+      "length": 4,
+      "difficulty": "лёгкая",
+      "category": "сказки",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ГРЕБЛЯ",
+      "clue": "Передвижение лодки с помощью вёсел.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "спорт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ГРИМ",
+      "clue": "Краски и средства для изменения внешности актёра.",
+      "length": 4,
+      "difficulty": "средняя",
+      "category": "театр",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ДВОРНИК",
+      "clue": "Работник, который убирает улицу или двор.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "профессии",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ДЕКАН",
+      "clue": "Руководитель факультета в университете.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "образование",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ДНЕВНИК",
+      "clue": "Тетрадь для записей о событиях или школьных оценках.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "школа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ДРАКОН",
+      "clue": "Сказочное чудовище, часто изображаемое с крыльями и огнём.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "сказки",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ДУДКА",
+      "clue": "Простой духовой музыкальный инструмент в виде трубки.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "музыка",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ДУШ",
+      "clue": "Устройство для мытья струями воды.",
+      "length": 3,
+      "difficulty": "лёгкая",
+      "category": "дом",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ЗЕРКАЛЬЦЕ",
+      "clue": "Небольшое зеркало, которое удобно носить с собой.",
+      "length": 9,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ИЗГОРОДЬ",
+      "clue": "Невысокое ограждение участка или сада.",
+      "length": 8,
+      "difficulty": "средняя",
+      "category": "сад",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КАБАН",
+      "clue": "Дикий родственник домашней свиньи.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КАДКА",
+      "clue": "Небольшая деревянная бочка или ёмкость.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КАЗАРМА",
+      "clue": "Здание для размещения военнослужащих.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "история",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КАМБАЛА",
+      "clue": "Морская рыба с плоским телом и глазами на одной стороне.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КАНИКУЛЫ",
+      "clue": "Перерыв в занятиях школьников или студентов.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "школа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КАНОЭ",
+      "clue": "Лёгкая узкая лодка с одним или несколькими гребцами.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "спорт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КАПКАН",
+      "clue": "Ловушка для поимки зверя.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "природа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КАРЕТА",
+      "clue": "Старинная закрытая повозка на колёсах.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "транспорт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КАРНИЗ",
+      "clue": "Выступающая часть стены или крепление для штор.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "дом",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КАСКА",
+      "clue": "Защитный головной убор для строителей или военных.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "одежда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КИНОТЕАТР",
+      "clue": "Здание или зал, где показывают фильмы.",
+      "length": 9,
+      "difficulty": "лёгкая",
+      "category": "культура",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КЛУБОК",
+      "clue": "Смотанная в шар нить или пряжа.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КЛЮШКА",
+      "clue": "Спортивный предмет с загнутым концом для игры с шайбой или мячом.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "спорт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КОВШ",
+      "clue": "Посуда или инструмент с ручкой для зачерпывания жидкости или сыпучих веществ.",
+      "length": 4,
+      "difficulty": "средняя",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КОЛИБРИ",
+      "clue": "Очень маленькая птица, способная зависать в воздухе.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КОЛЫБЕЛЬ",
+      "clue": "Кроватка для младенца, которую можно качать.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "дом",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КОМБИНЕЗОН",
+      "clue": "Одежда, объединяющая верхнюю часть и брюки.",
+      "length": 10,
+      "difficulty": "средняя",
+      "category": "одежда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КОМОД",
+      "clue": "Невысокая мебель с выдвижными ящиками.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "дом",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КОНЬКИ",
+      "clue": "Обувь с лезвиями для катания по льду.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "спорт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КОПЕЙКА",
+      "clue": "Разменная денежная единица рубля.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "деньги",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КОРЕНЬ",
+      "clue": "Подземная часть растения, которая поглощает воду и питательные вещества.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "растения",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КОСЫНКА",
+      "clue": "Треугольный платок, который завязывают на голове или шее.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "одежда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КОТЁНОК",
+      "clue": "Детёныш домашней кошки.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КРЕМЕНЬ",
+      "clue": "Очень твёрдая горная порода, дающая искры при ударе.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "природа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КРУЖЕВО",
+      "clue": "Ажурная ткань с узорчатыми переплетениями нитей.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "одежда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КУЗОВ",
+      "clue": "Основная часть автомобиля, предназначенная для пассажиров или груза.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "транспорт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "КУКУШКА",
+      "clue": "Птица, известная характерным голосом и откладыванием яиц в чужие гнёзда.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ЛАВКА",
+      "clue": "Скамья для сидения или небольшое торговое заведение.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ЛАНДЫШ",
+      "clue": "Лесной цветок с белыми колокольчиками.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "растения",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ЛАРЁК",
+      "clue": "Небольшое торговое помещение.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "город",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ЛАСТИК",
+      "clue": "Предмет для стирания написанного карандашом.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "школа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ЛЕБЁДКА",
+      "clue": "Механизм для подъёма или перемещения тяжестей с помощью троса.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "техника",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ЛЕДОКОЛ",
+      "clue": "Судно, прокладывающее путь во льдах.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "транспорт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "МАКАРОНЫ",
+      "clue": "Изделия из теста, которые варят в воде.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "МАНЕЖ",
+      "clue": "Ограждённая площадка для тренировок лошадей или занятий спортом.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "спорт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "МАНГО",
+      "clue": "Тропический плод с сочной сладкой мякотью.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "МЕДУЗА",
+      "clue": "Морское животное с мягким прозрачным телом и щупальцами.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "МЕТЕОР",
+      "clue": "Световое явление при сгорании космического тела в атмосфере.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "космос",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "МЕХ",
+      "clue": "Шкура животного с густым волосяным покровом.",
+      "length": 3,
+      "difficulty": "средняя",
+      "category": "природа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "МОЗАИЧНЫЙ",
+      "clue": "Составленный из отдельных цветных кусочков.",
+      "length": 9,
+      "difficulty": "средняя",
+      "category": "искусство",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "МОНЕТА",
+      "clue": "Металлический денежный знак.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "деньги",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "МУХОМОР",
+      "clue": "Ядовитый гриб с красной шляпкой и белыми пятнами.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "растения",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "НАКОВАЛЬНЯ",
+      "clue": "Тяжёлая металлическая опора, на которой кузнец обрабатывает металл.",
+      "length": 10,
+      "difficulty": "средняя",
+      "category": "инструменты",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "НАРЦИСС",
+      "clue": "Весенний цветок с яркой коронкой в центре.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "растения",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "НАСТОЛЬЕ",
+      "clue": "Накладная верхняя плоскость стола.",
+      "length": 8,
+      "difficulty": "средняя",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "НЕВОД",
+      "clue": "Большая рыболовная сеть.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "рыбалка",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "НОСОРОГ",
+      "clue": "Крупное африканское или азиатское животное с рогом на носу.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ОВСЯНКА",
+      "clue": "Каша из овсяных хлопьев или небольшая певчая птица.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ОГНЕТУШИТЕЛЬ",
+      "clue": "Переносное устройство для тушения небольшого пожара.",
+      "length": 12,
+      "difficulty": "средняя",
+      "category": "безопасность",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ОДУВАНЧИК",
+      "clue": "Жёлтый полевой цветок, семена которого разлетаются на пушинках.",
+      "length": 9,
+      "difficulty": "лёгкая",
+      "category": "растения",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ОКУНЬ",
+      "clue": "Пресноводная рыба с полосатым телом и колючим плавником.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ОПТИКА",
+      "clue": "Раздел физики, изучающий свет и его взаимодействие с веществом.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "наука",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ОРНАМЕНТ",
+      "clue": "Повторяющийся узор из геометрических или растительных элементов.",
+      "length": 8,
+      "difficulty": "средняя",
+      "category": "искусство",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ОТВЁРТКА",
+      "clue": "Инструмент для закручивания и выкручивания винтов.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "инструменты",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ПАВИЛЬОН",
+      "clue": "Отдельное небольшое здание или часть выставочного комплекса.",
+      "length": 8,
+      "difficulty": "средняя",
+      "category": "архитектура",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ПАНДА",
+      "clue": "Чёрно-белый медведь, питающийся главным образом бамбуком.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ПАСТИЛА",
+      "clue": "Сладкое лакомство из фруктового или ягодного пюре.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ПЕЛЬМЕНИ",
+      "clue": "Небольшие изделия из теста с мясной начинкой.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ПЕНАЛ",
+      "clue": "Футляр для хранения ручек, карандашей и других принадлежностей.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "школа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ПЕРРОН",
+      "clue": "Площадка вдоль железнодорожных путей для посадки пассажиров.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "транспорт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ПИЖАМА",
+      "clue": "Одежда для сна, состоящая обычно из рубашки и брюк.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "одежда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ПЛАНШЕТ",
+      "clue": "Плоское переносное устройство с сенсорным экраном.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "техника",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ПОГРЕБ",
+      "clue": "Помещение для хранения продуктов, часто под землёй.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "дом",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ПОДНОС",
+      "clue": "Плоская посуда с бортиками для переноса чашек и еды.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ПОЛКА",
+      "clue": "Горизонтальная поверхность для размещения вещей.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "дом",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ПОРОДА",
+      "clue": "Группа животных или растений с общими наследственными признаками; также вид горной массы.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "наука",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ПОРОХ",
+      "clue": "Взрывчатая смесь, применяемая в боеприпасах и пиротехнике.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "история",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ПРАЧКА",
+      "clue": "Женщина, занимающаяся стиркой белья.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "профессии",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ПУЗЫРЬ",
+      "clue": "Полость с газом внутри жидкости или мягкой оболочки.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "природа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ПУЛЬТ",
+      "clue": "Панель с кнопками для управления устройством.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "техника",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ПЮПИТР",
+      "clue": "Подставка для нот или книги перед музыкантом.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "музыка",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "РАКЕТКА",
+      "clue": "Спортивный предмет с натянутой сеткой для игры в теннис или бадминтон.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "спорт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "РАКУШКА",
+      "clue": "Твёрдая наружная оболочка моллюска.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "РАССОЛ",
+      "clue": "Солёная жидкость, в которой хранят или готовят продукты.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "РАССАДА",
+      "clue": "Молодые растения, выращенные для последующей посадки.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "сад",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "РЕЗИНКА",
+      "clue": "Эластичное изделие для скрепления или удержания предметов.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "РЕЗЕЦ",
+      "clue": "Режущий инструмент для обработки дерева или металла.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "инструменты",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "РЕПА",
+      "clue": "Корнеплод округлой формы, известный из русской сказки.",
+      "length": 4,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "РОГАТКА",
+      "clue": "Приспособление с резиновым жгутом для метания небольших предметов.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "РОГОЗ",
+      "clue": "Высокое болотное растение с коричневым бархатистым соцветием.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "растения",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "РОДНИК",
+      "clue": "Естественный выход подземной воды на поверхность.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "природа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "РОМ",
+      "clue": "Крепкий алкогольный напиток из сахарного тростника.",
+      "length": 3,
+      "difficulty": "средняя",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "РУБАНОК",
+      "clue": "Инструмент для выравнивания и строгания деревянной поверхности.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "инструменты",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "РУМЯНЕЦ",
+      "clue": "Красноватый оттенок щёк.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "тело",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "РЫСЬ",
+      "clue": "Хищная кошка с кисточками на ушах.",
+      "length": 4,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "САЗАН",
+      "clue": "Крупная пресноводная рыба семейства карповых.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "САЛЮТ",
+      "clue": "Торжественный запуск цветных огней в небо.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "праздники",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "САМОКАТ",
+      "clue": "Транспорт с рулём и платформой, отталкиваемый ногой или оснащённый мотором.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "транспорт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "САНИ",
+      "clue": "Зимний транспорт на полозьях.",
+      "length": 4,
+      "difficulty": "лёгкая",
+      "category": "транспорт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "СВЕРЧОК",
+      "clue": "Небольшое насекомое, издающее стрекочущий звук.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "СЕРЬГИ",
+      "clue": "Парные украшения, которые носят в ушах.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "одежда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "СИДЕНЬЕ",
+      "clue": "Часть мебели или транспорта, на которой сидят.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "СКАМЕЙКА",
+      "clue": "Длинное сиденье для нескольких человек.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "город",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "СКАТЕРТЬ",
+      "clue": "Ткань, которой покрывают стол.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "СКВОРЕЧНИК",
+      "clue": "Домик для птиц, который устанавливают на дереве или столбе.",
+      "length": 10,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "СЛЮДА",
+      "clue": "Минерал, который легко разделяется на тонкие прозрачные пластинки.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "природа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "СПАЛЬНЯ",
+      "clue": "Комната, предназначенная для сна.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "дом",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "СПЕКТАКЛЬ",
+      "clue": "Театральное представление перед зрителями.",
+      "length": 9,
+      "difficulty": "лёгкая",
+      "category": "театр",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "СТАНОК",
+      "clue": "Машина для обработки материалов или изготовления деталей.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "техника",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "СТЕПЛЕР",
+      "clue": "Канцелярский прибор для скрепления листов металлическими скобами.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "школа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "СТОЛОВАЯ",
+      "clue": "Помещение или заведение, где готовят и едят пищу.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "СТОРОЖ",
+      "clue": "Человек, который охраняет здание или территорию.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "профессии",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "СТРУЖКА",
+      "clue": "Тонкие завитки материала, снимаемые при обработке.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "техника",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "СТУПЕНЬ",
+      "clue": "Отдельная горизонтальная часть лестницы.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "дом",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "СУШИЛКА",
+      "clue": "Устройство или место для высушивания вещей и продуктов.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "СЫРНИК",
+      "clue": "Небольшое жареное блюдо из творога.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ТАМБУР",
+      "clue": "Небольшое проходное помещение между дверями на входе.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "дом",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ТАНКЕР",
+      "clue": "Судно для перевозки жидких грузов.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "транспорт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ТАРЗАНКА",
+      "clue": "Верёвка или канат для прыжков и раскачивания.",
+      "length": 8,
+      "difficulty": "средняя",
+      "category": "досуг",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ТВОРОГ",
+      "clue": "Кисломолочный продукт из свернувшегося молока.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ТРУБА",
+      "clue": "Полый длинный канал для проведения воды, газа или дыма.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "техника",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ТРУСЫ",
+      "clue": "Нижняя часть белья, закрывающая бёдра.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "одежда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "УНИФОРМА",
+      "clue": "Одинаковая одежда, установленная для работников или служащих.",
+      "length": 8,
+      "difficulty": "средняя",
+      "category": "одежда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "УКАЗКА",
+      "clue": "Длинная тонкая палочка для указания на предмет или текст.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "школа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "УКЛЮЧИНА",
+      "clue": "Деталь на борту лодки, в которую упирается весло.",
+      "length": 8,
+      "difficulty": "сложная",
+      "category": "спорт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ФАЗАН",
+      "clue": "Крупная птица с длинным хвостом и ярким оперением у самца.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ФАСОЛЬ",
+      "clue": "Овощное растение с бобами и крупными семенами.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "растения",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ФИГУРКА",
+      "clue": "Небольшое объёмное изображение человека, животного или предмета.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "искусство",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ФЛЯГА",
+      "clue": "Плоский сосуд для переноски питьевой воды.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ФОРТОЧКА",
+      "clue": "Небольшая открывающаяся часть окна для проветривания.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "дом",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ФУРАЖКА",
+      "clue": "Форменный головной убор с козырьком.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "одежда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ХАЛВА",
+      "clue": "Восточная сладость из семян или орехов с сахаром.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ХИЖИНА",
+      "clue": "Небольшой простой дом или укрытие.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "дом",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ХЛЕБНИЦА",
+      "clue": "Ёмкость для хранения хлеба.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ХЛОПУШКА",
+      "clue": "Праздничное устройство, которое при раскрытии издаёт хлопок и выпускает конфетти.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "праздники",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ХЛОПОК",
+      "clue": "Мягкое волокно растения, используемое для изготовления ткани.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "растения",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ХРУСТАЛЬ",
+      "clue": "Прозрачное стекло с блеском, из которого делают посуду и украшения.",
+      "length": 8,
+      "difficulty": "средняя",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ЦАПЛЯ",
+      "clue": "Длинноногая птица, которая ловит рыбу на мелководье.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ЦЕДРА",
+      "clue": "Наружный ароматный слой кожуры цитрусовых плодов.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ЦИРКАЧ",
+      "clue": "Артист, выступающий в цирке.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "профессии",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ЧУГУН",
+      "clue": "Твёрдый сплав железа с высоким содержанием углерода.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "материалы",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ШАХТЁР",
+      "clue": "Работник, добывающий полезные ископаемые под землёй.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "профессии",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ШВЕЙКА",
+      "clue": "Разговорное название швейной мастерской.",
+      "length": 6,
+      "difficulty": "сложная",
+      "category": "профессии",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ШИЛО",
+      "clue": "Острый инструмент для прокалывания отверстий.",
+      "length": 4,
+      "difficulty": "средняя",
+      "category": "инструменты",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ШЛАНГ",
+      "clue": "Гибкая трубка для подачи воды или воздуха.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ШПАТЕЛЬ",
+      "clue": "Инструмент с плоским лезвием для нанесения или выравнивания смеси.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "инструменты",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ШПИНАТ",
+      "clue": "Листовой овощ с зелёными листьями.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ЩАВЕЛЬ",
+      "clue": "Кислое листовое растение, которое добавляют в суп.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "растения",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ЩЕГОЛ",
+      "clue": "Небольшая певчая птица с яркими жёлтыми полосами на крыльях.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ЩЕПКА",
+      "clue": "Тонкий небольшой кусочек отколотого дерева.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ЭТИКЕТКА",
+      "clue": "Ярлык с названием и сведениями о товаре.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ЭФИР",
+      "clue": "Среда вещания радио или телевидения; также органическое химическое соединение.",
+      "length": 4,
+      "difficulty": "средняя",
+      "category": "техника",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ЮЛА",
+      "clue": "Детская игрушка, которая вращается на остром основании.",
+      "length": 3,
+      "difficulty": "лёгкая",
+      "category": "игрушки",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ЮНОСТЬ",
+      "clue": "Период жизни между детством и взрослостью.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "человек",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    },
+    {
+      "answer": "ЮРТА",
+      "clue": "Переносное жилище кочевых народов с округлой формой.",
+      "length": 4,
+      "difficulty": "средняя",
+      "category": "жильё",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "passed",
+          "spelling": "editorial_pass",
+          "common_word": "passed",
+          "answer_clue_match": "editorial_pass",
+          "scanword_suitability": "passed",
+          "unique_answer": "passed",
+          "unique_clue": "passed"
+        },
+        "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка."
+      }
+    }
+  ],
+  "rejected_candidates": [
+    {
+      "answer": "аквариум",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "альбом",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "аплодисменты",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "арена",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "аромат",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001",
+        "повтор вопроса"
+      ]
+    },
+    {
+      "answer": "базар",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "бассейн",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "бокал",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "вафля",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "весло",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "весы",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "вилка",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001",
+        "повтор вопроса"
+      ]
+    },
+    {
+      "answer": "ворота",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "галстук",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "гейзер",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "герб",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "глина",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "голубь",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "гранат",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "гребень",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "груша",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "дельта",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "деталь",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "диван",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "дупло",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "дым",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "журнал",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "зебра",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "землетрясение",
+      "reasons": [
+        "длина/алфавит"
+      ]
+    },
+    {
+      "answer": "знамя",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "иголка",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "кабина",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "карандаш",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "катер",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001",
+        "повтор вопроса"
+      ]
+    },
+    {
+      "answer": "кедр",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "киоск",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "кокос",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "колба",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "колено",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "конверт",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "коробка",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "краб",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "крапива",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "кровать",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "кружка",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "кувшин",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "купол",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "куртка",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "ладонь",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "лапша",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "лепесток",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "летучаямышь",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "лифт",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "лодка",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "маска",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "матрас",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "медаль",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "мел",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "молот",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "мотор",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "обруч",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "олень",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "орбита",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "осётр",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "пакет",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "папка",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "перец",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "петля",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "печенье",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "пингвин",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "пирамида",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "поршень",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "пряник",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "пудра",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001",
+        "повтор вопроса"
+      ]
+    },
+    {
+      "answer": "пульс",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "пчела",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "пшеница",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "радуга",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "рельс",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "рубашка",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "рукав",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "салат",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "сапфир",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "сарай",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "сито",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "склад",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "сосна",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "спираль",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "стадион",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "стетоскоп",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "столб",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "таблетка",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "термос",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "тополь",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "тюлень",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "уголь",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "удочка",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "улитка",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "флейта",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "череп",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "шалаш",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "шарф",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "шлем",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "штамп",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "штатив",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "штурвал",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "этаж",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    },
+    {
+      "answer": "юбка",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001",
+        "повтор вопроса"
+      ]
+    },
+    {
+      "answer": "ящик",
+      "reasons": [
+        "ответ уже встречается в QQCross или пакете 001"
+      ]
+    }
+  ]
+}
