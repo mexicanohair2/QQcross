@@ -252,6 +252,16 @@ function diagnoseRejectedScaffold(rows, includeSpecialEleven, maxTwoLetterSlots 
   if (longOrdinary.length) details.push('ORDINARY_SLOT_OVER_FIVE');
   return {
     reasons: [...new Set(details)],
+    selection: {
+      ok: selection.ok,
+      reason: selection.reason ?? null,
+      nodes: selection.nodes ?? null,
+      coverageSolutions: selection.coverageSolutions ?? null,
+      disconnectedCoverageSolutions: selection.disconnectedCoverageSolutions ?? null,
+      bestUncoveredLetters: selection.bestUncoveredLetters ?? null,
+      missing: selection.missing ?? null,
+      candidateCounts: selection.candidateCounts ?? null
+    },
     validationErrors: validation.errors.slice(0, 12).map(error => ({
       type: error.type, row: error.row, col: error.col,
       connectedQuestionCells: error.connectedQuestionCells,
