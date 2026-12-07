@@ -361,10 +361,9 @@ export function selectDirectedWordSlots(grid, options = {}) {
   let coverageSolutions = 0;
   let disconnectedCoverageSolutions = 0;
   let bestUncoveredLetters = null;
-  let connectedQuestionCount = 0;
+  let firstDisconnectedReport = null;
 
-  function connected(slots) {
-    if (!options.requireConnected) return true;
+  function connectivityReport(slots) {
     const adjacency = new Map(questionKeys.map(key => [key, new Set()]));
     const letterOwners = new Map();
     for (const slot of slots) {
@@ -375,8 +374,8 @@ export function selectDirectedWordSlots(grid, options = {}) {
           adjacency.get(clues[j])?.add(clues[i]);
         }
       }
-      for (const point of slot.coordinates) {
-        const key = keyOf(point);
+      for (const coordinate of slot.coordinates) {
+        const key = keyOf(coordinate);
         const owners = letterOwners.get(key) ?? [];
         owners.push(slot);
         letterOwners.set(key, owners);
@@ -394,14 +393,31 @@ export function selectDirectedWordSlots(grid, options = {}) {
         }
       }
     }
-    const reached = new Set(questionKeys.length ? [questionKeys[0]] : []);
-    const queue = [...reached];
-    for (let i = 0; i < queue.length; i++) {
-      for (const next of adjacency.get(queue[i]) ?? []) {
-        if (!reached.has(next)) { reached.add(next); queue.push(next); }
+    const components = [];
+    const unseen = new Set(questionKeys);
+    while (unseen.size) {
+      const start = unseen.values().next().value;
+      const reached = new Set([start]);
+      const queue = [start];
+      unseen.delete(start);
+      for (let i = 0; i < queue.length; i++) {
+        for (const next of adjacency.get(queue[i]) ?? []) {
+          if (unseen.has(next)) {
+            unseen.delete(next);
+            reached.add(next);
+            queue.push(next);
+          }
+        }
       }
+      components.push({
+        clues: [...reached].sort(),
+        selectedSlots: slots
+          .filter(slot => slot.endpoints.some(endpoint => !endpoint.boundary && reached.has(keyOf(endpoint))))
+          .map(slot => slot.id)
+          .sort()
+      });
     }
-    return reached.size === questionKeys.length;
+    return { connected: components.length <= 1, components };
   }
 
   function search(index) {
@@ -420,7 +436,9 @@ export function selectDirectedWordSlots(grid, options = {}) {
       }
       if (uncovered.length) return false;
       coverageSolutions++;
-      if (connected(selected)) return true;
+      const report = connectivityReport(selected);
+      if (!options.requireConnected || report.connected) return true;
+      if (!firstDisconnectedReport) firstDisconnectedReport = report;
       disconnectedCoverageSolutions++;
       return false;
     }
@@ -461,6 +479,7 @@ export function selectDirectedWordSlots(grid, options = {}) {
     disconnectedCoverageSolutions,
     bestUncoveredLetters,
     candidateCounts: groups.map(group => ({ clue: group.clueKey, count: group.slots.length })),
+    disconnectedComponents: firstDisconnectedReport?.components ?? [],
     slots: []
   };
 
