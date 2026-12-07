@@ -170,6 +170,7 @@ function inspectCandidate(rows, includeSpecialEleven, maxTwoLetterSlots = 5, min
   const topologyOptions = {
     requireConnected: true,
     requireRightEdgeCoverage: true,
+    ignoreOverlongCandidates: true,
     minimumLeftBorderQuestionCells: 6,
     allowSpecialElevenBoundary: includeSpecialEleven,
     topRowDirections: includeSpecialEleven ? 'special' : 'mixed'
