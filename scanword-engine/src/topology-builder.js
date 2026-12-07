@@ -80,7 +80,7 @@ function normalizeScaffold(rows, includeSpecialEleven) {
   const matrix = rows.map(row => rowCells(row));
   if (matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
 
-  matrix[0] = (includeSpecialEleven ? '.##..#..' : '.#..#...').split('');
+  matrix[0] = (includeSpecialEleven ? '.##..#..' : '.#..##..').split('');
 
   for (let row = 1; row < CONFIG.HEIGHT; row++) {
     matrix[row][CONFIG.WIDTH - 1] = '.';
@@ -137,7 +137,7 @@ function inspectCandidate(rows, includeSpecialEleven, maxTwoLetterSlots = 5, min
   if (matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
   if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
 
-  const expectedTop = includeSpecialEleven ? '.##..#..' : '.#..#...';
+  const expectedTop = includeSpecialEleven ? '.##..#..' : '.#..##..';
   if (matrix[0].join('') !== expectedTop) return null;
   if (matrix.some(row => row[CONFIG.WIDTH - 1] === '#')) return null;
   if (matrix.slice(1).some(row => row[0] !== '#')) return null;
@@ -172,7 +172,7 @@ function inspectCandidate(rows, includeSpecialEleven, maxTwoLetterSlots = 5, min
     requireRightEdgeCoverage: true,
     minimumLeftBorderQuestionCells: 6,
     allowSpecialElevenBoundary: includeSpecialEleven,
-    topRowDirections: includeSpecialEleven ? 'special' : 'right'
+    topRowDirections: includeSpecialEleven ? 'special' : 'mixed'
   };
   const selection = selectDirectedWordSlots(grid, topologyOptions);
   if (!selection.ok) return null;
@@ -228,7 +228,7 @@ function diagnoseRejectedScaffold(rows, includeSpecialEleven, maxTwoLetterSlots 
   const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
   const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
   const details = [];
-  if (matrix[0].join('') !== (includeSpecialEleven ? '.##..#..' : '.#..#...')) details.push('TOP_MASK');
+  if (matrix[0].join('') !== (includeSpecialEleven ? '.##..#..' : '.#..##..')) details.push('TOP_MASK');
   if (matrix.some(row => row[7] === '#')) details.push('RIGHTMOST_QUESTION');
   if (matrix.slice(1).filter(row => row[0] === '#').length < 6) details.push('LEFT_BORDER_COUNT');
   if (countInteriorQuestions(matrix) < 6) details.push('INTERIOR_COUNT');
