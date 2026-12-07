@@ -320,6 +320,136 @@ function collectSlotCoverage(slots) {
 }
 
 /**
+ * Selects exactly one outgoing answer for every clue cell. The role grid is
+ * only a geometric mask; CSP must never receive every possible slot because
+ * that would force one clue cell to own multiple questions.
+ */
+export function selectDirectedWordSlots(grid, options = {}) {
+  const derived = deriveWordSlots(grid, options);
+  if (derived.errors.length) return { ok: false, reason: 'INVALID_CANDIDATE_GEOMETRY', errors: derived.errors, slots: [] };
+
+  const questionKeys = [];
+  for (let row = 0; row < CONFIG.HEIGHT; row++) {
+    for (let col = 0; col < CONFIG.WIDTH; col++) {
+      if (grid[row][col]?.type === 'question') questionKeys.push(row + ',' + col);
+    }
+  }
+
+  const byClue = new Map(questionKeys.map(key => [key, []]));
+  for (const slot of derived.slots) {
+    const clue = slot.endpoints?.[0];
+    if (!clue || clue.boundary) continue;
+    const key = keyOf(clue);
+    if (!byClue.has(key)) continue;
+    if (slot.length > CONFIG.MAX_STANDARD_ANSWER_LENGTH && slot.special !== 'ELEVEN_LETTER_BOTTOM_BOUNDARY') continue;
+    byClue.get(key).push(slot);
+  }
+
+  const missing = [...byClue].filter(([, slots]) => slots.length === 0).map(([key]) => key);
+  if (missing.length) return { ok: false, reason: 'CLUE_WITHOUT_OUTGOING_SLOT', missing, slots: [] };
+
+  const groups = [...byClue.entries()]
+    .map(([clueKey, slots]) => ({ clueKey, slots }))
+    .sort((a, b) => a.slots.length - b.slots.length || a.clueKey.localeCompare(b.clueKey));
+
+  const selected = [];
+  const covered = new Set();
+  const maxNodes = options.selectionNodeLimit ?? 100000;
+  let nodes = 0;
+
+  function connected(slots) {
+    if (!options.requireConnected) return true;
+    const adjacency = new Map(questionKeys.map(key => [key, new Set()]));
+    const letterOwners = new Map();
+    for (const slot of slots) {
+      const clues = slot.endpoints.filter(point => !point.boundary).map(keyOf);
+      for (let i = 0; i < clues.length; i++) {
+        for (let j = i + 1; j < clues.length; j++) {
+          adjacency.get(clues[i])?.add(clues[j]);
+          adjacency.get(clues[j])?.add(clues[i]);
+        }
+      }
+      for (const point of slot.coordinates) {
+        const key = keyOf(point);
+        const owners = letterOwners.get(key) ?? [];
+        owners.push(slot);
+        letterOwners.set(key, owners);
+      }
+    }
+    for (const owners of letterOwners.values()) {
+      for (let i = 0; i < owners.length; i++) {
+        for (let j = i + 1; j < owners.length; j++) {
+          const a = owners[i].endpoints.filter(point => !point.boundary).map(keyOf);
+          const b = owners[j].endpoints.filter(point => !point.boundary).map(keyOf);
+          for (const left of a) for (const right of b) {
+            adjacency.get(left)?.add(right);
+            adjacency.get(right)?.add(left);
+          }
+        }
+      }
+    }
+    const reached = new Set(questionKeys.length ? [questionKeys[0]] : []);
+    const queue = [...reached];
+    for (let i = 0; i < queue.length; i++) {
+      for (const next of adjacency.get(queue[i]) ?? []) {
+        if (!reached.has(next)) { reached.add(next); queue.push(next); }
+      }
+    }
+    return reached.size === questionKeys.length;
+  }
+
+  function search(index) {
+    if (++nodes > maxNodes) return false;
+    if (index === groups.length) {
+      for (let row = 0; row < CONFIG.HEIGHT; row++) {
+        for (let col = 0; col < CONFIG.WIDTH; col++) {
+          if (grid[row][col]?.type === 'letter' && !covered.has(row + ',' + col)) return false;
+        }
+      }
+      return connected(selected);
+    }
+
+    const group = groups[index];
+    const candidates = [...group.slots].sort((a, b) => {
+      const newA = a.coordinates.reduce((n, p) => n + Number(!covered.has(keyOf(p))), 0);
+      const newB = b.coordinates.reduce((n, p) => n + Number(!covered.has(keyOf(p))), 0);
+      return newB - newA || a.length - b.length || a.id.localeCompare(b.id);
+    });
+
+    for (const slot of candidates) {
+      const added = [];
+      for (const point of slot.coordinates) {
+        const key = keyOf(point);
+        if (!covered.has(key)) { covered.add(key); added.push(key); }
+      }
+      selected.push(slot);
+      if (search(index + 1)) return true;
+      selected.pop();
+      for (const key of added) covered.delete(key);
+      if (nodes > maxNodes) return false;
+    }
+    return false;
+  }
+
+  if (!search(0)) return {
+    ok: false,
+    reason: nodes > maxNodes ? 'DIRECTED_SELECTION_LIMIT' : 'NO_COHERENT_DIRECTED_SELECTION',
+    nodes,
+    questionCount: questionKeys.length,
+    candidateSlotCount: derived.slots.length,
+    slots: []
+  };
+
+  return {
+    ok: true,
+    nodes,
+    slots: selected,
+    questionCount: questionKeys.length,
+    candidateSlotCount: derived.slots.length
+  };
+}
+
+/**
  * Independent geometry/role validator. It does not inspect or trust generator
  * validity flags. Dictionary matching and final answer correctness are checked
  * by the separate scanword validator.
@@ -486,35 +616,32 @@ export function validateTopology(grid, options = {}) {
   errors.push(...derived.errors);
   warnings.push(...derived.warnings);
 
-  // A role mask can expose more than one *candidate* geometric slot from a
-  // question cell. These are not yet assigned answers: CSP chooses the actual
-  // placements, and validateScanword independently rejects multiple answers
-  // or question records at the same clue cell. Rejecting the role mask here
-  // would incorrectly discard otherwise valid layouts before CSP can decide.
-  const coverage = collectSlotCoverage(derived.slots);
+  const selectedSlots = Array.isArray(options.selectedSlots) ? options.selectedSlots : null;
+  const slotsForValidation = selectedSlots ?? derived.slots;
+  const coverage = collectSlotCoverage(slotsForValidation);
+  const outgoingCounts = new Map();
+
+  for (const slot of slotsForValidation) {
+    const clue = slot.endpoints?.[0];
+    if (clue && !clue.boundary) {
+      const key = keyOf(clue);
+      outgoingCounts.set(key, (outgoingCounts.get(key) ?? 0) + 1);
+    }
+  }
 
   for (let row = 0; row < CONFIG.HEIGHT; row++) {
     for (let col = 0; col < CONFIG.WIDTH; col++) {
       const cell = grid[row][col];
       if (!cell) continue;
-
       const key = row + ',' + col;
       if (cell.type === 'letter' && !coverage.letterCoverage.has(key)) {
-        errors.push({
-          type: 'ORPHAN_LETTER',
-          message: 'Буква не входит ни в один геометрически допустимый ответ.',
-          row,
-          col,
-          letter: cell.letter ?? null
-        });
+        errors.push({ type: 'ORPHAN_LETTER', message: 'Буква не входит ни в один выбранный ответ.', row, col, letter: cell.letter ?? null });
       }
-
-      if (cell.type === 'question' && !coverage.clueCoverage.has(key)) {
+      if (cell.type === 'question' && (outgoingCounts.get(key) ?? 0) !== 1) {
         errors.push({
-          type: 'QUESTION_WITHOUT_SLOT',
-          message: 'Вопросная клетка не ограничивает ни один допустимый ответ.',
-          row,
-          col
+          type: 'QUESTION_OUTGOING_COUNT',
+          message: 'У каждой вопросной клетки должен быть ровно один исходящий ответ.',
+          row, col, actual: outgoingCounts.get(key) ?? 0
         });
       }
     }
@@ -523,7 +650,6 @@ export function validateTopology(grid, options = {}) {
   if (options.requireConnected) {
     const questionKeys = [];
     const adjacency = new Map();
-
     for (let row = 0; row < CONFIG.HEIGHT; row++) {
       for (let col = 0; col < CONFIG.WIDTH; col++) {
         if (grid[row][col].type === 'question') {
@@ -534,26 +660,21 @@ export function validateTopology(grid, options = {}) {
       }
     }
 
-    for (const slot of derived.slots) {
-      const clueKeys = slot.endpoints.filter(item => !item.boundary).map(keyOf);
-      if (clueKeys.length === 2) {
-        adjacency.get(clueKeys[0])?.add(clueKeys[1]);
-        adjacency.get(clueKeys[1])?.add(clueKeys[0]);
+    const letterOwners = new Map();
+    for (const slot of slotsForValidation) {
+      for (const point of slot.coordinates) {
+        const key = keyOf(point);
+        const owners = letterOwners.get(key) ?? [];
+        owners.push(slot);
+        letterOwners.set(key, owners);
       }
     }
-
-    for (let firstIndex = 0; firstIndex < derived.slots.length; firstIndex++) {
-      const first = derived.slots[firstIndex];
-      const firstLetters = new Set(first.coordinates.map(keyOf));
-
-      for (let secondIndex = firstIndex + 1; secondIndex < derived.slots.length; secondIndex++) {
-        const second = derived.slots[secondIndex];
-        if (!second.coordinates.some(item => firstLetters.has(keyOf(item)))) continue;
-
-        const firstClues = first.endpoints.filter(item => !item.boundary).map(keyOf);
-        const secondClues = second.endpoints.filter(item => !item.boundary).map(keyOf);
-        for (const a of firstClues) {
-          for (const b of secondClues) {
+    for (const owners of letterOwners.values()) {
+      for (let i = 0; i < owners.length; i++) {
+        for (let j = i + 1; j < owners.length; j++) {
+          const left = owners[i].endpoints.filter(point => !point.boundary).map(keyOf);
+          const right = owners[j].endpoints.filter(point => !point.boundary).map(keyOf);
+          for (const a of left) for (const b of right) {
             adjacency.get(a)?.add(b);
             adjacency.get(b)?.add(a);
           }
@@ -561,31 +682,24 @@ export function validateTopology(grid, options = {}) {
       }
     }
 
-    const reached = new Set();
-    const queue = questionKeys.length ? [questionKeys[0]] : [];
-    if (queue.length) reached.add(queue[0]);
-
+    const reached = new Set(questionKeys.length ? [questionKeys[0]] : []);
+    const queue = [...reached];
     for (let cursor = 0; cursor < queue.length; cursor++) {
-      const current = queue[cursor];
-      for (const next of adjacency.get(current) ?? []) {
-        if (!reached.has(next)) {
-          reached.add(next);
-          queue.push(next);
-        }
+      for (const next of adjacency.get(queue[cursor]) ?? []) {
+        if (!reached.has(next)) { reached.add(next); queue.push(next); }
       }
     }
-
     if (reached.size !== questionKeys.length) {
       errors.push({
         type: 'DISCONNECTED_TOPOLOGY',
-        message: 'Вопросные клетки не образуют единую связанную структуру.',
+        message: 'Выбранные ответы не образуют единую связанную структуру.',
         connectedQuestionCells: reached.size,
         totalQuestionCells: questionKeys.length
       });
     }
   }
 
-  const slots = derived.slots;
+  const slots = slotsForValidation;
   return {
     valid: errors.length === 0,
     errors,
