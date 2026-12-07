@@ -358,6 +358,10 @@ export function selectDirectedWordSlots(grid, options = {}) {
   const covered = new Set();
   const maxNodes = options.selectionNodeLimit ?? 100000;
   let nodes = 0;
+  let coverageSolutions = 0;
+  let disconnectedCoverageSolutions = 0;
+  let bestUncoveredLetters = null;
+  let connectedQuestionCount = 0;
 
   function connected(slots) {
     if (!options.requireConnected) return true;
@@ -403,14 +407,22 @@ export function selectDirectedWordSlots(grid, options = {}) {
   function search(index) {
     if (++nodes > maxNodes) return false;
     if (index === groups.length) {
+      const uncovered = [];
       if (options.requireLetterCoverage !== false) {
         for (let row = 0; row < CONFIG.HEIGHT; row++) {
           for (let col = 0; col < CONFIG.WIDTH; col++) {
-            if (grid[row][col]?.type === 'letter' && !covered.has(row + ',' + col)) return false;
+            if (grid[row][col]?.type === 'letter' && !covered.has(row + ',' + col)) uncovered.push(row + ',' + col);
           }
         }
       }
-      return connected(selected);
+      if (bestUncoveredLetters === null || uncovered.length < bestUncoveredLetters.length) {
+        bestUncoveredLetters = uncovered;
+      }
+      if (uncovered.length) return false;
+      coverageSolutions++;
+      if (connected(selected)) return true;
+      disconnectedCoverageSolutions++;
+      return false;
     }
 
     const group = groups[index];
@@ -437,10 +449,18 @@ export function selectDirectedWordSlots(grid, options = {}) {
 
   if (!search(0)) return {
     ok: false,
-    reason: nodes > maxNodes ? 'DIRECTED_SELECTION_LIMIT' : 'NO_COHERENT_DIRECTED_SELECTION',
+    reason: nodes > maxNodes
+      ? 'DIRECTED_SELECTION_LIMIT'
+      : coverageSolutions > 0
+        ? 'DISCONNECTED_DIRECTED_SELECTION'
+        : 'LETTER_COVERAGE_CONFLICT',
     nodes,
     questionCount: questionKeys.length,
     candidateSlotCount: derived.slots.length,
+    coverageSolutions,
+    disconnectedCoverageSolutions,
+    bestUncoveredLetters,
+    candidateCounts: groups.map(group => ({ clue: group.clueKey, count: group.slots.length })),
     slots: []
   };
 
