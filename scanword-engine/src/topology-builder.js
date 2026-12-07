@@ -91,11 +91,16 @@ function normalizeScaffold(rows, includeSpecialEleven) {
     if (lastEdgeAnchor === undefined) matrix[row][4] = '#';
   }
 
-  // Normal boards use a three-node vertical bridge at column 3. Its two
-  // segments are four letters long and cross the horizontal answers in the
-  // upper and lower row groups, keeping the clue graph connected without
-  // relying on the forbidden rightmost-column clue chain.
-  if (!includeSpecialEleven) matrix[6][3] = '#';
+  // A directed vertical spine joins the upper and lower answer networks.
+  // Question anchors at rows 4 and 8 are separated by valid 2–5 letter runs;
+  // rows 6 and 7 keep column 4 as a crossing letter instead of interrupting it.
+  matrix[4][4] = '#';
+  matrix[8][4] = '#';
+  matrix[8][5] = '.';
+  matrix[6][3] = '#';
+  matrix[6][4] = '.';
+  matrix[7][3] = '#';
+  matrix[7][4] = '.';
 
   return matrix.map(row => row.join(''));
 }
