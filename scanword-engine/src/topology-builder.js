@@ -223,11 +223,18 @@ function diagnoseRejectedScaffold(rows, includeSpecialEleven, maxTwoLetterSlots 
     allowSpecialElevenBoundary: includeSpecialEleven,
     topRowDirections: includeSpecialEleven ? 'special' : 'right'
   };
-  const validation = validateTopology(grid, options);
-  const derived = deriveWordSlots(grid, options);
+  const selection = selectDirectedWordSlots(grid, options);
+  const validation = validateTopology(grid, {
+    ...options,
+    selectedSlots: selection.ok ? selection.slots : []
+  });
+  const derived = selection.ok
+    ? { slots: selection.slots, errors: [] }
+    : { slots: [], errors: [{ type: selection.reason }] };
   const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
   const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
   const details = [];
+  if (!selection.ok) details.push(selection.reason);
   if (matrix[0].join('') !== (includeSpecialEleven ? '.##..#..' : '.#..##..')) details.push('TOP_MASK');
   if (matrix.some(row => row[7] === '#')) details.push('RIGHTMOST_QUESTION');
   if (matrix.slice(1).filter(row => row[0] === '#').length < 6) details.push('LEFT_BORDER_COUNT');
