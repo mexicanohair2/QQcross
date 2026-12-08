@@ -26,9 +26,12 @@ jobs:
           node --check encyclopedia.js
           node --check scripts/verify-scanword.cjs
           node --check scripts/validate-scanwords.js
+          node --check scripts/check-precache-assets.mjs
           python -m py_compile scripts/scanword_audit.py
       - name: Validate scanword data
         run: node scripts/validate-scanwords.js
+      - name: Check Service Worker precache references
+        run: node scripts/check-precache-assets.mjs
 
       - name: Verify GitHub Pages package includes runtime assets
         run: |
