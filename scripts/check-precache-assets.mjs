@@ -25,10 +25,12 @@ const missing = [...new Set(localReferences)].filter((url) => !cachedUrls.has(ur
 
 if (missing.length > 0) {
   console.error("Local index.html assets missing from the exact Service Worker precache URLs:");
-  for (const url of missing) console.error(\` - \${url}\`);
+  for (const url of missing) console.error(" - " + url);
   process.exitCode = 1;
 } else {
   console.log(
-    \`Service Worker precache check passed: \${new Set(localReferences).size} unique local index.html asset URLs match exactly.\`
+    "Service Worker precache check passed: " +
+      new Set(localReferences).size +
+      " unique local index.html asset URLs match exactly."
   );
 }
