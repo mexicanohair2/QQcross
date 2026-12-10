@@ -58,17 +58,17 @@ export function assembleScanword(assignments, options = {}) {
       });
       continue;
     }
-    if (!ANSWER_DIRECTIONS.includes(sourceWord.direction)) {
-      fail('DISALLOWED_ANSWER_DIRECTION', 'Ответы QQCross могут идти только вправо или вниз.', {
-        wordId: sourceWord.id, direction: sourceWord.direction
-      });
-      continue;
-    }
     if (
       clue.row === CONFIG.HEIGHT - 1 && clue.col === CONFIG.WIDTH - 1
     ) {
       fail('INVALID_LOWER_RIGHT_TERMINAL_DIRECTION', 'Нижняя правая терминальная клетка должна оставаться концом ответов, а не началом слова.', {
         wordId: sourceWord.id, clue, direction: sourceWord.direction
+      });
+      continue;
+    }
+    if (!ANSWER_DIRECTIONS.includes(sourceWord.direction)) {
+      fail('DISALLOWED_ANSWER_DIRECTION', 'Ответы QQCross могут идти только вправо или вниз.', {
+        wordId: sourceWord.id, direction: sourceWord.direction
       });
       continue;
     }
