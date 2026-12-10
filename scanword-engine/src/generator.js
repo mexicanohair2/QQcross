@@ -363,7 +363,15 @@ export function generateScanword(inputDictionary, options = {}) {
     maxCspTimeMs,
     Number.isFinite(options.specialMaxCspTimeMs) ? options.specialMaxCspTimeMs : 1500
   );
-  const requiredImageCount = options.requiredImageCount ?? 5;
+  const requestedImageCount = options.requiredImageCount;
+  if (requestedImageCount !== undefined
+    && (!Number.isInteger(requestedImageCount) || requestedImageCount < 0 || requestedImageCount > 4)) {
+    return fail('INVALID_OPTIONS', seed, started, attempts, rejectedReasons, {
+      invalidOption: 'requiredImageCount',
+      expected: 'integer 0..4',
+      actual: requestedImageCount
+    });
+  }
   const minimumLogicClueCells = options.minimumLogicClueCells ?? 3;
   const rejectedReasons = Object.create(null);
   const attempts = [];
@@ -373,6 +381,8 @@ export function generateScanword(inputDictionary, options = {}) {
   }
 
   const prepared = prepareDictionary(inputDictionary, { foldYo: options.foldYo === true });
+  const requiredImageCount = requestedImageCount
+    ?? Math.floor(random() * (Math.min(4, prepared.stats.withImages) + 1));
   if (prepared.stats.withImages < requiredImageCount || prepared.stats.logicEntries < minimumLogicClueCells) {
     return fail('INSUFFICIENT_DICTIONARY', seed, started, attempts, rejectedReasons, {
       dictionaryStats: prepared.stats,
@@ -393,7 +403,7 @@ export function generateScanword(inputDictionary, options = {}) {
   // without a sequence index keep the seeded-probability fallback.
   const wantsEleven = hasElevenLetterAnswers && (
     sequenceIndex !== null
-      ? sequenceIndex % 4 === 0
+      ? sequenceIndex % 5 === 0
       : random() < (options.specialElevenLetterChance ?? CONFIG.SPECIAL_ELEVEN_LETTER_CHANCE)
   );
   // Build and rank the compatible special plan pool once per puzzle. Re-running
@@ -403,6 +413,8 @@ export function generateScanword(inputDictionary, options = {}) {
   const specialPlanPool = wantsEleven
     ? chooseSpecialElevenPlan(prepared.entries, random, options.foldYo === true, indexes, {
         ...options,
+        requiredImageCount,
+        minimumLogicClueCells,
         returnAllPlans: true,
         planDiagnostics: options.capturePlanDiagnostics ? specialPlanDiagnostics : null
       })
