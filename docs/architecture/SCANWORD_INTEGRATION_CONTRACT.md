@@ -204,15 +204,15 @@ Column 7 may not contain clues, every one of its cells must still be covered by 
 
 The current canonical hardening/master documents explicitly name the 11-letter DOWN boundary case but do not yet formally approve the ordinary right-edge exception. Do not silently accept it in the adapter or SQL validator as an already-approved rule. The owner-approved canonical contract must explicitly approve this additional named exception or change another hard rule before release. The current generator validator's `RIGHT_EDGE_STANDARD_BOUNDARY` implementation is evidence of branch behavior, not by itself architectural approval.
 
-### 8.3 Left-border and centre-count requirements are not yet consistent across sources
+### 8.2 Left-border and centre-count requirements are not yet consistent across sources
 
 The checked-in generator hardening plan on `main` asks to preserve the complete left border. However, the current generator branch's `analyzeRequiredBorderFeasibility()` reports `minimumLeftBorderQuestionCells: 6`, not 11. The branch also reports `minimumCentralQuestionCells: 5`, while the master prompt says only that centre questions must be distributed and varied. Before SQL or adapter code hard-codes an exact border count or interior coordinate band, the generator owner must provide real passing fixtures and the architecture owner must resolve the intended rule. In every case, each actual question cell must own one legal answer and every letter cell must be covered; no dead clues or filler are allowed.
 
-### 8.2 Global connectedness conflicts with the top-row right-edge answer
+### 8.3 Global connectedness conflicts with the top-row right-edge answer
 
 The RIGHT answer that covers (0,7) starts from a question cell in row 0. Its letters cannot be crossed by any DOWN answer, because DOWN answers cannot start above row 0; horizontal slots only connect through other question endpoints in row 0. Thus the connected component containing this right-edge answer cannot connect to the lower grid. On special boards, (0,1) is additionally committed to the 11-letter DOWN answer and cannot act as the start of the row-0 RIGHT chain.
 
-If the validator requires every question/answer node to belong to one connected component, the current combination of full coverage, no clues in column 7, RIGHT/DOWN only and one outgoing answer per clue is geometrically impossible. A minimal candidate for owner approval is to permit exactly one validated top-row RIGHT boundary component while requiring all remaining clue/answer nodes to form one connected main component. This is a change to the connectivity invariant, not an implementation detail; do not make it without explicit approval.
+If the validator requires every question/answer node to belong to one connected component, the current combination of full coverage, no clues in column 7, RIGHT/DOWN only and one outgoing answer per clue is geometrically impossible. A minimal candidate for owner approval is to permit exactly one validated component containing the top-row RIGHT chain needed to cover `(0,7)`, while requiring all remaining clue/answer nodes to form one connected main component. This does not mean that every node in the top row must be part of the isolated component. This is a change to the connectivity invariant, not an implementation detail; do not make it without explicit approval. The conflict is tracked in [issue #128](https://github.com/mexicanohair2/QQcross/issues/128).
 
 Until both boundary coverage and connectedness are resolved in the canonical specification, ordinary and special generation cannot be accepted by relaxing validators or increasing retry budgets.
 
