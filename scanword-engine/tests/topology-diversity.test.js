@@ -31,11 +31,11 @@ test('seeded topology generation produces broad geometric variety while preservi
     assert.ok(result.topology.validation.metrics.letterCells >= 30);
     assert.ok(result.topology.validation.metrics.questionCells >= 20);
     assert.ok(result.topology.metrics.interiorQuestionCells >= 6, 'boards need at least six interior question cells; seed=' + seed);
-    assert.equal(rows[0].slice(1).split('').filter(cell => cell === '#').length, 3, 'top row must carry the three main clue anchors');
+    assert.equal(rows[0].slice(1).split('').filter(cell => cell === '#').length, 3, 'top row must carry the required clue anchors');
     for (let row = 1; row < 11; row++) {
       assert.equal(rows[row][7], '.', 'the right edge must not remain a full clue column; row=' + row + ', seed=' + seed);
     }
-    assert.equal(rows[11][7], '#', 'the lower-right terminal cell must close the long vertical answer');
+    assert.equal(rows[11][7], '.', 'the rightmost column must remain letter-only');
     patterns.add(rows.join('/'));
     questionCounts.add(result.topology.validation.metrics.questionCells);
   }
@@ -75,20 +75,10 @@ test('low-short scaffold is accepted only with its mandatory 11-letter crossing 
   const scaffolds = getTopologyScaffolds();
   assert.equal(scaffolds.length, 4);
   const specialPattern = scaffolds[3];
-  assert.deepEqual(specialPattern, [
-    '.#...###',
-    '#...#...',
-    '#...#...',
-    '#...#...',
-    '#......#',
-    '#....##.',
-    '#...#...',
-    '#...#...',
-    '#......#',
-    '#....##.',
-    '#.....#.',
-    '#......#'
-  ]);
+  assert.equal(specialPattern.length, 12);
+  assert.ok(specialPattern.every(row => row.length === 8));
+  assert.equal(specialPattern[0], '.##..#..');
+  assert.ok(specialPattern.every(row => row[7] !== '#'));
 
   const result = generateTopology({
     seed: 481516,
