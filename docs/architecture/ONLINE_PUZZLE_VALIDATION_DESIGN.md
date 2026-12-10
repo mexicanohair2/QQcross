@@ -44,13 +44,15 @@ The current `app.js` function `puzzleSnapshot()` sends:
 }
 ```
 
-The example is illustrative, not a valid complete board. Actual `cells` length must equal answer length. The snapshot does not include the canonical `grid` array or a trusted dictionary revision. The local-only `puzzle.used` set is not serialized.
+The example is the current unversioned legacy create request, illustrative and not a valid complete board. Actual `cells` length must equal answer length. The snapshot does not include the canonical `grid` array or a trusted dictionary revision. The local-only `puzzle.used` set is not serialized. Do not treat this legacy object as a safe public response; the target v2 create request and server storage split are defined below.
 
 Source of truth inspected: `app.js` `puzzleSnapshot()`, `createOnlineMatch()`, and `startOnlineMatch()`; `scanword-engine/src/legacy-adapter.js`.
 
 **Security note:** this is the current legacy request shape, not a safe response/storage shape. It contains answer strings in `puzzle.words[]`, `sourceAnswer`, the `expected` answer map and the complete `letterBag`. The current RPC stores this object directly in a participant-readable `matches` row. The split-storage design below is required before online fair-play claims can be made.
 
 ## Hard invariants for the current contract
+
+Items 1–21 apply to the full incoming create request after version-specific normalization. In legacy input, answer strings and `expected`/`letterBag` are in their current top-level/word fields; in proposed v2, they are under `solution`. Item 22 and the public/private separation section govern what may be persisted or returned to participants.
 
 1. `puzzle.w = 8` and `puzzle.h = 12`; exactly 96 board positions.
 2. There is at least one answer and a bounded maximum answer count (implementation should set a conservative limit, e.g. 96).
@@ -89,16 +91,16 @@ Perform validation inside a private helper such as `private.validate_qqcross_puz
 
 Suggested order:
 
-1. **Envelope:** require JSON object; require exactly the expected top-level keys or explicitly document tolerated additive keys; require `puzzle`, `expected`, and `letterBag` of correct JSON types.
+1. **Envelope:** require an explicit supported request version and JSON object. The currently deployed client sends an unversioned legacy shape; choose an explicit migration path (one-time legacy discriminator/compatibility version, coordinated client update to v2, or rejection of old clients). Never infer schema from missing fields. For legacy input, require `puzzle`, top-level `expected` and `letterBag`; for v2, require `puzzle` and `solution` objects with `answersByWordId`, `expected` and `letterBag`. Reject unknown or mixed-version shapes.
 2. **Resource limits:** enforce byte size and bounded counts/lengths before iterating.
 3. **Dimensions:** require integer 8 × 12.
 4. **Reserved and clue sets:** parse coordinate strings strictly as canonical `row,col`; reject duplicates and malformed/out-of-range values.
-5. **Words:** validate object shape, unique IDs, answer/clue strings, allowed direction, clue coordinate, cell count, and coordinate sequence.
+5. **Words and private answers:** validate word object shape, unique IDs, clue strings, allowed direction, clue coordinate, cell count and coordinate sequence. Derive answers from `words[].answer` in the legacy shape or from `solution.answersByWordId` in v2; for v2 require the solution map's ID set to exactly equal the public word ID set. Treat `sourceAnswer` as private answer material too.
 6. **Question ownership:** reject any second answer assigned to an already claimed clue coordinate.
 7. **Letter map:** construct expected coordinate→letter mapping from answers; permit equal-letter intersections only; reject conflicts.
 8. **Role coverage:** ensure clue, reserved and letter coordinate sets are pairwise disjoint and their union contains all 96 positions.
-9. **Client map equality:** compare submitted `expected` exactly with the server-derived map; do not trust it as the source of truth.
-10. **Bag equality:** compare character frequencies of `letterBag` with the derived letter map's values.
+9. **Client map equality:** compare the submitted `expected` (top-level in legacy, under `solution` in v2) exactly with the server-derived map; do not trust it as the source of truth.
+10. **Bag equality:** compare character frequencies of `letterBag` (top-level in legacy, under `solution` in v2) with the derived letter map's values.
 11. Return valid; only then, in the same transaction, insert the sanitized public match view, the server-only solution/state record, and invitations. Never write the original answer-bearing input into the participant-readable `public.matches.puzzle_snapshot`.
 
 ## Required public/private data separation
