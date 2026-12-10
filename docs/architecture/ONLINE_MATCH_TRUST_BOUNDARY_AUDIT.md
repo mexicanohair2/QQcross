@@ -46,13 +46,19 @@ The snapshot includes `expected`, the coordinate-to-letter answer map. Both the 
 
 Consequently, every authorized participant's browser receives the solution. The leak is broader than `expected`: `puzzle.words[]` also contains the answer strings. `get_qqcross_match` permits participant status `accepted` and does not require `matches.status='active'`, so an invitee who has accepted can request the complete snapshot before the host starts. In addition, the initial migration grants table-level `SELECT` on `public.matches` to `authenticated` and the RLS policy allows joined participants to read their match row; there is no column-level restriction on `puzzle_snapshot`. An accepted participant can therefore query `public.matches.puzzle_snapshot` directly instead of using the RPC. The `matches` table is also added to `supabase_realtime`, and `app.js` subscribes to its UPDATE events; the client ignores the event payload and refetches via RPC, but the publication is another route that must be treated as potentially exposing the row until verified against live Realtime behavior. A player can inspect the solution in memory, direct REST results or event data. This is not a confidentiality boundary. If competitive fairness matters, separate safe match metadata and clue-only puzzle content from the private answer map, restrict raw table reads accordingly, and evaluate submitted actions server-side.
 
-### 2. Initial game state is client-supplied and only size/type checked
+### 2. The public match row exposes every player's rack and the remaining letter bag
+
+The browser's `serializeOnlineState()` includes the full `playerRacks` array and the complete remaining `letterBag`, alongside current turn and progress. The initial migration grants authenticated users table-level SELECT on `public.matches`, and the participant RLS policy allows a joined player to read the entire row. The `get_qqcross_match` RPC also returns the complete `game_state`; `matches` is published to Realtime.
+
+Therefore, any participant can inspect all seat racks and the remaining draw bag through direct table access/RPC (and potentially the Realtime row payload), even though the game renderer displays only the currently active `state.letters` rack. Confirm whether shared visibility is an intentional cooperative rule. If racks or future draws are meant to be private, move the full deck and per-player racks to server-only storage and expose only the current viewer's permitted rack plus public state. Do not put hidden values in any column of a table that participants can SELECT.
+
+### 3. Initial game state is client-supplied and only size/type checked
 
 The host constructs `serializeOnlineState()` in the browser and passes it to `init_qqcross_match_state`. The RPC checks for a JSON object and a 200 KB limit, then stores it as `game_state` when the host initializes the newly started match. It does not derive or validate racks, scores, filled cells, completed words, timers, or ownership from the stored puzzle.
 
 This is separate from snapshot validation. A valid snapshot does not make an untrusted initial game state valid.
 
-### 3. Turn state and points are not authoritatively recomputed by the database
+### 4. Turn state and points are not authoritatively recomputed by the database
 
 The browser serializes the full next game state and passes `points_earned` to `submit_qqcross_match_turn`. The SQL checks authentication, active match/current player, optimistic `state_version`, JSON type/size, a numeric points range of 0–1000, and next-player membership. It then:
 - adds the client-provided `points_earned` to `match_players.score`;
@@ -62,19 +68,19 @@ It does not recompute correct placements, word completion, score, racks or the r
 
 **Required architecture direction:** submit a compact player action (or validated move list), not an entire client-authoritative state. The server should validate the action against the stored puzzle and prior state, calculate points, then construct and persist the next state transactionally. Until then, server-stored scores are persisted client claims, not independently verified scores.
 
-### 4. Reward settlement uses a shared client-maintained score field
+### 5. Reward settlement uses a shared client-maintained score field
 
 The browser's serialized state contains both `scores` and `playerScores`. In the current game code, `scores` increments for successful placements and completed words regardless of which player's turn it is; `playerScores` tracks individual player totals separately.
 
 The online UUID branch of `private.award_qqcross_match_result` reads `game_state->>'scores'` for each finished participant. It does not use that participant's `match_players.score`. Each finished participant is credited with the same aggregate score and a win. Confirm whether online scanword is intentionally cooperative. If individual results are intended, this is a reward-calculation defect in addition to the client-trust issue.
 
-### 5. Image keys are rendered as local paths without an asset allowlist
+### 6. Image keys are rendered as local paths without an asset allowlist
 
 The game renderer builds image clue URLs as `./assets/scanword/` + escaped `imageKey` + `.svg`. HTML escaping protects markup delimiters but does not validate path segments or prove that a key belongs to the bundled scanword asset set. A client-supplied snapshot can therefore select an unexpected same-origin path. This is not evidence of script execution, but it is an avoidable asset-path integrity issue.
 
 Require 0–4 image clues, unique image keys and clue cells, and membership in a trusted, versioned asset manifest before adapting/rendering a snapshot. Do not accept arbitrary URLs or filesystem-like paths from the payload.
 
-### 6. Leaving an active match can desynchronize turn ownership and player indexes
+### 7. Leaving an active match can desynchronize turn ownership and player indexes
 
 The current `private.delete_qqcross_match` allows a non-host participant with status `accepted`, `playing` or `finished` to change their player status to `declined`. It reads `matches.status` into `v_match_status` but does not use it to restrict or coordinate an active-game exit.
 
@@ -85,7 +91,7 @@ For an active match, this is unsafe:
 
 **Required architecture decision:** either forbid a non-host from leaving after match status becomes `active` (and make the UI explain that restriction), or implement an explicit server-side leave transition. A supported active exit must keep immutable seat indexes, mark a seat as departed without collapsing arrays, skip/reassign the turn transactionally, and reject actions from a departed player.
 
-### 7. Reconnect restores a different clue-key set
+### 8. Reconnect restores a different clue-key set
 
 `startOnlineMatch()` reconstructs `puzzle.clueKeys` from the saved `clueKeys` or the word clue coordinates. `applyOnlineMatch()`, used by reconnect and refresh, instead sets `clueKeys` to an empty Set. The current renderer builds visible clue cells from each word's `clueCell`, so this audit has not established a visible regression; however, the in-memory puzzle differs between fresh start and reconnect. Normalize both restore paths and add a same-snapshot equivalence test when game-owner changes are approved.
 
@@ -95,6 +101,7 @@ For an active match, this is unsafe:
 |---|---|---|
 | P0 | Validate the entire 8×12 snapshot before INSERT; reject malformed or incomplete boards | Generator owner must freeze the schema and supply real fixtures; architecture owner approves invariants |
 | P1 | Make initial game-state creation server-derived or fully validated | Game/infrastructure owner |
+| P1 | Decide whether racks/draw bag are private; if so, remove hidden per-player rack/deck data from the participant-readable row | Product/architecture decision, then game/infrastructure owner |
 | P1 | Define and enforce safe departure semantics for active online matches; preserve seat identity and turn ownership | Game/infrastructure owner; architecture decision required |
 | P1 | Replace client-supplied full-state/points writes with server-validated actions and server scoring | Game/infrastructure owner; coordinate with architect |
 | P1 | Decide cooperative vs competitive reward semantics; use participant-specific authoritative scores when applicable | Product/architecture decision, then game/infrastructure owner |
@@ -108,6 +115,7 @@ For an active match, this is unsafe:
 - Authenticated direct INSERT/UPDATE/DELETE against `public.matches` remains denied.
 - The stored `puzzle_snapshot` remains byte-for-byte/JSONB-equivalent after start, initial-state setup, ordinary turns, finished turns and reconnect.
 - A non-member cannot fetch the snapshot; a merely accepted invitee cannot read private answer material through RPC, direct table SELECT or Realtime; active clients receive only clue/puzzle fields required to play, not answer strings or the solution map.
+- If racks are meant to be private, a participant cannot read another seat's rack or the remaining draw bag through direct SELECT, RPC or Realtime.
 - Forged initial state, fabricated score, premature finish, incorrect move, altered rack, stale version and invalid turn-transition attempts are rejected or reconstructed from authoritative server data.
 - Active exit is tested for host, non-host current player and non-current player; no remaining player can receive another player's rack/score index, the turn cannot deadlock, and a departed account cannot submit further actions.
 - Reward settlement is idempotent and uses the intended per-player/cooperative scoring rule, tested with different participant scores.
