@@ -95,6 +95,20 @@ For an active match, this is unsafe:
 
 `startOnlineMatch()` reconstructs `puzzle.clueKeys` from the saved `clueKeys` or the word clue coordinates. `applyOnlineMatch()`, used by reconnect and refresh, instead sets `clueKeys` to an empty Set. The current renderer builds visible clue cells from each word's `clueCell`, so this audit has not established a visible regression; however, the in-memory puzzle differs between fresh start and reconnect. Normalize both restore paths and add a same-snapshot equivalence test when game-owner changes are approved.
 
+## Adapter boundary validation gap in PR #126
+
+The current PR #126 branch's `scanword-engine/src/legacy-adapter.js` validates the 8×12 grid shape, corner/right-column role, RIGHT/DOWN direction, clue coordinates, answer coordinate progression, and the two named boundary geometries. However, `toLegacyPuzzle()` does not independently:
+- count outgoing words by clue coordinate and reject duplicate outgoing answers from the same question cell;
+- compare each `grid[row][col].letter` with the corresponding character of `word.answer`;
+- reconstruct letter ownership and reject orphan letter cells;
+- ensure every question cell is linked to exactly one outgoing word.
+
+The generator happy path currently calls the independent generator validator first, but the integration contract requires the adapter itself to fail closed for any caller or restored snapshot. Add a bounded validation pass before mapping, plus malformed-fixture tests for duplicate outgoing clue, mismatched grid letter, orphan letter and unlinked question. Preserve the existing legacy output shape.
+
+## Generator geometry conflict tracked separately
+
+Issue [#128 — right-edge boundary component and connectivity contract](https://github.com/mexicanohair2/QQcross/issues/128) records the formal incompatibility between full column-7 coverage, RIGHT/DOWN only, one outgoing answer per clue, and a single globally connected graph. Its proposed exception—one isolated top-row RIGHT boundary component and one connected main component—is not approved yet. Do not disable `requireConnected` or change the validator until the architecture owner approves a precise graph contract.
+
 ## Priority order
 
 | Priority | Work | Owner / dependency |
@@ -111,7 +125,7 @@ For an active match, this is unsafe:
 
 ## Required regression tests
 
-- A valid canonical snapshot is stored safely; invalid dimensions, directions, a missing top anchor `(0,1)` or left-column clue, an optional top-row clue without one valid outgoing answer, fewer than five strictly interior clues (rows 1–10/columns 1–6), any rightmost-column clue (column 7), duplicate clue cells, incorrect special 11-letter placement, coordinate maps, intersections, role coverage and bag frequencies are rejected before any match/invite rows are created.
+- A valid canonical snapshot is stored safely; invalid dimensions/directions, missing top anchor `(0,1)`, a dead additional top-row clue, invalid left-border/centre layout under the owner-approved fixture set, any question in column 7, duplicate clue cells, malformed 11-letter or (if approved) right-edge boundary answers, coordinate maps, intersections, role coverage and bag frequencies are rejected before any match/invite rows are created. Do not hard-code all 11 left-border clues or five interior coordinates until the conflicting generator sources are resolved.
 - Authenticated direct INSERT/UPDATE/DELETE against `public.matches` remains denied.
 - The stored `puzzle_snapshot` remains byte-for-byte/JSONB-equivalent after start, initial-state setup, ordinary turns, finished turns and reconnect.
 - A non-member cannot fetch the snapshot; a merely accepted invitee cannot read private answer material through RPC, direct table SELECT or Realtime; active clients receive only clue/puzzle fields required to play, not answer strings or the solution map.
@@ -140,8 +154,10 @@ Additional code-level findings from the current PR #120 branch:
 
 These failures are generator-owned. This integration audit does not change generator algorithms or attempt to patch those PRs. Keep both out of `main` until the generator owner repairs the causes and the full required test matrix passes on the exact proposed merge head.
 
-- **PR #126 is not ready to merge:** current head `70b9a0915a024759e20c85424276eed1aa4be1cf` is open and Draft. Its 10 December unit and scanword verification runs fail; verification reports `NO_COMPATIBLE_SPECIAL_ELEVEN_PLAN`. The stress run stops after its first failed generation (`completedRuns=1`, `successfulRuns=0`). Desktop and mobile Playwright each report 16 failed and 43 passed; Practice does not produce `.game-screen` / `.scanword-board`. The generator branch must resolve the geometry contract before another attempt is accepted.
-- **PR #126 special-plan regression:** the branch's builder ignores `specialSplitRows`, while current `main` reads it but only maps row sums to three fixed scaffold variants. Neither behavior proves that requested split rows yield distinct, correct matrices; add matrix-level tests for a real row-aware constructor.
+- **PR #126 is not ready to merge:** current head `70b9a0915a024759e20c85424276eed1aa4be1cf` is open and Draft. Its 10 December engine unit, scanword verification, 10k stress and desktop/mobile Playwright runs fail. Unit logs: seed 1 returns `NO_VALID_TOPOLOGY` after 512 attempts; seeds 90317 and 481516 return `DISCONNECTED_DIRECTED_SELECTION`. Verification returns `NO_COMPATIBLE_SPECIAL_ELEVEN_PLAN`; no production 11-letter board passes the independent validator. Stress records `completedRuns=1`, `successfulRuns=0`, `failedRuns=1`, not a completed 10k sample. Desktop and mobile Playwright each report 16 failed / 43 passed; Practice does not produce `.game-screen` or `.scanword-board`.
+- **PR #126 special-plan regression:** `chooseSpecialElevenPlan()` sends `specialSplitRows`, but the branch's `topology-builder.js` ignores it and uses a fixed scaffold. Current `main` does read `specialSplitRows`, but maps row sums to three fixed scaffold variants; different triples with the same sum modulo 3 can still yield identical matrices. Add matrix-level tests for a genuinely row-aware constructor and deduplicate by actual matrix, not `patternKey`.
+- **PR #126 connectivity mismatch:** `selectDirectedWordSlots().connected()` adds both shared-letter and shared-question-endpoint edges; `validateTopology()` reconstructs connectivity only from shared letter coordinates. This is not the same graph contract and can cause the independent validator to reject a selection the selector considered connected. Freeze one graph definition and test both endpoint-only connectivity and fully disconnected sets.
+- **PR #126 adapter gap:** the adapter checks directions and coordinate progression, but does not independently reject multiple outgoing answers per clue, mismatched grid/answer letters, orphan letters or unlinked clue cells. Add fail-closed adapter checks and fixtures; do not rely solely on upstream caller ordering.
 
 ## Repository release protection
 
