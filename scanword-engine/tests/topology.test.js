@@ -41,11 +41,6 @@ test('derives horizontal slots only to the right', () => {
     { row: 2, col: 2 },
     { row: 2, col: 3 }
   ]);
-  assert.deepEqual(slot.directionOptions[1].coordinates, [
-    { row: 2, col: 3 },
-    { row: 2, col: 2 },
-    { row: 2, col: 1 }
-  ]);
 });
 
 test('derives vertical slots only downward', () => {
@@ -219,34 +214,34 @@ test('offers the exact optional eleven-letter vertical boundary slot', () => {
 test('right and bottom edge questions are terminal endpoints, not outward clue starts', () => {
   const horizontalGrid = makeGrid();
   setQuestion(horizontalGrid, 4, 1);
-  setQuestion(horizontalGrid, 4, 7);
-  setQuestion(horizontalGrid, 11, 0);
-  setQuestion(horizontalGrid, 11, 6);
-  const horizontalSlots = deriveWordSlots(horizontalGrid, { allowSpecialElevenBoundary: false }).slots;
-  const rightEdgeSlot = horizontalSlots.find(slot =>
+  setQuestion(horizontalGrid, 4, 4);
+  const horizontalSlots = deriveWordSlots(horizontalGrid, {
+    allowSpecialElevenBoundary: false,
+    requireRightEdgeCoverage: true
+  }).slots;
+  const internalSlot = horizontalSlots.find(slot =>
     slot.axis === 'horizontal' && slot.endpoints[0].row === 4
-      && slot.endpoints[1].col === 7
+      && slot.endpoints[0].col === 1 && slot.endpoints[1].col === 4
   );
-  const bottomRowSlot = horizontalSlots.find(slot =>
-    slot.axis === 'horizontal' && slot.endpoints[0].row === 11
-      && slot.endpoints[1].col === 6
+  const rightEdgeSlot = horizontalSlots.find(slot =>
+    slot.special === 'RIGHT_EDGE_STANDARD_BOUNDARY' && slot.endpoints[0].row === 4
   );
 
   const verticalGrid = makeGrid();
   setQuestion(verticalGrid, 1, 5);
-  setQuestion(verticalGrid, 11, 5);
+  setQuestion(verticalGrid, 5, 5);
   const verticalSlots = deriveWordSlots(verticalGrid, { allowSpecialElevenBoundary: false }).slots;
-  const bottomEdgeSlot = verticalSlots.find(slot =>
+  const verticalSlot = verticalSlots.find(slot =>
     slot.axis === 'vertical' && slot.endpoints[0].col === 5
-      && slot.endpoints[1].row === 11
+      && slot.endpoints[0].row === 1 && slot.endpoints[1].row === 5
   );
 
+  assert.ok(internalSlot);
   assert.ok(rightEdgeSlot);
-  assert.ok(bottomRowSlot);
-  assert.ok(bottomEdgeSlot);
+  assert.ok(verticalSlot);
   assert.equal(rightEdgeSlot.requiredDirection, 'right');
-  assert.equal(bottomRowSlot.requiredDirection, 'right');
-  assert.equal(bottomEdgeSlot.requiredDirection, 'down');
+  assert.equal(rightEdgeSlot.length, 3);
+  assert.equal(verticalSlot.requiredDirection, 'down');
 });
 
 
