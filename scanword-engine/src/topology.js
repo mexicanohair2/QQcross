@@ -399,6 +399,24 @@ export function selectDirectedWordSlots(grid, options = {}) {
       }
     }
 
+    // Adjacent clue cells form a continuous clue block even when they
+    // do not enclose a one-letter answer between them. The letter gap is
+    // deliberately not promoted to a word.
+    for (let row = 0; row < CONFIG.HEIGHT; row++) {
+      for (let col = 0; col < CONFIG.WIDTH; col++) {
+        if (grid[row][col]?.type !== 'question') continue;
+        const key = row + ',' + col;
+        for (const [dr, dc] of [[0, 1], [1, 0]]) {
+          const nextRow = row + dr;
+          const nextCol = col + dc;
+          if (grid[nextRow]?.[nextCol]?.type !== 'question') continue;
+          const nextKey = nextRow + ',' + nextCol;
+          adjacency.get(key)?.add(nextKey);
+          adjacency.get(nextKey)?.add(key);
+        }
+      }
+    }
+
     const unseen = new Set(questionKeys);
     const components = [];
     while (unseen.size) {
@@ -802,6 +820,24 @@ export function validateTopology(grid, options = {}) {
             adjacency.get(a)?.add(b);
             adjacency.get(b)?.add(a);
           }
+        }
+      }
+    }
+
+    // Adjacent clue cells form a continuous clue block even when they
+    // do not enclose a one-letter answer between them. The letter gap is
+    // deliberately not promoted to a word.
+    for (let row = 0; row < CONFIG.HEIGHT; row++) {
+      for (let col = 0; col < CONFIG.WIDTH; col++) {
+        if (grid[row][col]?.type !== 'question') continue;
+        const key = row + ',' + col;
+        for (const [dr, dc] of [[0, 1], [1, 0]]) {
+          const nextRow = row + dr;
+          const nextCol = col + dc;
+          if (grid[nextRow]?.[nextCol]?.type !== 'question') continue;
+          const nextKey = nextRow + ',' + nextCol;
+          adjacency.get(key)?.add(nextKey);
+          adjacency.get(nextKey)?.add(key);
         }
       }
     }
