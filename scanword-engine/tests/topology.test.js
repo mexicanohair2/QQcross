@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeRequiredBorderFeasibility, deriveWordSlots, getAnswerCoordinates, validateTopology } from '../src/topology.js';
+import { analyzeRequiredBorderFeasibility, deriveWordSlots, getAnswerCoordinates, selectDirectedWordSlots, validateTopology } from '../src/topology.js';
 import { generateTopology } from '../src/topology-builder.js';
 
 function makeGrid(defaultType = 'letter') {
@@ -25,7 +25,7 @@ function setQuestion(grid, row, col) {
   };
 }
 
-test('derives horizontal slots and both horizontal orientations', () => {
+test('derives horizontal slots only to the right', () => {
   const grid = makeGrid();
   setQuestion(grid, 2, 0);
   setQuestion(grid, 2, 4);
@@ -35,7 +35,7 @@ test('derives horizontal slots and both horizontal orientations', () => {
 
   assert.ok(slot);
   assert.equal(slot.length, 3);
-  assert.deepEqual(slot.directionOptions.map(item => item.direction), ['right', 'left']);
+  assert.deepEqual(slot.directionOptions.map(item => item.direction), ['right']);
   assert.deepEqual(slot.directionOptions[0].coordinates, [
     { row: 2, col: 1 },
     { row: 2, col: 2 },
@@ -48,7 +48,7 @@ test('derives horizontal slots and both horizontal orientations', () => {
   ]);
 });
 
-test('derives vertical slots and both vertical orientations', () => {
+test('derives vertical slots only downward', () => {
   const grid = makeGrid();
   setQuestion(grid, 0, 4);
   setQuestion(grid, 5, 4);
@@ -58,7 +58,7 @@ test('derives vertical slots and both vertical orientations', () => {
 
   assert.ok(slot);
   assert.equal(slot.length, 4);
-  assert.deepEqual(slot.directionOptions.map(item => item.direction), ['down', 'up']);
+  assert.deepEqual(slot.directionOptions.map(item => item.direction), ['down']);
 });
 
 test('does not turn a one-letter gap into an answer', () => {
@@ -108,36 +108,32 @@ test('validates borders and reports unassigned and orphan cells independently', 
   assert.equal(result.metrics.totalCells, 96);
 });
 
-test('coordinate helper obeys the canonical four-direction table', () => {
+test('coordinate helper permits only right and down answer directions', () => {
   assert.deepEqual(getAnswerCoordinates({ row: 2, col: 2 }, 'right', 2), [
     { row: 2, col: 3 }, { row: 2, col: 4 }
   ]);
-  assert.deepEqual(getAnswerCoordinates({ row: 2, col: 2 }, 'left', 2), [
-    { row: 2, col: 1 }, { row: 2, col: 0 }
-  ]);
+  assert.equal(getAnswerCoordinates({ row: 2, col: 2 }, 'left', 2), null);
   assert.deepEqual(getAnswerCoordinates({ row: 2, col: 2 }, 'down', 2), [
     { row: 3, col: 2 }, { row: 4, col: 2 }
   ]);
-  assert.deepEqual(getAnswerCoordinates({ row: 2, col: 2 }, 'up', 2), [
-    { row: 1, col: 2 }, { row: 0, col: 2 }
-  ]);
+  assert.equal(getAnswerCoordinates({ row: 2, col: 2 }, 'up', 2), null);
   assert.equal(getAnswerCoordinates({ row: 0, col: 0 }, 'up', 1), null);
 });
 
 test('supports dynamic top-row clue omissions while covering all 96 cells', () => {
   const rows = [
-    '.#..#..#',
-    '#..#.##.',
+    '.#..#...',
     '#..#....',
-    '#......#',
-    '#...#..#',
-    '#...#.##',
-    '#..#..#.',
-    '#....##.',
-    '#..#...#',
-    '#....#..',
-    '#..#..#.',
-    '#......#'
+    '#...#...',
+    '#..#....',
+    '#...#...',
+    '#..#....',
+    '#...#...',
+    '#..#....',
+    '#...#...',
+    '#..#....',
+    '#...#...',
+    '#..#....'
   ];
   const grid = makeGrid('letter');
   for (let row = 0; row < 12; row++) {
@@ -150,11 +146,12 @@ test('supports dynamic top-row clue omissions while covering all 96 cells', () =
     }
   }
 
-  const result = validateTopology(grid, { requireConnected: true });
+  const result = validateTopology(grid, { requireConnected: true, requireRightEdgeCoverage: true });
   assert.equal(result.valid, true, JSON.stringify(result.errors));
   assert.equal(result.metrics.totalCells, 96);
-  assert.equal(result.metrics.questionCells, 34);
+  assert.equal(result.metrics.questionCells, 24);
   assert.ok(result.metrics.horizontalSlots + result.metrics.verticalSlots >= 25);
+  assert.equal(result.metrics.rightEdgeSlots, 12);
   assert.ok(result.slots.some(slot => slot.axis === 'horizontal' && slot.endpoints[0].row === 0));
   assert.ok(result.errors.length === 0);
 });
@@ -199,7 +196,9 @@ test('generates varied, connected topologies rather than one fixed board layout'
     assert.ok(result.topology.slots.length >= 19);
     assert.ok(result.topology.slots.filter(slot => slot.length === 2).length <= 8);
     assert.ok(result.topology.metrics.questionCells >= 20);
-    assert.ok(result.topology.metrics.centerQuestionCells >= 3);
+    assert.ok(result.topology.metrics.centerQuestionCells >= 5);
+    assert.equal(result.topology.metrics.rightEdgeSlots, 12);
+    assert.ok(result.topology.slots.every(slot => slot.directionOptions.length === 1 && ['right', 'down'].includes(slot.directionOptions[0].direction)));
     patterns.add(result.topology.pattern.join('/'));
   }
   assert.ok(patterns.size >= 3, 'expected multiple distinct topologies, got ' + patterns.size);
@@ -248,4 +247,45 @@ test('right and bottom edge questions are terminal endpoints, not outward clue s
   assert.equal(rightEdgeSlot.requiredDirection, 'right');
   assert.equal(bottomRowSlot.requiredDirection, 'right');
   assert.equal(bottomEdgeSlot.requiredDirection, 'down');
+});
+
+
+test('directed selection assigns exactly one right/down answer per question cell', () => {
+  const rows = [
+    '.#..#...',
+    '#..#....',
+    '#...#...',
+    '#..#....',
+    '#...#...',
+    '#..#....',
+    '#...#...',
+    '#..#....',
+    '#...#...',
+    '#..#....',
+    '#...#...',
+    '#..#....'
+  ];
+  const grid = makeGrid('letter');
+  for (let row = 0; row < 12; row++) {
+    for (let col = 0; col < 8; col++) {
+      if (row === 0 && col === 0) {
+        grid[row][col] = { row, col, type: 'corner', letter: null, questionIds: [], wordIds: [] };
+      } else if (rows[row][col] === '#') {
+        setQuestion(grid, row, col);
+      }
+    }
+  }
+  const selected = selectDirectedWordSlots(grid, { requireConnected: true, requireRightEdgeCoverage: true });
+  assert.equal(selected.ok, true, JSON.stringify(selected));
+  const outgoing = new Map();
+  for (const slot of selected.slots) {
+    const clue = slot.endpoints[0];
+    const key = clue.row + ',' + clue.col;
+    outgoing.set(key, (outgoing.get(key) ?? 0) + 1);
+    assert.deepEqual(slot.directionOptions.map(option => option.direction).filter(direction => !['right', 'down'].includes(direction)), []);
+  }
+  const questions = grid.flat().filter(cell => cell.type === 'question');
+  assert.equal(selected.slots.length, questions.length);
+  assert.ok(questions.every(cell => outgoing.get(cell.row + ',' + cell.col) === 1));
+  assert.equal(new Set(selected.slots.map(slot => slot.id)).size, selected.slots.length);
 });
