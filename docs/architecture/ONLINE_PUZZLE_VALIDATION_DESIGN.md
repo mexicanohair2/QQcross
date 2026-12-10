@@ -65,14 +65,14 @@ Source of truth inspected: `app.js` `puzzleSnapshot()`, `createOnlineMatch()`, a
 11. Intersections are allowed only when all answers place the same letter at the shared coordinate.
 12. `expected` is exactly the map of all distinct answer-cell coordinates to their resolved letters. No missing keys, extra keys, malformed keys or conflicting values.
 13. The multiset of `letterBag` entries equals the multiset of values in `expected`. Order need not match because the client shuffles the bag.
-13. `clueKeys` is exactly the unique set of all answer clue coordinates; it contains no duplicates and no extra positions.
-14. `reservedKeys` contains exactly the reserved top-left corner `(0,0)`, unless the architecture owner explicitly approves another reserved-cell rule. It must not overlap any clue or answer cell.
-15. Every top-row cell in columns 1–6 and every left-column cell in rows 1–11 is a question cell; `(0,0)` is reserved. In canonical `clueKeys` terms, `(0,c)` for columns 1–6 and `(r,0)` for rows 1–11 are all present. The top-right cell `(0,7)` is not a question because the rightmost column has no questions.
-16. There are at least five additional strictly interior question cells, excluding all four outer edges. Their coordinates must satisfy row 1–10 and column 1–6 (0-based on the 12×8 board). Their placement must follow the agreed irregular-layout rule; the exact distribution metric should be frozen with the generator/architecture owners rather than invented in SQL.
-17. The rightmost column (column 7) contains no question cells.
-18. Every one of the 96 positions is accounted for exactly once as a question, letter, or reserved cell. No gaps and no role overlaps.
-19. A puzzle may contain 0–4 picture clues. Non-null `imageKey` values must be unique, belong to distinct clue cells, and match a trusted versioned local asset manifest. Treat arbitrary keys as untrusted strings, not as file paths or URLs. SQL can check count/shape/uniqueness; proving manifest membership requires the trusted manifest to be available server-side.
-20. Bound total JSON size, word count, answer length, clue length, and array sizes before expensive loops. Keep limits compatible with real generated boards; tune only from measured generator output.
+14. `clueKeys` is exactly the unique set of all answer clue coordinates; it contains no duplicates and no extra positions.
+15. `reservedKeys` contains exactly the reserved top-left corner `(0,0)`, unless the architecture owner explicitly approves another reserved-cell rule. It must not overlap any clue or answer cell.
+16. Every top-row cell in columns 1–6 and every left-column cell in rows 1–11 is a question cell; `(0,0)` is reserved. In canonical `clueKeys` terms, `(0,c)` for columns 1–6 and `(r,0)` for rows 1–11 are all present. The top-right cell `(0,7)` is not a question because the rightmost column has no questions.
+17. There are at least five additional strictly interior question cells, excluding all four outer edges. Their coordinates must satisfy row 1–10 and column 1–6 (0-based on the 12×8 board). Their placement must follow the agreed irregular-layout rule; the exact distribution metric should be frozen with the generator/architecture owners rather than invented in SQL.
+18. The rightmost column (column 7) contains no question cells.
+19. Every one of the 96 positions is accounted for exactly once as a question, letter, or reserved cell. No gaps and no role overlaps.
+20. A puzzle may contain 0–4 picture clues. Non-null `imageKey` values must be unique, belong to distinct clue cells, and match a trusted versioned local asset manifest. Treat arbitrary keys as untrusted strings, not as file paths or URLs. SQL can check count/shape/uniqueness; proving manifest membership requires the trusted manifest to be available server-side.
+21. Bound total JSON size, word count, answer length, clue length, and array sizes before expensive loops. Keep limits compatible with real generated boards; tune only from measured generator output.
 
 ## Important unresolved contract conflict
 
