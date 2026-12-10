@@ -106,8 +106,8 @@ async function main() {
   if (successful.some(run => run.musicNoteAnswers.length > 0)) {
     throw new Error('A scanword still uses a musical note as a two-letter filler answer.');
   }
-  if (specialElevenRequestedCount !== 25 || specialElevenCount !== 25) {
-    throw new Error('Exactly every fourth of 100 puzzles must contain the eleven-letter answer; requested=' + specialElevenRequestedCount + ', generated=' + specialElevenCount);
+  if (specialElevenRequestedCount !== 20 || specialElevenCount !== 20) {
+    throw new Error('Exactly every fifth of 100 puzzles must contain the eleven-letter answer; requested=' + specialElevenRequestedCount + ', generated=' + specialElevenCount);
   }
   if (report.maximumTwoLetterAnswers > 6) {
     throw new Error("A production scanword contains more than six two-letter answers.");
