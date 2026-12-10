@@ -40,13 +40,19 @@ function makeError(type, message, extra = {}) {
 export function validateScanword(scanword, dictionary = [], options = {}) {
   const errors = [];
   const warnings = [];
-  const explicitImageCount = Number.isInteger(options.requiredImageCount) ? options.requiredImageCount : null;
+  const hasExplicitImageCount = options.requiredImageCount !== undefined;
+  const explicitImageCount = Number.isInteger(options.requiredImageCount)
+    && options.requiredImageCount >= 0
+    && options.requiredImageCount <= 4
+    ? options.requiredImageCount
+    : null;
   const minimumImageCount = options.minimumImageCount ?? (explicitImageCount ?? 0);
   const maximumImageCount = options.maximumImageCount ?? (explicitImageCount ?? 4);
   const minimumLogicClueCells = options.minimumLogicClueCells ?? 3;
   const add = (type, message, extra) => errors.push(makeError(type, message, extra));
   if (
-    !Number.isInteger(minimumImageCount)
+    (hasExplicitImageCount && explicitImageCount === null)
+    || !Number.isInteger(minimumImageCount)
     || !Number.isInteger(maximumImageCount)
     || minimumImageCount < 0
     || maximumImageCount > 4
