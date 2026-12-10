@@ -289,6 +289,173 @@ function collectSlotCoverage(slots) {
 }
 
 /**
+ * Selects one outgoing right/down answer for each question cell before CSP
+ * assigns dictionary entries. It proves exact letter coverage and connected
+ * topology using only the selected paths.
+ */
+export function selectDirectedWordSlots(grid, options = {}) {
+  const derived = deriveWordSlots(grid, {
+    ...options,
+    requireRightEdgeCoverage: true,
+    allowSpecialElevenBoundary: options.allowSpecialElevenBoundary === true
+  });
+  if (derived.errors.length) {
+    return { ok: false, reason: 'INVALID_CANDIDATE_GEOMETRY', errors: derived.errors, slots: [] };
+  }
+
+  const questionKeys = [];
+  for (let row = 0; row < CONFIG.HEIGHT; row++) {
+    for (let col = 0; col < CONFIG.WIDTH; col++) {
+      if (grid[row][col]?.type === 'question') questionKeys.push(row + ',' + col);
+    }
+  }
+
+  const groupsByClue = new Map(questionKeys.map(key => [key, []]));
+  for (const slot of derived.slots) {
+    const clue = slot.endpoints?.[0];
+    if (!clue || clue.boundary) continue;
+    const clueKey = keyOf(clue);
+    if (!groupsByClue.has(clueKey)) continue;
+    if (slot.length > CONFIG.MAX_STANDARD_ANSWER_LENGTH
+      && slot.special !== 'ELEVEN_LETTER_BOTTOM_BOUNDARY') continue;
+    groupsByClue.get(clueKey).push(slot);
+  }
+
+  const missing = [...groupsByClue]
+    .filter(([, slots]) => slots.length === 0)
+    .map(([clue]) => clue);
+  if (missing.length) {
+    return { ok: false, reason: 'CLUE_WITHOUT_OUTGOING_SLOT', missing, slots: [] };
+  }
+
+  const groups = [...groupsByClue.entries()]
+    .map(([clueKey, slots]) => ({ clueKey, slots }))
+    .sort((a, b) => a.slots.length - b.slots.length || a.clueKey.localeCompare(b.clueKey));
+
+  const requiredLetters = new Set();
+  for (let row = 0; row < CONFIG.HEIGHT; row++) {
+    for (let col = 0; col < CONFIG.WIDTH; col++) {
+      if (grid[row][col]?.type === 'letter') requiredLetters.add(row + ',' + col);
+    }
+  }
+
+  const selected = [];
+  const covered = new Set();
+  const maxNodes = Math.max(1000, options.selectionNodeLimit ?? 50000);
+  let nodes = 0;
+
+  function connected(slots) {
+    if (!options.requireConnected) return true;
+    const adjacency = new Map(questionKeys.map(key => [key, new Set()]));
+    const ownersByLetter = new Map();
+
+    for (const slot of slots) {
+      const clues = slot.endpoints.filter(point => !point.boundary).map(keyOf);
+      for (let i = 0; i < clues.length; i++) {
+        for (let j = i + 1; j < clues.length; j++) {
+          adjacency.get(clues[i])?.add(clues[j]);
+          adjacency.get(clues[j])?.add(clues[i]);
+        }
+      }
+      for (const point of slot.coordinates) {
+        const key = keyOf(point);
+        const owners = ownersByLetter.get(key) ?? [];
+        owners.push(slot);
+        ownersByLetter.set(key, owners);
+      }
+    }
+
+    for (const owners of ownersByLetter.values()) {
+      for (let i = 0; i < owners.length; i++) {
+        for (let j = i + 1; j < owners.length; j++) {
+          const left = owners[i].endpoints.filter(point => !point.boundary).map(keyOf);
+          const right = owners[j].endpoints.filter(point => !point.boundary).map(keyOf);
+          for (const a of left) for (const b of right) {
+            adjacency.get(a)?.add(b);
+            adjacency.get(b)?.add(a);
+          }
+        }
+      }
+    }
+
+    const reached = new Set(questionKeys.length ? [questionKeys[0]] : []);
+    const queue = [...reached];
+    for (let cursor = 0; cursor < queue.length; cursor++) {
+      for (const next of adjacency.get(queue[cursor]) ?? []) {
+        if (!reached.has(next)) { reached.add(next); queue.push(next); }
+      }
+    }
+    return reached.size === questionKeys.length;
+  }
+
+  function remainingCanCover(index) {
+    const possible = new Set(covered);
+    for (let i = index; i < groups.length; i++) {
+      for (const slot of groups[i].slots) {
+        for (const point of slot.coordinates) possible.add(keyOf(point));
+      }
+    }
+    for (const key of requiredLetters) if (!possible.has(key)) return false;
+    return true;
+  }
+
+  function search(index) {
+    if (++nodes > maxNodes) return false;
+    if (index === groups.length) {
+      if (covered.size !== requiredLetters.size) return false;
+      return connected(selected);
+    }
+    if (!remainingCanCover(index)) return false;
+
+    const group = groups[index];
+    const candidates = [...group.slots].sort((a, b) => {
+      const newA = a.coordinates.reduce((count, point) => count + Number(!covered.has(keyOf(point))), 0);
+      const newB = b.coordinates.reduce((count, point) => count + Number(!covered.has(keyOf(point))), 0);
+      const verticalA = a.requiredDirection === 'down' ? 1 : 0;
+      const verticalB = b.requiredDirection === 'down' ? 1 : 0;
+      return newB - newA || verticalB - verticalA || a.length - b.length || a.id.localeCompare(b.id);
+    });
+
+    for (const slot of candidates) {
+      const newlyCovered = [];
+      for (const point of slot.coordinates) {
+        const key = keyOf(point);
+        if (!covered.has(key)) {
+          covered.add(key);
+          newlyCovered.push(key);
+        }
+      }
+      selected.push(slot);
+      if (search(index + 1)) return true;
+      selected.pop();
+      for (const key of newlyCovered) covered.delete(key);
+      if (nodes > maxNodes) return false;
+    }
+    return false;
+  }
+
+  if (!search(0)) {
+    return {
+      ok: false,
+      reason: nodes > maxNodes ? 'DIRECTED_SELECTION_LIMIT' : 'NO_COHERENT_DIRECTED_SELECTION',
+      nodes,
+      questionCount: questionKeys.length,
+      candidateSlotCount: derived.slots.length,
+      uncoveredLetters: [...requiredLetters].filter(key => !covered.has(key)).slice(0, 20),
+      slots: []
+    };
+  }
+
+  return {
+    ok: true,
+    nodes,
+    questionCount: questionKeys.length,
+    candidateSlotCount: derived.slots.length,
+    slots: selected
+  };
+}
+
+/**
  * Independent geometry/role validator. It does not inspect or trust generator
  * validity flags. Dictionary matching and final answer correctness are checked
  * by the separate scanword validator.
