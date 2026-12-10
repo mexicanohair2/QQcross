@@ -36,7 +36,7 @@ The direction rule is stricter than the current main-branch adapter and must be 
    - `expected`: expected answer letters keyed by the existing game representation;
    - `letterBag`: the letter rack source.
 6. `createOnlineMatch()` sends that object to the authenticated `create_qqcross_match(invited_user_ids, puzzle_data)` RPC.
-7. The RPC stores the supplied JSON in `public.matches.puzzle_snapshot`. `start_qqcross_match` and `get_qqcross_match` return that snapshot to authorized match participants.
+7. The current RPC stores the supplied JSON in `public.matches.puzzle_snapshot` and `start_qqcross_match` / `get_qqcross_match` return it to match participants. This is the verified legacy behavior, not the safe target: the row is participant-readable through direct SELECT and Realtime, so the current storage shape exposes the solution.
 
 The current production caller also generates and passes a persisted 1-based `sequenceIndex`. In the current PR #120 generator branch, supplying that index selects the special 11-letter answer every fifth scanword; direct generator callers without an index use a seeded-probability fallback. Preserve the production sequence value through worker retries and verify cadence against completed successful boards.
 
@@ -50,15 +50,17 @@ The adapter currently emits:
 - `words[]`: `id`, `answer`, `sourceAnswer`, `clue`, `clueShort`, `isEmoji`, `logic`, `imageKey`, `dir`, `dirIndex`, `cells[]`, `clueCell[]`, `special`;
 - `used`, `clueKeys`, `reservedKeys` as in-memory Sets (the snapshot function converts clue/reserved keys to arrays; the game derives the remaining state through its existing logic).
 
-The online snapshot wraps the puzzle and adds `expected` and `letterBag`. This is the compatibility shape currently consumed by the game. Do not silently rename or remove its fields during generator integration.
+The current online snapshot wraps this puzzle and adds `expected` and `letterBag`. This legacy shape is consumed by the current game, but it is not safe to publish to other participants because it also contains answers. Preserve offline compatibility while transitioning online play to the public/private split in Section 4; do not silently change the current reader without a coordinated migration.
 
-## 4. Required versioned envelope (proposed additive change)
+## 4. Versioned online create request and public/private storage split
 
-Before the new generator is enabled for online play, add explicit version metadata while preserving the existing nested legacy fields:
+Before enabling the new generator online, add explicit version metadata and split the full create request from what other participants can read. The current legacy object is the **untrusted input** to the authenticated RPC; it must not be stored unchanged in `public.matches`.
+
+Example proposed version-2 create request (illustrative, not the final generator schema):
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "generator": {
     "name": "qqcross-native",
     "version": "semver-or-commit",
@@ -70,22 +72,52 @@ Before the new generator is enabled for online play, add explicit version metada
     "title": "Сканворд",
     "w": 8,
     "h": 12,
-    "words": [],
+    "words": [
+      {
+        "id": "word-id",
+        "clue": "Вопрос",
+        "clueShort": "Вопрос",
+        "dir": "right",
+        "dirIndex": 0,
+        "cells": [[0, 2]],
+        "clueCell": [0, 1],
+        "imageKey": null,
+        "special": null
+      }
+    ],
     "clueKeys": [],
-    "reservedKeys": []
+    "reservedKeys": [[0, 0]]
   },
-  "expected": {},
-  "letterBag": []
+  "solution": {
+    "answersByWordId": {"word-id": "слово"},
+    "expected": {"0,2": "С"},
+    "letterBag": ["С"]
+  }
 }
 ```
 
-The example is a contract sketch, not a production fixture. Exact generator/version fields must be agreed with the generator owner before implementation. Do not treat client-supplied validation flags or metadata as proof of validity.
+The example shows the trust boundary only. The exact coordinate serialization, schema version, and fields must be frozen with the generator owner and validated against real fixtures. Client-supplied generator metadata is descriptive, not proof of validity.
 
-Compatibility policy:
-- During a controlled transition, accept only explicitly supported schema versions.
+### Server storage after validation
+
+After validating the entire request, the RPC should write separate records in one transaction:
+
+- **Participant-readable `public.matches.puzzle_snapshot`:** puzzle ID/title/dimensions; clue IDs/text; clue and answer-cell coordinates; directions; approved image keys; reserved/clue coordinate sets. No answer strings.
+- **Server-only solution record (proposed `private.match_secret_state`):** answers by word ID, derived coordinate→letter map, and other data required to verify moves. No direct SELECT for `PUBLIC`, `anon` or `authenticated`; no Realtime publication; no PostgREST exposure.
+- **Participant-readable `public.matches.game_state`:** public board progress, turn, status and permitted scores only. Hidden full draw bag and other players' racks must remain server-side unless product rules explicitly say they are shared.
+- **Viewer-specific RPC response:** only the fields that the requesting participant is permitted to see, such as their own rack if racks are private.
+
+The current table-level SELECT grant and RLS policy expose all columns of `public.matches`; merely removing `expected` from `get_qqcross_match` is insufficient. The server must ensure every value in public columns and Realtime events is safe for every authorized participant.
+
+The current client-generated puzzle means the host still has the full solution locally. This split protects other participants and prevents direct database disclosure, but cannot hide answers from the player whose browser generated the board. Full secrecy from the host requires trusted/server-side puzzle generation.
+
+### Compatibility policy
+
+- During a controlled transition, accept only explicitly supported request schema versions.
+- Validate a full legacy request, split its secret/public fields, and store only the sanitized public view.
 - Do not infer a new schema from missing fields.
-- Keep the existing online game reader compatible until all clients and RPCs are migrated.
-- Once the transition is complete, reject unversioned snapshots rather than guessing their meaning.
+- Keep offline game behavior compatible; migrate the online reader and RPC responses together.
+- Once the transition is complete, reject unversioned requests rather than guessing their meaning.
 
 ## 5. Validation gates
 
@@ -117,7 +149,7 @@ The adapter must fail closed: throw a clear error and never return a partially a
 
 ### Gate C — Supabase RPC (server trust boundary)
 
-The server must not trust the browser adapter or a client-side `valid: true` flag. Before inserting a match, the RPC (or a private, non-exposed SQL validation function called by it) must independently check the serialized legacy snapshot:
+The server must not trust the browser adapter or a client-side `valid: true` flag. Before inserting a match, the RPC (or a private, non-exposed SQL validation function called by it) must independently validate the complete untrusted create request, including the answer-bearing solution input:
 
 - supported `schemaVersion` and required object/array types;
 - 8×12 dimensions and exactly 96 cell-role positions reconstructed from the word/clue/cell records;
@@ -133,13 +165,13 @@ The server must not trust the browser adapter or a client-side `valid: true` fla
 - `expected` and `letterBag` are structurally consistent with the accepted puzzle;
 - payload size remains bounded.
 
-Validation must occur before inserting `public.matches`. On failure, raise a controlled exception and create no match/player rows. Keep privileged validation helpers in the private schema, use a fixed safe search path, revoke execution from `anon`/public, and expose only the authenticated RPC.
+Validation must occur before inserting either public or private rows. On failure, raise a controlled exception and create no match/player/invitation rows. On success, insert the sanitized public view and private solution record atomically. Keep privileged functions in the private schema, use a fixed safe search path, ensure the private schema is not exposed through PostgREST, and expose only authenticated RPC wrappers.
 
 SQL validation can prove structural and geometric consistency. It cannot prove clue correctness or dictionary provenance unless the server has an immutable trusted dictionary/revision to check against; do not claim that it can.
 
 ### Gate D — match read path
 
-Only authorized participants may receive the stored snapshot, as already enforced by the match RPC. A rejected or unsupported snapshot must not be passed to the game renderer.
+Only the sanitized participant-readable puzzle view may be returned to authorized participants. Never return `answer`, `sourceAnswer`, `expected`, a full hidden deck or another player's private rack. Direct SELECT on `public.matches` and Realtime UPDATE events must expose only safe public columns; RPC response filtering alone is not sufficient. A rejected or unsupported snapshot must not be passed to the game renderer.
 
 ## 6. Failure handling and mobile performance
 
