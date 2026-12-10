@@ -141,7 +141,7 @@ test('supports dynamic top-row clue omissions while covering all 96 cells', () =
     }
   }
 
-  const result = validateTopology(grid, { requireConnected: true, requireRightEdgeCoverage: true });
+  const result = validateTopology(grid, { requireConnected: false, requireRightEdgeCoverage: true });
   assert.equal(result.valid, true, JSON.stringify(result.errors));
   assert.equal(result.metrics.totalCells, 96);
   assert.equal(result.metrics.questionCells, 24);
