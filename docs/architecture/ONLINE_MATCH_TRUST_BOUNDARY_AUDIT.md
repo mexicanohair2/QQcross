@@ -83,7 +83,7 @@ The online UUID branch of `private.award_qqcross_match_result` reads `game_state
 
 ## Required regression tests
 
-- A valid canonical snapshot is stored unchanged; invalid dimensions, directions, duplicate clue cells, coordinate maps, intersections, role coverage and bag frequencies are rejected before any match/invite rows are created.
+- A valid canonical snapshot is stored unchanged; invalid dimensions, directions, missing any of the six top-row clues (columns 1–6), missing any of the eleven left-column clues (rows 1–11), fewer than five strictly interior clues (rows 1–10/columns 1–6), any rightmost-column clue (column 7), duplicate clue cells, incorrect special 11-letter placement, coordinate maps, intersections, role coverage and bag frequencies are rejected before any match/invite rows are created.
 - Authenticated direct INSERT/UPDATE/DELETE against `public.matches` remains denied.
 - The stored `puzzle_snapshot` remains byte-for-byte/JSONB-equivalent after start, initial-state setup, ordinary turns, finished turns and reconnect.
 - A non-member cannot fetch the snapshot; each authorized access has only the payload the client is meant to receive.
@@ -95,9 +95,17 @@ The online UUID branch of `private.award_qqcross_match_result` reads `game_state
 
 The current generator PRs were also checked because the game integration must not proceed against an unverified engine:
 
-- PR #115 is open and not merged at head `c51e88909b9dc43f3b3bb7cf08301f4bffa5dfca`. Its latest observed scanword verification, Playwright and 10k stress runs fail; engine unit tests, integrated party-game tests and the general QQCross validation run pass.
-- PR #120 is open, draft and not merged at head `282f7ad863f3354d3a1771248573235a6356cfa0`. Its latest observed verification, Playwright, 10k stress and engine unit-test runs fail; integrated party-game tests and general QQCross validation pass.
+- PR #115 is open and not merged at head `c51e88909b9dc43f3b3bb7cf08301f4bffa5dfca`. Its latest observed scanword verification (`NO_COMPATIBLE_SPECIAL_ELEVEN_PLAN`), Playwright and 10k stress runs fail; engine unit tests, integrated party-game tests and general QQCross validation pass.
+- PR #120 is open, draft and not merged at head `282f7ad863f3354d3a1771248573235a6356cfa0`. Its latest observed verification, Playwright, 10k stress and engine unit-test runs fail; integrated party-game tests and general QQCross validation pass. The stress job did not execute a 10,000-board sample: it stopped after its first failed generation with 0 valid boards.
 - The PR #120 logs show the stress job completes only 1 requested run, with 0 valid puzzles and `NO_VALID_TOPOLOGY` across 16 retries. The engine unit tests include six seeded `NO_VALID_TOPOLOGY` failures after 512 attempts, with diagnostics including `CLUE_WITHOUT_OUTGOING_SLOT`, `ORPHAN_LETTER`, `DISCONNECTED_TOPOLOGY`, `TOO_FEW_SLOTS`, `TWO_LETTER_SLOT_COUNT` and `TOO_FEW_LONG_SLOTS`. The verification job reports that no production 11-letter scanword passed independent validation. Browser tests fail to reach the game/board because scanword generation exhausts its bounded retries and returns `NO_VALID_SCANWORD`.
+
+Additional code-level findings from the current PR #120 branch:
+
+- `generator.js:chooseSpecialElevenPlan()` enumerates `rows` variants and passes them as `specialSplitRows` to `generateTopology()` while setting `specialPattern: null`.
+- `topology-builder.js:generateTopology()` currently reads `options.specialPattern` into `requestedPattern`; for special mode it uses that pattern or the single fixed `SPECIAL_SCAFFOLD`. It does not read `specialSplitRows`. Therefore different `specialSplitRows` values do not create different special geometries, and the planner may treat repeated geometry as separate candidates.
+- `inspectCandidate()` and `diagnoseRejectedScaffold()` use different `topRowDirections` options for ordinary candidates (`mixed` versus `right`). Rejection diagnostics therefore do not fully mirror production selection.
+- The current `app.js` integration maintains a local 1-based sequence and passes `sequenceIndex`. In the PR #120 generator, that path selects the special board every fifth scanword (`sequenceIndex % 5 === 0`), which is within the required 4–6 range. Direct generator calls without the sequence index instead use probability fallback. Because the sequence is stored client-side, it cannot be trusted to enforce a server-wide online cadence; if cadence must be enforced across accounts or matches, the sequence must be assigned by a trusted server.
+- The current `buildScanwordInWorker()` uses main-thread generation only when the browser has no `Worker` API. A module Worker construction/runtime/generation error or timeout rejects that attempt; it does not fall back to main-thread generation during the same attempt. Keep this explicit in the mobile retry/timeout tests.
 
 These failures are generator-owned. This integration audit does not change generator algorithms or attempt to patch those PRs. Keep both out of `main` until the generator owner repairs the causes and the full required test matrix passes on the exact proposed merge head.
 
