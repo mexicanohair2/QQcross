@@ -11,47 +11,47 @@ import { deriveWordSlots, selectDirectedWordSlots, validateTopology } from './to
  */
 const STANDARD_SCAFFOLD = Object.freeze([
   '.#..##..',
-  '#....#..',
-  '#..#.#..',
-  '#...##..',
-  '#....#..',
-  '#..#.#..',
-  '#...##..',
-  '#....#..',
-  '#..#.#..',
+  '#..#....',
+  '#..#....',
+  '#..##...',
   '#...#...',
-  '#....#..',
-  '#..#....'
+  '#...#...',
+  '#..##...',
+  '#...#...',
+  '#...#...',
+  '#...#...',
+  '#..#....',
+  '#...#...'
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_2 = Object.freeze([
   '.#..##..',
-  '#....#..',
-  '#..#.#..',
-  '#...##..',
-  '#....#..',
-  '#..#.#..',
-  '#...##..',
-  '#....#..',
-  '#..#.#..',
+  '#..#....',
+  '#...#...',
+  '#..##...',
   '#...#...',
   '#...#...',
-  '#..#....'
+  '#..##...',
+  '#...#...',
+  '#...#...',
+  '#...#...',
+  '#..#....',
+  '#...#...'
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_3 = Object.freeze([
   '.#..##..',
   '#..#....',
-  '#..#.#..',
-  '#...##..',
-  '#....#..',
-  '#..#.#..',
-  '#...##..',
-  '#....#..',
-  '#..#.#..',
+  '#..#....',
+  '#..##...',
   '#...#...',
-  '#....#..',
-  '#..#....'
+  '#...#...',
+  '#..##...',
+  '#...#...',
+  '#...#...',
+  '#...#...',
+  '#..#....',
+  '#...#...'
 ]);
 
 const SCAFFOLD_VARIANTS = Object.freeze([
@@ -63,16 +63,16 @@ const SCAFFOLD_VARIANTS = Object.freeze([
 const LOW_SHORT_SCAFFOLD = Object.freeze([
   '.##..#..',
   '#...#...',
-  '#..#.#..',
-  '#....#..',
   '#...#...',
-  '#..#.#..',
-  '#....#..',
+  '#..##...',
   '#...#...',
-  '#..#.#..',
-  '#....#..',
-  '#....#..',
-  '#..#....'
+  '#...#...',
+  '#..##...',
+  '#...#...',
+  '#...#...',
+  '#...#...',
+  '#..#....',
+  '#...#...'
 ]);
 
 
@@ -130,7 +130,7 @@ function toRoleGrid(matrix) {
   return grid;
 }
 
-export function diagnoseTopologyCandidate(sourceRows, includeSpecialEleven = false, maxTwoLetterSlots = 5) {
+export function diagnoseTopologyCandidate(sourceRows, includeSpecialEleven = false, maxTwoLetterSlots = 6) {
   if (!Array.isArray(sourceRows) || sourceRows.length !== CONFIG.HEIGHT) {
     return { valid: false, reason: 'INVALID_ROW_COUNT' };
   }
@@ -206,7 +206,7 @@ export function diagnoseTopologyCandidate(sourceRows, includeSpecialEleven = fal
   };
 }
 
-function inspectCandidate(sourceRows, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6) {
+function inspectCandidate(sourceRows, includeSpecialEleven, maxTwoLetterSlots = 6, minimumInteriorQuestionCells = 6) {
   if (!Array.isArray(sourceRows) || sourceRows.length !== CONFIG.HEIGHT) return null;
   const matrix = sourceRows.map(row => [...String(row ?? '')]);
   if (matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
@@ -303,7 +303,7 @@ function countCenterQuestions(matrix) {
  * only when the independent geometry validator still proves complete letter
  * coverage, connected clue structure, valid answer lengths and active clues.
  */
-function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget = 96, maxTwoLetterSlots = 8) {
+function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget = 96, maxTwoLetterSlots = 6) {
   const matrix = cloneRows(baseRows);
   let candidate = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots);
   if (!candidate) return { candidate: null, accepted: 0, tried: 0 };
@@ -357,7 +357,7 @@ export function generateTopology(options = {}) {
   const includeSpecialEleven = options.includeSpecialEleven === true;
   const maxAttempts = Math.max(1, Math.min(512, options.maxAttempts ?? 96));
   const mutationBudget = Math.max(1, Math.min(512, options.mutationBudget ?? 96));
-  const maxTwoLetterSlots = Math.max(2, Math.min(5, options.maxTwoLetterSlots ?? 5));
+  const maxTwoLetterSlots = Math.max(2, Math.min(6, options.maxTwoLetterSlots ?? 6));
   const requestedScaffoldIndex = Number.isInteger(options.scaffoldIndex)
     && options.scaffoldIndex >= 0
     && options.scaffoldIndex < SCAFFOLD_VARIANTS.length
