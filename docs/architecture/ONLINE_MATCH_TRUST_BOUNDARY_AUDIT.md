@@ -111,7 +111,7 @@ For an active match, this is unsafe:
 
 ## Required regression tests
 
-- A valid canonical snapshot is stored unchanged; invalid dimensions, directions, missing any of the six top-row clues (columns 1–6), missing any of the eleven left-column clues (rows 1–11), fewer than five strictly interior clues (rows 1–10/columns 1–6), any rightmost-column clue (column 7), duplicate clue cells, incorrect special 11-letter placement, coordinate maps, intersections, role coverage and bag frequencies are rejected before any match/invite rows are created.
+- A valid canonical snapshot is stored safely; invalid dimensions, directions, a missing top anchor `(0,1)` or left-column clue, an optional top-row clue without one valid outgoing answer, fewer than five strictly interior clues (rows 1–10/columns 1–6), any rightmost-column clue (column 7), duplicate clue cells, incorrect special 11-letter placement, coordinate maps, intersections, role coverage and bag frequencies are rejected before any match/invite rows are created.
 - Authenticated direct INSERT/UPDATE/DELETE against `public.matches` remains denied.
 - The stored `puzzle_snapshot` remains byte-for-byte/JSONB-equivalent after start, initial-state setup, ordinary turns, finished turns and reconnect.
 - A non-member cannot fetch the snapshot; a merely accepted invitee cannot read private answer material through RPC, direct table SELECT or Realtime; active clients receive only clue/puzzle fields required to play, not answer strings or the solution map.
@@ -139,6 +139,9 @@ Additional code-level findings from the current PR #120 branch:
 - The current `buildScanwordInWorker()` uses main-thread generation only when the browser has no `Worker` API. A module Worker construction/runtime/generation error or timeout rejects that attempt; it does not fall back to main-thread generation during the same attempt. Keep this explicit in the mobile retry/timeout tests.
 
 These failures are generator-owned. This integration audit does not change generator algorithms or attempt to patch those PRs. Keep both out of `main` until the generator owner repairs the causes and the full required test matrix passes on the exact proposed merge head.
+
+- **PR #126 is not ready to merge:** current head `70b9a0915a024759e20c85424276eed1aa4be1cf` is open and Draft. Its 10 December unit and scanword verification runs fail; verification reports `NO_COMPATIBLE_SPECIAL_ELEVEN_PLAN`. The stress run stops after its first failed generation (`completedRuns=1`, `successfulRuns=0`). Desktop and mobile Playwright each report 16 failed and 43 passed; Practice does not produce `.game-screen` / `.scanword-board`. The generator branch must resolve the geometry contract before another attempt is accepted.
+- **PR #126 special-plan regression:** the branch's builder ignores `specialSplitRows`, while current `main` reads it but only maps row sums to three fixed scaffold variants. Neither behavior proves that requested split rows yield distinct, correct matrices; add matrix-level tests for a real row-aware constructor.
 
 ## Repository release protection
 
