@@ -10,6 +10,8 @@ export const CONFIG = Object.freeze({
   MAX_STANDARD_ANSWER_LENGTH: 5,
   HISTORY_LIMIT: 100
 });
+export const ANSWER_DIRECTIONS = Object.freeze(['right', 'down']);
+
 export const DIRECTIONS = Object.freeze({
   right: Object.freeze({ dr: 0, dc: 1 }),
   left: Object.freeze({ dr: 0, dc: -1 }),
