@@ -114,6 +114,7 @@ Issue [#128 — right-edge boundary component and connectivity contract](https:/
 | Priority | Work | Owner / dependency |
 |---|---|---|
 | P0 | Validate the entire 8×12 snapshot before INSERT; reject malformed or incomplete boards | Generator owner must freeze the schema and supply real fixtures; architecture owner approves invariants |
+| P0 | Make `toLegacyPuzzle()` fail closed on duplicate outgoing clues, grid/answer letter mismatches, orphan letters and unlinked question cells | Generator/game integration owners |
 | P1 | Make initial game-state creation server-derived or fully validated | Game/infrastructure owner |
 | P1 | Decide whether racks/draw bag are private; if so, remove hidden per-player rack/deck data from the participant-readable row | Product/architecture decision, then game/infrastructure owner |
 | P1 | Define and enforce safe departure semantics for active online matches; preserve seat identity and turn ownership | Game/infrastructure owner; architecture decision required |
@@ -125,6 +126,7 @@ Issue [#128 — right-edge boundary component and connectivity contract](https:/
 
 ## Required regression tests
 
+- Adapter fixtures prove exactly one outgoing word per clue, matching grid letters, complete letter ownership and no unlinked questions before legacy mapping.
 - A valid canonical snapshot is stored safely; invalid dimensions/directions, missing top anchor `(0,1)`, a dead additional top-row clue, invalid left-border/centre layout under the owner-approved fixture set, any question in column 7, duplicate clue cells, malformed 11-letter or (if approved) right-edge boundary answers, coordinate maps, intersections, role coverage and bag frequencies are rejected before any match/invite rows are created. Do not hard-code all 11 left-border clues or five interior coordinates until the conflicting generator sources are resolved.
 - Authenticated direct INSERT/UPDATE/DELETE against `public.matches` remains denied.
 - The stored `puzzle_snapshot` remains byte-for-byte/JSONB-equivalent after start, initial-state setup, ordinary turns, finished turns and reconnect.
