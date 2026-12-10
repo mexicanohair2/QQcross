@@ -43,7 +43,7 @@ test('solves a connected right/down topology with one answer per clue', () => {
     slot('bd', b, d, [{ row: 2, col: 5 }, { row: 3, col: 5 }, { row: 4, col: 5 }], 'down'),
     slot('cd', c, d, [{ row: 5, col: 2 }, { row: 5, col: 3 }, { row: 5, col: 4 }], 'right'),
     {
-      id: 'd-edge', special: 'RIGHT_EDGE_STANDARD_BOUNDARY', length: 2,
+      id: 'd-edge', special: 'RIGHT_EDGE_STANDARD_BOUNDARY', axis: 'horizontal', length: 2,
       endpoints: [d, edge], coordinates: edgeCoordinates,
       directionOptions: [{
         clueCell: d, terminalCell: edge, direction: 'right', coordinates: edgeCoordinates
