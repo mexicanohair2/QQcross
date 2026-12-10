@@ -349,8 +349,14 @@ export function selectDirectedWordSlots(grid, options = {}) {
     const adjacency = new Map(questionKeys.map(key => [key, new Set()]));
     const ownersByLetter = new Map();
 
+    const slotsByClue = new Map();
     for (const slot of slots) {
       const clues = slot.endpoints.filter(point => !point.boundary).map(keyOf);
+      for (const clueKey of clues) {
+        const owners = slotsByClue.get(clueKey) ?? [];
+        owners.push(slot);
+        slotsByClue.set(clueKey, owners);
+      }
       for (let i = 0; i < clues.length; i++) {
         for (let j = i + 1; j < clues.length; j++) {
           adjacency.get(clues[i])?.add(clues[j]);
@@ -362,6 +368,20 @@ export function selectDirectedWordSlots(grid, options = {}) {
         const owners = ownersByLetter.get(key) ?? [];
         owners.push(slot);
         ownersByLetter.set(key, owners);
+      }
+    }
+
+    for (const owners of slotsByClue.values()) {
+      for (let i = 0; i < owners.length; i++) {
+        for (let j = i + 1; j < owners.length; j++) {
+          const left = owners[i].endpoints.filter(point => !point.boundary).map(keyOf);
+          const right = owners[j].endpoints.filter(point => !point.boundary).map(keyOf);
+          for (const a of left) for (const b of right) {
+            if (a === b) continue;
+            adjacency.get(a)?.add(b);
+            adjacency.get(b)?.add(a);
+          }
+        }
       }
     }
 
@@ -710,7 +730,14 @@ export function validateTopology(grid, options = {}) {
     // Selected answer paths connect at shared question endpoints and at
     // crossing letter cells; unused geometric candidates do not count.
     const letterOwners = new Map();
+    const slotsByClue = new Map();
     for (const slot of slotsForValidation) {
+      for (const endpoint of slot.endpoints.filter(point => !point.boundary)) {
+        const clueKey = keyOf(endpoint);
+        const owners = slotsByClue.get(clueKey) ?? [];
+        owners.push(slot);
+        slotsByClue.set(clueKey, owners);
+      }
       for (const point of slot.coordinates) {
         const key = keyOf(point);
         const owners = letterOwners.get(key) ?? [];
@@ -725,6 +752,20 @@ export function validateTopology(grid, options = {}) {
         }
       }
     }
+    for (const owners of slotsByClue.values()) {
+      for (let i = 0; i < owners.length; i++) {
+        for (let j = i + 1; j < owners.length; j++) {
+          const left = owners[i].endpoints.filter(point => !point.boundary).map(keyOf);
+          const right = owners[j].endpoints.filter(point => !point.boundary).map(keyOf);
+          for (const a of left) for (const b of right) {
+            if (a === b) continue;
+            adjacency.get(a)?.add(b);
+            adjacency.get(b)?.add(a);
+          }
+        }
+      }
+    }
+
     for (const owners of letterOwners.values()) {
       for (let i = 0; i < owners.length; i++) {
         for (let j = i + 1; j < owners.length; j++) {
