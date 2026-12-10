@@ -191,7 +191,8 @@ Positive cases:
 - multiple answers crossing at a shared letter coordinate with matching letters;
 - exact clue/reserved/letter coverage;
 - shuffled letter bag with correct frequencies;
-- zero and four picture clues using unique allow-listed keys and distinct clue cells.
+- zero and four picture clues using unique allow-listed keys and distinct clue cells;
+- a valid versioned v2 create request whose public row is sanitized while the private solution is stored atomically.
 
 Negative cases:
 - wrong dimensions, missing fields, wrong JSON types, oversized payload;
@@ -213,9 +214,12 @@ Negative cases:
 - duplicate, overlapping or out-of-range role coordinates;
 - any unassigned board cell;
 - non-Russian or malformed answer according to the agreed alphabet policy;
-- direct unauthorized attempt to mutate a stored snapshot.
+- direct unauthorized attempt to mutate a stored snapshot;
+- participant direct SELECT, RPC and Realtime responses do not contain answer strings, `sourceAnswer`, `expected`, another player's rack or hidden deck data;
+- accepted invitee cannot obtain private solution data before match start;
+- authenticated direct SELECT of `private.match_secret_state` is denied.
 
-Also run authenticated integration tests: a non-member cannot read/start a match; an invited user cannot replace the snapshot; failed validation creates neither a match nor invitation rows; valid creation preserves current friendship and player-limit behavior.
+Also run authenticated integration tests: a non-member cannot read/start a match; an invited user cannot replace the snapshot; failed validation creates neither a match nor invitation rows; valid creation preserves current friendship and player-limit behavior; a successful create stores only sanitized public fields in `public.matches` and private fields in the server-only table; direct SELECT and Realtime do not disclose the private record.
 
 ## Gates before implementation
 
