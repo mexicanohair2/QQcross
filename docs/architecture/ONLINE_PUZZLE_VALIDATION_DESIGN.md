@@ -4,7 +4,7 @@ Status: design only. No SQL migration has been applied.
 
 ## Purpose
 
-Define the server-side structural validation required before `create_qqcross_match` stores a client-supplied puzzle snapshot in `public.matches.puzzle_snapshot`.
+Define the server-side structural validation required before `create_qqcross_match` accepts an untrusted client payload. The RPC must validate the full input, then split it into a participant-readable clue/puzzle view and server-only solution data. It must not store the original answer-bearing request directly in `public.matches.puzzle_snapshot`.
 
 This document is an implementation design, not an assertion that the current database enforces these rules. Supabase was previously observed as inactive; no live database or RLS behavior is claimed here.
 
@@ -48,6 +48,8 @@ The example is illustrative, not a valid complete board. Actual `cells` length m
 
 Source of truth inspected: `app.js` `puzzleSnapshot()`, `createOnlineMatch()`, and `startOnlineMatch()`; `scanword-engine/src/legacy-adapter.js`.
 
+**Security note:** this is the current legacy request shape, not a safe response/storage shape. It contains answer strings in `puzzle.words[]`, `sourceAnswer`, the `expected` answer map and the complete `letterBag`. The current RPC stores this object directly in a participant-readable `matches` row. The split-storage design below is required before online fair-play claims can be made.
+
 ## Hard invariants for the current contract
 
 1. `puzzle.w = 8` and `puzzle.h = 12`; exactly 96 board positions.
@@ -73,6 +75,7 @@ Source of truth inspected: `app.js` `puzzleSnapshot()`, `createOnlineMatch()`, a
 19. Every one of the 96 positions is accounted for exactly once as a question, letter, or reserved cell. No gaps and no role overlaps.
 20. A puzzle may contain 0–4 picture clues. Non-null `imageKey` values must be unique, belong to distinct clue cells, and match a trusted versioned local asset manifest. Treat arbitrary keys as untrusted strings, not as file paths or URLs. SQL can check count/shape/uniqueness; proving manifest membership requires the trusted manifest to be available server-side.
 21. Bound total JSON size, word count, answer length, clue length, and array sizes before expensive loops. Keep limits compatible with real generated boards; tune only from measured generator output.
+22. The participant-readable representation must not include `words[].answer`, `words[].sourceAnswer`, `expected`, or other full solution fields. Keep validated answer material in server-only storage. If full racks or future draw letters are intended to be hidden, do not expose `playerRacks` or the complete `letterBag` in the participant-readable `game_state` either.
 
 ## Important unresolved contract conflict
 
@@ -96,7 +99,57 @@ Suggested order:
 8. **Role coverage:** ensure clue, reserved and letter coordinate sets are pairwise disjoint and their union contains all 96 positions.
 9. **Client map equality:** compare submitted `expected` exactly with the server-derived map; do not trust it as the source of truth.
 10. **Bag equality:** compare character frequencies of `letterBag` with the derived letter map's values.
-11. Return valid; only then insert the match and invitations in the same transaction.
+11. Return valid; only then, in the same transaction, insert the sanitized public match view, the server-only solution/state record, and invitations. Never write the original answer-bearing input into the participant-readable `public.matches.puzzle_snapshot`.
+
+## Required public/private data separation
+
+The current database design exposes full rows of `public.matches` to participants through table-level SELECT and RLS; the table is also included in `supabase_realtime`. Therefore the security boundary cannot rely only on filtering the response of `get_qqcross_match`.
+
+### Untrusted create request
+
+The authenticated host may submit the existing full legacy object to `create_qqcross_match`. Treat every field as untrusted. Validate the answer records, coordinates, clue ownership, intersections, `expected`, bag frequencies, image keys and board role partition inside the RPC before persistence.
+
+### Participant-readable public view
+
+The public `matches` row may contain only fields that every match participant is allowed to read through direct SELECT and Realtime:
+- puzzle ID, title, dimensions, clue coordinates and reserved coordinates;
+- word IDs, clue text, clue-short text, direction, answer-cell coordinates and allowed presentation metadata;
+- public board progress, current turn, public scores and match status.
+
+Do **not** put these in public columns or Realtime payloads:
+- `words[].answer` or `words[].sourceAnswer`;
+- `expected` or another complete coordinate-to-letter solution map;
+- hidden draw-deck order / full `letterBag`;
+- private racks for other players, unless the game rules explicitly declare them public.
+
+The clue-only public word record may retain a word's length as `cells.length`; it does not need the answer text to draw the board.
+
+### Server-only secret state
+
+Proposed storage boundary (names are illustrative and must be reconciled with the final schema):
+- `private.match_secret_state` keyed by `match_id`, containing validated answers by word ID, the derived coordinate→letter map, and any hidden deck/rack state.
+- Revoke table privileges from `PUBLIC`, `anon` and `authenticated`; do not add this table to Realtime or the PostgREST exposed schema.
+- Access it only inside narrowly scoped `SECURITY DEFINER` match RPC implementations with `SET search_path = ''`, explicit `auth.uid()`/participant checks and fully qualified table names.
+- Public `SECURITY INVOKER` wrappers may call those protected implementations under the existing privilege pattern, but must return only the approved public projection or the current viewer's permitted private fields.
+
+The exact rack/deck visibility rule is a product decision. The current UI displays the active `state.letters` rack, while serialized state contains all `playerRacks` and `letterBag`. Until shared visibility is explicitly approved, treat other players' racks and future draw order as private.
+
+### Turn processing
+
+A valid snapshot is not sufficient for fair online play while clients can submit arbitrary complete `next_state` and `points_earned`. The target flow is:
+1. Client sends a compact action (for example, placement coordinates and selected rack slot), plus the expected state version.
+2. Server loads the private solution and private state; verifies caller/turn, rack ownership, cell and word constraints, and action legality.
+3. Server derives the result, calculates score and next turn, updates private state and public projection atomically.
+4. Server returns only public state and data the requesting player is permitted to see.
+
+The current client-generated puzzle means the host's browser has the original answer-bearing payload. Separating storage protects other participants and direct database access, but cannot prevent the host from inspecting the puzzle it generated. Full answer secrecy from the creating player requires trusted/server-side puzzle generation or an equivalent trusted generation service.
+
+### Required direct-access and Realtime checks
+
+- Authenticated participants must not be able to select answer strings, `expected`, private rack/deck data or server-only rows through REST table access.
+- Realtime UPDATE events on `public.matches` must contain only the safe public projection.
+- `get_qqcross_match`, `start_qqcross_match` and other public RPCs must never return the server-only solution or another player's private rack.
+- An accepted invitee must not obtain secret solution material before match start through either RPC or direct SELECT.
 
 ## SQL implementation notes
 
@@ -106,7 +159,7 @@ Suggested order:
 - Normalize answer letters only if the generator contract explicitly defines normalization. Do not silently uppercase arbitrary input or change `Ё` to `Е` unless the same normalization is guaranteed by generation and gameplay.
 - Avoid relying on JSON object key order.
 - Compare arrays as sets/multisets where order is not semantically meaningful.
-- The repository already moves privileged implementations into the `private` schema, revokes broad access, and exposes authenticated public wrappers. Preserve that pattern. If validation is inlined into `private.create_qqcross_match`, no helper grant is needed. If a separate helper is introduced, decide its privilege model together with the wrapper: an existing `SECURITY INVOKER` public wrapper needs the caller to have helper EXECUTE; alternatively, use a narrowly scoped `SECURITY DEFINER` wrapper with an empty search path and keep helper execution restricted to its owner. Do not blindly revoke authenticated EXECUTE while retaining an invoker wrapper, and do not expose the `private` schema through PostgREST.
+- The repository already moves privileged implementations into the `private` schema, revokes broad access, and exposes authenticated public wrappers. Preserve that pattern. The migration grants `authenticated` schema usage on `private` and EXECUTE on its functions. The repository has no checked-in `supabase/config.toml`, so the live PostgREST exposed-schema allowlist cannot be verified from source; confirm it excludes `private` before relying on schema isolation. If validation is inlined into `private.create_qqcross_match`, no helper grant is needed. If a separate helper is introduced, decide its privilege model together with the wrapper: an existing `SECURITY INVOKER` public wrapper needs the caller to have helper EXECUTE; alternatively, use a narrowly scoped `SECURITY DEFINER` wrapper with an empty search path and keep helper execution restricted to its owner. Do not blindly revoke authenticated EXECUTE while retaining an invoker wrapper, and do not expose the `private` schema through PostgREST.
 - Keep `create_qqcross_match` authorization and friend checks intact. Add validation before the `matches` insert. Do not weaken existing checks.
 - The initial schema revokes direct INSERT/UPDATE/DELETE on `public.matches` from client roles, and the privileged-RPC migration relocates implementations to `private` behind public wrappers. Preserve these restrictions. `start_qqcross_match` and `get_qqcross_match` can return the stored snapshot after creation validation only while no client path can mutate `puzzle_snapshot`; verify all later migrations and live grants before relying on that assumption.
 - Do not disable RLS or broaden table grants to make the helper work.
