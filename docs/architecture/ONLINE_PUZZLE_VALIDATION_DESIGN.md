@@ -54,22 +54,24 @@ Source of truth inspected: `app.js` `puzzleSnapshot()`, `createOnlineMatch()`, a
 2. There is at least one answer and a bounded maximum answer count (implementation should set a conservative limit, e.g. 96).
 3. Every answer has a non-empty unique ID, non-empty Russian answer, non-empty clue, valid direction and a clue coordinate.
 4. Allowed directions are exactly `right` and `down`. Never accept `left` or `up`.
-5. `cells` is an array of exactly `char_length(answer)` coordinate pairs.
-6. Coordinates are integer pairs, in bounds, unique within the answer, and follow the direction step exactly from the clue cell:
+5. Ordinary answers contain 2–5 letters. A puzzle may contain at most one 11-letter special answer; no 6–10-letter intermediate lengths and no one-letter answers are permitted. If the special answer exists, it must be marked special, start from clue `(0,1)`, point DOWN, and occupy exactly `(1,1)` through `(11,1)`. A single snapshot cannot prove the global 1-in-4-to-1-in-6 cadence. The browser's local sequence counter is not trusted evidence; server-enforced cadence would require a server-assigned sequence or trusted generation service.
+6. `cells` is an array of exactly `char_length(answer)` coordinate pairs.
+7. Coordinates are integer pairs, in bounds, unique within the answer, and follow the direction step exactly from the clue cell:
    - right: row = clueRow, col = clueCol + index + 1
    - down: row = clueRow + index + 1, col = clueCol
-7. Every answer's clue coordinate is in bounds and belongs to a question cell.
-8. A question cell starts at most one answer total. Duplicate `clueCell` coordinates are rejected even if the answers have different directions.
-9. Every answer cell is a letter cell, never a question or reserved cell.
-10. Intersections are allowed only when all answers place the same letter at the shared coordinate.
-11. `expected` is exactly the map of all distinct answer-cell coordinates to their resolved letters. No missing keys, extra keys, malformed keys or conflicting values.
-12. The multiset of `letterBag` entries equals the multiset of values in `expected`. Order need not match because the client shuffles the bag.
+8. Every answer's clue coordinate is in bounds and belongs to a question cell.
+9. A question cell starts at most one answer total. Duplicate `clueCell` coordinates are rejected even if the answers have different directions.
+10. Every answer cell is a letter cell, never a question or reserved cell.
+11. Intersections are allowed only when all answers place the same letter at the shared coordinate.
+12. `expected` is exactly the map of all distinct answer-cell coordinates to their resolved letters. No missing keys, extra keys, malformed keys or conflicting values.
+13. The multiset of `letterBag` entries equals the multiset of values in `expected`. Order need not match because the client shuffles the bag.
 13. `clueKeys` is exactly the unique set of all answer clue coordinates; it contains no duplicates and no extra positions.
 14. `reservedKeys` contains exactly the reserved top-left corner `(0,0)`, unless the architecture owner explicitly approves another reserved-cell rule. It must not overlap any clue or answer cell.
-15. Every cell in the top row except `(0,0)` and every cell in the left column except `(0,0)` is a question cell. In canonical `clueKeys` terms, this means `(0,c)` for columns 1–7 and `(r,0)` for rows 1–11 are all present.
+15. Every top-row cell in columns 1–6 and every left-column cell in rows 1–11 is a question cell; `(0,0)` is reserved. In canonical `clueKeys` terms, `(0,c)` for columns 1–6 and `(r,0)` for rows 1–11 are all present. The top-right cell `(0,7)` is not a question because the rightmost column has no questions.
 16. There are at least five additional strictly interior question cells, excluding all four outer edges. Their coordinates must satisfy row 1–10 and column 1–6 (0-based on the 12×8 board). Their placement must follow the agreed irregular-layout rule; the exact distribution metric should be frozen with the generator/architecture owners rather than invented in SQL.
-17. Every one of the 96 positions is accounted for exactly once as a question, letter, or reserved cell. No gaps and no role overlaps.
-18. Bound total JSON size, word count, answer length, clue length, and array sizes before expensive loops. Keep limits compatible with real generated boards; tune only from measured generator output.
+17. The rightmost column (column 7) contains no question cells.
+18. Every one of the 96 positions is accounted for exactly once as a question, letter, or reserved cell. No gaps and no role overlaps.
+19. Bound total JSON size, word count, answer length, clue length, and array sizes before expensive loops. Keep limits compatible with real generated boards; tune only from measured generator output.
 
 ## Important unresolved contract conflict
 
@@ -126,7 +128,10 @@ Create SQL-level positive and negative fixtures and run them against a disposabl
 Positive cases:
 - valid 8×12 board with only right/down answers;
 - all top-row and left-column question cells present except reserved `(0,0)`;
+- all six top-row clues in columns 1–6 and all eleven left-column clues in rows 1–11;
 - at least five strictly interior question cells (row 1–10, column 1–6) satisfying the agreed irregular-layout rule;
+- no question cells in column 7;
+- if a special answer exists, exactly one 11-letter DOWN answer at clue `(0,1)` with cells `(1,1)` through `(11,1)`;
 - multiple answers crossing at a shared letter coordinate with matching letters;
 - exact clue/reserved/letter coverage;
 - shuffled letter bag with correct frequencies.
@@ -139,6 +144,8 @@ Negative cases:
 - two answers starting at the same clue cell (including right+down);
 - a missing required top-row or left-column question cell;
 - fewer than five strictly interior question cells, or attempts to count bottom/right-edge clues as interior;
+- a missing top-row clue, missing left-column clue, or a question at `(0,7)`/any cell in column 7;
+- any ordinary answer longer than five letters, any one-letter answer, a 6–10-letter answer, or a malformed/misplaced/multiple 11-letter special answer;
 - wrong coordinate sequence, non-contiguous cells, repeated cell, out-of-bounds cell;
 - answer length/cell count mismatch;
 - answer crossing a clue or reserved cell;
