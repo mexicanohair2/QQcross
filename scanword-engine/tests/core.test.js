@@ -124,7 +124,7 @@ test('validator rejects duplicate clue directions and non-contiguous coordinates
   const result = validateScanword({
     width: 8, height: 12, grid, words: [word, second], questions: []
   }, [], { requireBorderClues: false, requireConnected: false });
-  assert.ok(result.errors.some(item => item.type === 'DUPLICATE_CLUE_DIRECTION'));
+  assert.ok(result.errors.some(item => item.type === 'MULTIPLE_OUTGOING_ANSWERS'));
   assert.ok(result.errors.some(item => item.type === 'NON_CONTIGUOUS_WORD'));
 });
 
@@ -533,7 +533,7 @@ test('assembler rejects using the lower-right terminal cell as a clue', () => {
   };
   const assembled = assembleScanword({ seed: 1, words: [word], questions: [] });
   assert.equal(assembled.ok, false);
-  assert.ok(assembled.errors.some(error => error.type === 'INVALID_LOWER_RIGHT_TERMINAL_DIRECTION'));
+  assert.ok(assembled.errors.some(error => error.type === 'DISALLOWED_ANSWER_DIRECTION'));
 
   const grid = createEmptyGrid().map(row => row.map(cell => ({ ...cell, questionIds: [], wordIds: [] })));
   grid[0][0].type = 'corner';
