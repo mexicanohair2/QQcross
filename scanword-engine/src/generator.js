@@ -428,15 +428,23 @@ export function generateScanword(inputDictionary, options = {}) {
   const conventionalSpecialPlans = availableSpecialPlans.filter(plan => plan.patternKey !== 'low-short');
   const specialPlanSequence = firstLowShortPlan
     ? [firstLowShortPlan, ...conventionalSpecialPlans]
-    : specialPlanPool;
+    : availableSpecialPlans;
   if (options.capturePlanDiagnostics) {
     specialPlanDiagnostics.lowShortViablePlans = availableSpecialPlans.filter(plan => plan.patternKey === 'low-short').length;
   }
 
-  // In the 100-seed production batch, four retries still left 11/33
-  // requested special puzzles unsolved and pushed p95 generation beyond 6s.
+  // In the production batch, special plans are ranked once and tried with
+  // a bounded budget. A requested special board is never silently downgraded.
   // The first ranked plan is the useful attempt; failed later plans only
   // multiplied the wait before the already-working standard fallback.
+  if (wantsEleven && availableSpecialPlans.length === 0) {
+    return fail('NO_SPECIAL_ELEVEN_PLAN', seed, started, attempts, rejectedReasons, {
+      dictionaryStats: prepared.stats,
+      specialPlanDiagnostics,
+      message: 'Не найден допустимый 11-буквенный ответ с совместимыми пересечениями; обычный сканворд вместо специального не возвращается.'
+    });
+  }
+
   const specialPlanOffset = Math.max(0, Math.min(
     specialPlanSequence.length,
     Number.isInteger(options.specialPlanOffset) ? options.specialPlanOffset : 0
@@ -459,7 +467,7 @@ export function generateScanword(inputDictionary, options = {}) {
         selectedPlanKey: specialPlan?.planKey ?? null,
         selectedPlanIndex: specialPlanOffset + attempt,
         excludedPlanCount: specialPlanOffset + attempt + 1,
-        viablePlans: specialPlanPool.length,
+        viablePlans: availableSpecialPlans.length,
         lowShortViablePlans: specialPlanDiagnostics.lowShortViablePlans ?? null,
         ...(attempt === 0 ? specialPlanDiagnostics : {})
       });
