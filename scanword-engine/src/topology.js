@@ -547,6 +547,17 @@ export function validateTopology(grid, options = {}) {
     });
   }
 
+  const leftBorderQuestionCount = grid.slice(1)
+    .filter(row => row[0]?.type === 'question').length;
+  if (leftBorderQuestionCount < (options.minimumLeftBorderQuestionCells ?? 0)) {
+    errors.push({
+      type: 'INSUFFICIENT_LEFT_BORDER_QUESTIONS',
+      message: 'В левом столбце недостаточно вопросных клеток.',
+      expected: options.minimumLeftBorderQuestionCells ?? 0,
+      actual: leftBorderQuestionCount
+    });
+  }
+
   let questionCells = 0;
   let letterCells = 0;
 
