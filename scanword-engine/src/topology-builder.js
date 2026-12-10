@@ -10,48 +10,48 @@ import { deriveWordSlots, selectDirectedWordSlots, validateTopology } from './to
  * bounded mutations that pass the independent directed-topology validator.
  */
 const STANDARD_SCAFFOLD = Object.freeze([
-  '.#..#..#',
-  '#.....#.',
+  '.#..##..',
   '#....#..',
+  '#..#.#..',
+  '#...##..',
   '#....#..',
+  '#..#.#..',
+  '#...##..',
   '#....#..',
-  '#.....#.',
-  '#.....#.',
+  '#..#.#..',
   '#...#...',
-  '#...#...',
   '#....#..',
-  '#.....#.',
-  '#......#'
+  '#..#....'
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_2 = Object.freeze([
-  '.#..#..#',
-  '#.....#.',
+  '.#..##..',
   '#....#..',
+  '#..#.#..',
+  '#...##..',
   '#....#..',
+  '#..#.#..',
+  '#...##..',
+  '#....#..',
+  '#..#.#..',
   '#...#...',
-  '#.....#.',
-  '#.....#.',
-  '#...#.#.',
   '#...#...',
-  '#....#..',
-  '#.....#.',
-  '#......#'
+  '#..#....'
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_3 = Object.freeze([
-  '.#..#..#',
-  '#.....#.',
-  '#.....#.',
+  '.#..##..',
+  '#..#....',
+  '#..#.#..',
+  '#...##..',
   '#....#..',
+  '#..#.#..',
+  '#...##..',
+  '#....#..',
+  '#..#.#..',
   '#...#...',
-  '#...#...',
   '#....#..',
-  '#....#..',
-  '#.....#.',
-  '#...#...',
-  '#....#..',
-  '#.....##'
+  '#..#....'
 ]);
 
 const SCAFFOLD_VARIANTS = Object.freeze([
@@ -60,25 +60,21 @@ const SCAFFOLD_VARIANTS = Object.freeze([
   STANDARD_SCAFFOLD_VARIANT_3
 ]);
 
-/*
- * Special seed mask for the optional eleven-letter answer. Column 1 remains
- * letter-only below its top clue, while all other questions retain right/down
- * paths and the right edge is covered by ordinary terminal answers.
- */
 const LOW_SHORT_SCAFFOLD = Object.freeze([
-  '.#...###',
+  '.##..#..',
   '#...#...',
+  '#..#.#..',
+  '#....#..',
   '#...#...',
+  '#..#.#..',
+  '#....#..',
   '#...#...',
-  '#......#',
-  '#....##.',
-  '#...#...',
-  '#...#...',
-  '#......#',
-  '#....##.',
-  '#.....#.',
-  '#......#'
+  '#..#.#..',
+  '#....#..',
+  '#....#..',
+  '#..#....'
 ]);
+
 
 function createScaffold(extraRows) {
   const variantIndex = Array.isArray(extraRows)
@@ -99,7 +95,7 @@ function normalizeScaffold(rows, includeSpecialEleven) {
 
   // Preserve the single special 11-letter clue in (0,1). Ordinary top rows
   // use a simple rightward clue chain and a 3-letter right-edge answer.
-  matrix[0] = (includeSpecialEleven ? '.##..#..' : '.#..#...').split('');
+  matrix[0] = (includeSpecialEleven ? '.##..#..' : '.#..##..').split('');
 
   for (let row = 1; row < CONFIG.HEIGHT; row++) {
     matrix[row][0] = '#';
@@ -149,7 +145,7 @@ function inspectCandidate(sourceRows, includeSpecialEleven, maxTwoLetterSlots = 
   const centerQuestionCells = countCenterQuestions(matrix);
   const centralRows = new Set();
   const centralColumns = new Set();
-  for (let row = 3; row <= 8; row++) {
+  for (let row = 2; row <= 9; row++) {
     for (let col = 2; col <= 5; col++) {
       if (matrix[row][col] === '#') {
         centralRows.add(row);
@@ -220,7 +216,7 @@ function countInteriorQuestions(matrix) {
 }
 
 function countCenterQuestions(matrix) {
-  return matrix.slice(3, 9).reduce(
+  return matrix.slice(2, 10).reduce(
     (total, row) => total + row.slice(2, 6).filter(value => value === '#').length,
     0
   );
