@@ -530,7 +530,7 @@ export function validateTopology(grid, options = {}) {
   let centralQuestionCount = 0;
   const centralRows = new Set();
   const centralColumns = new Set();
-  for (let row = 3; row <= 8; row++) {
+  for (let row = 2; row <= 9; row++) {
     for (let col = 2; col <= 5; col++) {
       if (grid[row][col]?.type === 'question') {
         centralQuestionCount++;
