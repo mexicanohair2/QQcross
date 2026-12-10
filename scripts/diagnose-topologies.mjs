@@ -6,7 +6,7 @@ import { validateTopology } from "../scanword-engine/src/topology.js";
 const scaffolds = getTopologyScaffolds();
 console.log(JSON.stringify({
   candidateDiagnostics: scaffolds.map((rows, index) =>
-    diagnoseTopologyCandidate(rows, index === 3, index === 3 ? 4 : 5))
+    diagnoseTopologyCandidate(rows, index === 3, index === 3 ? 8 : 12))
 }, null, 2));
 assert.equal(scaffolds.length, 4, "Expected three standard masks and one special low-short mask.");
 assert.equal(new Set(scaffolds.map(rows => rows.join("/"))).size, scaffolds.length,
