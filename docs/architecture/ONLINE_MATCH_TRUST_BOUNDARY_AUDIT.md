@@ -91,6 +91,20 @@ The online UUID branch of `private.award_qqcross_match_result` reads `game_state
 - Reward settlement is idempotent and uses the intended per-player/cooperative scoring rule, tested with different participant scores.
 - Fresh start and reconnect produce equivalent in-memory puzzle structures.
 
+## Generator merge gate cross-check
+
+The current generator PRs were also checked because the game integration must not proceed against an unverified engine:
+
+- PR #115 is open and not merged at head `c51e88909b9dc43f3b3bb7cf08301f4bffa5dfca`. Its latest observed scanword verification, Playwright and 10k stress runs fail; engine unit tests, integrated party-game tests and the general QQCross validation run pass.
+- PR #120 is open, draft and not merged at head `282f7ad863f3354d3a1771248573235a6356cfa0`. Its latest observed verification, Playwright, 10k stress and engine unit-test runs fail; integrated party-game tests and general QQCross validation pass.
+- The PR #120 logs show the stress job completes only 1 requested run, with 0 valid puzzles and `NO_VALID_TOPOLOGY` across 16 retries. The engine unit tests include six seeded `NO_VALID_TOPOLOGY` failures after 512 attempts, with diagnostics including `CLUE_WITHOUT_OUTGOING_SLOT`, `ORPHAN_LETTER`, `DISCONNECTED_TOPOLOGY`, `TOO_FEW_SLOTS`, `TWO_LETTER_SLOT_COUNT` and `TOO_FEW_LONG_SLOTS`. The verification job reports that no production 11-letter scanword passed independent validation. Browser tests fail to reach the game/board because scanword generation exhausts its bounded retries and returns `NO_VALID_SCANWORD`.
+
+These failures are generator-owned. This integration audit does not change generator algorithms or attempt to patch those PRs. Keep both out of `main` until the generator owner repairs the causes and the full required test matrix passes on the exact proposed merge head.
+
+## Repository release protection
+
+The GitHub branch endpoint currently reports `main` as unprotected, with required status-check enforcement disabled and no required check contexts. That means the repository does not enforce the PR/CI gate at the branch level. Recommend enabling a protected-branch policy that requires PR-based merges and the relevant successful generator, browser, stress and integration checks. No repository protection settings were changed in this audit.
+
 ## Limits of this audit
 
 This is a static review of checked-in `main` source and migrations. It is not proof that the deployed Supabase database has applied those migrations, that live grants match the repository, or that online gameplay currently works. No SQL was executed and no live project was activated.
