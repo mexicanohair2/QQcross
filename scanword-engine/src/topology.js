@@ -343,6 +343,7 @@ export function selectDirectedWordSlots(grid, options = {}) {
   const covered = new Set();
   const maxNodes = Math.max(1000, options.selectionNodeLimit ?? 50000);
   let nodes = 0;
+  let lastLeafDiagnostic = null;
 
   function connected(slots) {
     if (!options.requireConnected) return true;
@@ -415,6 +416,11 @@ export function selectDirectedWordSlots(grid, options = {}) {
       }
       components.push(component);
     }
+    lastLeafDiagnostic = {
+      componentSizes: components.map(component => component.size),
+      components: components.map(component => [...component].sort()),
+      questionCount: questionKeys.length
+    };
     if (components.length === 1) return true;
     if (components.length !== 2) return false;
 
@@ -448,8 +454,28 @@ export function selectDirectedWordSlots(grid, options = {}) {
   function search(index) {
     if (++nodes > maxNodes) return false;
     if (index === groups.length) {
-      if (covered.size !== requiredLetters.size) return false;
-      return connected(selected);
+      const missingLetters = [...requiredLetters].filter(key => !covered.has(key));
+      if (missingLetters.length) {
+        lastLeafDiagnostic = {
+          reason: 'LETTER_COVERAGE',
+          covered: covered.size,
+          required: requiredLetters.size,
+          missingLetters
+        };
+        return false;
+      }
+      const isConnected = connected(selected);
+      lastLeafDiagnostic = {
+        ...(lastLeafDiagnostic ?? {}),
+        reason: isConnected ? 'VALID' : 'DISCONNECTED',
+        selected: selected.map(slot => ({
+          clue: keyOf(slot.endpoints[0]),
+          terminal: slot.endpoints[1]?.boundary ? 'boundary' : keyOf(slot.endpoints[1]),
+          length: slot.length,
+          special: slot.special ?? null
+        }))
+      };
+      return isConnected;
     }
     if (!remainingCanCover(index)) return false;
 
@@ -488,6 +514,7 @@ export function selectDirectedWordSlots(grid, options = {}) {
       questionCount: questionKeys.length,
       candidateSlotCount: derived.slots.length,
       uncoveredLetters: [...requiredLetters].filter(key => !covered.has(key)).slice(0, 20),
+      lastLeafDiagnostic,
       slots: []
     };
   }
