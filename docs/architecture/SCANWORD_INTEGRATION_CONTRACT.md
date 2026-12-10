@@ -14,7 +14,11 @@ This document records the current implementation and the acceptance contract for
 - The top-left cell (0,0) is the reserved corner.
 - Every other cell has an explicit role: question or letter.
 - Every answer has one question cell, a non-empty clue and a contiguous sequence of letter coordinates.
+- Every top-row cell except reserved (0,0) and every left-column cell except (0,0) is a question cell.
+- At least five additional strictly interior question cells must exist, with 0-based row 1–10 and column 1–6, following the approved irregular layout.
+- The rightmost column (column 7) contains no question cells.
 - Each question cell starts at most one answer total; it cannot carry separate right and down questions.
+- The special 11-letter DOWN answer begins at (0,1) and appears once per 4–6 scanwords; production sequence/cadence must be deterministic and tested.
 - No invalid, incomplete or unvalidated puzzle may enter a playable game or an online match.
 - Existing account, profile, inventory, store, friend, match, Team Word and QQ Draw behavior must remain intact.
 
@@ -22,7 +26,7 @@ The direction rule is stricter than the current main-branch adapter and must be 
 
 ## 2. Current data path (verified in main)
 
-1. `buildScanwordInWorker()` in `app.js` starts `scanword-engine/worker.js` when Web Workers are available; it has a bounded timeout and a main-thread fallback.
+1. `buildScanwordInWorker()` in `app.js` starts `scanword-engine/worker.js` when Web Workers are available. The main-thread path is used only when the `Worker` API is unavailable; a worker construction/runtime/generation error or timeout rejects that attempt and does not trigger a same-attempt main-thread fallback. The worker request has a 16-second timeout.
 2. The worker returns a generated `scanword`.
 3. `app.js` imports `scanword-engine/src/legacy-adapter.js` and calls `toLegacyPuzzle(scanword, { sequence: seed })`.
 4. The game stores the adapted puzzle in its existing in-memory `puzzle` state.
@@ -32,6 +36,8 @@ The direction rule is stricter than the current main-branch adapter and must be 
    - `letterBag`: the letter rack source.
 6. `createOnlineMatch()` sends that object to the authenticated `create_qqcross_match(invited_user_ids, puzzle_data)` RPC.
 7. The RPC stores the supplied JSON in `public.matches.puzzle_snapshot`. `start_qqcross_match` and `get_qqcross_match` return that snapshot to authorized match participants.
+
+The current production caller also generates and passes a persisted 1-based `sequenceIndex`. In the current PR #120 generator branch, supplying that index selects the special 11-letter answer every fifth scanword; direct generator callers without an index use a seeded-probability fallback. Preserve the production sequence value through worker retries and verify cadence against completed successful boards.
 
 The existing online RPC currently checks authentication, payload object type and a 200,000-byte limit, invite count, duplicate/self invitations and friendship. It does **not** independently validate the puzzle structure, dimensions, answer directions, coordinates or letter consistency.
 
@@ -94,6 +100,9 @@ Before conversion to the legacy game representation, reject unless all of the fo
 - (0,0) is the sole reserved corner;
 - every other cell is a question or a single uppercase Russian letter;
 - every word has a unique non-empty ID, normalized Russian answer and non-empty clue;
+- all required top-row and left-column clue positions are present, excluding (0,0);
+- at least five strictly interior clue positions exist (row 1–10, column 1–6, 0-based);
+- column 7 contains no clue positions;
 - direction is exactly `right` or `down`;
 - coordinates match the direction from the clue cell, are contiguous and remain in bounds;
 - every answer coordinate points to a letter cell with the corresponding answer character;
@@ -110,6 +119,7 @@ The server must not trust the browser adapter or a client-side `valid: true` fla
 
 - supported `schemaVersion` and required object/array types;
 - 8×12 dimensions and exactly 96 cell-role positions reconstructed from the word/clue/cell records;
+- all top-row / left-column clue positions exist except reserved (0,0), at least five strictly interior clue positions exist (row 1–10, column 1–6), and column 7 contains no questions;
 - only `right` / `down` direction values and their canonical direction indexes;
 - bounded integer coordinates, coordinate count equals answer length, contiguous geometry;
 - clue cell and answer-cell roles do not overlap incorrectly;
@@ -140,8 +150,8 @@ Only authorized participants may receive the stored snapshot, as already enforce
 ## 7. Acceptance tests before enabling the new generator
 
 1. Adapter accepts a known-good 8×12 fixture with only right/down answers.
-2. Adapter rejects left/up, wrong dimensions, malformed rows, unknown cell types, missing clues, duplicate IDs, out-of-bounds coordinates, non-contiguous coordinates, letter mismatches and orphan cells.
-3. SQL/RPC rejects the same malformed fixture classes before any match rows are created.
+2. Adapter rejects left/up, wrong dimensions, malformed rows, unknown cell types, missing top/left border questions, fewer than five strictly interior clues, any rightmost-column clue, duplicate IDs or clue cells, out-of-bounds coordinates, non-contiguous coordinates, letter mismatches and orphan cells.
+3. SQL/RPC rejects the same malformed fixture classes before any match rows are created, including missing edge clues, insufficient strictly interior clues and rightmost-column questions.
 4. A valid versioned snapshot creates a match and can be read by accepted participants.
 5. Unauthenticated users and non-participants cannot create/read protected match data.
 6. Invite rules, turn progression, optimistic state versioning, rewards and existing party-game tests continue to pass.
@@ -154,7 +164,10 @@ Only authorized participants may receive the stored snapshot, as already enforce
 - **Server validation absent:** `create_qqcross_match` currently checks only that `puzzle_data` is an object within the size limit. Implement the structural validation in a reviewed Supabase migration after the versioned payload contract is agreed.
 - **Shared clue cells still supported by the current game:** `renderGame()` in `app.js` groups words by `clueCell` into arrays and opens a direction-choice list when more than one answer starts at the same cell. The current `legacy-adapter.js` validates that each clue coordinate is a question cell, but does not reject duplicate `clueCell` assignments. This conflicts with the required rule that one question cell starts at most one answer total. The fix must be coordinated across the canonical generator validator, adapter tests and game popup; do not hide the conflict by merely changing popup text.
 - **Supabase project unavailable for live verification:** the project lookup reports `INACTIVE`. No database migration or live RLS test has been run from this audit.
-- **PR #120 is not ready to merge:** the last observed run set on commit `78f1f686718a2334c24d04a9af98f1756f744fd2` had failures in engine unit tests, scanword verification, stress tests and Playwright browser tests. Integrated party-game tests passed in that run set. These are historical CI results and must be refreshed after fixes.
+- **PR #115 is not ready to merge:** current head `c51e88909b9dc43f3b3bb7cf08301f4bffa5dfca` is open and unmerged. Latest observed CI has failures in special 11-letter verification, 10k stress (it stops after the first failed generation), and desktop/mobile Playwright. Engine unit, integrated party-game and general repository validation pass; those green checks do not prove a playable scanword.
+- **PR #120 is not ready to merge:** current head `282f7ad863f3354d3a1771248573235a6356cfa0` is open, draft and unmerged. Latest observed CI has failures in engine unit tests, special 11-letter verification, 10k stress and desktop/mobile Playwright. Integrated party-game and general repository validation pass. The stress run requested 10,000 but completed only its first failed generation (0 valid boards), so it is not a completed 10k sample.
+- **Latest PR #120 code-level blockers:** `chooseSpecialElevenPlan()` sends `specialSplitRows` to `generateTopology()`, but the current builder reads `specialPattern` (or its fixed `SPECIAL_SCAFFOLD`) and does not use `specialSplitRows`. Therefore the split-row variants are not distinct geometries. Also, `inspectCandidate()` and `diagnoseRejectedScaffold()` use different `topRowDirections` settings (ordinary candidate path: `mixed`; diagnostic path: `right`), so failure diagnostics do not exactly reproduce production selection. The engine unit logs additionally show `NO_VALID_TOPOLOGY` for several fixed seeds, with clue-without-outgoing-slot, orphan-letter and disconnected-selection reasons. The verification log reports no production 11-letter scanword passing independent validation.
+- **CI ownership:** these are generator-owned failures. Keep both generator PRs unmerged until the owner repairs the geometry/selection and the exact proposed heads pass the complete unit, independent verification, genuinely completed 10k stress, desktop/mobile browser and integration suite. Do not weaken the independent validator or count a run that stops before its requested sample as a successful stress test.
 
 ## 9. Change-control rules
 
