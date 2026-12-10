@@ -14,7 +14,7 @@ This document records the current implementation and the acceptance contract for
 - The top-left cell (0,0) is the reserved corner.
 - Every other cell has an explicit role: question or letter.
 - Every answer has one question cell, a non-empty clue and a contiguous sequence of letter coordinates.
-- The six top-row cells in columns 1–6 and the eleven left-column cells in rows 1–11 are question cells; (0,0) is reserved. The top-right cell (0,7) is not a question because the rightmost column contains no questions.
+- The top border is dynamic: (0,1) is the required top anchor; any additional top-row question cell is allowed only when its single assigned RIGHT/DOWN answer forms a valid slot. Do not force dead clues or filler. The eleven left-column cells in rows 1–11 are question cells; (0,0) is reserved. The top-right cell (0,7) is not a question.
 - At least five additional strictly interior question cells must exist, with 0-based row 1–10 and column 1–6, following the approved irregular layout.
 - The rightmost column (column 7) contains no question cells.
 - Each question cell starts at most one answer total; it cannot carry separate right and down questions.
@@ -133,7 +133,7 @@ Before conversion to the legacy game representation, reject unless all of the fo
 - (0,0) is the sole reserved corner;
 - every other cell is a question or a single uppercase Russian letter;
 - every word has a unique non-empty ID, normalized Russian answer and non-empty clue;
-- all six top-row clue positions (row 0, columns 1–6) and all eleven left-column clue positions (column 0, rows 1–11) are present; (0,7) is not a clue;
+- required top anchor (0,1) and all eleven left-column clue positions (column 0, rows 1–11) are present; any additional top-row clue has exactly one valid outgoing answer; (0,7) is not a clue;
 - at least five strictly interior clue positions exist (row 1–10, column 1–6, 0-based);
 - column 7 contains no clue positions;
 - direction is exactly `right` or `down`;
@@ -153,7 +153,7 @@ The server must not trust the browser adapter or a client-side `valid: true` fla
 
 - supported `schemaVersion` and required object/array types;
 - 8×12 dimensions and exactly 96 cell-role positions reconstructed from the word/clue/cell records;
-- all six top-row / eleven left-column clue positions exist (excluding reserved (0,0)), at least five strictly interior clue positions exist (row 1–10, column 1–6), and column 7 contains no questions;
+- top anchor (0,1) and all eleven left-column clue positions exist (excluding reserved (0,0)); any optional top-row clue owns exactly one valid answer; at least five strictly interior clue positions exist (row 1–10, column 1–6); column 7 contains no questions;
 - only `right` / `down` direction values and their canonical direction indexes;
 - bounded integer coordinates, coordinate count equals answer length, contiguous geometry;
 - clue cell and answer-cell roles do not overlap incorrectly;
@@ -185,8 +185,8 @@ Only the sanitized participant-readable puzzle view may be returned to authorize
 ## 7. Acceptance tests before enabling the new generator
 
 1. Adapter accepts a known-good 8×12 fixture with only right/down answers.
-2. Adapter rejects left/up, wrong dimensions, malformed rows, unknown cell types, missing any of the six top-row or eleven left-column border questions, fewer than five strictly interior clues, a question at (0,7) or anywhere in the rightmost column, duplicate IDs or clue cells, out-of-bounds coordinates, non-contiguous coordinates, letter mismatches, orphan cells, five or more image clues, duplicate image keys/cells and unknown asset keys.
-3. SQL/RPC rejects the same malformed fixture classes before any match rows are created, including missing any of the six top-row or eleven left-column clues, insufficient strictly interior clues, any rightmost-column question and unapproved/duplicate image keys.
+2. Adapter rejects left/up, wrong dimensions, malformed rows, unknown cell types, a missing top anchor (0,1) or left-border clue, an optional top-row clue without one valid outgoing answer, fewer than five strictly interior clues, a question at (0,7) or anywhere in the rightmost column, duplicate IDs or clue cells, out-of-bounds coordinates, non-contiguous coordinates, letter mismatches, orphan cells, five or more image clues, duplicate image keys/cells and unknown asset keys.
+3. SQL/RPC rejects the same malformed fixture classes before any match rows are created, including a missing top anchor or left-border clue, an optional top-row clue without one valid outgoing answer, insufficient strictly interior clues, any rightmost-column question and unapproved/duplicate image keys.
 4. A valid versioned create request stores a sanitized public puzzle view and server-only solution record atomically.
 5. Accepted participants can read only the safe clue/puzzle view; direct SELECT on `public.matches`, RPC responses and Realtime events expose no `answer`, `sourceAnswer`, `expected`, hidden deck or private rack.
 6. Unauthenticated users and non-participants cannot create/read protected match data.
@@ -194,6 +194,22 @@ Only the sanitized participant-readable puzzle view may be returned to authorize
 8. Mobile and desktop browser tests confirm the board appears and is playable after generation.
 9. Server-authoritative move processing rejects forged state, points, rack ownership, premature finish and illegal turn changes.
 10. A 10,000-seed generator stress run has no invalid boards and reports generation failure rates and latency; generation algorithm tuning remains the generator owner's responsibility.
+
+## 8. Geometry constraints that remain unresolved
+
+### 8.1 Right-edge coverage requires a named ordinary boundary exception
+
+Column 7 may not contain clues, every one of its cells must still be covered by an answer, and directions are restricted to RIGHT/DOWN. Therefore each cell in column 7 can only be covered by a RIGHT answer in the same row, beginning at a clue in columns 2–5 and reaching column 7. A complete 8×12 board consequently needs one ordinary right-edge answer per row, including row 0. The proposed branch label is `RIGHT_EDGE_STANDARD_BOUNDARY`, with length 2–5 and terminal boundary coordinate column 8.
+
+The current canonical topology model says the special 11-letter DOWN answer is the only boundary-ending exception. These rules conflict. Do not silently accept ordinary boundary answers in the adapter or SQL validator. The owner-approved canonical contract must explicitly approve this additional exception or change another hard rule before release.
+
+### 8.2 Global connectedness conflicts with the top-row right-edge answer
+
+The RIGHT answer that covers (0,7) starts from a question cell in row 0. Its letters cannot be crossed by any DOWN answer, because DOWN answers cannot start above row 0; horizontal slots only connect through other question endpoints in row 0. Thus the connected component containing this right-edge answer cannot connect to the lower grid. On special boards, (0,1) is additionally committed to the 11-letter DOWN answer and cannot act as the start of the row-0 RIGHT chain.
+
+If the validator requires every question/answer node to belong to one connected component, the current combination of full coverage, no clues in column 7, RIGHT/DOWN only and one outgoing answer per clue is geometrically impossible. A minimal candidate for owner approval is to permit exactly one validated top-row RIGHT boundary component while requiring all remaining clue/answer nodes to form one connected main component. This is a change to the connectivity invariant, not an implementation detail; do not make it without explicit approval.
+
+Until both boundary coverage and connectedness are resolved in the canonical specification, ordinary and special generation cannot be accepted by relaxing validators or increasing retry budgets.
 
 ## 8. Current blockers and ownership
 
