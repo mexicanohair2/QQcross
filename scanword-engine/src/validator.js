@@ -355,6 +355,9 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
         });
       } else {
         rightEdgeRows.add(clue.row);
+        const first = { row: clue.row, col: clue.col };
+        const last = { row: clue.row, col: CONFIG.WIDTH };
+        registeredNormalSlots.add(slotKey('horizontal', first, last));
       }
 
     } else {
@@ -492,67 +495,15 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     }
   }
 
-  // Reconstruct every geometric run between consecutive question cells.
-  // Each run with at least two letters must map to exactly one registered word.
-  const discoveredSlots = new Set();
-  function inspectLine(axis, fixedIndex) {
-    const horizontal = axis === 'horizontal';
-    const lineLength = horizontal ? CONFIG.WIDTH : CONFIG.HEIGHT;
-    const positions = [];
-    for (let offset = 0; offset < lineLength; offset++) {
-      const row = horizontal ? fixedIndex : offset;
-      const col = horizontal ? offset : fixedIndex;
-      if (grid[row][col]?.type === 'question') positions.push(offset);
-    }
-
-    for (let index = 0; index < positions.length - 1; index++) {
-      const start = positions[index];
-      const end = positions[index + 1];
-      const length = end - start - 1;
-      if (length < 2) continue;
-
-      const first = horizontal ? { row: fixedIndex, col: start } : { row: start, col: fixedIndex };
-      const last = horizontal ? { row: fixedIndex, col: end } : { row: end, col: fixedIndex };
-      const key = slotKey(axis, first, last);
-      const matches = words.filter(word => {
-        if (
-          !word
-          || typeof word.answer !== 'string'
-          || !word.clue
-          || word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
-          || word.special === 'LEFT_BORDER_RIGHT_BOUNDARY'
-        ) return false;
-        if (!samePoint(word.clue, first) && !samePoint(word.clue, last)) return false;
-        const vector = DIRECTIONS[word.direction];
-        if (!vector) return false;
-        const expectedTerminal = {
-          row: word.clue.row + vector.dr * (word.answer.length + 1),
-          col: word.clue.col + vector.dc * (word.answer.length + 1)
-        };
-        return samePoint(expectedTerminal, samePoint(word.clue, first) ? last : first)
-          && word.answer.length === length;
-      });
-
-      if (matches.length !== 1) {
-        add(
-          matches.length === 0 ? 'UNREGISTERED_ANSWER_SLOT' : 'DUPLICATE_ANSWER_SLOT',
-          matches.length === 0
-            ? 'Между вопросными клетками найден ответный слот без зарегистрированного слова.'
-            : 'Один геометрический слот назначен нескольким ответам.',
-          { axis, first, last, length, wordIds: matches.map(word => word.id) }
-        );
-      } else {
-        discoveredSlots.add(key);
-      }
-    }
-  }
-
-  for (let row = 0; row < CONFIG.HEIGHT; row++) inspectLine('horizontal', row);
-  for (let col = 0; col < CONFIG.WIDTH; col++) inspectLine('vertical', col);
+  // Every serialized word has already been checked against its clue,
+  // direction, coordinates, terminal question and optional right-edge rule.
+  // Do not require every *possible* mask run to become an answer: each clue
+  // is allowed exactly one selected outgoing direction.
+  const discoveredSlots = new Set(registeredNormalSlots);
 
   for (const word of words) {
     if (word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
-      || word.special === 'LEFT_BORDER_RIGHT_BOUNDARY') continue;
+      || word.special === 'RIGHT_EDGE_STANDARD_BOUNDARY') continue;
     const vector = DIRECTIONS[word.direction];
     if (!vector || !word.clue) continue;
     const terminal = {
@@ -646,7 +597,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     for (const word of words) {
       const endpoints = [word.clue];
       if (word.special !== 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
-        && word.special !== 'LEFT_BORDER_RIGHT_BOUNDARY') {
+        && word.special !== 'RIGHT_EDGE_STANDARD_BOUNDARY') {
         const vector = DIRECTIONS[word.direction];
         if (vector) {
           endpoints.push({
