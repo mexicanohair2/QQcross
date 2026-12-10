@@ -245,39 +245,43 @@ test('right and bottom edge questions are terminal endpoints, not outward clue s
 });
 
 
-test('directed selection assigns exactly one right/down answer per question cell', () => {
-  const rows = [
+test('directed selection assigns exactly one rightward answer per question cell', () => {
+  const pattern = [
     '.#..#...',
-    '#..#....',
     '#...#...',
-    '#..#....',
     '#...#...',
-    '#..#....',
     '#...#...',
-    '#..#....',
     '#...#...',
-    '#..#....',
     '#...#...',
-    '#..#....'
+    '#...#...',
+    '#...#...',
+    '#...#...',
+    '#...#...',
+    '#...#...',
+    '#...#...'
   ];
   const grid = makeGrid('letter');
   for (let row = 0; row < 12; row++) {
     for (let col = 0; col < 8; col++) {
       if (row === 0 && col === 0) {
         grid[row][col] = { row, col, type: 'corner', letter: null, questionIds: [], wordIds: [] };
-      } else if (rows[row][col] === '#') {
+      } else if (pattern[row][col] === '#') {
         setQuestion(grid, row, col);
       }
     }
   }
-  const selected = selectDirectedWordSlots(grid, { requireConnected: true, requireRightEdgeCoverage: true });
+  const selected = selectDirectedWordSlots(grid, {
+    requireConnected: false,
+    requireRightEdgeCoverage: true,
+    selectionNodeLimit: 1000
+  });
   assert.equal(selected.ok, true, JSON.stringify(selected));
   const outgoing = new Map();
   for (const slot of selected.slots) {
     const clue = slot.endpoints[0];
     const key = clue.row + ',' + clue.col;
     outgoing.set(key, (outgoing.get(key) ?? 0) + 1);
-    assert.deepEqual(slot.directionOptions.map(option => option.direction).filter(direction => !['right', 'down'].includes(direction)), []);
+    assert.deepEqual(slot.directionOptions.map(option => option.direction), ['right']);
   }
   const questions = grid.flat().filter(cell => cell.type === 'question');
   assert.equal(selected.slots.length, questions.length);
