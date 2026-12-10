@@ -14,7 +14,7 @@ This document records the current implementation and the acceptance contract for
 - The top-left cell (0,0) is the reserved corner.
 - Every other cell has an explicit role: question or letter.
 - Every answer has one question cell, a non-empty clue and a contiguous sequence of letter coordinates.
-- Every top-row cell except reserved (0,0) and every left-column cell except (0,0) is a question cell.
+- The six top-row cells in columns 1–6 and the eleven left-column cells in rows 1–11 are question cells; (0,0) is reserved. The top-right cell (0,7) is not a question because the rightmost column contains no questions.
 - At least five additional strictly interior question cells must exist, with 0-based row 1–10 and column 1–6, following the approved irregular layout.
 - The rightmost column (column 7) contains no question cells.
 - Each question cell starts at most one answer total; it cannot carry separate right and down questions.
@@ -100,7 +100,7 @@ Before conversion to the legacy game representation, reject unless all of the fo
 - (0,0) is the sole reserved corner;
 - every other cell is a question or a single uppercase Russian letter;
 - every word has a unique non-empty ID, normalized Russian answer and non-empty clue;
-- all required top-row and left-column clue positions are present, excluding (0,0);
+- all six top-row clue positions (row 0, columns 1–6) and all eleven left-column clue positions (column 0, rows 1–11) are present; (0,7) is not a clue;
 - at least five strictly interior clue positions exist (row 1–10, column 1–6, 0-based);
 - column 7 contains no clue positions;
 - direction is exactly `right` or `down`;
@@ -119,7 +119,7 @@ The server must not trust the browser adapter or a client-side `valid: true` fla
 
 - supported `schemaVersion` and required object/array types;
 - 8×12 dimensions and exactly 96 cell-role positions reconstructed from the word/clue/cell records;
-- all top-row / left-column clue positions exist except reserved (0,0), at least five strictly interior clue positions exist (row 1–10, column 1–6), and column 7 contains no questions;
+- all six top-row / eleven left-column clue positions exist (excluding reserved (0,0)), at least five strictly interior clue positions exist (row 1–10, column 1–6), and column 7 contains no questions;
 - only `right` / `down` direction values and their canonical direction indexes;
 - bounded integer coordinates, coordinate count equals answer length, contiguous geometry;
 - clue cell and answer-cell roles do not overlap incorrectly;
@@ -150,8 +150,8 @@ Only authorized participants may receive the stored snapshot, as already enforce
 ## 7. Acceptance tests before enabling the new generator
 
 1. Adapter accepts a known-good 8×12 fixture with only right/down answers.
-2. Adapter rejects left/up, wrong dimensions, malformed rows, unknown cell types, missing top/left border questions, fewer than five strictly interior clues, any rightmost-column clue, duplicate IDs or clue cells, out-of-bounds coordinates, non-contiguous coordinates, letter mismatches and orphan cells.
-3. SQL/RPC rejects the same malformed fixture classes before any match rows are created, including missing edge clues, insufficient strictly interior clues and rightmost-column questions.
+2. Adapter rejects left/up, wrong dimensions, malformed rows, unknown cell types, missing any of the six top-row or eleven left-column border questions, fewer than five strictly interior clues, a question at (0,7) or anywhere in the rightmost column, duplicate IDs or clue cells, out-of-bounds coordinates, non-contiguous coordinates, letter mismatches and orphan cells.
+3. SQL/RPC rejects the same malformed fixture classes before any match rows are created, including missing any of the six top-row or eleven left-column clues, insufficient strictly interior clues and any rightmost-column question.
 4. A valid versioned snapshot creates a match and can be read by accepted participants.
 5. Unauthenticated users and non-participants cannot create/read protected match data.
 6. Invite rules, turn progression, optimistic state versioning, rewards and existing party-game tests continue to pass.
