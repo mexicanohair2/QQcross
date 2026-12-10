@@ -44,7 +44,7 @@ This leaves the original structural-validation blocker unchanged. Implement the 
 
 The snapshot includes `expected`, the coordinate-to-letter answer map. Both the start response and `get_qqcross_match` response include the full `puzzle_snapshot`; the client copies `s.expected` into its local `expected` map.
 
-Consequently, every authorized participant's browser receives the solution. A player can inspect it in memory or the network response. This is not a confidentiality boundary. If competitive fairness matters, the server must evaluate submitted actions without returning the full answer map to clients.
+Consequently, every authorized participant's browser receives the solution. More specifically, `get_qqcross_match` permits participant status `accepted` and does not require `matches.status='active'`; an invitee who has accepted can fetch the full `expected` map before the host starts the match. A player can inspect it in memory or the network response. This is not a confidentiality boundary. If competitive fairness matters, separate waiting-room metadata from the puzzle payload and evaluate submitted actions server-side without returning the full answer map to clients.
 
 ### 2. Initial game state is client-supplied and only size/type checked
 
@@ -107,7 +107,7 @@ For an active match, this is unsafe:
 - A valid canonical snapshot is stored unchanged; invalid dimensions, directions, missing any of the six top-row clues (columns 1–6), missing any of the eleven left-column clues (rows 1–11), fewer than five strictly interior clues (rows 1–10/columns 1–6), any rightmost-column clue (column 7), duplicate clue cells, incorrect special 11-letter placement, coordinate maps, intersections, role coverage and bag frequencies are rejected before any match/invite rows are created.
 - Authenticated direct INSERT/UPDATE/DELETE against `public.matches` remains denied.
 - The stored `puzzle_snapshot` remains byte-for-byte/JSONB-equivalent after start, initial-state setup, ordinary turns, finished turns and reconnect.
-- A non-member cannot fetch the snapshot; each authorized access has only the payload the client is meant to receive.
+- A non-member cannot fetch the snapshot; a merely accepted invitee cannot obtain the answer map before match start; active clients receive only the payload the game is designed to expose.
 - Forged initial state, fabricated score, premature finish, incorrect move, altered rack, stale version and invalid turn-transition attempts are rejected or reconstructed from authoritative server data.
 - Active exit is tested for host, non-host current player and non-current player; no remaining player can receive another player's rack/score index, the turn cannot deadlock, and a departed account cannot submit further actions.
 - Reward settlement is idempotent and uses the intended per-player/cooperative scoring rule, tested with different participant scores.
