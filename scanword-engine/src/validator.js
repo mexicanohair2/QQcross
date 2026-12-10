@@ -686,7 +686,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
   let centerQuestionCount = 0;
   const centerRows = new Set();
   const centerColumns = new Set();
-  for (let row = 3; row <= 8; row++) {
+  for (let row = 2; row <= 9; row++) {
     for (let col = 2; col <= 5; col++) {
       if (grid[row][col]?.type === 'question') {
         centerQuestionCount++;
