@@ -130,7 +130,7 @@ function toRoleGrid(matrix) {
   return grid;
 }
 
-export function diagnoseTopologyCandidate(sourceRows, includeSpecialEleven = false, maxTwoLetterSlots = 6) {
+export function diagnoseTopologyCandidate(sourceRows, includeSpecialEleven = false, maxTwoLetterSlots = 12) {
   if (!Array.isArray(sourceRows) || sourceRows.length !== CONFIG.HEIGHT) {
     return { valid: false, reason: 'INVALID_ROW_COUNT' };
   }
@@ -358,7 +358,7 @@ export function generateTopology(options = {}) {
   const includeSpecialEleven = options.includeSpecialEleven === true;
   const maxAttempts = Math.max(1, Math.min(512, options.maxAttempts ?? 96));
   const mutationBudget = Math.max(1, Math.min(512, options.mutationBudget ?? 96));
-  const maxTwoLetterSlots = Math.max(2, Math.min(6, options.maxTwoLetterSlots ?? 6));
+  const maxTwoLetterSlots = Math.max(2, Math.min(12, options.maxTwoLetterSlots ?? 12));
   const requestedScaffoldIndex = Number.isInteger(options.scaffoldIndex)
     && options.scaffoldIndex >= 0
     && options.scaffoldIndex < SCAFFOLD_VARIANTS.length
