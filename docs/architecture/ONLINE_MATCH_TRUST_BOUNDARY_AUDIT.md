@@ -1,0 +1,96 @@
+# Online Match Trust-Boundary Audit
+
+Review date: 2026-12-10  
+Reviewed branch: `main`  
+Reviewed main HEAD: `978709d49e71bac78dd2c36feddc5ba27ac05375`  
+Status: static repository audit only. No runtime, migration, RLS or live-database changes were made.
+
+## Scope
+
+This audit follows the online scanword payload from browser creation through match start, state initialization, turns, reconnect and reward settlement. It complements `ONLINE_PUZZLE_VALIDATION_DESIGN.md`: that document defines the required snapshot validator; this document records the current trust boundaries and adjacent state-integrity risks.
+
+The three main commits after the previously reviewed `c62d4332cc9ce9f95f9b5046a43ed4670734c71c` add curated scanword JSON content and a manifest. They do not change the online-match runtime path.
+
+## Verified snapshot data flow
+
+1. **Create:** `app.js:puzzleSnapshot()` serializes `puzzle`, `expected` and `letterBag`. `createOnlineMatch()` sends that object to `create_qqcross_match`.
+2. **Persist:** the private implementation of `create_qqcross_match` inserts the submitted JSON into `public.matches.puzzle_snapshot`.
+3. **Start:** `start_qqcross_match` changes match status/turn metadata and returns the stored snapshot to the host. It does not update the snapshot.
+4. **Read/reconnect:** `get_qqcross_match` returns the stored snapshot and current `game_state` to an accepted, playing or finished match participant. The client subscribes to match UPDATE events and re-fetches through this RPC.
+5. **Turns:** `init_qqcross_match_state` and `submit_qqcross_match_turn` update `game_state` and match metadata, not `puzzle_snapshot`.
+6. **Leave/delete:** `delete_qqcross_match` either removes the match (host) or changes the requesting player's status. It does not replace the snapshot.
+
+A default-branch code search for `puzzle_snapshot` returned four source files: `app.js` and migrations `20261105030000`, `20261105031000`, and `20261105032500`. The current migrations do not contain a later update assigning a new value to `puzzle_snapshot`.
+
+## Snapshot write protection — current repository evidence
+
+The initial migration enables RLS on `public.matches`, provides a participant SELECT policy, and revokes direct INSERT, UPDATE and DELETE from `anon` and `authenticated`. The privileged-RPC migration moves the implementations into `private`, revokes broad function access, and exposes authenticated public wrappers using `SECURITY INVOKER`.
+
+Within the repository's current client-facing paths, the snapshot is therefore written at match creation and read afterwards; the later match RPCs only change other columns. This is evidence from the checked-in migration chain, **not** a live privilege verification. Supabase was previously observed as inactive, so actual deployed grants, policies and function definitions remain unverified.
+
+Do not describe the snapshot as permanently immutable: there is no dedicated immutable-column trigger or database constraint in the reviewed migrations. Keep a regression test that proves authenticated users cannot modify it directly and that every exposed RPC leaves it unchanged.
+
+## Confirmed gap: creation does not validate the board
+
+The current private `create_qqcross_match` implementation checks that `puzzle_data` is a JSON object and is no larger than 200 KB. It then inserts it. It does not validate dimensions, answer coordinates, direction, question-cell ownership, intersections, coverage, `expected`, or `letterBag`.
+
+This leaves the original structural-validation blocker unchanged. Implement the checks from `ONLINE_PUZZLE_VALIDATION_DESIGN.md` before the INSERT, after the generator owner supplies canonical real fixtures.
+
+## Adjacent integrity findings
+
+### 1. The complete answer map is returned to every participant
+
+The snapshot includes `expected`, the coordinate-to-letter answer map. Both the start response and `get_qqcross_match` response include the full `puzzle_snapshot`; the client copies `s.expected` into its local `expected` map.
+
+Consequently, every authorized participant's browser receives the solution. A player can inspect it in memory or the network response. This is not a confidentiality boundary. If competitive fairness matters, the server must evaluate submitted actions without returning the full answer map to clients.
+
+### 2. Initial game state is client-supplied and only size/type checked
+
+The host constructs `serializeOnlineState()` in the browser and passes it to `init_qqcross_match_state`. The RPC checks for a JSON object and a 200 KB limit, then stores it as `game_state` when the host initializes the newly started match. It does not derive or validate racks, scores, filled cells, completed words, timers, or ownership from the stored puzzle.
+
+This is separate from snapshot validation. A valid snapshot does not make an untrusted initial game state valid.
+
+### 3. Turn state and points are not authoritatively recomputed by the database
+
+The browser serializes the full next game state and passes `points_earned` to `submit_qqcross_match_turn`. The SQL checks authentication, active match/current player, optimistic `state_version`, JSON type/size, a numeric points range of 0–1000, and next-player membership. It then:
+- adds the client-provided `points_earned` to `match_players.score`;
+- stores the client-provided `next_state` as `matches.game_state`.
+
+It does not recompute correct placements, word completion, score, racks or the resulting state from trusted actions and the saved puzzle. Version checks prevent stale concurrent writes; they do not prove that the submitted state or score is genuine.
+
+**Required architecture direction:** submit a compact player action (or validated move list), not an entire client-authoritative state. The server should validate the action against the stored puzzle and prior state, calculate points, then construct and persist the next state transactionally. Until then, server-stored scores are persisted client claims, not independently verified scores.
+
+### 4. Reward settlement uses a shared client-maintained score field
+
+The browser's serialized state contains both `scores` and `playerScores`. In the current game code, `scores` increments for successful placements and completed words regardless of which player's turn it is; `playerScores` tracks individual player totals separately.
+
+The online UUID branch of `private.award_qqcross_match_result` reads `game_state->>'scores'` for each finished participant. It does not use that participant's `match_players.score`. Each finished participant is credited with the same aggregate score and a win. Confirm whether online scanword is intentionally cooperative. If individual results are intended, this is a reward-calculation defect in addition to the client-trust issue.
+
+### 5. Reconnect restores a different clue-key set
+
+`startOnlineMatch()` reconstructs `puzzle.clueKeys` from the saved `clueKeys` or the word clue coordinates. `applyOnlineMatch()`, used by reconnect and refresh, instead sets `clueKeys` to an empty Set. The current renderer builds visible clue cells from each word's `clueCell`, so this audit has not established a visible regression; however, the in-memory puzzle differs between fresh start and reconnect. Normalize both restore paths and add a same-snapshot equivalence test when game-owner changes are approved.
+
+## Priority order
+
+| Priority | Work | Owner / dependency |
+|---|---|---|
+| P0 | Validate the entire 8×12 snapshot before INSERT; reject malformed or incomplete boards | Generator owner must freeze the schema and supply real fixtures; architecture owner approves invariants |
+| P1 | Make initial game-state creation server-derived or fully validated | Game/infrastructure owner |
+| P1 | Replace client-supplied full-state/points writes with server-validated actions and server scoring | Game/infrastructure owner; coordinate with architect |
+| P1 | Decide cooperative vs competitive reward semantics; use participant-specific authoritative scores when applicable | Product/architecture decision, then game/infrastructure owner |
+| P1 | Stop disclosing the full `expected` map if online play requires fair hidden-answer gameplay | Game/infrastructure and generator owners |
+| P2 | Make fresh-start and reconnect puzzle restoration equivalent, including `clueKeys` | Game/infrastructure owner |
+
+## Required regression tests
+
+- A valid canonical snapshot is stored unchanged; invalid dimensions, directions, duplicate clue cells, coordinate maps, intersections, role coverage and bag frequencies are rejected before any match/invite rows are created.
+- Authenticated direct INSERT/UPDATE/DELETE against `public.matches` remains denied.
+- The stored `puzzle_snapshot` remains byte-for-byte/JSONB-equivalent after start, initial-state setup, ordinary turns, finished turns and reconnect.
+- A non-member cannot fetch the snapshot; each authorized access has only the payload the client is meant to receive.
+- Forged initial state, fabricated score, incorrect move, altered rack, stale version and invalid turn-transition attempts are rejected or reconstructed from authoritative server data.
+- Reward settlement is idempotent and uses the intended per-player/cooperative scoring rule, tested with different participant scores.
+- Fresh start and reconnect produce equivalent in-memory puzzle structures.
+
+## Limits of this audit
+
+This is a static review of checked-in `main` source and migrations. It is not proof that the deployed Supabase database has applied those migrations, that live grants match the repository, or that online gameplay currently works. No SQL was executed and no live project was activated.
