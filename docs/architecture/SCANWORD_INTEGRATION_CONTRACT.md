@@ -75,23 +75,23 @@ Example proposed version-2 create request (illustrative, not the final generator
     "words": [
       {
         "id": "word-id",
-        "clue": "Вопрос",
-        "clueShort": "Вопрос",
+        "clue": "Жилище",
+        "clueShort": "Жилище",
         "dir": "right",
         "dirIndex": 0,
-        "cells": [[0, 2]],
-        "clueCell": [0, 1],
+        "cells": [[1, 1], [1, 2], [1, 3]],
+        "clueCell": [1, 0],
         "imageKey": null,
         "special": null
       }
     ],
-    "clueKeys": [],
-    "reservedKeys": [[0, 0]]
+    "clueKeys": ["1,0"],
+    "reservedKeys": ["0,0"]
   },
   "solution": {
-    "answersByWordId": {"word-id": "слово"},
-    "expected": {"0,2": "С"},
-    "letterBag": ["С"]
+    "answersByWordId": {"word-id": "ДОМ"},
+    "expected": {"1,1": "Д", "1,2": "О", "1,3": "М"},
+    "letterBag": ["Д", "О", "М"]
   }
 }
 ```
