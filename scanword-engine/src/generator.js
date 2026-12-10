@@ -133,7 +133,7 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
       includeSpecialEleven: true,
       specialSplitRows: rows,
       maxAttempts: 1,
-      maxTwoLetterSlots: requirements.maxTwoLetterSlots ?? 5
+      maxTwoLetterSlots: requirements.maxTwoLetterSlots ?? 8
     })
   })).filter(item => item.result.ok);
 
@@ -146,7 +146,7 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
     includeSpecialEleven: true,
     specialPattern: lowShortPattern,
     maxAttempts: 1,
-    maxTwoLetterSlots: 4
+    maxTwoLetterSlots: 8
   });
   if (lowShortTopology.ok) {
     topologies.push({
@@ -481,7 +481,7 @@ export function generateScanword(inputDictionary, options = {}) {
       specialPattern: specialPlan?.specialPattern,
       maxAttempts: options.topologyMutationAttempts ?? 96,
       maxTwoLetterSlots: useSpecialTopology
-        ? (specialPlan?.patternKey === 'low-short' ? 4 : options.specialMaxTwoLetterSlots ?? 5)
+        ? (specialPlan?.patternKey === 'low-short' ? 4 : options.specialMaxTwoLetterSlots ?? 8)
         : (options.maxTwoLetterSlots ?? 5)
     });
 
