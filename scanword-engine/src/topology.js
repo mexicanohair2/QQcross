@@ -165,14 +165,14 @@ export function deriveWordSlots(grid, options = {}) {
         continue;
       }
 
+      // A long geometric gap is not a legal ordinary answer. It is not
+      // automatically a topology error: crossing right/down paths may cover
+      // these cells after a different outgoing direction is selected.
       if (length > CONFIG.MAX_STANDARD_ANSWER_LENGTH) {
-        errors.push({
-          type: 'SLOT_TOO_LONG',
-          message: 'Длина слота превышает максимальную длину словаря.',
-          axis,
-          first,
-          last,
-          length
+        warnings.push({
+          type: 'SLOT_TOO_LONG_SKIPPED',
+          message: 'Геометрический промежуток длиннее пяти букв исключён из списка допустимых ответов.',
+          axis, first, last, length
         });
         continue;
       }
@@ -605,7 +605,24 @@ export function validateTopology(grid, options = {}) {
   warnings.push(...derived.warnings);
 
   const selectedSlots = Array.isArray(options.selectedSlots) ? options.selectedSlots : null;
-  const slotsForValidation = selectedSlots ?? derived.slots;
+  let slotsForValidation = selectedSlots ?? derived.slots;
+  if (selectedSlots) {
+    const canonical = new Map(derived.slots.map(slot => [slot.id, slot]));
+    const seenIds = new Set();
+    for (const candidate of selectedSlots) {
+      const expected = canonical.get(candidate?.id);
+      if (!expected || seenIds.has(candidate.id)
+        || JSON.stringify(candidate) !== JSON.stringify(expected)) {
+        errors.push({
+          type: 'SELECTED_SLOT_NOT_IN_CANDIDATE_GEOMETRY',
+          message: 'Выбранный ответ не совпадает с независимо восстановленным допустимым геометрическим слотом.',
+          slotId: candidate?.id ?? null
+        });
+      }
+      if (candidate?.id) seenIds.add(candidate.id);
+    }
+    slotsForValidation = selectedSlots;
+  }
   const coverage = collectSlotCoverage(slotsForValidation);
   const outgoingCounts = new Map();
   for (const slot of slotsForValidation) {
