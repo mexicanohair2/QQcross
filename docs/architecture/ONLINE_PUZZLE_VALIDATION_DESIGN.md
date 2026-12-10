@@ -71,7 +71,8 @@ Source of truth inspected: `app.js` `puzzleSnapshot()`, `createOnlineMatch()`, a
 16. There are at least five additional strictly interior question cells, excluding all four outer edges. Their coordinates must satisfy row 1–10 and column 1–6 (0-based on the 12×8 board). Their placement must follow the agreed irregular-layout rule; the exact distribution metric should be frozen with the generator/architecture owners rather than invented in SQL.
 17. The rightmost column (column 7) contains no question cells.
 18. Every one of the 96 positions is accounted for exactly once as a question, letter, or reserved cell. No gaps and no role overlaps.
-19. Bound total JSON size, word count, answer length, clue length, and array sizes before expensive loops. Keep limits compatible with real generated boards; tune only from measured generator output.
+19. A puzzle may contain 0–4 picture clues. Non-null `imageKey` values must be unique, belong to distinct clue cells, and match a trusted versioned local asset manifest. Treat arbitrary keys as untrusted strings, not as file paths or URLs. SQL can check count/shape/uniqueness; proving manifest membership requires the trusted manifest to be available server-side.
+20. Bound total JSON size, word count, answer length, clue length, and array sizes before expensive loops. Keep limits compatible with real generated boards; tune only from measured generator output.
 
 ## Important unresolved contract conflict
 
@@ -134,7 +135,8 @@ Positive cases:
 - if a special answer exists, exactly one 11-letter DOWN answer at clue `(0,1)` with cells `(1,1)` through `(11,1)`;
 - multiple answers crossing at a shared letter coordinate with matching letters;
 - exact clue/reserved/letter coverage;
-- shuffled letter bag with correct frequencies.
+- shuffled letter bag with correct frequencies;
+- zero and four picture clues using unique allow-listed keys and distinct clue cells.
 
 Negative cases:
 - wrong dimensions, missing fields, wrong JSON types, oversized payload;
@@ -145,6 +147,7 @@ Negative cases:
 - a missing required top-row or left-column question cell;
 - fewer than five strictly interior question cells, or attempts to count bottom/right-edge clues as interior;
 - a missing top-row clue, missing left-column clue, or a question at `(0,7)`/any cell in column 7;
+- five or more image clues, duplicate `imageKey` values, image clues sharing a clue cell, or keys absent from the trusted asset manifest;
 - any ordinary answer longer than five letters, any one-letter answer, a 6–10-letter answer, or a malformed/misplaced/multiple 11-letter special answer;
 - wrong coordinate sequence, non-contiguous cells, repeated cell, out-of-bounds cell;
 - answer length/cell count mismatch;
