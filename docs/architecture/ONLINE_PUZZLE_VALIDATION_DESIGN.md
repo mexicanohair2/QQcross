@@ -71,7 +71,7 @@ Items 1–21 apply to the full incoming create request after version-specific no
 13. The multiset of `letterBag` entries equals the multiset of values in `expected`. Order need not match because the client shuffles the bag.
 14. `clueKeys` is exactly the unique set of all answer clue coordinates; it contains no duplicates and no extra positions.
 15. `reservedKeys` contains exactly the reserved top-left corner `(0,0)`, unless the architecture owner explicitly approves another reserved-cell rule. It must not overlap any clue or answer cell.
-16. Every top-row cell in columns 1–6 and every left-column cell in rows 1–11 is a question cell; `(0,0)` is reserved. In canonical `clueKeys` terms, `(0,c)` for columns 1–6 and `(r,0)` for rows 1–11 are all present. The top-right cell `(0,7)` is not a question because the rightmost column has no questions.
+16. The top border is dynamic: `(0,1)` is the required anchor, and any additional top-row question cell is permitted only when it owns one valid outgoing RIGHT/DOWN answer slot. Do not require all columns 1–6 to be clues. All left-column cells in rows 1–11 are question cells; `(0,0)` is reserved. The top-right cell `(0,7)` is not a question.
 17. There are at least five additional strictly interior question cells, excluding all four outer edges. Their coordinates must satisfy row 1–10 and column 1–6 (0-based on the 12×8 board). Their placement must follow the agreed irregular-layout rule; the exact distribution metric should be frozen with the generator/architecture owners rather than invented in SQL.
 18. The rightmost column (column 7) contains no question cells.
 19. Every one of the 96 positions is accounted for exactly once as a question, letter, or reserved cell. No gaps and no role overlaps.
@@ -84,6 +84,15 @@ Items 1–21 apply to the full incoming create request after version-specific no
 The current adapter on `main` still maps four directions. The newer right/down-only PR is not merged and has had generation/validation failures. The server must reject forbidden directions, but this alone will not make the generator produce valid boards.
 
 The current game UI also supports multiple answers from one clue cell by rendering a direction chooser. That behavior conflicts with invariant 8. The generator owner and game owner must update generator validation, adapter validation, fixtures and popup behavior together.
+
+## Additional unresolved geometry constraints
+
+Two constraints must be resolved before SQL is allowed to encode a hard-coded clue layout:
+
+1. **Right-edge coverage:** column 7 is clue-free but fully covered, with only RIGHT/DOWN answers. Its letters can therefore only be covered by ordinary RIGHT answers that terminate at the right boundary. The canonical topology document currently names only the special 11-letter DOWN answer as a boundary exception. Either approve a bounded 2–5-letter `RIGHT_EDGE_STANDARD_BOUNDARY` answer in every row, or explicitly change another invariant. Do not accept an undocumented exception.
+2. **Top-row component:** the RIGHT answer covering `(0,7)` belongs to a row-0 component that cannot cross into lower rows using DOWN-only vertical answers. If global connectedness is mandatory, this makes the geometry impossible together with full cell coverage, no column-7 clues and one outgoing answer per clue. A possible narrowly scoped exception is exactly one validated top-row RIGHT boundary component, with every other clue/answer node in one connected main component. This requires owner approval and matching tests; SQL must not silently weaken connectedness.
+
+These are architectural requirement conflicts, not database implementation details. The server validator must encode only the final owner-approved contract.
 
 ## Recommended validation sequence
 
@@ -184,7 +193,7 @@ Create SQL-level positive and negative fixtures and run them against a disposabl
 Positive cases:
 - valid 8×12 board with only right/down answers;
 - all top-row and left-column question cells present except reserved `(0,0)`;
-- all six top-row clues in columns 1–6 and all eleven left-column clues in rows 1–11;
+- the required top anchor `(0,1)`, all eleven left-column clues in rows 1–11, and any additional top-row clue only when it owns one valid outgoing answer;
 - at least five strictly interior question cells (row 1–10, column 1–6) satisfying the agreed irregular-layout rule;
 - no question cells in column 7;
 - if a special answer exists, exactly one 11-letter DOWN answer at clue `(0,1)` with cells `(1,1)` through `(11,1)`;
@@ -200,9 +209,9 @@ Negative cases:
 - forbidden directions;
 - clue outside board or not listed in clue keys;
 - two answers starting at the same clue cell (including right+down);
-- a missing required top-row or left-column question cell;
+- a missing required top anchor `(0,1)` or left-column question cell, or an optional top-row clue without one valid outgoing answer;
 - fewer than five strictly interior question cells, or attempts to count bottom/right-edge clues as interior;
-- a missing top-row clue, missing left-column clue, or a question at `(0,7)`/any cell in column 7;
+- a missing top anchor or left-column clue, an invalid optional top-row clue, or a question at `(0,7)`/any cell in column 7;
 - five or more image clues, duplicate `imageKey` values, image clues sharing a clue cell, or keys absent from the trusted asset manifest;
 - any ordinary answer longer than five letters, any one-letter answer, a 6–10-letter answer, or a malformed/misplaced/multiple 11-letter special answer;
 - wrong coordinate sequence, non-contiguous cells, repeated cell, out-of-bounds cell;
