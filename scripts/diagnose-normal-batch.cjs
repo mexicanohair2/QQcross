@@ -14,7 +14,6 @@ async function main() {
     specialTopologyAttempts: 2,
     topologyMutationAttempts: 96,
     maxTwoLetterSlots: 5,
-    requiredImageCount: 5,
     minimumLogicClueCells: 3,
   };
   const runs = [];
@@ -36,7 +35,6 @@ async function main() {
       continue;
     }
     const validation = validateScanword(result.scanword, dictionary, {
-      requiredImageCount: 5,
       minimumLogicClueCells: 3,
       requireLeftBorderClues: true,
       requireTopAnchor: true,
@@ -45,8 +43,8 @@ async function main() {
     const words = result.scanword.words;
     const imageWords = words.filter(word => word.imageKey);
     const distinctImageClueCells = new Set(imageWords.map(word => word.clue.row + ',' + word.clue.col)).size;
-    if (distinctImageClueCells !== 5) {
-      runs.push({ seed, ok: false, reason: 'IMAGE_CLUE_CELL_COLLISION', elapsedMs, distinctImageClueCells });
+    if (imageWords.length > 4 || distinctImageClueCells !== imageWords.length) {
+      runs.push({ seed, ok: false, reason: 'IMAGE_CLUE_CELL_COLLISION_OR_QUOTA', elapsedMs, imageCount: imageWords.length, distinctImageClueCells });
       continue;
     }
     if (result.stats.specialElevenRequested) specialElevenRequestedCount++;
@@ -90,9 +88,10 @@ async function main() {
     failed: runs.length - successful.length,
     specialElevenRequestedCount,
     specialElevenCount,
+    expectedSpecialElevenCount: 20,
     specialElevenMissedCount: specialElevenMisses.length,
     specialElevenMisses,
-    expectedSpecialElevenRange: [25, 25],
+    expectedSpecialElevenRange: [20, 20],
     medianMs: times[Math.floor(times.length/2)],
     p95Ms: times[Math.min(times.length-1,Math.floor(times.length*.95))],
     medianTwoLetterAnswers: twoLetterCounts[Math.floor(twoLetterCounts.length/2)],
