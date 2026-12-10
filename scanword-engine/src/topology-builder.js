@@ -200,6 +200,7 @@ export function diagnoseTopologyCandidate(sourceRows, includeSpecialEleven = fal
       nodes: selection.nodes,
       missing: selection.missing,
       uncoveredLetters: selection.uncoveredLetters,
+      lastLeafDiagnostic: selection.lastLeafDiagnostic,
       candidateSlotCount: selection.candidateSlotCount
     },
     validationErrors: validation?.errors ?? []
