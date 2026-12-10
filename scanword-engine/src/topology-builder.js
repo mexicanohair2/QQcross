@@ -135,7 +135,7 @@ function inspectCandidate(sourceRows, includeSpecialEleven, maxTwoLetterSlots = 
   const matrix = sourceRows.map(row => [...String(row ?? '')]);
   if (matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
   if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
-  if (matrix[0].join('') !== (includeSpecialEleven ? '.##..#..' : '.#..#...')) return null;
+  if (matrix[0].join('') !== (includeSpecialEleven ? '.##..#..' : '.#..##..')) return null;
   if (matrix.some(row => row[CONFIG.WIDTH - 1] === '#')) return null;
   if (matrix.slice(1).some(row => row[0] !== '#')) return null;
   if (includeSpecialEleven && matrix.slice(1).some(row => row[1] !== '.')) return null;
