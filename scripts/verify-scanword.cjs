@@ -10,7 +10,7 @@ async function main() {
   const failures = [];
   const timings = [];
   let specialElevenCount = 0;
-  const directionCounts = { right: 0, down: 0, left: 0, up: 0 };
+  const directionCounts = { right: 0, down: 0 };
   const generationOptions = {
     maxTopologyAttempts: 16,
     maxNodes: 100000,
@@ -18,7 +18,6 @@ async function main() {
     specialTopologyAttempts: 2,
     maxTwoLetterSlots: 5,
     topologyMutationAttempts: 96,
-    requiredImageCount: 5,
     minimumLogicClueCells: 3
   };
 
@@ -68,7 +67,6 @@ async function main() {
 
     const scanword = result.scanword;
     const validation = validateScanword(scanword, dictionary, {
-      requiredImageCount: 5,
       minimumLogicClueCells: 3,
       requireLeftBorderClues: true,
       requireTopAnchor: true,
@@ -85,16 +83,16 @@ async function main() {
     assert.ok(scanword.words.length >= 18, "too few answers on seed " + seed);
     assert.ok(scanword.words.filter(word => word.length === 2).length <= 5, "too many short answers on seed " + seed);
     assert.ok(!scanword.words.some(word => ['ДО','РЕ','МИ','ФА','ЛЯ','СИ'].includes(word.answer)), "musical note used as a filler on seed " + seed);
-    assert.equal(scanword.metadata.specialElevenLetterQuestion, run % 4 === 0, "every fourth puzzle must contain the eleven-letter answer: run=" + run);
+    assert.equal(scanword.metadata.specialElevenLetterQuestion, run % 5 === 0, "every fifth puzzle must contain the eleven-letter answer: run=" + run);
     assert.equal(new Set(scanword.words.map(word => word.answer)).size, scanword.words.length);
     for (const word of scanword.words) {
       if (Object.prototype.hasOwnProperty.call(directionCounts, word.direction)) directionCounts[word.direction]++;
     }
     const imageWords = scanword.words.filter(word => word.imageKey);
-    assert.equal(imageWords.length, 5);
-    assert.equal(new Set(imageWords.map(word => word.imageKey)).size, 5);
-    assert.equal(new Set(imageWords.map(word => word.clue.row + ',' + word.clue.col)).size, 5,
-      'five picture answers must occupy five visible clue cells on seed ' + seed);
+    assert.ok(imageWords.length >= 0 && imageWords.length <= 4, 'image clues must be optional and capped at four');
+    assert.equal(new Set(imageWords.map(word => word.imageKey)).size, imageWords.length);
+    assert.equal(new Set(imageWords.map(word => word.clue.row + ',' + word.clue.col)).size, imageWords.length,
+      'each picture answer must occupy its own visible clue cell on seed ' + seed);
     assert.ok(new Set(scanword.words.filter(word => word.logic).map(word => word.clue.row + "," + word.clue.col)).size >= 3);
     assert.ok(scanword.metadata.valid);
     assert.ok(scanword.metadata.score >= 0 && scanword.metadata.score <= 100);
@@ -149,8 +147,10 @@ async function main() {
   if (failures.length) {
     throw new Error("Scanword generation did not reach 100/100: " + failures.length + " failures.");
   }
-  assert.equal(specialElevenCount, 25, "Exactly every fourth of 100 puzzles must contain the eleven-letter answer.");
-  for (const direction of ['right', 'down', 'left', 'up']) {
+  assert.equal(specialElevenCount, 20, "Exactly every fifth of 100 puzzles must contain the eleven-letter answer.");
+  assert.equal(directionCounts.left ?? 0, 0);
+  assert.equal(directionCounts.up ?? 0, 0);
+  for (const direction of ['right', 'down']) {
     assert.ok(directionCounts[direction] > 0, 'production generation must use the ' + direction + ' direction at least once');
   }
 }
