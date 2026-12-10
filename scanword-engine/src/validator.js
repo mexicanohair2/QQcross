@@ -623,23 +623,45 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       }
     }
 
-    const firstId = words[0]?.id;
-    const reached = new Set(firstId ? [firstId] : []);
-    const queue = firstId ? [firstId] : [];
-    for (let cursor = 0; cursor < queue.length; cursor++) {
-      for (const next of adjacency.get(queue[cursor]) ?? []) {
-        if (!reached.has(next)) {
-          reached.add(next);
+    const unseen = new Set(words.map(word => word.id));
+    const components = [];
+    while (unseen.size) {
+      const firstId = unseen.values().next().value;
+      unseen.delete(firstId);
+      const component = new Set([firstId]);
+      const queue = [firstId];
+      for (let cursor = 0; cursor < queue.length; cursor++) {
+        for (const next of adjacency.get(queue[cursor]) ?? []) {
+          if (!unseen.has(next)) continue;
+          unseen.delete(next);
+          component.add(next);
           queue.push(next);
         }
       }
+      components.push(component);
     }
 
-    if (reached.size !== words.length) {
-      add('DISCONNECTED_WORD_GRAPH', 'Все ответы должны образовывать одну связанную структуру.', {
-        connectedWords: reached.size,
+    const wordByIdForConnectivity = new Map(words.map(word => [word.id, word]));
+    const header = components.find(component =>
+      [...component].every(id => {
+        const word = wordByIdForConnectivity.get(id);
+        return word?.clue?.row === 0
+          && (word.coordinates ?? []).every(point => point.row === 0);
+      })
+    );
+    const main = components.find(component => component !== header);
+    const headerEdgeAnswer = Boolean(header && header.size <= 2 && [...header].some(id =>
+      wordByIdForConnectivity.get(id)?.special === 'RIGHT_EDGE_STANDARD_BOUNDARY'
+    ));
+    const connected = components.length === 1
+      || (components.length === 2 && headerEdgeAnswer && main?.size
+        && [...main].some(id => wordByIdForConnectivity.get(id)?.clue?.row > 0));
+    if (!connected) {
+      add('DISCONNECTED_WORD_GRAPH', 'Все ответы должны быть связаны; допускается только отдельная верхняя цепочка, необходимая для граничной геометрии.', {
+        connectedWords: words.length - (header?.size ?? 0),
         totalWords: words.length,
-        disconnectedWordIds: words.filter(word => !reached.has(word.id)).map(word => word.id)
+        componentSizes: components.map(component => component.size),
+        disconnectedWordIds: words.filter(word => header?.has(word.id)).map(word => word.id)
       });
     }
   }
