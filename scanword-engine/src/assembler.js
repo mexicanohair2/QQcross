@@ -1,4 +1,4 @@
-import { CONFIG, DIRECTIONS } from './config.js';
+import { ANSWER_DIRECTIONS, CONFIG, DIRECTIONS } from './config.js';
 import { createEmptyGrid, inBounds } from './grid.js';
 import { normalizeAnswer } from './dictionary.js';
 
@@ -52,14 +52,14 @@ export function assembleScanword(assignments, options = {}) {
     const answer = normalizeAnswer(sourceWord.answer, { foldYo: options.foldYo === true });
     const vector = DIRECTIONS[sourceWord.direction];
     const clue = sourceWord.clue;
-    if (!vector || !inBounds(clue?.row, clue?.col) || answer.length < 2 || answer.length > CONFIG.MAX_WORD_LENGTH) {
+    if (!vector || !inBounds(clue?.row, clue?.col) || answer.length < 2 || (sourceWord.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY' ? answer.length !== 11 : answer.length > CONFIG.MAX_STANDARD_ANSWER_LENGTH)) {
       fail('INVALID_WORD_GEOMETRY', 'Ответ имеет некорректное направление, вопрос или длину.', {
         wordId: sourceWord.id, direction: sourceWord.direction, clue, length: answer.length
       });
       continue;
     }
-    if (!['right', 'left', 'down', 'up'].includes(sourceWord.direction)) {
-      fail('DISALLOWED_ANSWER_DIRECTION', 'Ответы QQCross могут идти вправо, влево, вниз или вверх.', {
+    if (!ANSWER_DIRECTIONS.includes(sourceWord.direction)) {
+      fail('DISALLOWED_ANSWER_DIRECTION', 'Ответы QQCross могут идти только вправо или вниз.', {
         wordId: sourceWord.id, direction: sourceWord.direction
       });
       continue;
@@ -166,25 +166,24 @@ export function assembleScanword(assignments, options = {}) {
           wordId: sourceWord.id, terminal
         });
       }
-    } else if (sourceWord.special === 'LEFT_BORDER_RIGHT_BOUNDARY') {
+    } else if (sourceWord.special === 'RIGHT_EDGE_STANDARD_BOUNDARY') {
       const exactCoordinates = sourceWord.coordinates.every((point, index) =>
-        point.row === clue.row && point.col === index + 1
+        point.row === clue.row && point.col === clue.col + index + 1
       );
-      const enabled = options.allowLeftBorderRightBoundary === true;
       if (
-        !enabled
-        || answer.length !== CONFIG.WIDTH - 1
-        || ![1, 2].includes(clue.row)
-        || clue.col !== 0
+        answer.length < 2
+        || answer.length > CONFIG.MAX_STANDARD_ANSWER_LENGTH
         || sourceWord.direction !== 'right'
-        || !exactCoordinates
         || terminal.row !== clue.row
         || terminal.col !== CONFIG.WIDTH
+        || clue.col + answer.length !== CONFIG.WIDTH - 1
+        || !exactCoordinates
       ) {
-        fail('INVALID_SPECIAL_BOUNDARY_WORD', 'Исключение левой границы разрешено только для строк 1 и 2, вправо на всю ширину поля.', {
-          wordId: sourceWord.id, terminal, enabled
+        fail('INVALID_SPECIAL_BOUNDARY_WORD', 'Обычный ответ у правой границы должен идти вправо на 2–5 букв до последнего столбца.', {
+          wordId: sourceWord.id, terminal, length: answer.length
         });
       }
+
     } else {
       if (sourceWord.special != null) {
         fail('UNKNOWN_SPECIAL_RULE', 'Указан неизвестный тип специального ответа.', {
