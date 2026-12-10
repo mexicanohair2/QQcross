@@ -71,9 +71,9 @@ Items 1–21 apply to the full incoming create request after version-specific no
 13. The multiset of `letterBag` entries equals the multiset of values in `expected`. Order need not match because the client shuffles the bag.
 14. `clueKeys` is exactly the unique set of all answer clue coordinates; it contains no duplicates and no extra positions.
 15. `reservedKeys` contains exactly the reserved top-left corner `(0,0)`, unless the architecture owner explicitly approves another reserved-cell rule. It must not overlap any clue or answer cell.
-16. The top border is dynamic: `(0,1)` is the required anchor, and any additional top-row question cell is permitted only when it owns one valid outgoing RIGHT/DOWN answer slot. Do not require all columns 1–6 to be clues. All left-column cells in rows 1–11 are question cells; `(0,0)` is reserved. The top-right cell `(0,7)` is not a question.
-17. There are at least five additional strictly interior question cells, excluding all four outer edges. Their coordinates must satisfy row 1–10 and column 1–6 (0-based on the 12×8 board). Their placement must follow the agreed irregular-layout rule; the exact distribution metric should be frozen with the generator/architecture owners rather than invented in SQL.
-18. The rightmost column (column 7) contains no question cells.
+16. The top border is dynamic: `(0,1)` is the required anchor, and any additional top-row question cell is permitted only when it owns exactly one valid outgoing RIGHT/DOWN answer slot. Do not require all columns 1–6 to be clues; reject dead top clues and filler. `(0,0)` is reserved and `(0,7)` is not a question. The hardening plan says to preserve the complete left border, but the current generator feasibility analyzer reports `minimumLeftBorderQuestionCells: 6`; until the owner resolves this source mismatch with passing fixtures, do not hard-code all rows 1–11 as SQL clue coordinates. Each actual left-border clue must still own one valid answer.
+17. Central questions must be distributed irregularly and must each own a real answer slot. The generator feasibility analyzer currently reports `minimumCentralQuestionCells: 5`, but the master prompt does not define the exact centre coordinate metric. Confirm the count and centre definition against the owner-approved generator contract and passing fixtures; do not encode a fixed row/column band in SQL.
+18. The rightmost column (column 7) contains no question cells. Full coverage therefore requires a RIGHT answer in each row to cover its column-7 letter; the named `RIGHT_EDGE_STANDARD_BOUNDARY` rule and its approval are tracked under Additional unresolved geometry constraints.
 19. Every one of the 96 positions is accounted for exactly once as a question, letter, or reserved cell. No gaps and no role overlaps.
 20. A puzzle may contain 0–4 picture clues. Non-null `imageKey` values must be unique, belong to distinct clue cells, and match a trusted versioned local asset manifest. Treat arbitrary keys as untrusted strings, not as file paths or URLs. SQL can check count/shape/uniqueness; proving manifest membership requires the trusted manifest to be available server-side.
 21. Bound total JSON size, word count, answer length, clue length, and array sizes before expensive loops. Keep limits compatible with real generated boards; tune only from measured generator output.
@@ -87,10 +87,12 @@ The current game UI also supports multiple answers from one clue cell by renderi
 
 ## Additional unresolved geometry constraints
 
-Two constraints must be resolved before SQL is allowed to encode a hard-coded clue layout:
+Three constraints must be resolved before SQL is allowed to encode a hard-coded clue layout:
 
-1. **Right-edge coverage:** column 7 is clue-free but fully covered, with only RIGHT/DOWN answers. Its letters can therefore only be covered by ordinary RIGHT answers that terminate at the right boundary. The canonical topology document currently names only the special 11-letter DOWN answer as a boundary exception. Either approve a bounded 2–5-letter `RIGHT_EDGE_STANDARD_BOUNDARY` answer in every row, or explicitly change another invariant. Do not accept an undocumented exception.
+1. **Right-edge coverage:** column 7 is clue-free but fully covered, with only RIGHT/DOWN answers. Its letters can therefore only be covered by ordinary RIGHT answers that terminate at the right boundary. The proposed named exception is exactly one `RIGHT_EDGE_STANDARD_BOUNDARY` answer in every row (including row 0): direction RIGHT, length 2–5, clue column `7 - length` (2–5), answer cells in the same row through column 7, terminal coordinate column 8, and no other ordinary answer ending outside the board. The canonical hardening/master documents currently name only the special 11-letter DOWN boundary exception. Either approve this ordinary boundary rule or explicitly change another invariant. Do not accept an undocumented exception.
 2. **Top-row component:** the RIGHT answer covering `(0,7)` belongs to a row-0 component that cannot cross into lower rows using DOWN-only vertical answers. If global connectedness is mandatory, this makes the geometry impossible together with full cell coverage, no column-7 clues and one outgoing answer per clue. A possible narrowly scoped exception is exactly one validated top-row RIGHT boundary component, with every other clue/answer node in one connected main component. This requires owner approval and matching tests; SQL must not silently weaken connectedness.
+
+3. **Left border and centre count:** the hardening plan says to preserve the complete left border, while the current generator feasibility analyzer reports `minimumLeftBorderQuestionCells: 6`. The current analyzer reports `minimumCentralQuestionCells: 5`, while the master prompt only requires centre-distributed varied questions. The owner-approved exact count and centre metric must be decided from real valid generator fixtures; SQL must validate the final slot graph, not guess coordinates.
 
 These are architectural requirement conflicts, not database implementation details. The server validator must encode only the final owner-approved contract.
 
@@ -107,7 +109,7 @@ Suggested order:
 5. **Words and private answers:** validate word object shape, unique IDs, clue strings, allowed direction, clue coordinate, cell count and coordinate sequence. Derive answers from `words[].answer` in the legacy shape or from `solution.answersByWordId` in v2; for v2 require the solution map's ID set to exactly equal the public word ID set. Treat `sourceAnswer` as private answer material too.
 6. **Question ownership:** reject any second answer assigned to an already claimed clue coordinate.
 7. **Letter map:** construct expected coordinate→letter mapping from answers; permit equal-letter intersections only; reject conflicts.
-8. **Role coverage:** ensure clue, reserved and letter coordinate sets are pairwise disjoint and their union contains all 96 positions.
+8. **Role coverage:** ensure clue, reserved and letter coordinate sets are pairwise disjoint and their union contains all 96 positions. Every actual clue must own exactly one valid answer; all ordinary answers terminate on an in-board question cell except explicitly approved named boundary exceptions. Apply connectedness only after the owner has resolved the top-row right-edge component rule.
 9. **Client map equality:** compare the submitted `expected` (top-level in legacy, under `solution` in v2) exactly with the server-derived map; do not trust it as the source of truth.
 10. **Bag equality:** compare character frequencies of `letterBag` (top-level in legacy, under `solution` in v2) with the derived letter map's values.
 11. Return valid; only then, in the same transaction, insert the sanitized public match view, the server-only solution/state record, and invitations. Never write the original answer-bearing input into the participant-readable `public.matches.puzzle_snapshot`.
@@ -192,10 +194,10 @@ Create SQL-level positive and negative fixtures and run them against a disposabl
 
 Positive cases:
 - valid 8×12 board with only right/down answers;
-- all top-row and left-column question cells present except reserved `(0,0)`;
-- the required top anchor `(0,1)`, all eleven left-column clues in rows 1–11, and any additional top-row clue only when it owns one valid outgoing answer;
-- at least five strictly interior question cells (row 1–10, column 1–6) satisfying the agreed irregular-layout rule;
+- the required top anchor `(0,1)` and any additional top-row clue only when it owns one valid outgoing answer; no dead clues;
+- left-border and centre distribution matching the final owner-approved rule and passing real fixtures, without hard-coded coordinate assumptions;
 - no question cells in column 7;
+- if approved, exactly one `RIGHT_EDGE_STANDARD_BOUNDARY` answer per row with RIGHT, 2–5 letters, clue column `7 - length`, answer cells ending at column 7 and terminal column 8;
 - if a special answer exists, exactly one 11-letter DOWN answer at clue `(0,1)` with cells `(1,1)` through `(11,1)`;
 - multiple answers crossing at a shared letter coordinate with matching letters;
 - exact clue/reserved/letter coverage;
@@ -209,9 +211,10 @@ Negative cases:
 - forbidden directions;
 - clue outside board or not listed in clue keys;
 - two answers starting at the same clue cell (including right+down);
-- a missing required top anchor `(0,1)` or left-column question cell, or an optional top-row clue without one valid outgoing answer;
-- fewer than five strictly interior question cells, or attempts to count bottom/right-edge clues as interior;
-- a missing top anchor or left-column clue, an invalid optional top-row clue, or a question at `(0,7)`/any cell in column 7;
+- a missing top anchor `(0,1)`, any additional top-row clue without one valid outgoing answer, a dead clue or a filler slot;
+- left-border/centre distributions that fail the owner-approved reference fixtures;
+- a question at `(0,7)`/any cell in column 7;
+- if the ordinary right-edge exception is approved, a missing/duplicate right-edge answer in any row, wrong direction/length/start column, incomplete coverage of column 7 or an ordinary answer ending outside the board without the named exception;
 - five or more image clues, duplicate `imageKey` values, image clues sharing a clue cell, or keys absent from the trusted asset manifest;
 - any ordinary answer longer than five letters, any one-letter answer, a 6–10-letter answer, or a malformed/misplaced/multiple 11-letter special answer;
 - wrong coordinate sequence, non-contiguous cells, repeated cell, out-of-bounds cell;
