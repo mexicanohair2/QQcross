@@ -484,7 +484,7 @@ test('assembler and independent validator reject left/up scanword answers', () =
   for (const word of rejectedWords) {
     const assembled = assembleScanword({ seed: 1, words: [word] });
     assert.equal(assembled.ok, false);
-    assert.ok(assembled.errors.some(error => error.type === 'INVALID_LOWER_RIGHT_TERMINAL_DIRECTION'));
+    assert.ok(assembled.errors.some(error => error.type === 'DISALLOWED_ANSWER_DIRECTION'));
   }
 
   const grid = createEmptyGrid().map(row => row.map(cell => ({ ...cell, questionIds: [], wordIds: [] })));
