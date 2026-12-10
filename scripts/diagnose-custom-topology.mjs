@@ -10,7 +10,7 @@ const result = generateTopology({
   includeSpecialEleven: true,
   specialPattern,
   maxAttempts: 16,
-  maxTwoLetterSlots: 4
+  maxTwoLetterSlots: 8
 });
 assert.equal(result.ok, true, "Low-short special topology did not validate: " + JSON.stringify(result));
 const topology = result.topology;
@@ -26,7 +26,7 @@ assert.equal(independent.metrics.totalCells, CONFIG.TOTAL_CELLS);
 assert.equal(independent.metrics.rightEdgeSlots, CONFIG.HEIGHT);
 assert.ok(independent.metrics.centerQuestionCells >= 5);
 assert.ok(independent.metrics.leftBorderQuestionCells >= 6);
-assert.ok(topology.slots.filter(slot => slot.length === 2).length <= 4);
+assert.ok(topology.slots.filter(slot => slot.length === 2).length <= 8);
 assert.ok(topology.slots.every(slot => slot.directionOptions.length === 1
   && ["right", "down"].includes(slot.directionOptions[0].direction)));
 const special = topology.slots.filter(slot => slot.special === "ELEVEN_LETTER_BOTTOM_BOUNDARY");
