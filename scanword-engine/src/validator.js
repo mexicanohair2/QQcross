@@ -222,18 +222,18 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       });
       continue;
     }
-    if (!ANSWER_DIRECTIONS.includes(word.direction)) {
-      add('DISALLOWED_ANSWER_DIRECTION', 'Ответы QQCross могут идти только вправо или вниз.', {
-        wordId: word.id, direction: word.direction
-      });
-      continue;
-    }
     if (
       word.clue?.row === CONFIG.HEIGHT - 1 && word.clue?.col === CONFIG.WIDTH - 1
     ) {
       add('INVALID_LOWER_RIGHT_TERMINAL_DIRECTION', 'Нижняя правая терминальная клетка должна оставаться концом ответов, а не началом слова.', {
         wordId: word.id, clue: word.clue, direction: word.direction
       });
+    }
+    if (!ANSWER_DIRECTIONS.includes(word.direction)) {
+      add('DISALLOWED_ANSWER_DIRECTION', 'Ответы QQCross могут идти только вправо или вниз.', {
+        wordId: word.id, direction: word.direction
+      });
+      continue;
     }
 
     const clue = word.clue;
