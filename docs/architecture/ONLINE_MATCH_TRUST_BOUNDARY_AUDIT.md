@@ -66,7 +66,13 @@ The browser's serialized state contains both `scores` and `playerScores`. In the
 
 The online UUID branch of `private.award_qqcross_match_result` reads `game_state->>'scores'` for each finished participant. It does not use that participant's `match_players.score`. Each finished participant is credited with the same aggregate score and a win. Confirm whether online scanword is intentionally cooperative. If individual results are intended, this is a reward-calculation defect in addition to the client-trust issue.
 
-### 5. Reconnect restores a different clue-key set
+### 5. Image keys are rendered as local paths without an asset allowlist
+
+The game renderer builds image clue URLs as `./assets/scanword/` + escaped `imageKey` + `.svg`. HTML escaping protects markup delimiters but does not validate path segments or prove that a key belongs to the bundled scanword asset set. A client-supplied snapshot can therefore select an unexpected same-origin path. This is not evidence of script execution, but it is an avoidable asset-path integrity issue.
+
+Require 0–4 image clues, unique image keys and clue cells, and membership in a trusted, versioned asset manifest before adapting/rendering a snapshot. Do not accept arbitrary URLs or filesystem-like paths from the payload.
+
+### 6. Reconnect restores a different clue-key set
 
 `startOnlineMatch()` reconstructs `puzzle.clueKeys` from the saved `clueKeys` or the word clue coordinates. `applyOnlineMatch()`, used by reconnect and refresh, instead sets `clueKeys` to an empty Set. The current renderer builds visible clue cells from each word's `clueCell`, so this audit has not established a visible regression; however, the in-memory puzzle differs between fresh start and reconnect. Normalize both restore paths and add a same-snapshot equivalence test when game-owner changes are approved.
 
@@ -79,6 +85,7 @@ The online UUID branch of `private.award_qqcross_match_result` reads `game_state
 | P1 | Replace client-supplied full-state/points writes with server-validated actions and server scoring | Game/infrastructure owner; coordinate with architect |
 | P1 | Decide cooperative vs competitive reward semantics; use participant-specific authoritative scores when applicable | Product/architecture decision, then game/infrastructure owner |
 | P1 | Stop disclosing the full `expected` map if online play requires fair hidden-answer gameplay | Game/infrastructure and generator owners |
+| P1 | Limit picture clues to 0–4 and validate `imageKey` against a trusted asset manifest before constructing local asset paths | Generator and game/infrastructure owners |
 | P2 | Make fresh-start and reconnect puzzle restoration equivalent, including `clueKeys` | Game/infrastructure owner |
 
 ## Required regression tests
@@ -90,6 +97,7 @@ The online UUID branch of `private.award_qqcross_match_result` reads `game_state
 - Forged initial state, fabricated score, incorrect move, altered rack, stale version and invalid turn-transition attempts are rejected or reconstructed from authoritative server data.
 - Reward settlement is idempotent and uses the intended per-player/cooperative scoring rule, tested with different participant scores.
 - Fresh start and reconnect produce equivalent in-memory puzzle structures.
+- Zero and four valid picture clues render; five, duplicate, colliding or unknown image keys are rejected without requesting an unapproved path.
 
 ## Generator merge gate cross-check
 
