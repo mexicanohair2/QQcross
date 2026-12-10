@@ -19,6 +19,7 @@ This document records the current implementation and the acceptance contract for
 - The rightmost column (column 7) contains no question cells.
 - Each question cell starts at most one answer total; it cannot carry separate right and down questions.
 - The special 11-letter DOWN answer begins at (0,1) and appears once per 4–6 scanwords; production sequence/cadence must be deterministic and tested.
+- Picture clues are optional: each board contains 0–4; image keys must be unique, tied to distinct clue cells and drawn from a trusted local asset manifest.
 - No invalid, incomplete or unvalidated puzzle may enter a playable game or an online match.
 - Existing account, profile, inventory, store, friend, match, Team Word and QQ Draw behavior must remain intact.
 
@@ -107,6 +108,7 @@ Before conversion to the legacy game representation, reject unless all of the fo
 - coordinates match the direction from the clue cell, are contiguous and remain in bounds;
 - every answer coordinate points to a letter cell with the corresponding answer character;
 - clue coordinates point to question cells;
+- there are no more than four `imageKey` values; each is a non-empty allow-listed local asset key, with no duplicate image key or image clue cell;
 - every letter cell is owned by at least one answer, and no question/corner cell is used as an answer letter;
 - no question cell is assigned to more than one answer, regardless of direction;
 - top-row/left-column clue placement and other approved board rules pass the canonical validator.
@@ -125,6 +127,7 @@ The server must not trust the browser adapter or a client-side `valid: true` fla
 - clue cell and answer-cell roles do not overlap incorrectly;
 - Russian answer alphabet and length bounds;
 - non-empty clue text and unique word IDs;
+- 0–4 unique `imageKey` entries whose keys are members of a trusted, versioned asset manifest; never treat an arbitrary client string as a local path or URL;
 - reconstructed letters agree at all crossings;
 - all playable letter cells are covered and there are no orphan cells;
 - `expected` and `letterBag` are structurally consistent with the accepted puzzle;
@@ -150,8 +153,8 @@ Only authorized participants may receive the stored snapshot, as already enforce
 ## 7. Acceptance tests before enabling the new generator
 
 1. Adapter accepts a known-good 8×12 fixture with only right/down answers.
-2. Adapter rejects left/up, wrong dimensions, malformed rows, unknown cell types, missing any of the six top-row or eleven left-column border questions, fewer than five strictly interior clues, a question at (0,7) or anywhere in the rightmost column, duplicate IDs or clue cells, out-of-bounds coordinates, non-contiguous coordinates, letter mismatches and orphan cells.
-3. SQL/RPC rejects the same malformed fixture classes before any match rows are created, including missing any of the six top-row or eleven left-column clues, insufficient strictly interior clues and any rightmost-column question.
+2. Adapter rejects left/up, wrong dimensions, malformed rows, unknown cell types, missing any of the six top-row or eleven left-column border questions, fewer than five strictly interior clues, a question at (0,7) or anywhere in the rightmost column, duplicate IDs or clue cells, out-of-bounds coordinates, non-contiguous coordinates, letter mismatches, orphan cells, five or more image clues, duplicate image keys/cells and unknown asset keys.
+3. SQL/RPC rejects the same malformed fixture classes before any match rows are created, including missing any of the six top-row or eleven left-column clues, insufficient strictly interior clues, any rightmost-column question and unapproved/duplicate image keys.
 4. A valid versioned snapshot creates a match and can be read by accepted participants.
 5. Unauthenticated users and non-participants cannot create/read protected match data.
 6. Invite rules, turn progression, optimistic state versioning, rewards and existing party-game tests continue to pass.
