@@ -14,7 +14,6 @@ async function main() {
     specialTopologyAttempts: 2,
     topologyMutationAttempts: 96,
     maxTwoLetterSlots: 5,
-    requiredImageCount: 5,
     minimumLogicClueCells: 3,
   };
   const runs = [];
@@ -25,7 +24,7 @@ async function main() {
   for (let index = 1; index <= 20; index++) {
     const seed = 510000 + index * 7919;
     const started = performance.now();
-    const result = generateScanword(dictionary, { ...options, seed, sequenceIndex: index, capturePlanDiagnostics: index === 4, captureTrace: index === 4 });
+    const result = generateScanword(dictionary, { ...options, seed, sequenceIndex: index, capturePlanDiagnostics: index === 5, captureTrace: index === 5 });
     const elapsedMs = Math.round(performance.now() - started);
 
     if (!result.ok) {
@@ -34,7 +33,6 @@ async function main() {
     }
 
     const validation = validateScanword(result.scanword, dictionary, {
-      requiredImageCount: 5,
       minimumLogicClueCells: 3,
       requireLeftBorderClues: true,
       requireTopAnchor: true,
@@ -42,6 +40,7 @@ async function main() {
     });
     const words = result.scanword.words;
     const images = words.filter(word => word.imageKey);
+    assert.ok(images.length >= 0 && images.length <= 4, 'image clues must be optional and capped at four');
     const shortAnswers = words.filter(word => word.length === 2);
     const special = result.scanword.metadata.specialElevenLetterQuestion === true;
     if (result.stats.specialElevenRequested) specialRequested++;
@@ -77,13 +76,14 @@ async function main() {
 
   const successful = runs.filter(run => run.ok);
   const times = runs.map(run => run.elapsedMs).sort((a, b) => a - b);
-  const validRuns = successful.length === 20;
+  const validRuns = successful.length === 20 && specialRequested === 4 && specialGenerated === 4;
   const report = {
     requested: 20,
     successful: successful.length,
     failed: 20 - successful.length,
     specialRequested,
     specialGenerated,
+    expectedSpecialRequested: 4,
     specialMissed: successful.filter(run => run.specialRequested && !run.specialGenerated).length,
     medianMs: times[Math.floor(times.length / 2)],
     p95Ms: times[Math.min(times.length - 1, Math.floor(times.length * 0.95))],
