@@ -72,7 +72,18 @@ The game renderer builds image clue URLs as `./assets/scanword/` + escaped `imag
 
 Require 0–4 image clues, unique image keys and clue cells, and membership in a trusted, versioned asset manifest before adapting/rendering a snapshot. Do not accept arbitrary URLs or filesystem-like paths from the payload.
 
-### 6. Reconnect restores a different clue-key set
+### 6. Leaving an active match can desynchronize turn ownership and player indexes
+
+The current `private.delete_qqcross_match` allows a non-host participant with status `accepted`, `playing` or `finished` to change their player status to `declined`. It reads `matches.status` into `v_match_status` but does not use it to restrict or coordinate an active-game exit.
+
+For an active match, this is unsafe:
+- `get_qqcross_match` returns only players whose status is `accepted`, `playing` or `finished`, so the departed player disappears from the returned player array.
+- The stored `game_state.playerRacks`, `playerScores`, `rackNeedsRefill` and other per-seat arrays are not compacted or remapped. `applyOnlineMatch()` sets `partySize` from the shortened player list, then uses that new list index to index the original seat arrays.
+- `current_turn_user_id` is not reassigned when the departing participant owns the turn. The turn RPC checks that the caller matches `current_turn_user_id`, but does not independently require that caller's `match_players.status` remains `playing`. Remaining players can be blocked, while a departed current player may still satisfy the current-turn identity check through a stale client.
+
+**Required architecture decision:** either forbid a non-host from leaving after match status becomes `active` (and make the UI explain that restriction), or implement an explicit server-side leave transition. A supported active exit must keep immutable seat indexes, mark a seat as departed without collapsing arrays, skip/reassign the turn transactionally, and reject actions from a departed player.
+
+### 7. Reconnect restores a different clue-key set
 
 `startOnlineMatch()` reconstructs `puzzle.clueKeys` from the saved `clueKeys` or the word clue coordinates. `applyOnlineMatch()`, used by reconnect and refresh, instead sets `clueKeys` to an empty Set. The current renderer builds visible clue cells from each word's `clueCell`, so this audit has not established a visible regression; however, the in-memory puzzle differs between fresh start and reconnect. Normalize both restore paths and add a same-snapshot equivalence test when game-owner changes are approved.
 
@@ -82,6 +93,7 @@ Require 0–4 image clues, unique image keys and clue cells, and membership in a
 |---|---|---|
 | P0 | Validate the entire 8×12 snapshot before INSERT; reject malformed or incomplete boards | Generator owner must freeze the schema and supply real fixtures; architecture owner approves invariants |
 | P1 | Make initial game-state creation server-derived or fully validated | Game/infrastructure owner |
+| P1 | Define and enforce safe departure semantics for active online matches; preserve seat identity and turn ownership | Game/infrastructure owner; architecture decision required |
 | P1 | Replace client-supplied full-state/points writes with server-validated actions and server scoring | Game/infrastructure owner; coordinate with architect |
 | P1 | Decide cooperative vs competitive reward semantics; use participant-specific authoritative scores when applicable | Product/architecture decision, then game/infrastructure owner |
 | P1 | Stop disclosing the full `expected` map if online play requires fair hidden-answer gameplay | Game/infrastructure and generator owners |
@@ -94,7 +106,8 @@ Require 0–4 image clues, unique image keys and clue cells, and membership in a
 - Authenticated direct INSERT/UPDATE/DELETE against `public.matches` remains denied.
 - The stored `puzzle_snapshot` remains byte-for-byte/JSONB-equivalent after start, initial-state setup, ordinary turns, finished turns and reconnect.
 - A non-member cannot fetch the snapshot; each authorized access has only the payload the client is meant to receive.
-- Forged initial state, fabricated score, incorrect move, altered rack, stale version and invalid turn-transition attempts are rejected or reconstructed from authoritative server data.
+- Forged initial state, fabricated score, premature finish, incorrect move, altered rack, stale version and invalid turn-transition attempts are rejected or reconstructed from authoritative server data.
+- Active exit is tested for host, non-host current player and non-current player; no remaining player can receive another player's rack/score index, the turn cannot deadlock, and a departed account cannot submit further actions.
 - Reward settlement is idempotent and uses the intended per-player/cooperative scoring rule, tested with different participant scores.
 - Fresh start and reconnect produce equivalent in-memory puzzle structures.
 - Zero and four valid picture clues render; five, duplicate, colliding or unknown image keys are rejected without requesting an unapproved path.
