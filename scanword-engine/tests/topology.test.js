@@ -25,7 +25,7 @@ function setQuestion(grid, row, col) {
   };
 }
 
-test('derives horizontal slots and both horizontal orientations', () => {
+test('derives horizontal slots only to the right', () => {
   const grid = makeGrid();
   setQuestion(grid, 2, 0);
   setQuestion(grid, 2, 4);
@@ -35,20 +35,15 @@ test('derives horizontal slots and both horizontal orientations', () => {
 
   assert.ok(slot);
   assert.equal(slot.length, 3);
-  assert.deepEqual(slot.directionOptions.map(item => item.direction), ['right', 'left']);
+  assert.deepEqual(slot.directionOptions.map(item => item.direction), ['right']);
   assert.deepEqual(slot.directionOptions[0].coordinates, [
     { row: 2, col: 1 },
     { row: 2, col: 2 },
     { row: 2, col: 3 }
   ]);
-  assert.deepEqual(slot.directionOptions[1].coordinates, [
-    { row: 2, col: 3 },
-    { row: 2, col: 2 },
-    { row: 2, col: 1 }
-  ]);
 });
 
-test('derives vertical slots and both vertical orientations', () => {
+test('derives vertical slots only downward', () => {
   const grid = makeGrid();
   setQuestion(grid, 0, 4);
   setQuestion(grid, 5, 4);
@@ -58,7 +53,7 @@ test('derives vertical slots and both vertical orientations', () => {
 
   assert.ok(slot);
   assert.equal(slot.length, 4);
-  assert.deepEqual(slot.directionOptions.map(item => item.direction), ['down', 'up']);
+  assert.deepEqual(slot.directionOptions.map(item => item.direction), ['down']);
 });
 
 test('does not turn a one-letter gap into an answer', () => {
@@ -75,7 +70,7 @@ test('recognizes only the exact eleven-letter bottom boundary exception', () => 
   const grid = makeGrid();
   setQuestion(grid, 0, 1);
 
-  const result = deriveWordSlots(grid);
+  const result = deriveWordSlots(grid, { allowSpecialElevenBoundary: true });
   const special = result.slots.find(item => item.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY');
 
   assert.ok(special);
@@ -90,7 +85,7 @@ test('does not grant the boundary exception when an intermediate cell is a clue'
   setQuestion(grid, 0, 1);
   setQuestion(grid, 7, 1);
 
-  const result = deriveWordSlots(grid);
+  const result = deriveWordSlots(grid, { allowSpecialElevenBoundary: true });
   assert.equal(result.slots.some(item => item.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY'), false);
 });
 
@@ -108,58 +103,40 @@ test('validates borders and reports unassigned and orphan cells independently', 
   assert.equal(result.metrics.totalCells, 96);
 });
 
-test('coordinate helper obeys the canonical four-direction table', () => {
+test('coordinate helper permits only right and down answer directions', () => {
   assert.deepEqual(getAnswerCoordinates({ row: 2, col: 2 }, 'right', 2), [
     { row: 2, col: 3 }, { row: 2, col: 4 }
-  ]);
-  assert.deepEqual(getAnswerCoordinates({ row: 2, col: 2 }, 'left', 2), [
-    { row: 2, col: 1 }, { row: 2, col: 0 }
   ]);
   assert.deepEqual(getAnswerCoordinates({ row: 2, col: 2 }, 'down', 2), [
     { row: 3, col: 2 }, { row: 4, col: 2 }
   ]);
-  assert.deepEqual(getAnswerCoordinates({ row: 2, col: 2 }, 'up', 2), [
-    { row: 1, col: 2 }, { row: 0, col: 2 }
-  ]);
-  assert.equal(getAnswerCoordinates({ row: 0, col: 0 }, 'up', 1), null);
+  assert.equal(getAnswerCoordinates({ row: 2, col: 2 }, 'left', 2), null);
+  assert.equal(getAnswerCoordinates({ row: 2, col: 2 }, 'up', 2), null);
 });
 
-test('supports dynamic top-row clue omissions while covering all 96 cells', () => {
-  const rows = [
-    '.#..#..#',
-    '#..#.##.',
-    '#..#....',
-    '#......#',
-    '#...#..#',
-    '#...#.##',
-    '#..#..#.',
-    '#....##.',
-    '#..#...#',
-    '#....#..',
-    '#..#..#.',
-    '#......#'
-  ];
-  const grid = makeGrid('letter');
-  for (let row = 0; row < 12; row++) {
-    for (let col = 0; col < 8; col++) {
-      if (row === 0 && col === 0) {
-        grid[row][col] = { row, col, type: 'corner', letter: null, questionIds: [], wordIds: [] };
-      } else if (rows[row][col] === '#') {
-        setQuestion(grid, row, col);
-      }
-    }
-  }
-
-  const result = validateTopology(grid, { requireConnected: true });
+test('uses the three fixed top anchors from the reference while covering all 96 cells', () => {
+  const generated = generateTopology({ seed: 1, includeSpecialEleven: false, maxAttempts: 128 });
+  assert.equal(generated.ok, true, JSON.stringify(generated));
+  const result = validateTopology(generated.topology.grid, {
+    requireConnected: true,
+    allowSpecialElevenBoundary: false,
+    topRowDirections: 'right'
+  });
   assert.equal(result.valid, true, JSON.stringify(result.errors));
   assert.equal(result.metrics.totalCells, 96);
-  assert.equal(result.metrics.questionCells, 34);
-  assert.ok(result.metrics.horizontalSlots + result.metrics.verticalSlots >= 25);
+  assert.equal(generated.topology.pattern[0], '.#..#..#');
+  assert.equal(result.metrics.horizontalSlots + result.metrics.verticalSlots, generated.topology.slots.length);
   assert.ok(result.slots.some(slot => slot.axis === 'horizontal' && slot.endpoints[0].row === 0));
-  assert.ok(result.errors.length === 0);
+  assert.ok(!result.slots.some(slot =>
+    slot.axis === 'vertical' && slot.endpoints[0].row === 0 && slot.endpoints[0].col !== 7
+  ));
+  assert.ok(result.slots.some(slot =>
+    slot.axis === 'vertical' && slot.endpoints[0].row === 0 && slot.endpoints[0].col === 7
+  ));
+  assert.equal(result.errors.length, 0);
 });
 
-test('requires the top-left anchor and complete left border, but not every top-row cell', () => {
+test('requires the three top anchors and complete left border', () => {
   const grid = makeGrid('letter');
   grid[0][0] = { row: 0, col: 0, type: 'corner', letter: null, questionIds: [], wordIds: [] };
   setQuestion(grid, 0, 1);
@@ -167,20 +144,21 @@ test('requires the top-left anchor and complete left border, but not every top-r
 
   const result = validateTopology(grid);
   assert.ok(result.errors.some(item => item.type === 'QUESTION_WITHOUT_SLOT'));
-  assert.ok(!result.errors.some(item => item.type === 'TOP_ROW_NOT_QUESTION'));
+  assert.ok(result.errors.some(item => item.type === 'TOP_ROW_LAYOUT_MISMATCH'));
 
   grid[0][1] = { row: 0, col: 1, type: 'letter', letter: 'А', questionIds: [], wordIds: [] };
   const missingAnchor = validateTopology(grid);
   assert.ok(missingAnchor.errors.some(item => item.type === 'TOP_LEFT_BORDER_ANCHOR_MISSING'));
 });
 
-test('the 8x12 preflight permits the dynamically generated top border', () => {
+test('the 8x12 preflight fixes normal and special top anchors plus the complete left border', () => {
   const result = analyzeRequiredBorderFeasibility();
   assert.equal(result.feasible, true);
-  assert.equal(result.reason, 'DYNAMIC_TOP_BORDER_SUPPORTED');
+  assert.equal(result.reason, 'FIXED_KRYSS_EDGE_LAYOUTS');
   assert.equal(result.width, 8);
   assert.equal(result.height, 12);
-  assert.deepEqual(result.requiredTopAnchor, { row: 0, col: 1 });
+  assert.deepEqual(result.requiredTopAnchors, [{ row: 0, col: 1 }, { row: 0, col: 4 }, { row: 0, col: 7 }]);
+  assert.deepEqual(result.specialTopAnchors, [{ row: 0, col: 1 }, { row: 0, col: 2 }, { row: 0, col: 5 }, { row: 0, col: 6 }, { row: 0, col: 7 }]);
   assert.deepEqual(result.requiredLeftBorderRows, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
 
   const unsupported = analyzeRequiredBorderFeasibility({ width: 9, height: 12 });

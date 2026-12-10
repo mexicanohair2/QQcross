@@ -7321,7 +7321,7 @@
   },
   {
     "answer": "КВАРЦ",
-    "clue": "Как называется минерал состава SiO₂, встречающийся в виде горного хрусталя и являющийся одним из главных компонентов песка?",
+    "clue": "Как называется минерал, из которого состоит горный хрусталь и который входит в состав песка?",
     "clueShort": "Как называется минерал состава SiO₂, встречающийся в виде горного хрусталя и являющийся одним из главных компонентов песка?",
     "logic": false,
     "difficulty": 5
@@ -11174,7 +11174,7 @@
   },
   {
     "answer": "ИМПЛИКАЦИЯ",
-    "clue": "Логическая связь вида если A, то B.",
+    "clue": "Логическая связь: если верно одно утверждение, то верно и другое.",
     "clueShort": "Логическая связь вида если A, то B.",
     "logic": true
   },
@@ -12568,5 +12568,365 @@
     "answer": "УС",
     "clue": "Один волосок над верхней губой.",
     "clueShort": "Один волосок над верхней губой."
+  },
+  {
+    "answer": "АИСТ",
+    "clue": "Крупная белая птица с длинным клювом и ногами.",
+    "clueShort": "Крупная белая птица с длинным клювом и ногами.",
+    "difficulty": 2,
+    "category": "animals",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "БАРС",
+    "clue": "Крупная дикая кошка, живущая высоко в горах.",
+    "clueShort": "Крупная дикая кошка, живущая высоко в горах.",
+    "difficulty": 3,
+    "category": "animals",
+    "familiarity": "familiar"
+  },
+  {
+    "answer": "БИЗОН",
+    "clue": "Крупный дикий бык с густой шерстью на передней части тела.",
+    "clueShort": "Крупный дикий бык с густой шерстью на передней части тела.",
+    "difficulty": 3,
+    "category": "animals",
+    "familiarity": "familiar"
+  },
+  {
+    "answer": "БОБЁР",
+    "clue": "Грызун, который строит плотины на реках.",
+    "clueShort": "Грызун, который строит плотины на реках.",
+    "difficulty": 3,
+    "category": "animals",
+    "familiarity": "familiar"
+  },
+  {
+    "answer": "ДЯТЕЛ",
+    "clue": "Лесная птица, которая стучит клювом по стволам деревьев.",
+    "clueShort": "Лесная птица, которая стучит клювом по стволам деревьев.",
+    "difficulty": 2,
+    "category": "animals",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "КЛЕЩ",
+    "clue": "Маленькое паукообразное, которое может переносить инфекции.",
+    "clueShort": "Маленькое паукообразное, которое может переносить инфекции.",
+    "difficulty": 3,
+    "category": "animals",
+    "familiarity": "familiar"
+  },
+  {
+    "answer": "КРОТ",
+    "clue": "Подземный зверёк, который роет длинные ходы.",
+    "clueShort": "Подземный зверёк, который роет длинные ходы.",
+    "difficulty": 2,
+    "category": "animals",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "ЛОСЬ",
+    "clue": "Крупный лесной зверь с широкими рогами у самцов.",
+    "clueShort": "Крупный лесной зверь с широкими рогами у самцов.",
+    "difficulty": 2,
+    "category": "animals",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "МОРЖ",
+    "clue": "Северное морское животное с длинными бивнями.",
+    "clueShort": "Северное морское животное с длинными бивнями.",
+    "difficulty": 2,
+    "category": "animals",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "НЕРПА",
+    "clue": "Северный тюлень, обитающий в холодных водах.",
+    "clueShort": "Северный тюлень, обитающий в холодных водах.",
+    "difficulty": 4,
+    "category": "animals",
+    "familiarity": "familiar"
+  },
+  {
+    "answer": "ОСЁЛ",
+    "clue": "Домашнее животное, похожее на небольшую лошадь.",
+    "clueShort": "Домашнее животное, похожее на небольшую лошадь.",
+    "difficulty": 2,
+    "category": "animals",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "ПАНДА",
+    "clue": "Чёрно-белый медведь, питающийся главным образом бамбуком.",
+    "clueShort": "Чёрно-белый медведь, питающийся главным образом бамбуком.",
+    "difficulty": 2,
+    "category": "animals",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "ХОРЁК",
+    "clue": "Небольшой хищный зверёк с вытянутым телом.",
+    "clueShort": "Небольшой хищный зверёк с вытянутым телом.",
+    "difficulty": 3,
+    "category": "animals",
+    "familiarity": "familiar"
+  },
+  {
+    "answer": "ЦАПЛЯ",
+    "clue": "Длинноногая птица, охотящаяся на мелкую рыбу у воды.",
+    "clueShort": "Длинноногая птица, охотящаяся на мелкую рыбу у воды.",
+    "difficulty": 2,
+    "category": "animals",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "ШМЕЛЬ",
+    "clue": "Крупное пушистое насекомое, похожее на пчелу.",
+    "clueShort": "Крупное пушистое насекомое, похожее на пчелу.",
+    "difficulty": 2,
+    "category": "animals",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "АСТРА",
+    "clue": "Садовый цветок, часто выращиваемый осенью.",
+    "clueShort": "Садовый цветок, часто выращиваемый осенью.",
+    "difficulty": 2,
+    "category": "plants",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "БУК",
+    "clue": "Лиственное дерево с гладкой корой и плотной древесиной.",
+    "clueShort": "Лиственное дерево с гладкой корой и плотной древесиной.",
+    "difficulty": 3,
+    "category": "plants",
+    "familiarity": "familiar"
+  },
+  {
+    "answer": "ВЯЗ",
+    "clue": "Лиственное дерево, часто встречающееся в парках.",
+    "clueShort": "Лиственное дерево, часто встречающееся в парках.",
+    "difficulty": 4,
+    "category": "plants",
+    "familiarity": "familiar"
+  },
+  {
+    "answer": "ИВА",
+    "clue": "Дерево с длинными гибкими ветвями, часто растущее у воды.",
+    "clueShort": "Дерево с длинными гибкими ветвями, часто растущее у воды.",
+    "difficulty": 2,
+    "category": "plants",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "КЛЁН",
+    "clue": "Дерево с резными листьями, которые осенью часто краснеют.",
+    "clueShort": "Дерево с резными листьями, которые осенью часто краснеют.",
+    "difficulty": 2,
+    "category": "plants",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "ЛИПА",
+    "clue": "Дерево, цветки которого используют для ароматного чая.",
+    "clueShort": "Дерево, цветки которого используют для ароматного чая.",
+    "difficulty": 2,
+    "category": "plants",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "ПИОН",
+    "clue": "Садовый цветок с крупными пышными лепестками.",
+    "clueShort": "Садовый цветок с крупными пышными лепестками.",
+    "difficulty": 2,
+    "category": "plants",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "ПИХТА",
+    "clue": "Хвойное дерево с мягкой плоской хвоей.",
+    "clueShort": "Хвойное дерево с мягкой плоской хвоей.",
+    "difficulty": 4,
+    "category": "plants",
+    "familiarity": "familiar"
+  },
+  {
+    "answer": "БУЛКА",
+    "clue": "Небольшое хлебное изделие, часто сладкое или сдобное.",
+    "clueShort": "Небольшое хлебное изделие, часто сладкое или сдобное.",
+    "difficulty": 1,
+    "category": "food",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "ИЗЮМ",
+    "clue": "Высушенные ягоды винограда.",
+    "clueShort": "Высушенные ягоды винограда.",
+    "difficulty": 1,
+    "category": "food",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "КЕФИР",
+    "clue": "Кисломолочный напиток с лёгкой кислинкой.",
+    "clueShort": "Кисломолочный напиток с лёгкой кислинкой.",
+    "difficulty": 1,
+    "category": "food",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "МАНГО",
+    "clue": "Тропический фрукт с сочной сладкой мякотью.",
+    "clueShort": "Тропический фрукт с сочной сладкой мякотью.",
+    "difficulty": 1,
+    "category": "food",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "ПЛОВ",
+    "clue": "Блюдо из риса с мясом, овощами и специями.",
+    "clueShort": "Блюдо из риса с мясом, овощами и специями.",
+    "difficulty": 1,
+    "category": "food",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "РЕДИС",
+    "clue": "Небольшой корнеплод с красной кожицей и белой мякотью.",
+    "clueShort": "Небольшой корнеплод с красной кожицей и белой мякотью.",
+    "difficulty": 1,
+    "category": "food",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "ХАЛВА",
+    "clue": "Восточная сладость из семян или орехов и сахара.",
+    "clueShort": "Восточная сладость из семян или орехов и сахара.",
+    "difficulty": 2,
+    "category": "food",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "ГРОМ",
+    "clue": "Громкий звук во время грозы.",
+    "clueShort": "Громкий звук во время грозы.",
+    "difficulty": 1,
+    "category": "nature",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "КАМЫШ",
+    "clue": "Высокое водное растение, растущее у берегов.",
+    "clueShort": "Высокое водное растение, растущее у берегов.",
+    "difficulty": 2,
+    "category": "plants",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "ОБРЫВ",
+    "clue": "Крутой высокий склон с почти отвесной стеной.",
+    "clueShort": "Крутой высокий склон с почти отвесной стеной.",
+    "difficulty": 3,
+    "category": "nature",
+    "familiarity": "familiar"
+  },
+  {
+    "answer": "УТЁС",
+    "clue": "Высокая отвесная скала у моря или реки.",
+    "clueShort": "Высокая отвесная скала у моря или реки.",
+    "difficulty": 3,
+    "category": "nature",
+    "familiarity": "familiar"
+  },
+  {
+    "answer": "БАНКА",
+    "clue": "Небольшой стеклянный сосуд для хранения продуктов.",
+    "clueShort": "Небольшой стеклянный сосуд для хранения продуктов.",
+    "difficulty": 1,
+    "category": "household",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "ВЕНИК",
+    "clue": "Связка прутьев для подметания пола.",
+    "clueShort": "Связка прутьев для подметания пола.",
+    "difficulty": 1,
+    "category": "household",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "НИТКА",
+    "clue": "Тонкая длинная нить, используемая для шитья.",
+    "clueShort": "Тонкая длинная нить, используемая для шитья.",
+    "difficulty": 1,
+    "category": "household",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "ПЛЕД",
+    "clue": "Тёплое покрывало, которым укрываются на диване.",
+    "clueShort": "Тёплое покрывало, которым укрываются на диване.",
+    "difficulty": 1,
+    "category": "household",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "ПОЛКА",
+    "clue": "Горизонтальная доска или панель для размещения вещей.",
+    "clueShort": "Горизонтальная доска или панель для размещения вещей.",
+    "difficulty": 1,
+    "category": "household",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "САЖА",
+    "clue": "Чёрный порошок, образующийся при неполном сгорании топлива.",
+    "clueShort": "Чёрный порошок, образующийся при неполном сгорании топлива.",
+    "difficulty": 3,
+    "category": "household",
+    "familiarity": "familiar"
+  },
+  {
+    "answer": "ШНУР",
+    "clue": "Толстая нить или тонкая верёвка для крепления и завязывания.",
+    "clueShort": "Толстая нить или тонкая верёвка для крепления и завязывания.",
+    "difficulty": 2,
+    "category": "household",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "МЕТРО",
+    "clue": "Городская железная дорога, часто проходящая под землёй.",
+    "clueShort": "Городская железная дорога, часто проходящая под землёй.",
+    "difficulty": 1,
+    "category": "transport",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "МОПЕД",
+    "clue": "Небольшое двухколёсное транспортное средство с мотором.",
+    "clueShort": "Небольшое двухколёсное транспортное средство с мотором.",
+    "difficulty": 2,
+    "category": "transport",
+    "familiarity": "everyday"
+  },
+  {
+    "answer": "ТАНГО",
+    "clue": "Парный танец, возникший в Южной Америке.",
+    "clueShort": "Парный танец, возникший в Южной Америке.",
+    "difficulty": 2,
+    "category": "culture",
+    "familiarity": "familiar"
+  },
+  {
+    "answer": "ШОФЁР",
+    "clue": "Профессиональный водитель автомобиля.",
+    "clueShort": "Профессиональный водитель автомобиля.",
+    "difficulty": 1,
+    "category": "people",
+    "familiarity": "everyday"
   }
 ]
