@@ -419,17 +419,18 @@ export function generateScanword(inputDictionary, options = {}) {
         planDiagnostics: options.capturePlanDiagnostics ? specialPlanDiagnostics : null
       })
     : [];
+  const availableSpecialPlans = Array.isArray(specialPlanPool) ? specialPlanPool : [];
 
   // Prefer exactly one low-short topology attempt when it has a compatible
   // dictionary/CSP domain, then retain the best conventional topology as the
   // bounded fallback. Do not spend both retries on near-identical templates.
-  const firstLowShortPlan = specialPlanPool.find(plan => plan.patternKey === 'low-short');
-  const conventionalSpecialPlans = specialPlanPool.filter(plan => plan.patternKey !== 'low-short');
+  const firstLowShortPlan = availableSpecialPlans.find(plan => plan.patternKey === 'low-short');
+  const conventionalSpecialPlans = availableSpecialPlans.filter(plan => plan.patternKey !== 'low-short');
   const specialPlanSequence = firstLowShortPlan
     ? [firstLowShortPlan, ...conventionalSpecialPlans]
     : specialPlanPool;
   if (options.capturePlanDiagnostics) {
-    specialPlanDiagnostics.lowShortViablePlans = specialPlanPool.filter(plan => plan.patternKey === 'low-short').length;
+    specialPlanDiagnostics.lowShortViablePlans = availableSpecialPlans.filter(plan => plan.patternKey === 'low-short').length;
   }
 
   // In the 100-seed production batch, four retries still left 11/33
