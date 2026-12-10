@@ -1,7 +1,7 @@
 import { CONFIG } from './config.js';
 import { createEmptyGrid } from './grid.js';
 import { createRng } from './rng.js';
-import { deriveWordSlots, validateTopology } from './topology.js';
+import { deriveWordSlots, selectDirectedWordSlots, validateTopology } from './topology.js';
 
 /*
  * Production layout: clue starts run across the top and left borders, with
@@ -93,6 +93,31 @@ const SCAFFOLDS = Object.freeze([
   LOW_SHORT_SCAFFOLD
 ]);
 
+function normalizeScaffold(rows, includeSpecialEleven) {
+  if (!Array.isArray(rows) || rows.length !== CONFIG.HEIGHT) return null;
+  const matrix = rows.map(row => [...String(row ?? '')]);
+  if (matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
+
+  // Preserve the single special 11-letter clue in (0,1). Ordinary top rows
+  // use a simple rightward clue chain and a 3-letter right-edge answer.
+  matrix[0] = (includeSpecialEleven ? '.##..#..' : '.#..#...').split('');
+
+  for (let row = 1; row < CONFIG.HEIGHT; row++) {
+    matrix[row][0] = '#';
+    matrix[row][CONFIG.WIDTH - 1] = '.';
+
+    if (includeSpecialEleven) matrix[row][1] = '.';
+
+    // The final ordinary answer must end at the right boundary and contain
+    // 2–5 letters. Move any old column-6/7 clue inward when needed.
+    for (let col = CONFIG.WIDTH - 2; col >= 6; col--) matrix[row][col] = '.';
+    const hasInteriorAnchor = matrix[row].slice(2, 6).some(value => value === '#');
+    if (!hasInteriorAnchor) matrix[row][5] = '#';
+  }
+
+  return matrix.map(row => row.join(''));
+}
+
 function cloneRows(rows) {
   return rows.map(row => row.split(''));
 }
@@ -110,55 +135,76 @@ function toRoleGrid(matrix) {
   return grid;
 }
 
-function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6) {
-  if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
+function inspectCandidate(sourceRows, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6) {
+  if (!Array.isArray(sourceRows) || sourceRows.length !== CONFIG.HEIGHT) return null;
+  const matrix = sourceRows.map(row => [...String(row ?? '')]);
+  if (matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
   if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
-  if (countTopQuestions(matrix) < 3) return null;
+  if (matrix[0].join('') !== (includeSpecialEleven ? '.##..#..' : '.#..#...')) return null;
+  if (matrix.some(row => row[CONFIG.WIDTH - 1] === '#')) return null;
+  if (matrix.slice(1).some(row => row[0] !== '#')) return null;
+  if (includeSpecialEleven && matrix.slice(1).some(row => row[1] !== '.')) return null;
+
+  const leftBorderQuestionCells = matrix.slice(1).filter(row => row[0] === '#').length;
   const interiorQuestionCells = countInteriorQuestions(matrix);
   const centerQuestionCells = countCenterQuestions(matrix);
-  if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < 3) return null;
-  // Keep column 3 letter-only for special puzzles: otherwise a left-border
-  // crossing can become a short slot dictated by the eleven-letter answer.
-  if (includeSpecialEleven && matrix.some(row => row[3] === '#')) return null;
-
-  for (let row = 1; row < CONFIG.HEIGHT; row++) {
-    if (matrix[row][0] !== '#') return null;
-    if (matrix[row][1] !== '.' || matrix[row][2] !== '.') return null;
+  const centralRows = new Set();
+  const centralColumns = new Set();
+  for (let row = 3; row <= 8; row++) {
+    for (let col = 2; col <= 5; col++) {
+      if (matrix[row][col] === '#') {
+        centralRows.add(row);
+        centralColumns.add(col);
+      }
+    }
   }
+
+  if (leftBorderQuestionCells < 6 || interiorQuestionCells < minimumInteriorQuestionCells) return null;
+  if (centerQuestionCells < 5 || centralRows.size < 3 || centralColumns.size < 2) return null;
 
   const grid = toRoleGrid(matrix);
   const topologyOptions = {
     requireConnected: true,
-    allowSpecialElevenBoundary: includeSpecialEleven
+    requireRightEdgeCoverage: true,
+    allowSpecialElevenBoundary: includeSpecialEleven,
+    minimumLeftBorderQuestionCells: 6
   };
-  const validation = validateTopology(grid, topologyOptions);
+  const selection = selectDirectedWordSlots(grid, topologyOptions);
+  if (!selection.ok) return null;
+
+  const validation = validateTopology(grid, {
+    ...topologyOptions,
+    selectedSlots: selection.slots
+  });
   if (!validation.valid || validation.metrics.totalCells !== CONFIG.TOTAL_CELLS) return null;
   if (validation.metrics.questionCells < 20 || validation.metrics.letterCells < 30) return null;
 
-  const derived = deriveWordSlots(grid, { allowSpecialElevenBoundary: includeSpecialEleven });
+  const selectedSlots = selection.slots;
   const minimumSlots = 19 + (includeSpecialEleven ? 1 : 0);
-  const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
-  const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
-  if (derived.errors.length || derived.slots.length < minimumSlots) return null;
-  // Production uses a cap of four short answers; the low-short scaffold starts
-  // at two and allows seeded, validator-approved mutations for variety.
+  const twoLetterSlots = selectedSlots.filter(slot => slot.length === 2).length;
+  const longSlots = selectedSlots.filter(slot => slot.length >= 3).length;
+  if (selectedSlots.length < minimumSlots) return null;
   if (twoLetterSlots < 2 || twoLetterSlots > maxTwoLetterSlots || longSlots < 12) return null;
 
+  const pattern = matrix.map(row => row.join(''));
   return {
     grid,
-    slots: derived.slots,
+    slots: selectedSlots,
     validation,
-    pattern: matrix.map(row => row.join('')),
+    pattern,
     metrics: {
       totalCells: CONFIG.TOTAL_CELLS,
       questionCells: validation.metrics.questionCells,
       interiorQuestionCells,
       centerQuestionCells,
+      leftBorderQuestionCells,
       letterCells: validation.metrics.letterCells,
-      slotCount: derived.slots.length,
+      slotCount: selectedSlots.length,
       horizontalSlots: validation.metrics.horizontalSlots,
       verticalSlots: validation.metrics.verticalSlots,
-      crossingsPotential: validation.metrics.coveredLetters
+      rightEdgeSlots: selectedSlots.filter(slot => slot.special === 'RIGHT_EDGE_STANDARD_BOUNDARY').length,
+      crossingsPotential: validation.metrics.coveredLetters,
+      selectionNodes: selection.nodes
     }
   };
 }
@@ -176,7 +222,7 @@ function countInteriorQuestions(matrix) {
 
 function countCenterQuestions(matrix) {
   return matrix.slice(3, 9).reduce(
-    (total, row) => total + row.slice(3, 6).filter(value => value === '#').length,
+    (total, row) => total + row.slice(2, 6).filter(value => value === '#').length,
     0
   );
 }
@@ -191,9 +237,9 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
   let candidate = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots);
   if (!candidate) return { candidate: null, accepted: 0, tried: 0 };
 
-  // The special 11-letter layout keeps its crossing rows intact. Ordinary
-  // layouts receive a bounded number of seeded mutations.
-  const targetMutations = includeSpecialEleven ? 0 : 5 + Math.floor(random() * 5);
+  // Special 11-letter geometry stays stable; ordinary masks may vary only
+  // inside the playable field, never changing the right-edge terminal run.
+  const targetMutations = includeSpecialEleven ? 0 : 2 + Math.floor(random() * 4);
   const touched = new Set();
   let accepted = 0;
   let tried = 0;
@@ -202,7 +248,8 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     const row = 1 + Math.floor(random() * (CONFIG.HEIGHT - 1));
     // Columns 1 and 2 stay letters. Special boards also keep column 3 clear.
     const minMutationColumn = includeSpecialEleven ? 4 : 3;
-    const mutationColumnCount = CONFIG.WIDTH - 1 - minMutationColumn;
+    const maxMutationColumn = includeSpecialEleven ? 5 : 5;
+    const mutationColumnCount = maxMutationColumn - minMutationColumn + 1;
     const col = minMutationColumn + Math.floor(random() * mutationColumnCount);
     const key = row + ',' + col;
     if (touched.has(key)) continue;
@@ -258,9 +305,14 @@ export function generateTopology(options = {}) {
     const scaffoldIndex = includeSpecialEleven
       ? -1
       : requestedScaffoldIndex ?? Math.floor(random() * SCAFFOLD_VARIANTS.length);
-    const scaffold = includeSpecialEleven
+    const sourceScaffold = includeSpecialEleven
       ? (Array.isArray(options.specialPattern) ? options.specialPattern : createScaffold(specialRows))
       : SCAFFOLDS[scaffoldIndex];
+    const scaffold = normalizeScaffold(sourceScaffold, includeSpecialEleven);
+    if (!scaffold) {
+      history.push('INVALID_SCAFFOLD_DIMENSIONS');
+      continue;
+    }
     const mutated = mutateValidatedScaffold(
       scaffold,
       includeSpecialEleven,
@@ -318,5 +370,5 @@ export function generateTopology(options = {}) {
 }
 
 export function getTopologyScaffolds() {
-  return SCAFFOLDS.map(rows => [...rows]);
+  return SCAFFOLDS.map(rows => normalizeScaffold(rows, false));
 }
