@@ -43,8 +43,8 @@ test('rejects answer coordinates that extend beyond the 8x12 grid', () => {
 
 test('rejects a question whose answer direction points outside the grid', () => {
   const scanword = makeScanword();
-  const left = scanword.words.find(word => word.id === 'left');
-  left.direction = 'right';
+  const left = scanword.words.find(word => word.id === 'right');
+  left.coordinates = [{ row: 2, col: 7 }, { row: 2, col: 8 }];
   assert.throws(() => toLegacyPuzzle(scanword), /выходит за границы|неверно направлен/u);
 });
 
@@ -62,7 +62,7 @@ test('rejects every question in the rightmost column', () => {
 
 test('rejects false playable clue starts on the right and bottom borders', () => {
   const rightEdge = makeScanword();
-  const leftward = rightEdge.words.find(word => word.id === 'left');
+  const leftward = rightEdge.words.find(word => word.id === 'right');
   rightEdge.grid[4][6].type = 'letter';
   rightEdge.grid[4][7].type = 'question';
   leftward.clue = { row: 4, col: 7 };
