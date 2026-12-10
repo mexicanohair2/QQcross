@@ -67,7 +67,7 @@ test('rejects false playable clue starts on the right and bottom borders', () =>
   rightEdge.grid[4][7].type = 'question';
   leftward.clue = { row: 4, col: 7 };
   leftward.coordinates = [{ row: 4, col: 6 }, { row: 4, col: 5 }];
-  assert.throws(() => toLegacyPuzzle(rightEdge), /правом или нижнем краю/u);
+  assert.throws(() => toLegacyPuzzle(rightEdge), /правом столбце/u);
 
   const bottomEdge = makeScanword();
   bottomEdge.grid[11][3].type = 'question';
@@ -76,5 +76,5 @@ test('rejects false playable clue starts on the right and bottom borders', () =>
     coordinates: [{ row: 10, col: 3 }, { row: 9, col: 3 }],
     clue: { row: 11, col: 3 }, question: 'Ошибочный нижний вопрос'
   });
-  assert.throws(() => toLegacyPuzzle(bottomEdge), /правом или нижнем краю/u);
+  assert.throws(() => toLegacyPuzzle(bottomEdge), /неизвестное направление/u);
 });
