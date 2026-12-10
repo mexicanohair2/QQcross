@@ -36,7 +36,7 @@ The current `app.js` function `puzzleSnapshot()` sends:
         "special": null
       }
     ],
-    "clueKeys": ["0,0"],
+    "clueKeys": ["0,1"],
     "reservedKeys": ["0,0"]
   },
   "expected": {"0,1": "А"},
@@ -65,9 +65,11 @@ Source of truth inspected: `app.js` `puzzleSnapshot()`, `createOnlineMatch()`, a
 11. `expected` is exactly the map of all distinct answer-cell coordinates to their resolved letters. No missing keys, extra keys, malformed keys or conflicting values.
 12. The multiset of `letterBag` entries equals the multiset of values in `expected`. Order need not match because the client shuffles the bag.
 13. `clueKeys` is exactly the unique set of all answer clue coordinates; it contains no duplicates and no extra positions.
-14. `reservedKeys` contains only valid, unique, non-overlapping reserved positions. Under the current agreed layout, (0,0) is the reserved corner. Do not silently infer or invent additional reserved cells.
-15. Every one of the 96 positions is accounted for exactly once as a question, letter, or reserved cell. No gaps and no role overlaps.
-16. Bound total JSON size, word count, answer length, clue length, and array sizes before expensive loops. Keep limits compatible with real generated boards; tune only from measured generator output.
+14. `reservedKeys` contains exactly the reserved top-left corner `(0,0)`, unless the architecture owner explicitly approves another reserved-cell rule. It must not overlap any clue or answer cell.
+15. Every cell in the top row except `(0,0)` and every cell in the left column except `(0,0)` is a question cell. In canonical `clueKeys` terms, this means `(0,c)` for columns 1–7 and `(r,0)` for rows 1–11 are all present.
+16. There are at least five additional interior question cells, with row 1–11 and column 1–7. Their placement must follow the agreed irregular-layout rule; the exact distribution metric should be frozen with the generator/architecture owners rather than invented in SQL.
+17. Every one of the 96 positions is accounted for exactly once as a question, letter, or reserved cell. No gaps and no role overlaps.
+18. Bound total JSON size, word count, answer length, clue length, and array sizes before expensive loops. Keep limits compatible with real generated boards; tune only from measured generator output.
 
 ## Important unresolved contract conflict
 
@@ -123,6 +125,8 @@ Create SQL-level positive and negative fixtures and run them against a disposabl
 
 Positive cases:
 - valid 8×12 board with only right/down answers;
+- all top-row and left-column question cells present except reserved `(0,0)`;
+- at least five interior question cells satisfying the agreed irregular-layout rule;
 - multiple answers crossing at a shared letter coordinate with matching letters;
 - exact clue/reserved/letter coverage;
 - shuffled letter bag with correct frequencies.
@@ -133,6 +137,8 @@ Negative cases:
 - forbidden directions;
 - clue outside board or not listed in clue keys;
 - two answers starting at the same clue cell (including right+down);
+- a missing required top-row or left-column question cell;
+- fewer than five interior question cells;
 - wrong coordinate sequence, non-contiguous cells, repeated cell, out-of-bounds cell;
 - answer length/cell count mismatch;
 - answer crossing a clue or reserved cell;
