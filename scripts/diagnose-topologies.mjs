@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { CONFIG } from "../scanword-engine/src/config.js";
-import { generateTopology, getTopologyScaffolds } from "../scanword-engine/src/topology-builder.js";
+import { diagnoseTopologyCandidate, generateTopology, getTopologyScaffolds } from "../scanword-engine/src/topology-builder.js";
 import { validateTopology } from "../scanword-engine/src/topology.js";
 
 const scaffolds = getTopologyScaffolds();
+console.log(JSON.stringify({
+  candidateDiagnostics: scaffolds.map((rows, index) =>
+    diagnoseTopologyCandidate(rows, index === 3, index === 3 ? 4 : 5))
+}, null, 2));
 assert.equal(scaffolds.length, 4, "Expected three standard masks and one special low-short mask.");
 assert.equal(new Set(scaffolds.map(rows => rows.join("/"))).size, scaffolds.length,
   "Every prepared topology scaffold must be distinct.");
