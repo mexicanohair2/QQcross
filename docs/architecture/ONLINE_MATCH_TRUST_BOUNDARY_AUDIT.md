@@ -28,6 +28,8 @@ The initial migration enables RLS on `public.matches`, provides a participant SE
 
 Within the repository's current client-facing paths, the snapshot is therefore written at match creation and read afterwards; the later match RPCs only change other columns. This is evidence from the checked-in migration chain, **not** a live privilege verification. Supabase was previously observed as inactive, so actual deployed grants, policies and function definitions remain unverified.
 
+The migration grants `authenticated` schema usage on `private` and EXECUTE on all functions in that schema, while public wrappers are `SECURITY INVOKER`. The repository does not contain a `supabase/config.toml` (the checked-in `supabase/` directory contains migrations and functions only), so the PostgREST exposed-schema allowlist cannot be verified from source. Before relying on `private` as non-exposed, confirm the Supabase project's API exposed schemas exclude `private`; this dashboard setting could not be checked while the project is inactive.
+
 Do not describe the snapshot as permanently immutable: there is no dedicated immutable-column trigger or database constraint in the reviewed migrations. Keep a regression test that proves authenticated users cannot modify it directly and that every exposed RPC leaves it unchanged.
 
 ## Confirmed gap: creation does not validate the board
@@ -136,4 +138,4 @@ The GitHub branch endpoint currently reports `main` as unprotected, with require
 
 ## Limits of this audit
 
-This is a static review of checked-in `main` source and migrations. It is not proof that the deployed Supabase database has applied those migrations, that live grants match the repository, or that online gameplay currently works. No SQL was executed and no live project was activated.
+This is a static review of checked-in `main` source and migrations. It is not proof that the deployed Supabase database has applied those migrations, that live grants match the repository, that `private` is excluded from the deployed PostgREST exposed-schema list, or that online gameplay currently works. No SQL was executed and no live project was activated.
