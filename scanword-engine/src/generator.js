@@ -363,6 +363,8 @@ export function generateScanword(inputDictionary, options = {}) {
     maxCspTimeMs,
     Number.isFinite(options.specialMaxCspTimeMs) ? options.specialMaxCspTimeMs : 1500
   );
+  const rejectedReasons = Object.create(null);
+  const attempts = [];
   const requestedImageCount = options.requiredImageCount;
   if (requestedImageCount !== undefined
     && (!Number.isInteger(requestedImageCount) || requestedImageCount < 0 || requestedImageCount > 4)) {
@@ -373,8 +375,6 @@ export function generateScanword(inputDictionary, options = {}) {
     });
   }
   const minimumLogicClueCells = options.minimumLogicClueCells ?? 3;
-  const rejectedReasons = Object.create(null);
-  const attempts = [];
 
   if (!Array.isArray(inputDictionary) || inputDictionary.length === 0) {
     return fail('EMPTY_DICTIONARY', seed, started, attempts, rejectedReasons);
