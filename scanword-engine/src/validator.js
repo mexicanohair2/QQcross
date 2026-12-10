@@ -157,7 +157,6 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
 
   const wordById = new Map();
   const answerOwners = new Map();
-  const clueDirectionUse = new Map();
   const expectedWordIds = new Map();
   const expectedLetters = new Map();
   const questionRecordsByWord = new Map();
@@ -317,12 +316,6 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       row: clue.row + vector.dr * (answer.length + 1),
       col: clue.col + vector.dc * (answer.length + 1)
     };
-    if (word.direction === 'up' && terminal.row === 0 && terminal.col === CONFIG.WIDTH - 1) {
-      add('INVALID_LOWER_RIGHT_TERMINAL_DIRECTION', 'Верхняя правая вопросная клетка должна быть началом вертикального ответа вниз.', {
-        wordId: word.id, clue, direction: word.direction, terminal
-      });
-    }
-
     if (word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY') {
       specialCount++;
       const exactCoordinates = word.coordinates.every((coordinate, index) =>
@@ -423,19 +416,6 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       count: specialCount
     });
   }
-  if (leftBoundaryRows.size > 2) {
-    add('TOO_MANY_LEFT_BORDER_BOUNDARY_WORDS', 'Допускается не более двух ответов левого граничного исключения.', {
-      rows: [...leftBoundaryRows]
-    });
-  }
-  if (options.allowLeftBorderRightBoundary === true
-    && options.requireBorderClues !== false
-    && (leftBoundaryRows.size !== 2 || !leftBoundaryRows.has(1) || !leftBoundaryRows.has(2))) {
-    add('INCOMPLETE_LEFT_BORDER_BOUNDARY_EXCEPTIONS', 'При включённом исключении должны быть закрыты оба обязательных вопроса левого края: строки 1 и 2.', {
-      rows: [...leftBoundaryRows].sort((a, b) => a - b)
-    });
-  }
-
   const questionById = new Map();
   const questionIdsByCell = new Map();
   const normalizedQuestionOwners = new Map();
@@ -752,12 +732,6 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       }
     }
   }
-  if (specialCount > 1) {
-    add('MULTIPLE_SPECIAL_ELEVEN_ANSWERS', 'На одном поле допускается не более одного специального ответа из 11 букв.', {
-      actual: specialCount
-    });
-  }
-
   let centerQuestionCount = 0;
   const centerRows = new Set();
   const centerColumns = new Set();
