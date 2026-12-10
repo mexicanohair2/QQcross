@@ -613,6 +613,27 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
         ownersByQuestionCell.get(key).add(word.id);
       }
     }
+    // Clue cells that touch orthogonally form a continuous clue block.
+    // This is a geometric connection only; no one-letter answer is created.
+    const clueCells = [...ownersByQuestionCell.keys()].map(key => {
+      const [row, col] = key.split(',').map(Number);
+      return { key, row, col, owners: ownersByQuestionCell.get(key) };
+    });
+    const cluesByPoint = new Map(clueCells.map(item => [item.key, item]));
+    for (const clue of clueCells) {
+      for (const [dr, dc] of [[0, 1], [1, 0]]) {
+        const adjacent = cluesByPoint.get((clue.row + dr) + ',' + (clue.col + dc));
+        if (!adjacent) continue;
+        for (const leftId of clue.owners) {
+          for (const rightId of adjacent.owners) {
+            if (leftId === rightId) continue;
+            adjacency.get(leftId)?.add(rightId);
+            adjacency.get(rightId)?.add(leftId);
+          }
+        }
+      }
+    }
+
     for (const owners of ownersByQuestionCell.values()) {
       const ids = [...owners];
       for (let i = 0; i < ids.length; i++) {
