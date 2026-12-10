@@ -14,7 +14,6 @@ async function main() {
     specialTopologyAttempts: 2,
     topologyMutationAttempts: 96,
     maxTwoLetterSlots: 5,
-    requiredImageCount: 5,
     minimumLogicClueCells: 3,
   };
   const runs = [];
@@ -25,7 +24,7 @@ async function main() {
   for (let index = 1; index <= 20; index++) {
     const seed = 510000 + index * 7919;
     const started = performance.now();
-    const result = generateScanword(dictionary, { ...options, seed, sequenceIndex: index, capturePlanDiagnostics: index === 4, captureTrace: index === 4 });
+    const result = generateScanword(dictionary, { ...options, seed, sequenceIndex: index, capturePlanDiagnostics: index === 5, captureTrace: index === 5 });
     const elapsedMs = Math.round(performance.now() - started);
 
     if (!result.ok) {
@@ -34,7 +33,6 @@ async function main() {
     }
 
     const validation = validateScanword(result.scanword, dictionary, {
-      requiredImageCount: 5,
       minimumLogicClueCells: 3,
       requireLeftBorderClues: true,
       requireTopAnchor: true,
@@ -42,6 +40,7 @@ async function main() {
     });
     const words = result.scanword.words;
     const images = words.filter(word => word.imageKey);
+    assert.ok(images.length >= 0 && images.length <= 4, 'image clues must be optional and capped at four');
     const shortAnswers = words.filter(word => word.length === 2);
     const special = result.scanword.metadata.specialElevenLetterQuestion === true;
     if (result.stats.specialElevenRequested) specialRequested++;
@@ -71,19 +70,20 @@ async function main() {
       specialGenerated: special,
       musicNoteAnswers: words.filter(word => ['ДО','РЕ','МИ','ФА','ЛЯ','СИ'].includes(word.answer)).map(word => word.answer),
       validationErrors: validation.errors.slice(0, 5),
-      ...(index === 4 ? { specialPlanDiagnostics: result.stats.specialElevenPlanDiagnostics ?? null, specialFailureDiagnostics: result.stats.specialElevenFailureDiagnostics ?? null } : {})
+      ...(index === 5 ? { specialPlanDiagnostics: result.stats.specialElevenPlanDiagnostics ?? null, specialFailureDiagnostics: result.stats.specialElevenFailureDiagnostics ?? null } : {})
     });
   }
 
   const successful = runs.filter(run => run.ok);
   const times = runs.map(run => run.elapsedMs).sort((a, b) => a - b);
-  const validRuns = successful.length === 20;
+  const validRuns = successful.length === 20 && specialRequested === 4 && specialGenerated === 4;
   const report = {
     requested: 20,
     successful: successful.length,
     failed: 20 - successful.length,
     specialRequested,
     specialGenerated,
+    expectedSpecialRequested: 4,
     specialMissed: successful.filter(run => run.specialRequested && !run.specialGenerated).length,
     medianMs: times[Math.floor(times.length / 2)],
     p95Ms: times[Math.min(times.length - 1, Math.floor(times.length * 0.95))],
@@ -100,8 +100,8 @@ async function main() {
   fs.writeFileSync("artifacts/scanword-20-report.json", JSON.stringify(report, null, 2));
 
   assert.equal(validRuns, true, "The first gate must produce 20/20 independently validated puzzles.");
-  assert.equal(specialRequested, 5, "Exactly runs 4, 8, 12, 16 and 20 must request the eleven-letter answer.");
-  assert.equal(specialGenerated, 5, "Every fourth puzzle must contain the eleven-letter answer.");
+  assert.equal(specialRequested, 4, "Exactly runs 5, 10, 15 and 20 must request the eleven-letter answer.");
+  assert.equal(specialGenerated, 4, "Every fifth puzzle must contain the eleven-letter answer.");
   assert.ok(successful.every(run => run.musicNoteAnswers.length === 0), "Musical note names must not be used as short-answer fillers.");
   assert.equal(report.specialMissed, 0, "Requested eleven-letter puzzles must not silently fall back.");
   assert.ok(report.maxTwoLetterAnswers <= 6, "Production puzzles must contain at most six two-letter answers.");

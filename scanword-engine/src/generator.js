@@ -12,7 +12,7 @@ function now() {
 }
 
 const ALLOWED_SPECIAL_SHORT_ANSWERS = new Set([
-  'ЁЖ', 'ЯД', 'УМ', 'ЮГ', 'УС'
+  'ЕЖ', 'ЯД', 'УМ', 'ЮГ', 'АС', 'УС', 'ДО', 'РЕ', 'МИ', 'ФА', 'ЛЯ', 'СИ'
 ].map(answer => canonicalAnswerKey(answer)));
 
 function canAssignDistinctShortAnswers(domains) {
@@ -112,7 +112,7 @@ export function enforceCrossingArcConsistency(domains, foldYo = false, diagnosti
 function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requirements = {}) {
   if (!indexes) return null;
   const normalizeInitial = letter => foldYo && letter === 'Ё' ? 'Е' : letter;
-  const requiredImageCount = requirements.requiredImageCount ?? 5;
+  const requiredImageCount = requirements.requiredImageCount ?? 0;
   const minimumLogicClueCells = requirements.minimumLogicClueCells ?? 3;
   const rowPatterns = [];
 
@@ -133,7 +133,7 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
       includeSpecialEleven: true,
       specialSplitRows: rows,
       maxAttempts: 1,
-      maxTwoLetterSlots: requirements.maxTwoLetterSlots ?? 5
+      maxTwoLetterSlots: requirements.maxTwoLetterSlots ?? 8
     })
   })).filter(item => item.result.ok);
 
@@ -146,7 +146,7 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
     includeSpecialEleven: true,
     specialPattern: lowShortPattern,
     maxAttempts: 1,
-    maxTwoLetterSlots: 4
+    maxTwoLetterSlots: 8
   });
   if (lowShortTopology.ok) {
     topologies.push({
@@ -363,16 +363,26 @@ export function generateScanword(inputDictionary, options = {}) {
     maxCspTimeMs,
     Number.isFinite(options.specialMaxCspTimeMs) ? options.specialMaxCspTimeMs : 1500
   );
-  const requiredImageCount = options.requiredImageCount ?? 5;
-  const minimumLogicClueCells = options.minimumLogicClueCells ?? 3;
   const rejectedReasons = Object.create(null);
   const attempts = [];
+  const requestedImageCount = options.requiredImageCount;
+  if (requestedImageCount !== undefined
+    && (!Number.isInteger(requestedImageCount) || requestedImageCount < 0 || requestedImageCount > 4)) {
+    return fail('INVALID_OPTIONS', seed, started, attempts, rejectedReasons, {
+      invalidOption: 'requiredImageCount',
+      expected: 'integer 0..4',
+      actual: requestedImageCount
+    });
+  }
+  const minimumLogicClueCells = options.minimumLogicClueCells ?? 3;
 
   if (!Array.isArray(inputDictionary) || inputDictionary.length === 0) {
     return fail('EMPTY_DICTIONARY', seed, started, attempts, rejectedReasons);
   }
 
   const prepared = prepareDictionary(inputDictionary, { foldYo: options.foldYo === true });
+  const requiredImageCount = requestedImageCount
+    ?? Math.floor(random() * (Math.min(4, prepared.stats.withImages) + 1));
   if (prepared.stats.withImages < requiredImageCount || prepared.stats.logicEntries < minimumLogicClueCells) {
     return fail('INSUFFICIENT_DICTIONARY', seed, started, attempts, rejectedReasons, {
       dictionaryStats: prepared.stats,
@@ -393,7 +403,7 @@ export function generateScanword(inputDictionary, options = {}) {
   // without a sequence index keep the seeded-probability fallback.
   const wantsEleven = hasElevenLetterAnswers && (
     sequenceIndex !== null
-      ? sequenceIndex % 4 === 0
+      ? sequenceIndex % 5 === 0
       : random() < (options.specialElevenLetterChance ?? CONFIG.SPECIAL_ELEVEN_LETTER_CHANCE)
   );
   // Build and rank the compatible special plan pool once per puzzle. Re-running
@@ -403,27 +413,38 @@ export function generateScanword(inputDictionary, options = {}) {
   const specialPlanPool = wantsEleven
     ? chooseSpecialElevenPlan(prepared.entries, random, options.foldYo === true, indexes, {
         ...options,
+        requiredImageCount,
+        minimumLogicClueCells,
         returnAllPlans: true,
         planDiagnostics: options.capturePlanDiagnostics ? specialPlanDiagnostics : null
       })
     : [];
+  const availableSpecialPlans = Array.isArray(specialPlanPool) ? specialPlanPool : [];
 
   // Prefer exactly one low-short topology attempt when it has a compatible
   // dictionary/CSP domain, then retain the best conventional topology as the
   // bounded fallback. Do not spend both retries on near-identical templates.
-  const firstLowShortPlan = specialPlanPool.find(plan => plan.patternKey === 'low-short');
-  const conventionalSpecialPlans = specialPlanPool.filter(plan => plan.patternKey !== 'low-short');
+  const firstLowShortPlan = availableSpecialPlans.find(plan => plan.patternKey === 'low-short');
+  const conventionalSpecialPlans = availableSpecialPlans.filter(plan => plan.patternKey !== 'low-short');
   const specialPlanSequence = firstLowShortPlan
     ? [firstLowShortPlan, ...conventionalSpecialPlans]
-    : specialPlanPool;
+    : availableSpecialPlans;
   if (options.capturePlanDiagnostics) {
-    specialPlanDiagnostics.lowShortViablePlans = specialPlanPool.filter(plan => plan.patternKey === 'low-short').length;
+    specialPlanDiagnostics.lowShortViablePlans = availableSpecialPlans.filter(plan => plan.patternKey === 'low-short').length;
   }
 
-  // In the 100-seed production batch, four retries still left 11/33
-  // requested special puzzles unsolved and pushed p95 generation beyond 6s.
+  // In the production batch, special plans are ranked once and tried with
+  // a bounded budget. A requested special board is never silently downgraded.
   // The first ranked plan is the useful attempt; failed later plans only
   // multiplied the wait before the already-working standard fallback.
+  if (wantsEleven && availableSpecialPlans.length === 0) {
+    return fail('NO_SPECIAL_ELEVEN_PLAN', seed, started, attempts, rejectedReasons, {
+      dictionaryStats: prepared.stats,
+      specialPlanDiagnostics,
+      message: 'Не найден допустимый 11-буквенный ответ с совместимыми пересечениями; обычный сканворд вместо специального не возвращается.'
+    });
+  }
+
   const specialPlanOffset = Math.max(0, Math.min(
     specialPlanSequence.length,
     Number.isInteger(options.specialPlanOffset) ? options.specialPlanOffset : 0
@@ -446,7 +467,7 @@ export function generateScanword(inputDictionary, options = {}) {
         selectedPlanKey: specialPlan?.planKey ?? null,
         selectedPlanIndex: specialPlanOffset + attempt,
         excludedPlanCount: specialPlanOffset + attempt + 1,
-        viablePlans: specialPlanPool.length,
+        viablePlans: availableSpecialPlans.length,
         lowShortViablePlans: specialPlanDiagnostics.lowShortViablePlans ?? null,
         ...(attempt === 0 ? specialPlanDiagnostics : {})
       });
@@ -460,7 +481,7 @@ export function generateScanword(inputDictionary, options = {}) {
       specialPattern: specialPlan?.specialPattern,
       maxAttempts: options.topologyMutationAttempts ?? 96,
       maxTwoLetterSlots: useSpecialTopology
-        ? (specialPlan?.patternKey === 'low-short' ? 4 : options.specialMaxTwoLetterSlots ?? 5)
+        ? (specialPlan?.patternKey === 'low-short' ? 4 : options.specialMaxTwoLetterSlots ?? 8)
         : (options.maxTwoLetterSlots ?? 5)
     });
 

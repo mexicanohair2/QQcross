@@ -1,4 +1,4 @@
-import { CONFIG, DIRECTIONS } from './config.js';
+import { ANSWER_DIRECTIONS, CONFIG, DIRECTIONS } from './config.js';
 import { canonicalAnswerKey, normalizeAnswer, normalizeQuestion, prepareDictionary } from './dictionary.js';
 import { assertGridDimensions, inBounds } from './grid.js';
 
@@ -40,9 +40,28 @@ function makeError(type, message, extra = {}) {
 export function validateScanword(scanword, dictionary = [], options = {}) {
   const errors = [];
   const warnings = [];
-  const requiredImageCount = options.requiredImageCount ?? 5;
+  const hasExplicitImageCount = options.requiredImageCount !== undefined;
+  const explicitImageCount = Number.isInteger(options.requiredImageCount)
+    && options.requiredImageCount >= 0
+    && options.requiredImageCount <= 4
+    ? options.requiredImageCount
+    : null;
+  const minimumImageCount = options.minimumImageCount ?? (explicitImageCount ?? 0);
+  const maximumImageCount = options.maximumImageCount ?? (explicitImageCount ?? 4);
   const minimumLogicClueCells = options.minimumLogicClueCells ?? 3;
   const add = (type, message, extra) => errors.push(makeError(type, message, extra));
+  if (
+    (hasExplicitImageCount && explicitImageCount === null)
+    || !Number.isInteger(minimumImageCount)
+    || !Number.isInteger(maximumImageCount)
+    || minimumImageCount < 0
+    || maximumImageCount > 4
+    || minimumImageCount > maximumImageCount
+  ) {
+    add('INVALID_IMAGE_COUNT_REQUIREMENT', 'Допустимо от нуля до четырёх изображений на поле.', {
+      minimumImageCount, maximumImageCount
+    });
+  }
 
   if (!scanword || typeof scanword !== 'object') {
     return {
@@ -71,6 +90,13 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
   }
 
   const grid = scanword.grid;
+  for (let row = 0; row < CONFIG.HEIGHT; row++) {
+    if (grid[row]?.[CONFIG.WIDTH - 1]?.type === 'question') {
+      add('RIGHTMOST_COLUMN_QUESTION_FORBIDDEN', 'В правом столбце вопросных клеток быть не должно.', {
+        row, col: CONFIG.WIDTH - 1
+      });
+    }
+  }
   const words = Array.isArray(scanword.words) ? scanword.words : [];
   const questions = Array.isArray(scanword.questions) ? scanword.questions : [];
   const prepared = prepareDictionary(dictionary, { foldYo: options.foldYo === true });
@@ -131,14 +157,14 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
 
   const wordById = new Map();
   const answerOwners = new Map();
-  const clueDirectionUse = new Map();
   const expectedWordIds = new Map();
   const expectedLetters = new Map();
   const questionRecordsByWord = new Map();
   const terminalQuestionKeys = new Set();
   const registeredNormalSlots = new Set();
   let specialCount = 0;
-  const leftBoundaryRows = new Set();
+  const rightEdgeRows = new Set();
+  const outgoingClueUse = new Map();
 
   for (const word of words) {
     if (!word || typeof word !== 'object' || !word.id) {
@@ -160,8 +186,8 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     if (!String(word.question ?? '').trim()) {
       add('EMPTY_WORD_QUESTION', 'У каждого ответа должен быть непустой текст вопроса.', { wordId: word.id });
     }
-    if (answer.length < 2 || answer.length > CONFIG.MAX_WORD_LENGTH) {
-      add('ANSWER_LENGTH_OUT_OF_RANGE', 'Длина ответа должна быть от 2 до 11 букв.', {
+    if (answer.length < 2 || (word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY' ? answer.length !== 11 : answer.length > CONFIG.MAX_STANDARD_ANSWER_LENGTH)) {
+      add('ANSWER_LENGTH_OUT_OF_RANGE', 'Обычный ответ должен содержать 2–5 букв; единственное исключение — специальный ответ из 11 букв.', {
         wordId: word.id, length: answer.length
       });
     }
@@ -196,18 +222,18 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       });
       continue;
     }
-    if (!['right', 'left', 'down', 'up'].includes(word.direction)) {
-      add('DISALLOWED_ANSWER_DIRECTION', 'Ответы QQCross могут идти вправо, влево, вниз или вверх.', {
-        wordId: word.id, direction: word.direction
-      });
-      continue;
-    }
     if (
       word.clue?.row === CONFIG.HEIGHT - 1 && word.clue?.col === CONFIG.WIDTH - 1
     ) {
       add('INVALID_LOWER_RIGHT_TERMINAL_DIRECTION', 'Нижняя правая терминальная клетка должна оставаться концом ответов, а не началом слова.', {
         wordId: word.id, clue: word.clue, direction: word.direction
       });
+    }
+    if (!ANSWER_DIRECTIONS.includes(word.direction)) {
+      add('DISALLOWED_ANSWER_DIRECTION', 'Ответы QQCross могут идти только вправо или вниз.', {
+        wordId: word.id, direction: word.direction
+      });
+      continue;
     }
 
     const clue = word.clue;
@@ -223,13 +249,13 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       });
     }
 
-    const directionKey = pointKey(clue) + '|' + word.direction;
-    if (clueDirectionUse.has(directionKey)) {
-      add('DUPLICATE_CLUE_DIRECTION', 'Одна вопросная клетка не может иметь два ответа в одном направлении.', {
-        wordId: word.id, otherWordId: clueDirectionUse.get(directionKey), row: clue.row, col: clue.col, direction: word.direction
+    const clueKey = pointKey(clue);
+    if (outgoingClueUse.has(clueKey)) {
+      add('MULTIPLE_OUTGOING_ANSWERS', 'Одна вопросная клетка должна иметь ровно один исходящий ответ.', {
+        wordId: word.id, otherWordId: outgoingClueUse.get(clueKey), row: clue.row, col: clue.col
       });
     } else {
-      clueDirectionUse.set(directionKey, word.id);
+      outgoingClueUse.set(clueKey, word.id);
     }
 
     if (!Array.isArray(word.coordinates) || word.coordinates.length !== answer.length) {
@@ -290,12 +316,6 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       row: clue.row + vector.dr * (answer.length + 1),
       col: clue.col + vector.dc * (answer.length + 1)
     };
-    if (word.direction === 'up' && terminal.row === 0 && terminal.col === CONFIG.WIDTH - 1) {
-      add('INVALID_LOWER_RIGHT_TERMINAL_DIRECTION', 'Верхняя правая вопросная клетка должна быть началом вертикального ответа вниз.', {
-        wordId: word.id, clue, direction: word.direction, terminal
-      });
-    }
-
     if (word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY') {
       specialCount++;
       const exactCoordinates = word.coordinates.every((coordinate, index) =>
@@ -314,30 +334,32 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
           wordId: word.id, answer, clue, direction: word.direction, terminal
         });
       }
-    } else if (word.special === 'LEFT_BORDER_RIGHT_BOUNDARY') {
+    } else if (word.special === 'RIGHT_EDGE_STANDARD_BOUNDARY') {
       const exactCoordinates = word.coordinates.every((coordinate, index) =>
-        coordinate.row === clue.row && coordinate.col === index + 1
+        coordinate.row === clue.row && coordinate.col === clue.col + index + 1
       );
-      const validException = options.allowLeftBorderRightBoundary === true
-        && answer.length === CONFIG.WIDTH - 1
-        && [1, 2].includes(clue.row)
-        && clue.col === 0
+      const validBoundary = answer.length >= 2
+        && answer.length <= CONFIG.MAX_STANDARD_ANSWER_LENGTH
+        && clue.col + answer.length === CONFIG.WIDTH - 1
         && word.direction === 'right'
-        && exactCoordinates
         && terminal.row === clue.row
-        && terminal.col === CONFIG.WIDTH;
-      if (!validException) {
-        add('INVALID_LEFT_BORDER_BOUNDARY_WORD', 'Исключение правой границы разрешено только по явному параметру для ответов из 7 букв от (1,0) или (2,0) вправо.', {
-          wordId: word.id, answer, clue, direction: word.direction, terminal,
-          enabled: options.allowLeftBorderRightBoundary === true
+        && terminal.col === CONFIG.WIDTH
+        && exactCoordinates;
+      if (!validBoundary) {
+        add('INVALID_RIGHT_EDGE_BOUNDARY_WORD', 'Граничный ответ должен идти вправо от вопросной клетки и заканчиваться за правым краем после двух–пяти букв.', {
+          wordId: word.id, answer, clue, direction: word.direction, terminal
         });
-      } else if (leftBoundaryRows.has(clue.row)) {
-        add('DUPLICATE_LEFT_BORDER_BOUNDARY_ROW', 'В одной строке нельзя использовать два ответа левого граничного исключения.', {
+      } else if (rightEdgeRows.has(clue.row)) {
+        add('DUPLICATE_RIGHT_EDGE_ROW', 'В каждой строке допускается ровно один ответ к правой границе.', {
           wordId: word.id, row: clue.row
         });
       } else {
-        leftBoundaryRows.add(clue.row);
+        rightEdgeRows.add(clue.row);
+        const first = { row: clue.row, col: clue.col };
+        const last = { row: clue.row, col: CONFIG.WIDTH };
+        registeredNormalSlots.add(slotKey('horizontal', first, last));
       }
+
     } else {
       if (word.special != null) {
         add('UNKNOWN_SPECIAL_RULE', 'Указан неизвестный тип специального ответа.', {
@@ -397,19 +419,6 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       count: specialCount
     });
   }
-  if (leftBoundaryRows.size > 2) {
-    add('TOO_MANY_LEFT_BORDER_BOUNDARY_WORDS', 'Допускается не более двух ответов левого граничного исключения.', {
-      rows: [...leftBoundaryRows]
-    });
-  }
-  if (options.allowLeftBorderRightBoundary === true
-    && options.requireBorderClues !== false
-    && (leftBoundaryRows.size !== 2 || !leftBoundaryRows.has(1) || !leftBoundaryRows.has(2))) {
-    add('INCOMPLETE_LEFT_BORDER_BOUNDARY_EXCEPTIONS', 'При включённом исключении должны быть закрыты оба обязательных вопроса левого края: строки 1 и 2.', {
-      rows: [...leftBoundaryRows].sort((a, b) => a - b)
-    });
-  }
-
   const questionById = new Map();
   const questionIdsByCell = new Map();
   const normalizedQuestionOwners = new Map();
@@ -486,67 +495,15 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     }
   }
 
-  // Reconstruct every geometric run between consecutive question cells.
-  // Each run with at least two letters must map to exactly one registered word.
-  const discoveredSlots = new Set();
-  function inspectLine(axis, fixedIndex) {
-    const horizontal = axis === 'horizontal';
-    const lineLength = horizontal ? CONFIG.WIDTH : CONFIG.HEIGHT;
-    const positions = [];
-    for (let offset = 0; offset < lineLength; offset++) {
-      const row = horizontal ? fixedIndex : offset;
-      const col = horizontal ? offset : fixedIndex;
-      if (grid[row][col]?.type === 'question') positions.push(offset);
-    }
-
-    for (let index = 0; index < positions.length - 1; index++) {
-      const start = positions[index];
-      const end = positions[index + 1];
-      const length = end - start - 1;
-      if (length < 2) continue;
-
-      const first = horizontal ? { row: fixedIndex, col: start } : { row: start, col: fixedIndex };
-      const last = horizontal ? { row: fixedIndex, col: end } : { row: end, col: fixedIndex };
-      const key = slotKey(axis, first, last);
-      const matches = words.filter(word => {
-        if (
-          !word
-          || typeof word.answer !== 'string'
-          || !word.clue
-          || word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
-          || word.special === 'LEFT_BORDER_RIGHT_BOUNDARY'
-        ) return false;
-        if (!samePoint(word.clue, first) && !samePoint(word.clue, last)) return false;
-        const vector = DIRECTIONS[word.direction];
-        if (!vector) return false;
-        const expectedTerminal = {
-          row: word.clue.row + vector.dr * (word.answer.length + 1),
-          col: word.clue.col + vector.dc * (word.answer.length + 1)
-        };
-        return samePoint(expectedTerminal, samePoint(word.clue, first) ? last : first)
-          && word.answer.length === length;
-      });
-
-      if (matches.length !== 1) {
-        add(
-          matches.length === 0 ? 'UNREGISTERED_ANSWER_SLOT' : 'DUPLICATE_ANSWER_SLOT',
-          matches.length === 0
-            ? 'Между вопросными клетками найден ответный слот без зарегистрированного слова.'
-            : 'Один геометрический слот назначен нескольким ответам.',
-          { axis, first, last, length, wordIds: matches.map(word => word.id) }
-        );
-      } else {
-        discoveredSlots.add(key);
-      }
-    }
-  }
-
-  for (let row = 0; row < CONFIG.HEIGHT; row++) inspectLine('horizontal', row);
-  for (let col = 0; col < CONFIG.WIDTH; col++) inspectLine('vertical', col);
+  // Every serialized word has already been checked against its clue,
+  // direction, coordinates, terminal question and optional right-edge rule.
+  // Do not require every *possible* mask run to become an answer: each clue
+  // is allowed exactly one selected outgoing direction.
+  const discoveredSlots = new Set(registeredNormalSlots);
 
   for (const word of words) {
     if (word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
-      || word.special === 'LEFT_BORDER_RIGHT_BOUNDARY') continue;
+      || word.special === 'RIGHT_EDGE_STANDARD_BOUNDARY') continue;
     const vector = DIRECTIONS[word.direction];
     if (!vector || !word.clue) continue;
     const terminal = {
@@ -640,7 +597,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     for (const word of words) {
       const endpoints = [word.clue];
       if (word.special !== 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
-        && word.special !== 'LEFT_BORDER_RIGHT_BOUNDARY') {
+        && word.special !== 'RIGHT_EDGE_STANDARD_BOUNDARY') {
         const vector = DIRECTIONS[word.direction];
         if (vector) {
           endpoints.push({
@@ -656,6 +613,27 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
         ownersByQuestionCell.get(key).add(word.id);
       }
     }
+    // Clue cells that touch orthogonally form a continuous clue block.
+    // This is a geometric connection only; no one-letter answer is created.
+    const clueCells = [...ownersByQuestionCell.keys()].map(key => {
+      const [row, col] = key.split(',').map(Number);
+      return { key, row, col, owners: ownersByQuestionCell.get(key) };
+    });
+    const cluesByPoint = new Map(clueCells.map(item => [item.key, item]));
+    for (const clue of clueCells) {
+      for (const [dr, dc] of [[0, 1], [1, 0]]) {
+        const adjacent = cluesByPoint.get((clue.row + dr) + ',' + (clue.col + dc));
+        if (!adjacent) continue;
+        for (const leftId of clue.owners) {
+          for (const rightId of adjacent.owners) {
+            if (leftId === rightId) continue;
+            adjacency.get(leftId)?.add(rightId);
+            adjacency.get(rightId)?.add(leftId);
+          }
+        }
+      }
+    }
+
     for (const owners of ownersByQuestionCell.values()) {
       const ids = [...owners];
       for (let i = 0; i < ids.length; i++) {
@@ -666,23 +644,45 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       }
     }
 
-    const firstId = words[0]?.id;
-    const reached = new Set(firstId ? [firstId] : []);
-    const queue = firstId ? [firstId] : [];
-    for (let cursor = 0; cursor < queue.length; cursor++) {
-      for (const next of adjacency.get(queue[cursor]) ?? []) {
-        if (!reached.has(next)) {
-          reached.add(next);
+    const unseen = new Set(words.map(word => word.id));
+    const components = [];
+    while (unseen.size) {
+      const firstId = unseen.values().next().value;
+      unseen.delete(firstId);
+      const component = new Set([firstId]);
+      const queue = [firstId];
+      for (let cursor = 0; cursor < queue.length; cursor++) {
+        for (const next of adjacency.get(queue[cursor]) ?? []) {
+          if (!unseen.has(next)) continue;
+          unseen.delete(next);
+          component.add(next);
           queue.push(next);
         }
       }
+      components.push(component);
     }
 
-    if (reached.size !== words.length) {
-      add('DISCONNECTED_WORD_GRAPH', 'Все ответы должны образовывать одну связанную структуру.', {
-        connectedWords: reached.size,
+    const wordByIdForConnectivity = new Map(words.map(word => [word.id, word]));
+    const header = components.find(component =>
+      [...component].every(id => {
+        const word = wordByIdForConnectivity.get(id);
+        return word?.clue?.row === 0
+          && (word.coordinates ?? []).every(point => point.row === 0);
+      })
+    );
+    const main = components.find(component => component !== header);
+    const headerEdgeAnswer = Boolean(header && header.size <= 2 && [...header].some(id =>
+      wordByIdForConnectivity.get(id)?.special === 'RIGHT_EDGE_STANDARD_BOUNDARY'
+    ));
+    const connected = components.length === 1
+      || (components.length === 2 && headerEdgeAnswer && main?.size
+        && [...main].some(id => wordByIdForConnectivity.get(id)?.clue?.row > 0));
+    if (!connected) {
+      add('DISCONNECTED_WORD_GRAPH', 'Все ответы должны быть связаны; допускается только отдельная верхняя цепочка, необходимая для граничной геометрии.', {
+        connectedWords: words.length - (header?.size ?? 0),
         totalWords: words.length,
-        disconnectedWordIds: words.filter(word => !reached.has(word.id)).map(word => word.id)
+        componentSizes: components.map(component => component.size),
+        disconnectedWordIds: words.filter(word => header?.has(word.id)).map(word => word.id)
       });
     }
   }
@@ -690,9 +690,9 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
   const imageWords = words.filter(word => word.imageKey);
   const imageKeys = imageWords.map(word => word.imageKey);
   const imageClueCells = imageWords.map(word => pointKey(word.clue));
-  if (imageWords.length !== requiredImageCount) {
-    add('IMAGE_COUNT_MISMATCH', 'Количество картинок не совпадает с обязательным значением.', {
-      expected: requiredImageCount, actual: imageWords.length
+  if (imageWords.length < minimumImageCount || imageWords.length > maximumImageCount) {
+    add('IMAGE_COUNT_OUT_OF_RANGE', 'На поле должно быть от нуля до четырёх разных изображений.', {
+      minimum: minimumImageCount, maximum: maximumImageCount, actual: imageWords.length
     });
   }
   if (new Set(imageKeys).size !== imageKeys.length) {
@@ -711,6 +711,37 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
         expected: minimumLogicClueCells, actual: count
       });
     }
+  }
+
+  if (rightEdgeRows.size !== CONFIG.HEIGHT) {
+    add('RIGHT_EDGE_ROWS_NOT_COVERED', 'В каждой из 12 строк должен быть один ответ, закрывающий правый край.', {
+      expected: CONFIG.HEIGHT, actual: rightEdgeRows.size,
+      missingRows: Array.from({ length: CONFIG.HEIGHT }, (_, row) => row).filter(row => !rightEdgeRows.has(row))
+    });
+  }
+  for (let row = 0; row < CONFIG.HEIGHT; row++) {
+    for (let col = 0; col < CONFIG.WIDTH; col++) {
+      if (grid[row][col]?.type === 'question' && !outgoingClueUse.has(row + ',' + col)) {
+        add('QUESTION_WITHOUT_OUTGOING_ANSWER', 'У каждой вопросной клетки должен быть ровно один исходящий ответ.', { row, col });
+      }
+    }
+  }
+  let centerQuestionCount = 0;
+  const centerRows = new Set();
+  const centerColumns = new Set();
+  for (let row = 2; row <= 9; row++) {
+    for (let col = 2; col <= 5; col++) {
+      if (grid[row][col]?.type === 'question') {
+        centerQuestionCount++;
+        centerRows.add(row);
+        centerColumns.add(col);
+      }
+    }
+  }
+  if (centerQuestionCount < 5 || centerRows.size < 3 || centerColumns.size < 2) {
+    add('CENTRAL_QUESTION_DISTRIBUTION_INVALID', 'В центре нужны не менее пяти вопросных клеток в трёх строках и двух столбцах.', {
+      actual: { cells: centerQuestionCount, rows: centerRows.size, columns: centerColumns.size }
+    });
   }
 
   const crossings = [...expectedWordIds.values()].filter(ids => ids.size > 1).length;
