@@ -4,11 +4,10 @@ import { createRng } from './rng.js';
 import { deriveWordSlots, selectDirectedWordSlots, validateTopology } from './topology.js';
 
 /*
- * Production layout: clue starts run across the top and left borders, with
- * several interior clue cells. The former full right-hand clue boundary is
- * replaced by one vertical answer that ends at the lower-right corner.
- * The three regular entries intentionally share this validated seed mask;
- * bounded seeded mutations create the production topology variety.
+ * Production masks keep the full left clue border and a letter-only right
+ * column. Every row receives a final 2–5-letter answer to the right boundary.
+ * Three standard seed masks and one special low-short mask are varied only by
+ * bounded mutations that pass the independent directed-topology validator.
  */
 const STANDARD_SCAFFOLD = Object.freeze([
   '.#..#..#',
@@ -62,9 +61,9 @@ const SCAFFOLD_VARIANTS = Object.freeze([
 ]);
 
 /*
- * Retained as a validated special-case seed for the optional eleven-letter
- * answer. It uses only a small number of right-edge clue cells, never a full
- * question column.
+ * Special seed mask for the optional eleven-letter answer. Column 1 remains
+ * letter-only below its top clue, while all other questions retain right/down
+ * paths and the right edge is covered by ordinary terminal answers.
  */
 const LOW_SHORT_SCAFFOLD = Object.freeze([
   '.#...###',
@@ -370,5 +369,8 @@ export function generateTopology(options = {}) {
 }
 
 export function getTopologyScaffolds() {
-  return SCAFFOLDS.map(rows => normalizeScaffold(rows, false));
+  return [
+    ...SCAFFOLD_VARIANTS.map(rows => normalizeScaffold(rows, false)),
+    normalizeScaffold(LOW_SHORT_SCAFFOLD, true)
+  ];
 }
