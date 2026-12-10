@@ -130,6 +130,82 @@ function toRoleGrid(matrix) {
   return grid;
 }
 
+export function diagnoseTopologyCandidate(sourceRows, includeSpecialEleven = false, maxTwoLetterSlots = 5) {
+  if (!Array.isArray(sourceRows) || sourceRows.length !== CONFIG.HEIGHT) {
+    return { valid: false, reason: 'INVALID_ROW_COUNT' };
+  }
+  const matrix = sourceRows.map(row => [...String(row ?? '')]);
+  if (matrix.some(row => row.length !== CONFIG.WIDTH)) {
+    return { valid: false, reason: 'INVALID_COLUMN_COUNT' };
+  }
+
+  const grid = toRoleGrid(matrix);
+  const options = {
+    requireConnected: true,
+    requireRightEdgeCoverage: true,
+    allowSpecialElevenBoundary: includeSpecialEleven,
+    minimumLeftBorderQuestionCells: 6
+  };
+  const derived = deriveWordSlots(grid, options);
+  const selection = selectDirectedWordSlots(grid, options);
+  const questionCount = grid.flat().filter(cell => cell.type === 'question').length;
+  const letterCount = grid.flat().filter(cell => cell.type === 'letter').length;
+  const centerRows = new Set();
+  const centerColumns = new Set();
+  let centerCells = 0;
+  for (let row = 2; row <= 9; row++) {
+    for (let col = 2; col <= 5; col++) {
+      if (grid[row][col]?.type === 'question') {
+        centerCells++;
+        centerRows.add(row);
+        centerColumns.add(col);
+      }
+    }
+  }
+
+  let selectedLengths = {};
+  let selectedTwoLetterCount = 0;
+  let selectedLongCount = 0;
+  let validation = null;
+  if (selection.ok) {
+    selectedLengths = Object.fromEntries([...new Set(selection.slots.map(slot => slot.length))]
+      .sort((a, b) => a - b)
+      .map(length => [length, selection.slots.filter(slot => slot.length === length).length]));
+    selectedTwoLetterCount = selection.slots.filter(slot => slot.length === 2).length;
+    selectedLongCount = selection.slots.filter(slot => slot.length >= 3).length;
+    validation = validateTopology(grid, { ...options, selectedSlots: selection.slots });
+  }
+
+  return {
+    valid: Boolean(selection.ok && validation?.valid),
+    special: includeSpecialEleven,
+    topRow: matrix[0].join(''),
+    questionCount,
+    letterCount,
+    leftBorderQuestionCells: matrix.slice(1).filter(row => row[0] === '#').length,
+    centerQuestionCells: centerCells,
+    centerRows: [...centerRows].sort((a, b) => a - b),
+    centerColumns: [...centerColumns].sort((a, b) => a - b),
+    derivedSlots: derived.slots.length,
+    derivedErrors: derived.errors,
+    derivedWarnings: derived.warnings.filter(item => item.type !== 'SINGLE_LETTER_GAP').slice(0, 12),
+    rightEdgeSlots: derived.slots.filter(slot => slot.special === 'RIGHT_EDGE_STANDARD_BOUNDARY').length,
+    selection: selection.ok ? {
+      ok: true, nodes: selection.nodes, slotCount: selection.slots.length,
+      twoLetterCount: selectedTwoLetterCount, longCount: selectedLongCount,
+      lengths: selectedLengths
+    } : {
+      ok: false,
+      reason: selection.reason,
+      nodes: selection.nodes,
+      missing: selection.missing,
+      uncoveredLetters: selection.uncoveredLetters,
+      candidateSlotCount: selection.candidateSlotCount
+    },
+    validationErrors: validation?.errors ?? []
+  };
+}
+
 function inspectCandidate(sourceRows, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6) {
   if (!Array.isArray(sourceRows) || sourceRows.length !== CONFIG.HEIGHT) return null;
   const matrix = sourceRows.map(row => [...String(row ?? '')]);
@@ -316,7 +392,11 @@ export function generateTopology(options = {}) {
       maxTwoLetterSlots
     );
     if (!mutated.candidate) {
-      history.push('TOPOLOGY_REJECTED');
+      history.push({
+        type: 'TOPOLOGY_REJECTED',
+        scaffoldIndex,
+        diagnostic: diagnoseTopologyCandidate(scaffold, includeSpecialEleven, maxTwoLetterSlots)
+      });
       continue;
     }
 
