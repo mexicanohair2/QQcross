@@ -612,7 +612,7 @@ test('CSP accepts a valid downward answer from a top-row clue', () => {
   assert.equal(result.words[0].direction, 'down');
 });
 
-test('rejects musical-note names as artificial two-letter fillers', () => {
+test('allows an approved musical-note answer with a real Russian clue', () => {
   const noteSlot = slot(
     'note',
     { row: 1, col: 0 },
@@ -633,8 +633,8 @@ test('rejects musical-note names as artificial two-letter fillers', () => {
     maxTimeMs: 1000
   });
 
-  assert.equal(result.ok, false);
-  assert.equal(result.reason, 'NO_CSP_SOLUTION');
+  assert.equal(result.ok, true, result.message);
+  assert.equal(result.words[0].answer, 'ДО');
 });
 
 test('keeps familiar real two-letter answers available', () => {
