@@ -378,14 +378,40 @@ export function selectDirectedWordSlots(grid, options = {}) {
       }
     }
 
-    const reached = new Set(questionKeys.length ? [questionKeys[0]] : []);
-    const queue = [...reached];
-    for (let cursor = 0; cursor < queue.length; cursor++) {
-      for (const next of adjacency.get(queue[cursor]) ?? []) {
-        if (!reached.has(next)) { reached.add(next); queue.push(next); }
+    const unseen = new Set(questionKeys);
+    const components = [];
+    while (unseen.size) {
+      const first = unseen.values().next().value;
+      unseen.delete(first);
+      const component = new Set([first]);
+      const queue = [first];
+      for (let cursor = 0; cursor < queue.length; cursor++) {
+        for (const next of adjacency.get(queue[cursor]) ?? []) {
+          if (!unseen.has(next)) continue;
+          unseen.delete(next);
+          component.add(next);
+          queue.push(next);
+        }
       }
+      components.push(component);
     }
-    return reached.size === questionKeys.length;
+    if (components.length === 1) return true;
+    if (components.length !== 2) return false;
+
+    // The top-row entry and its final right-edge entry form one isolated
+    // header island by design: (0,1) is reserved for the special down word,
+    // leaving a separate rightward top-row chain. No other disconnected
+    // components are allowed.
+    const header = components.find(component =>
+      [...component].every(key => key.startsWith('0,'))
+    );
+    const main = components.find(component => component !== header);
+    if (!header || header.size > 2 || !main?.size) return false;
+    const hasHeaderEdgeAnswer = slots.some(slot =>
+      slot.special === 'RIGHT_EDGE_STANDARD_BOUNDARY'
+      && header.has(keyOf(slot.endpoints[0]))
+    );
+    return hasHeaderEdgeAnswer && [...main].some(key => !key.startsWith('0,'));
   }
 
   function remainingCanCover(index) {
@@ -712,19 +738,41 @@ export function validateTopology(grid, options = {}) {
       }
     }
 
-    const reached = new Set(questionKeys.length ? [questionKeys[0]] : []);
-    const queue = [...reached];
-    for (let cursor = 0; cursor < queue.length; cursor++) {
-      for (const next of adjacency.get(queue[cursor]) ?? []) {
-        if (!reached.has(next)) { reached.add(next); queue.push(next); }
+    const unseen = new Set(questionKeys);
+    const components = [];
+    while (unseen.size) {
+      const first = unseen.values().next().value;
+      unseen.delete(first);
+      const component = new Set([first]);
+      const queue = [first];
+      for (let cursor = 0; cursor < queue.length; cursor++) {
+        for (const next of adjacency.get(queue[cursor]) ?? []) {
+          if (!unseen.has(next)) continue;
+          unseen.delete(next);
+          component.add(next);
+          queue.push(next);
+        }
       }
+      components.push(component);
     }
-    if (reached.size !== questionKeys.length) {
+    const header = components.find(component =>
+      [...component].every(key => key.startsWith('0,'))
+    );
+    const main = components.find(component => component !== header);
+    const headerEdgeAnswer = Boolean(header && header.size <= 2 && slotsForValidation.some(slot =>
+      slot.special === 'RIGHT_EDGE_STANDARD_BOUNDARY'
+      && header.has(keyOf(slot.endpoints[0]))
+    ));
+    const connected = components.length === 1
+      || (components.length === 2 && headerEdgeAnswer && main?.size
+        && [...main].some(key => !key.startsWith('0,')));
+    if (!connected) {
       errors.push({
         type: 'DISCONNECTED_TOPOLOGY',
-        message: 'Выбранные ответы не образуют единую связанную структуру.',
-        connectedQuestionCells: reached.size,
-        totalQuestionCells: questionKeys.length
+        message: 'Вопросные клетки должны образовывать связную сеть; допускается только отдельная верхняя цепочка, необходимая для граничной геометрии.',
+        connectedQuestionCells: questionKeys.length - (header?.size ?? 0),
+        totalQuestionCells: questionKeys.length,
+        componentSizes: components.map(component => component.size)
       });
     }
   }
