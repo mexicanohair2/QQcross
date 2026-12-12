@@ -124,6 +124,14 @@ test('rejects a declared answer length that disagrees with the actual spelling',
   assert.ok(result.errors.includes('DECLARED_ANSWER_LENGTH_MISMATCH'));
 });
 
+test('flags missing or invalid curated batch identifiers and counts', () => {
+  const audit = auditCuratedBatches([{ language: 'ru', records: [] }]);
+  assert.deepEqual(audit.batchIssues, [
+    { batchNumber: 1, code: 'BATCH_NUMBER_INVALID', actual: null },
+    { batchNumber: 1, code: 'BATCH_RECORD_COUNT_MISMATCH', declared: null, actual: 0 }
+  ]);
+});
+
 test('reports curated batch metadata inconsistencies independently of word records', () => {
   const audit = auditCuratedBatches([{
     batch_number: 7,
