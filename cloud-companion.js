@@ -160,7 +160,9 @@
     if(!out)return;
     const query=String(raw??input?.value??"").trim().replace(/\s+/g," ").slice(0,100);
     out.replaceChildren();
-    if(query.length<2){const p=document.createElement("p");p.className="small muted";p.textContent="Введи не менее двух символов.";out.appendChild(p);return}
+    if(query.length<2){const p=document.createElement("p");p.className="small muted";p.textContent="Введи не менее двух символов.";out.appendChild(p);renderSearchHistory(out);return}
+    const history=readSearchHistory().filter(x=>x.toLowerCase()!==query.toLowerCase());history.unshift(query);
+    try{localStorage.setItem(searchHistoryKey(),JSON.stringify(history.slice(0,6)))}catch{}
     if(button){button.disabled=true;button.textContent="Ищем…"}
     const status=document.createElement("p");status.className="small muted";status.textContent="Ищем статьи в русской энциклопедии…";out.appendChild(status);
     try{
@@ -169,9 +171,7 @@
       if(!response.ok)throw new Error("Сервис поиска ответил с ошибкой "+response.status);
       const data=await response.json();if(requestId!==searchRequest)return;if(data?.error)throw new Error(data.error.info||"Сервис поиска вернул ошибку.");const items=data?.query?.search||[];
       out.replaceChildren();
-      if(!items.length){const p=document.createElement("p");p.className="small muted";p.textContent="По этому запросу ничего не найдено. Попробуй другие слова.";out.appendChild(p);return}
-      const history=readSearchHistory().filter(x=>x.toLowerCase()!==query.toLowerCase());history.unshift(query);
-      try{localStorage.setItem(searchHistoryKey(),JSON.stringify(history.slice(0,6)))}catch{}
+      if(!items.length){const p=document.createElement("p");p.className="small muted";p.textContent="По этому запросу ничего не найдено. Попробуй другие слова.";out.appendChild(p);renderSearchHistory(out);return}
       items.forEach(item=>{
         const card=document.createElement("article");card.className="qq-cloud-search__result";
         const title=document.createElement("a");title.textContent=String(item.title||"Статья");title.href="https://ru.wikipedia.org/?curid="+encodeURIComponent(String(Number(item.pageid)||0));title.target="_blank";title.rel="noopener noreferrer";
@@ -180,7 +180,7 @@
       });
       const note=document.createElement("p");note.className="qq-cloud-search__source";note.textContent="Источник: русская Википедия. Это поиск по энциклопедии, а не по всему интернету.";out.appendChild(note);
       renderSearchHistory(out);
-    }catch(error){if(requestId!==searchRequest)return;out.replaceChildren();const p=document.createElement("p");p.className="small muted";p.textContent=error?.message||"Не удалось выполнить поиск. Проверь подключение к интернету.";out.appendChild(p)}
+    }catch(error){if(requestId!==searchRequest)return;out.replaceChildren();const p=document.createElement("p");p.className="small muted";p.textContent=error?.message||"Не удалось выполнить поиск. Проверь подключение к интернету.";out.appendChild(p);renderSearchHistory(out)}
     finally{if(requestId===searchRequest&&button){button.disabled=false;button.textContent="Найти"}}
   }
   function bindSearch(){
