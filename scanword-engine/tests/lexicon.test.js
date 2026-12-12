@@ -64,6 +64,26 @@ test('detects direct answer leakage after Е/Ё normalization', () => {
 });
 
 
+test('blocks inflected answer leakage and weak or mechanical clues', () => {
+  const inflected = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Путешественник ориентируется по компасом.'
+  ));
+  assert.equal(inflected.eligibleForGeneration, false);
+  assert.ok(inflected.errors.includes('ANSWER_LEAKAGE'));
+
+  const filler = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Первая буква слова — К.'
+  ));
+  assert.equal(filler.eligibleForGeneration, false);
+  assert.ok(filler.errors.includes('CLUE_USES_LETTER_POSITION_FILLER'));
+
+  const weak = validateLexiconRecord(approved('КОМПАС', 'Коротко.'));
+  assert.equal(weak.eligibleForGeneration, false);
+  assert.ok(weak.errors.includes('CLUE_QUALITY_BELOW_THRESHOLD'));
+});
+
 test('does not trust a source flag without a traceable HTTPS citation', () => {
   const result = validateLexiconRecord({
     answer: 'КОМПАС',
