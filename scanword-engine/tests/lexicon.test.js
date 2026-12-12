@@ -344,8 +344,11 @@ test('preserves per-record source evidence when adapting curated entries', () =>
   const adapted = adaptCuratedEntry({
     answer: 'КОМПАС',
     clue: 'Прибор для определения сторон света.',
+    clueShort: 'Прибор сторон света.',
     meaning: 'Устройство для определения сторон света.',
     difficulty: 3,
+    imageKey: 'compass-icon',
+    image: { key: 'compass-icon' },
     sources,
     validation: { status: 'editorial_reviewed', checks: {
       russian_lemma: 'passed',
@@ -361,6 +364,10 @@ test('preserves per-record source evidence when adapting curated entries', () =>
   assert.equal(adapted.source, null);
   assert.equal(adapted.meaning, 'Устройство для определения сторон света.');
   assert.equal(adapted.difficulty, 3);
+  assert.equal(adapted.clueShort, 'Прибор сторон света.');
+  assert.equal(adapted.type, 'image');
+  assert.equal(adapted.imageKey, 'compass-icon');
+  assert.deepEqual(adapted.image, { key: 'compass-icon' });
 });
 
 test('adapts the live QQCross schema without inventing verification', () => {
