@@ -39,6 +39,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "автор",
+        "absolute_frequency": 2376,
+        "ipm": 33
       }
     },
     {
@@ -59,6 +70,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "адрес",
+        "absolute_frequency": 5463,
+        "ipm": 76
       }
     },
     {
@@ -79,6 +101,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "акула",
+        "absolute_frequency": 1427,
+        "ipm": 20
       }
     },
     {
@@ -99,6 +132,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "бочка",
+        "absolute_frequency": 3439,
+        "ipm": 48
       }
     },
     {
@@ -119,6 +163,14 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "not_found_in_top_50000",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding"
       }
     },
     {
@@ -139,6 +191,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "верблюд",
+        "absolute_frequency": 1306,
+        "ipm": 18
       }
     },
     {
@@ -159,6 +222,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "веревка",
+        "absolute_frequency": 6663,
+        "ipm": 93
       }
     },
     {
@@ -179,6 +253,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "вишня",
+        "absolute_frequency": 644,
+        "ipm": 9
       }
     },
     {
@@ -199,6 +284,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "ворона",
+        "absolute_frequency": 3107,
+        "ipm": 43
       }
     },
     {
@@ -219,6 +315,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "воротник",
+        "absolute_frequency": 2329,
+        "ipm": 32
       }
     },
     {
@@ -239,6 +346,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "дождевик",
+        "absolute_frequency": 240,
+        "ipm": 3
       }
     },
     {
@@ -259,6 +377,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "доктор",
+        "absolute_frequency": 9363,
+        "ipm": 130
       }
     },
     {
@@ -279,6 +408,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "доска",
+        "absolute_frequency": 11207,
+        "ipm": 156
       }
     },
     {
@@ -299,6 +439,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "дятел",
+        "absolute_frequency": 665,
+        "ipm": 9
       }
     },
     {
@@ -319,6 +470,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "елка",
+        "absolute_frequency": 3881,
+        "ipm": 54
       }
     },
     {
@@ -339,6 +501,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "журавль",
+        "absolute_frequency": 516,
+        "ipm": 7
       }
     },
     {
@@ -359,6 +532,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "закат",
+        "absolute_frequency": 1618,
+        "ipm": 22
       }
     },
     {
@@ -379,6 +563,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "запятая",
+        "absolute_frequency": 386,
+        "ipm": 5
       }
     },
     {
@@ -399,6 +594,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "изюм",
+        "absolute_frequency": 343,
+        "ipm": 5
       }
     },
     {
@@ -419,6 +625,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "индюк",
+        "absolute_frequency": 292,
+        "ipm": 4
       }
     },
     {
@@ -439,6 +656,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "кабачок",
+        "absolute_frequency": 237,
+        "ipm": 3
       }
     },
     {
@@ -459,6 +687,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "капуста",
+        "absolute_frequency": 1677,
+        "ipm": 23
       }
     },
     {
@@ -479,6 +718,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "кастрюля",
+        "absolute_frequency": 2280,
+        "ipm": 32
       }
     },
     {
@@ -499,6 +749,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "качели",
+        "absolute_frequency": 883,
+        "ipm": 12
       }
     },
     {
@@ -519,6 +780,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "клавиша",
+        "absolute_frequency": 1026,
+        "ipm": 14
       }
     },
     {
@@ -539,6 +811,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "корова",
+        "absolute_frequency": 5757,
+        "ipm": 80
       }
     },
     {
@@ -559,6 +842,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "космонавт",
+        "absolute_frequency": 1775,
+        "ipm": 25
       }
     },
     {
@@ -579,6 +873,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "кофемолка",
+        "absolute_frequency": 57,
+        "ipm": 1
       }
     },
     {
@@ -599,6 +904,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "крыльцо",
+        "absolute_frequency": 7826,
+        "ipm": 109
       }
     },
     {
@@ -619,6 +935,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "кузнец",
+        "absolute_frequency": 1236,
+        "ipm": 17
       }
     },
     {
@@ -639,6 +966,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "кукуруза",
+        "absolute_frequency": 517,
+        "ipm": 7
       }
     },
     {
@@ -659,6 +997,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "курица",
+        "absolute_frequency": 3905,
+        "ipm": 54
       }
     },
     {
@@ -679,6 +1028,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "лопух",
+        "absolute_frequency": 1256,
+        "ipm": 17
       }
     },
     {
@@ -699,6 +1059,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "майка",
+        "absolute_frequency": 3572,
+        "ipm": 50
       }
     },
     {
@@ -719,6 +1090,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "малина",
+        "absolute_frequency": 835,
+        "ipm": 12
       }
     },
     {
@@ -739,6 +1121,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "маркер",
+        "absolute_frequency": 124,
+        "ipm": 2
       }
     },
     {
@@ -759,6 +1152,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "метель",
+        "absolute_frequency": 806,
+        "ipm": 11
       }
     },
     {
@@ -779,6 +1183,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "мороженое",
+        "absolute_frequency": 3416,
+        "ipm": 47
       }
     },
     {
@@ -799,6 +1214,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "озеро",
+        "absolute_frequency": 10100,
+        "ipm": 140
       }
     },
     {
@@ -819,6 +1245,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "осина",
+        "absolute_frequency": 618,
+        "ipm": 9
       }
     },
     {
@@ -839,6 +1276,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "павлин",
+        "absolute_frequency": 237,
+        "ipm": 3
       }
     },
     {
@@ -859,6 +1307,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "папоротник",
+        "absolute_frequency": 486,
+        "ipm": 7
       }
     },
     {
@@ -879,6 +1338,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "парашют",
+        "absolute_frequency": 1473,
+        "ipm": 20
       }
     },
     {
@@ -899,6 +1369,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "пароход",
+        "absolute_frequency": 5127,
+        "ipm": 71
       }
     },
     {
@@ -919,6 +1400,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "петух",
+        "absolute_frequency": 3015,
+        "ipm": 42
       }
     },
     {
@@ -939,6 +1431,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "пистолет",
+        "absolute_frequency": 5660,
+        "ipm": 79
       }
     },
     {
@@ -959,6 +1462,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "плотина",
+        "absolute_frequency": 1197,
+        "ipm": 17
       }
     },
     {
@@ -979,6 +1493,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "почтальон",
+        "absolute_frequency": 917,
+        "ipm": 13
       }
     },
     {
@@ -999,6 +1524,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "прачечная",
+        "absolute_frequency": 135,
+        "ipm": 2
       }
     },
     {
@@ -1019,6 +1555,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "пылесос",
+        "absolute_frequency": 509,
+        "ipm": 7
       }
     },
     {
@@ -1039,6 +1586,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "раковина",
+        "absolute_frequency": 1451,
+        "ipm": 20
       }
     },
     {
@@ -1059,6 +1617,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "ремень",
+        "absolute_frequency": 3621,
+        "ipm": 50
       }
     },
     {
@@ -1079,6 +1648,14 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "not_found_in_top_50000",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding"
       }
     },
     {
@@ -1099,6 +1676,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "свекла",
+        "absolute_frequency": 420,
+        "ipm": 6
       }
     },
     {
@@ -1119,6 +1707,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "свирель",
+        "absolute_frequency": 194,
+        "ipm": 3
       }
     },
     {
@@ -1139,6 +1738,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "синица",
+        "absolute_frequency": 433,
+        "ipm": 6
       }
     },
     {
@@ -1159,6 +1769,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "скворец",
+        "absolute_frequency": 526,
+        "ipm": 7
       }
     },
     {
@@ -1179,6 +1800,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "сковорода",
+        "absolute_frequency": 475,
+        "ipm": 7
       }
     },
     {
@@ -1199,6 +1831,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "скрепка",
+        "absolute_frequency": 120,
+        "ipm": 2
       }
     },
     {
@@ -1219,6 +1862,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "сметана",
+        "absolute_frequency": 672,
+        "ipm": 9
       }
     },
     {
@@ -1239,6 +1893,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "снегирь",
+        "absolute_frequency": 202,
+        "ipm": 3
       }
     },
     {
@@ -1259,6 +1924,14 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "not_found_in_top_50000",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding"
       }
     },
     {
@@ -1279,6 +1952,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "сосулька",
+        "absolute_frequency": 747,
+        "ipm": 10
       }
     },
     {
@@ -1299,6 +1983,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "спичка",
+        "absolute_frequency": 3273,
+        "ipm": 45
       }
     },
     {
@@ -1319,6 +2014,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "статуя",
+        "absolute_frequency": 1355,
+        "ipm": 19
       }
     },
     {
@@ -1339,6 +2045,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "столяр",
+        "absolute_frequency": 326,
+        "ipm": 5
       }
     },
     {
@@ -1359,6 +2076,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "стрекоза",
+        "absolute_frequency": 967,
+        "ipm": 13
       }
     },
     {
@@ -1379,6 +2107,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "табурет",
+        "absolute_frequency": 1046,
+        "ipm": 15
       }
     },
     {
@@ -1399,6 +2138,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "тропинка",
+        "absolute_frequency": 4679,
+        "ipm": 65
       }
     },
     {
@@ -1419,6 +2169,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "фотограф",
+        "absolute_frequency": 834,
+        "ipm": 12
       }
     },
     {
@@ -1439,6 +2200,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "хомяк",
+        "absolute_frequency": 240,
+        "ipm": 3
       }
     },
     {
@@ -1459,6 +2231,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "хоровод",
+        "absolute_frequency": 433,
+        "ipm": 6
       }
     },
     {
@@ -1479,6 +2262,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "черника",
+        "absolute_frequency": 250,
+        "ipm": 3
       }
     },
     {
@@ -1499,6 +2293,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "чернильница",
+        "absolute_frequency": 491,
+        "ipm": 7
       }
     },
     {
@@ -1519,6 +2324,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "швейцар",
+        "absolute_frequency": 337,
+        "ipm": 5
       }
     },
     {
@@ -1539,6 +2355,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "шишка",
+        "absolute_frequency": 2058,
+        "ipm": 29
       }
     },
     {
@@ -1559,6 +2386,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "эскимо",
+        "absolute_frequency": 252,
+        "ipm": 4
       }
     },
     {
@@ -1579,6 +2417,17 @@
           "unique_clue": "passed"
         },
         "source_note": "Отобрано редактором; не является результатом автоматической внешней словарной экспертизы."
+      },
+      "frequency_evidence": {
+        "status": "matched",
+        "dataset": "DetCorpus 50,000 Russian lemmas",
+        "source_url": "https://github.com/Digital-Pushkin-Lab/Russian-Word-Frequency-Lists-for-Children/blob/main/wordlist_detcorpus_50000.csv",
+        "source_license": "CC0-1.0",
+        "source_blob_sha": "d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4",
+        "match_rule": "exact lemma after Е/Ё folding",
+        "lemma": "ящерица",
+        "absolute_frequency": 960,
+        "ipm": 13
       }
     }
   ],
