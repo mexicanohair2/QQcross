@@ -234,8 +234,13 @@ export function validateLexiconRecord(raw, options = {}) {
 
 /** Convert only fully eligible records to the current scanword dictionary contract. */
 export function toGeneratorEntry(record) {
-  if (!record || record.eligibleForGeneration !== true) {
-    throw new TypeError('Only lexicon records explicitly eligible for generation can be converted.');
+  if (!record || typeof record !== 'object') {
+    throw new TypeError('Only validated lexicon records can be converted.');
+  }
+  // Revalidate at the final boundary; never trust a caller-supplied eligibility boolean.
+  const validation = validateLexiconRecord(record);
+  if (!validation.eligibleForGeneration) {
+    throw new TypeError('Only lexicon records that pass the complete production gate can be converted.');
   }
   return {
     id: String(record.id ?? ''),
