@@ -210,20 +210,20 @@ export function prepareLexicon(input, options = {}) {
   for (let index = 0; index < (Array.isArray(input) ? input.length : 0); index++) {
     const result = validateLexiconRecord(input[index], options);
     if (!result.valid) {
-      rejected.push({ index, answer: input[index]?.answer ?? null, errors: result.errors });
+      rejected.push({ index, answer: input[index]?.answer ?? null, errors: result.errors, frequencyEvidence: result.record?.frequencyEvidence ?? null });
       continue;
     }
 
     const record = result.record;
     const previousAnswer = seenAnswers.get(record.normalized);
     if (previousAnswer) {
-      rejected.push({ index, answer: record.answer, errors: ['DUPLICATE_ANSWER_E_OR_YO'] });
+      rejected.push({ index, answer: record.answer, errors: ['DUPLICATE_ANSWER_E_OR_YO'], frequencyEvidence: record.frequencyEvidence });
       continue;
     }
     const clueKey = normalizeQuestion(record.clue);
     const previousClue = seenClues.get(clueKey);
     if (previousClue && previousClue.normalized !== record.normalized) {
-      rejected.push({ index, answer: record.answer, errors: ['DUPLICATE_CLUE_FOR_DIFFERENT_ANSWER'] });
+      rejected.push({ index, answer: record.answer, errors: ['DUPLICATE_CLUE_FOR_DIFFERENT_ANSWER'], frequencyEvidence: record.frequencyEvidence });
       continue;
     }
 
