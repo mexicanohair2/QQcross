@@ -68,6 +68,20 @@ test('exports pending review rows as correctly escaped CSV', () => {
   assert.ok(csv.includes('curated-2-17-ЁЖ,2,17,ЁЖ,2'));
 });
 
+test('neutralizes spreadsheet formula prefixes in review CSV text cells', () => {
+  const csv = toReviewCsv([{
+    id: 'curated-1-1-TEST',
+    answer: 'ТЕСТ',
+    length: 4,
+    clue: '=HYPERLINK("https://example.org","open")',
+    category: '@SUM(A1:A2)',
+    reviewWarnings: ['-formula-like warning']
+  }]);
+  assert.ok(csv.includes("'=HYPERLINK"));
+  assert.ok(csv.includes("'@SUM"));
+  assert.ok(csv.includes("'-formula-like warning"));
+});
+
 test('normalization preserves display Ё and folds it only for identity', () => {
   assert.equal(normalizeLexeme(' берёза '), 'БЕРЁЗА');
   assert.equal(lexicalIdentity('БЕРЁЗА'), lexicalIdentity('БЕРЕЗА'));
