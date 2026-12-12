@@ -60,7 +60,7 @@ begin
         and mp.user_id=v_user
         and mp.status='finished';
 
-    if v_points is null then
+    if v_raw_score is null then
       raise exception 'Завершённая онлайн-партия не найдена';
     end if;
 
