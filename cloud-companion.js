@@ -100,10 +100,12 @@
     }
     const item=available[tutorialIndex];
     document.querySelectorAll(".qq-cloud-highlight").forEach(el=>el.classList.remove("qq-cloud-highlight"));
-    let target=document.querySelector(item.selector);
+    let targetSelector=item.selector;
+    let target=document.querySelector(targetSelector);
     if(target && item.name!=="Настройки" && target.matches("[data-tab]") && !target.classList.contains("active")){target.click();target=null}
-    if(item.name==="Настройки" && target && !document.querySelector("#qqAppearanceMode")){target.click();target=null}
-    const highlight=()=>{target=document.querySelector(item.selector);if(target){target.classList.add("qq-cloud-highlight");target.scrollIntoView?.({behavior:reduced()?"auto":"smooth",block:"nearest",inline:"nearest"})}};
+    if(item.name==="Настройки" && target && !document.querySelector("#qqAppearanceMode")){target.click();target=null;targetSelector="#qqAppearanceMode"}
+    else if(item.name==="Настройки" && document.querySelector("#qqAppearanceMode"))targetSelector="#qqAppearanceMode";
+    const highlight=()=>{target=document.querySelector(targetSelector);if(target){target.classList.add("qq-cloud-highlight");target.scrollIntoView?.({behavior:reduced()?"auto":"smooth",block:"nearest",inline:"nearest"})}};
     if(target)highlight();else setTimeout(highlight,80);
     panel.hidden=false;panel.innerHTML="";
     const card=document.createElement("div");card.className="qq-cloud-menu";
