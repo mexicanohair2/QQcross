@@ -22,6 +22,8 @@ Optional metadata: `meaning`, `partOfSpeech`, `category`, `difficulty` (1–5). 
 - `prepareLexicon(records)`: separates accepted, pending-review and rejected records.
 - `adaptProductionEntry(record)`: maps the current QQCross `{ answer, clue/question, ... }` shape without fabricating source verification or editorial approval.
 - `auditProductionLexicon(records)`: audits legacy production data through the strict review gate.
+- `adaptCuratedEntry(record, batchNumber, index)`: maps a reviewed batch entry without claiming an independently verified dictionary source.
+- `auditCuratedBatches(batches)`: audits multiple curated batches together, including cross-batch duplicates.
 
 ## Important limits
 
@@ -30,3 +32,7 @@ This is a deterministic quality gate, not a full Russian morphology engine or an
 ## Production audit
 
 Run `npm run audit:lexicon` from `scanword-engine/` to produce accepted/pending/rejected counts and review-warning totals for the existing dictionary. Legacy records without explicit verified source metadata and editorial approval remain pending; this is intentional and prevents an unsafe automatic promotion.
+
+## Curated batch audit
+
+Run `npm run audit:curated` from `scanword-engine/`. The current two candidate batches contain 251 records: 249 remain pending source verification and two are rejected because their answers exceed the 11-letter limit (`СОЛНЦЕЗАЩИТА`, `ОГНЕТУШИТЕЛЬ`). No candidate is automatically admitted to generation. The audit also preserves missing lexical meanings as review warnings rather than inventing definitions.
