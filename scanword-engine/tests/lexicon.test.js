@@ -344,6 +344,8 @@ test('preserves per-record source evidence when adapting curated entries', () =>
   const adapted = adaptCuratedEntry({
     answer: 'КОМПАС',
     clue: 'Прибор для определения сторон света.',
+    meaning: 'Устройство для определения сторон света.',
+    difficulty: 3,
     sources,
     validation: { status: 'editorial_reviewed', checks: {
       russian_lemma: 'passed',
@@ -357,6 +359,8 @@ test('preserves per-record source evidence when adapting curated entries', () =>
   }, 4, 2);
   assert.deepEqual(adapted.sources, sources);
   assert.equal(adapted.source, null);
+  assert.equal(adapted.meaning, 'Устройство для определения сторон света.');
+  assert.equal(adapted.difficulty, 3);
 });
 
 test('adapts the live QQCross schema without inventing verification', () => {
