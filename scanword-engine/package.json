@@ -6,7 +6,8 @@
     "test": "node --test tests/*.test.js",
     "audit": "node scripts/audit-production-dictionary.mjs",
     "audit:lexicon": "node scripts/audit-production-lexicon.mjs",
-    "audit:curated": "node scripts/audit-curated-batches.mjs"
+    "audit:curated": "node scripts/audit-curated-batches.mjs",
+    "export:review": "node scripts/export-curated-review.mjs"
   },
   "engines": {
     "node": ">=18"
