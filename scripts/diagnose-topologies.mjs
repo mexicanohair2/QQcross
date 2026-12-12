@@ -1,70 +1,74 @@
-const { getTopologyScaffolds, generateTopology } = await import("../scanword-engine/src/topology-builder.js");
-const { createEmptyGrid } = await import("../scanword-engine/src/grid.js");
-const { validateTopology, deriveWordSlots } = await import("../scanword-engine/src/topology.js");
+import assert from "node:assert/strict";
+import { CONFIG } from "../scanword-engine/src/config.js";
+import { diagnoseTopologyCandidate, generateTopology, getTopologyScaffolds } from "../scanword-engine/src/topology-builder.js";
+import { validateTopology } from "../scanword-engine/src/topology.js";
 
-function roleGrid(rows) {
-  const grid = createEmptyGrid();
-  for (let row = 0; row < 12; row++) {
-    for (let col = 0; col < 8; col++) {
-      if (row === 0 && col === 0) continue;
-      const cell = grid[row][col];
-      cell.type = rows[row][col] === "#" ? "question" : "letter";
-      cell.letter = cell.type === "letter" ? "А" : null;
-    }
-  }
-  return grid;
-}
-function metrics(rows) {
-  const grid = roleGrid(rows);
-  const validation = validateTopology(grid, { requireConnected: true });
-  const derived = deriveWordSlots(grid);
-  const counts = Object.fromEntries([2,3,4,5,6,7,8,9,10,11].map(n => [
-    String(n), derived.slots.filter(slot => slot.length === n).length
-  ]));
-  return {
-    valid: validation.valid,
-    errors: validation.errors.slice(0, 5),
-    pattern: rows.join("/"),
-    questionCells: validation.metrics.questionCells,
-    letterCells: validation.metrics.letterCells,
-    slots: derived.slots.length,
-    lengths: counts,
-    shortSlots: counts["2"],
-    minLength: Math.min(...derived.slots.map(slot => slot.length)),
-    topQuestions: rows[0].slice(1).split("").filter(x => x === "#").length
-  };
-}
-
-const targetPattern = [
-  ".#...###",
-  "#...#...",
-  "#...#...",
-  "#...#...",
-  "#......#",
-  "#....##.",
-  "#...#...",
-  "#...#...",
-  "#......#",
-  "#....##.",
-  "#.....#.",
-  "#......#"
-];
-const targetMetrics = metrics(targetPattern);
-const scaffoldResults = getTopologyScaffolds().map((rows,index)=>({index,...metrics(rows)}));
-if (!scaffoldResults.some(item => item.valid && item.shortSlots <= 2)) throw new Error("Missing independently validated low-short scaffold.");
-const randomResults = [];
-for(let seed=1;seed<=48;seed++){
-  const result=generateTopology({seed,includeSpecialEleven:false,maxAttempts:128});
-  if(result.ok)randomResults.push({seed,...metrics(result.topology.pattern)});
-}
+const scaffolds = getTopologyScaffolds();
 console.log(JSON.stringify({
-  target:{rows:targetPattern,...targetMetrics},
-  scaffolds:scaffoldResults,
-  randomSample:randomResults,
-  averages:{
-    scaffoldShorts:scaffoldResults.reduce((sum,x)=>sum+x.shortSlots,0)/scaffoldResults.length,
-    randomShorts:randomResults.reduce((sum,x)=>sum+x.shortSlots,0)/randomResults.length,
-    scaffoldValid:scaffoldResults.filter(x=>x.valid).length,
-    randomValid:randomResults.filter(x=>x.valid).length
+  candidateDiagnostics: scaffolds.map((rows, index) =>
+    diagnoseTopologyCandidate(rows, index === 3, index === 3 ? 8 : 12))
+}, null, 2));
+assert.equal(scaffolds.length, 4, "Expected three standard masks and one special low-short mask.");
+assert.equal(new Set(scaffolds.map(rows => rows.join("/"))).size, scaffolds.length,
+  "Every prepared topology scaffold must be distinct.");
+
+const patterns = new Set();
+const summary = { requested: 48, normal: 0, special: 0, failures: [], slotLengths: {}, directionCounts: { right: 0, down: 0 } };
+
+for (let index = 1; index <= 48; index++) {
+  const special = index % 5 === 0;
+  const seed = 620000 + index * 7919;
+  const generated = generateTopology({
+    seed,
+    includeSpecialEleven: special,
+    maxAttempts: 128,
+    maxTwoLetterSlots: 5
+  });
+  assert.equal(generated.ok, true, "No valid topology for seed " + seed + ": " + JSON.stringify(generated));
+  const topology = generated.topology;
+  const independent = validateTopology(topology.grid, {
+    requireConnected: true,
+    requireRightEdgeCoverage: true,
+    minimumLeftBorderQuestionCells: 6,
+    allowSpecialElevenBoundary: special,
+    selectedSlots: topology.slots
+  });
+  assert.equal(independent.valid, true,
+    "Independent topology rejection for seed " + seed + ": " + JSON.stringify(independent.errors));
+  assert.equal(independent.metrics.totalCells, CONFIG.TOTAL_CELLS);
+  assert.equal(topology.pattern.length, CONFIG.HEIGHT);
+  assert.ok(topology.pattern.every(row => row.length === CONFIG.WIDTH));
+  assert.equal(topology.pattern[0][0], ".");
+  assert.equal(topology.pattern[0][1], "#");
+  assert.ok(topology.metrics.centerQuestionCells >= 5);
+  assert.ok(topology.metrics.leftBorderQuestionCells >= 6);
+  assert.equal(independent.metrics.rightEdgeSlots, CONFIG.HEIGHT);
+  assert.equal(topology.slots.length, independent.metrics.questionCells);
+  assert.ok(topology.slots.every(slot => slot.directionOptions.length === 1
+    && ["right", "down"].includes(slot.directionOptions[0].direction)));
+  for (const slot of topology.slots) {
+    summary.slotLengths[slot.length] = (summary.slotLengths[slot.length] ?? 0) + 1;
+    summary.directionCounts[slot.directionOptions[0].direction]++;
   }
-},null,2));
+  const specialSlots = topology.slots.filter(slot => slot.special === "ELEVEN_LETTER_BOTTOM_BOUNDARY");
+  assert.equal(specialSlots.length, special ? 1 : 0);
+  if (special) {
+    assert.equal(specialSlots[0].length, 11);
+    assert.deepEqual(specialSlots[0].coordinates[0], { row: 1, col: 1 });
+    assert.deepEqual(specialSlots[0].coordinates[10], { row: 11, col: 1 });
+    summary.special++;
+  } else {
+    summary.normal++;
+  }
+  assert.ok(topology.pattern.every(row => row[7] !== "#"), "rightmost column must remain letter-only");
+  patterns.add(topology.pattern.join("/"));
+}
+assert.ok(patterns.size >= 3, "Expected topology diversity; only saw " + patterns.size + " masks.");
+console.log(JSON.stringify({
+  ok: true,
+  dimensions: "8x12",
+  totalCells: CONFIG.TOTAL_CELLS,
+  scaffolds: scaffolds.length,
+  distinctGeneratedTopologies: patterns.size,
+  ...summary
+}, null, 2));

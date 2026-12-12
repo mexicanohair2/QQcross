@@ -1,4 +1,4 @@
-const DIRECTION_INDEX = Object.freeze({ right: 0, down: 1, left: 2, up: 3 });
+const DIRECTION_INDEX = Object.freeze({ right: 0, down: 1 });
 
 function compactClue(value) {
   const text = String(value ?? '').trim().replace(/\s+/gu, ' ');
@@ -45,6 +45,10 @@ export function toLegacyPuzzle(scanword, options = {}) {
     }
   }
 
+  if (scanword.grid.some(row => row[7]?.type === 'question')) {
+    throw new Error('В правом столбце не допускаются вопросные клетки.');
+  }
+  const outgoingClues = new Set();
   const words = scanword.words.map(word => {
     if (!Object.prototype.hasOwnProperty.call(DIRECTION_INDEX, word.direction)) {
       throw new Error('У ответа ' + word.id + ' неизвестное направление.');
@@ -62,13 +66,13 @@ export function toLegacyPuzzle(scanword, options = {}) {
     if (scanword.grid[clueRow][clueCol]?.type !== 'question') {
       throw new Error('Вопрос ответа ' + word.id + ' не находится в клетке-вопросе.');
     }
-    const isTopRightAnchor = clueRow === 0 && clueCol === 7 && word.direction === 'down';
-    const isBottomLeftAnchor = clueRow === 11 && clueCol === 0 && word.direction === 'right';
-    if ((clueCol === 7 && !isTopRightAnchor) || (clueRow === 11 && !isBottomLeftAnchor)) {
-      throw new Error('Вопрос ответа ' + word.id + ' ошибочно расположен на правом или нижнем краю сетки.');
+    const outgoingKey = clueRow + ',' + clueCol;
+    if (outgoingClues.has(outgoingKey)) {
+      throw new Error('Вопросная клетка ' + outgoingKey + ' имеет более одного исходящего ответа.');
     }
+    outgoingClues.add(outgoingKey);
     const delta = {
-      right: [0, 1], down: [1, 0], left: [0, -1], up: [-1, 0]
+      right: [0, 1], down: [1, 0]
     }[word.direction];
     word.coordinates.forEach((point, index) => {
       const row = clueRow + delta[0] * (index + 1);

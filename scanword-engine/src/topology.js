@@ -1,4 +1,4 @@
-import { CONFIG, DIRECTIONS } from './config.js';
+import { ANSWER_DIRECTIONS, CONFIG, DIRECTIONS } from './config.js';
 
 export const CELL_ROLES = Object.freeze(['corner', 'question', 'letter']);
 export const MIN_ANSWER_LENGTH = 2;
@@ -20,16 +20,32 @@ export function analyzeRequiredBorderFeasibility(options = {}) {
       message: 'Генератор QQCross поддерживает только поле 8×12.'
     };
   }
+  const requiredTopClueCells = Array.from(
+    { length: width - 1 },
+    (_, index) => ({ row: 0, col: index + 1 })
+  );
+  const requiredLeftBorderRows = Array.from(
+    { length: height - 1 },
+    (_, index) => index + 1
+  );
+  // The v2.3 border geometry forces 11-letter DOWN paths from columns 1 and 2.
+  // The previously agreed letter-only right column adds the same forced path
+  // from the top-right clue at column 7. This is feasible, not a contradiction.
+  const requiredSpecialElevenClues = [
+    { row: 0, col: 1 },
+    { row: 0, col: 2 },
+    { row: 0, col: width - 1 }
+  ];
   return {
     feasible: true,
-    reason: 'DYNAMIC_TOP_BORDER_SUPPORTED',
+    reason: 'FIXED_V23_BORDER_GEOMETRY',
     width,
     height,
-    requiredTopAnchor: { row: 0, col: 1 },
-    requiredLeftBorderRows: Array.from({ length: height - 1 }, (_, index) => index + 1),
-    optionalTopCells: Array.from({ length: width - 2 }, (_, index) => ({ row: 0, col: index + 2 })),
+    requiredTopClueCells,
+    requiredLeftBorderRows,
+    requiredSpecialElevenClues,
     conflicts: [],
-    message: 'Верхняя строка может содержать буквы между корректными горизонтальными вопросными границами; расположение внутренних вопросных клеток генерируется динамически.'
+    message: 'Граничная геометрия допустима: обязательные вертикальные 11-буквенные пути идут из столбцов 1, 2 и 7.'
   };
 }
 
@@ -49,39 +65,21 @@ function hasValidShape(grid) {
 
 function makeSlot(axis, first, last, coordinates) {
   const horizontal = axis === 'horizontal';
-  const forwardDirection = horizontal ? 'right' : 'down';
-  const reverseDirection = horizontal ? 'left' : 'up';
+  const direction = horizontal ? 'right' : 'down';
   const forward = coordinates.map(item => ({ ...item }));
-  const reverse = [...coordinates].reverse().map(item => ({ ...item }));
-
-  const endsAtRightEdge = horizontal && last.col === CONFIG.WIDTH - 1;
-  const endsAtBottomEdge = last.row === CONFIG.HEIGHT - 1;
-  const startsAtTopRight = first.row === 0 && first.col === CONFIG.WIDTH - 1;
-  const requiredDirection = horizontal
-    ? (endsAtRightEdge || endsAtBottomEdge ? 'right' : null)
-    : (endsAtBottomEdge || startsAtTopRight ? 'down' : null);
-
   return {
     id: axis[0] + ':' + keyOf(first) + '>' + keyOf(last),
     axis,
-    requiredDirection,
+    requiredDirection: direction,
     length: coordinates.length,
     endpoints: [{ ...first }, { ...last }],
     coordinates: forward,
-    directionOptions: [
-      {
-        clueCell: { ...first },
-        terminalCell: { ...last },
-        direction: forwardDirection,
-        coordinates: forward.map(item => ({ ...item }))
-      },
-      {
-        clueCell: { ...last },
-        terminalCell: { ...first },
-        direction: reverseDirection,
-        coordinates: reverse.map(item => ({ ...item }))
-      }
-    ],
+    directionOptions: [{
+      clueCell: { ...first },
+      terminalCell: { ...last },
+      direction,
+      coordinates: forward.map(item => ({ ...item }))
+    }],
     special: null
   };
 }
@@ -92,7 +90,7 @@ function makeSlot(axis, first, last, coordinates) {
  */
 export function getAnswerCoordinates(clueCell, direction, length) {
   const vector = DIRECTIONS[direction];
-  if (!vector || !Number.isInteger(length) || length < 1) return null;
+  if (!ANSWER_DIRECTIONS.includes(direction) || !vector || !Number.isInteger(length) || length < 1) return null;
 
   const coordinates = [];
   for (let index = 1; index <= length; index++) {
@@ -183,14 +181,14 @@ export function deriveWordSlots(grid, options = {}) {
         continue;
       }
 
-      if (length > CONFIG.MAX_WORD_LENGTH) {
-        errors.push({
-          type: 'SLOT_TOO_LONG',
-          message: 'Длина слота превышает максимальную длину словаря.',
-          axis,
-          first,
-          last,
-          length
+      // A long geometric gap is not a legal ordinary answer. It is not
+      // automatically a topology error: crossing right/down paths may cover
+      // these cells after a different outgoing direction is selected.
+      if (length > CONFIG.MAX_STANDARD_ANSWER_LENGTH) {
+        warnings.push({
+          type: 'SLOT_TOO_LONG_SKIPPED',
+          message: 'Геометрический промежуток длиннее пяти букв исключён из списка допустимых ответов.',
+          axis, first, last, length
         });
         continue;
       }
@@ -202,63 +200,122 @@ export function deriveWordSlots(grid, options = {}) {
   for (let row = 0; row < CONFIG.HEIGHT; row++) scanLine('horizontal', row);
   for (let col = 0; col < CONFIG.WIDTH; col++) scanLine('vertical', col);
 
-  // The only permitted answer that ends at the outer board edge:
-  // clue (0,1), direction down, exactly eleven letters at (1,1)..(11,1).
-  if (options.allowSpecialElevenBoundary !== false) {
-    const clue = grid[0][1];
-    const coordinates = Array.from({ length: 11 }, (_, index) => point(index + 1, 1));
-    const uninterrupted = clue.type === 'question'
-      && coordinates.every(item => grid[item.row][item.col].type === 'letter');
-
-    if (uninterrupted) {
+  // Rows 1–11 have a terminal answer to the right board edge.
+  // Row 0 is the mandatory all-question header and has no horizontal run.
+  if (options.requireRightEdgeCoverage === true) {
+    for (let row = 1; row < CONFIG.HEIGHT; row++) {
+      const questionColumns = [];
+      for (let col = 0; col < CONFIG.WIDTH; col++) {
+        if (grid[row][col]?.type === 'question') questionColumns.push(col);
+      }
+      const clueCol = questionColumns.at(-1);
+      const length = clueCol === undefined ? 0 : CONFIG.WIDTH - 1 - clueCol;
+      const coordinates = length > 0
+        ? Array.from({ length }, (_, index) => point(row, clueCol + index + 1))
+        : [];
+      const validRun = clueCol !== undefined
+        && length >= MIN_ANSWER_LENGTH
+        && length <= CONFIG.MAX_STANDARD_ANSWER_LENGTH
+        && coordinates.every(item => grid[item.row][item.col]?.type === 'letter');
+      if (!validRun) {
+        errors.push({
+          type: 'INVALID_RIGHT_EDGE_RUN',
+          message: 'Каждая строка должна завершаться ответом вправо длиной от двух до пяти букв; в правом столбце не бывает вопросных клеток.',
+          row,
+          clueCol: clueCol ?? null,
+          length
+        });
+        continue;
+      }
+      const clue = point(row, clueCol);
+      const terminal = { row, col: CONFIG.WIDTH, boundary: true };
       slots.push({
-        id: 'special-eleven:0,1>bottom-boundary',
+        id: 'right-boundary:' + row + ':' + clueCol,
+        axis: 'horizontal',
+        requiredDirection: 'right',
+        length,
+        endpoints: [clue, terminal],
+        coordinates,
+        directionOptions: [{
+          clueCell: { ...clue },
+          terminalCell: { ...terminal },
+          direction: 'right',
+          coordinates: coordinates.map(item => ({ ...item }))
+        }],
+        special: 'RIGHT_EDGE_STANDARD_BOUNDARY'
+      });
+    }
+  }
+
+  // Standard vertical answers may also terminate at the bottom edge.
+  // The three forced 11-letter columns are handled by the dedicated rule below.
+  if (options.allowBottomEdgeStandardBoundary === true) {
+    for (let clueCol = 3; clueCol < CONFIG.WIDTH - 1; clueCol++) {
+      let lastQuestionRow = -1;
+      for (let row = 0; row < CONFIG.HEIGHT; row++) {
+        if (grid[row][clueCol]?.type === 'question') lastQuestionRow = row;
+      }
+      const length = CONFIG.HEIGHT - 1 - lastQuestionRow;
+      if (lastQuestionRow < 0 || length < MIN_ANSWER_LENGTH
+        || length > CONFIG.MAX_STANDARD_ANSWER_LENGTH) continue;
+      const coordinates = Array.from({ length }, (_, index) =>
+        point(lastQuestionRow + index + 1, clueCol)
+      );
+      if (!coordinates.every(item => grid[item.row][item.col]?.type === 'letter')) continue;
+      const clue = point(lastQuestionRow, clueCol);
+      const terminal = { row: CONFIG.HEIGHT, col: clueCol, boundary: true };
+      slots.push({
+        id: 'bottom-boundary:' + clueCol + ':' + lastQuestionRow,
         axis: 'vertical',
+        requiredDirection: 'down',
+        length,
+        endpoints: [clue, terminal],
+        coordinates,
+        directionOptions: [{
+          clueCell: { ...clue },
+          terminalCell: { ...terminal },
+          direction: 'down',
+          coordinates: coordinates.map(item => ({ ...item }))
+        }],
+        special: 'BOTTOM_EDGE_STANDARD_BOUNDARY'
+      });
+    }
+  }
+
+  // v2.3 requires the two left-side 11-letter paths; the letter-only right column
+  // forces the matching third path from the top-right clue.
+  if (options.allowSpecialElevenBoundary === true) {
+    for (const clueCol of [1, 2, CONFIG.WIDTH - 1]) {
+      const clue = grid[0][clueCol];
+      const coordinates = Array.from({ length: 11 }, (_, index) => point(index + 1, clueCol));
+      const uninterrupted = clue?.type === 'question'
+        && coordinates.every(item => grid[item.row][item.col]?.type === 'letter');
+      if (!uninterrupted) {
+        errors.push({
+          type: 'INVALID_SPECIAL_ELEVEN_PATH',
+          message: 'Три граничных ответа из 11 букв должны идти строго вниз из (0,1), (0,2) и (0,7).',
+          clue: { row: 0, col: clueCol }
+        });
+        continue;
+      }
+      slots.push({
+        id: 'special-eleven:0,' + clueCol + '>bottom-boundary',
+        axis: 'vertical',
+        requiredDirection: 'down',
         length: 11,
         endpoints: [
-          point(0, 1),
-          { row: CONFIG.HEIGHT, col: 1, boundary: true }
+          point(0, clueCol),
+          { row: CONFIG.HEIGHT, col: clueCol, boundary: true }
         ],
         coordinates,
         directionOptions: [{
-          clueCell: point(0, 1),
-          terminalCell: { row: CONFIG.HEIGHT, col: 1, boundary: true },
+          clueCell: point(0, clueCol),
+          terminalCell: { row: CONFIG.HEIGHT, col: clueCol, boundary: true },
           direction: 'down',
           coordinates: coordinates.map(item => ({ ...item }))
         }],
         special: 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
       });
-    }
-  }
-
-  // Opt-in exception for the two forced horizontal answers from the left edge.
-  // It is disabled by default and is accepted only for rows 1 and 2.
-  if (options.allowLeftBorderRightBoundary === true) {
-    for (const row of [1, 2]) {
-      const clue = grid[row][0];
-      const coordinates = Array.from({ length: CONFIG.WIDTH - 1 }, (_, index) => point(row, index + 1));
-      const uninterrupted = clue.type === 'question'
-        && coordinates.every(item => grid[item.row][item.col].type === 'letter');
-
-      if (uninterrupted) {
-        slots.push({
-          id: 'special-left-right:' + row + ',0>right-boundary',
-          axis: 'horizontal',
-          length: CONFIG.WIDTH - 1,
-          endpoints: [
-            point(row, 0),
-            { row, col: CONFIG.WIDTH, boundary: true }
-          ],
-          coordinates,
-          directionOptions: [{
-            clueCell: point(row, 0),
-            terminalCell: { row, col: CONFIG.WIDTH, boundary: true },
-            direction: 'right',
-            coordinates: coordinates.map(item => ({ ...item }))
-          }],
-          special: 'LEFT_BORDER_RIGHT_BOUNDARY'
-        });
-      }
     }
   }
 
@@ -283,6 +340,194 @@ function collectSlotCoverage(slots) {
   }
 
   return { letterCoverage, clueCoverage };
+}
+
+/**
+ * Selects one outgoing right/down answer for each question cell before CSP
+ * assigns dictionary entries. It proves exact letter coverage and connected
+ * topology using only the selected paths.
+ */
+export function selectDirectedWordSlots(grid, options = {}) {
+  const derived = deriveWordSlots(grid, {
+    ...options,
+    requireRightEdgeCoverage: true,
+    allowSpecialElevenBoundary: options.allowSpecialElevenBoundary === true
+  });
+  if (derived.errors.length) {
+    return { ok: false, reason: 'INVALID_CANDIDATE_GEOMETRY', errors: derived.errors, slots: [] };
+  }
+
+  const questionKeys = [];
+  for (let row = 0; row < CONFIG.HEIGHT; row++) {
+    for (let col = 0; col < CONFIG.WIDTH; col++) {
+      if (grid[row][col]?.type === 'question') questionKeys.push(row + ',' + col);
+    }
+  }
+
+  const groupsByClue = new Map(questionKeys.map(key => [key, []]));
+  for (const slot of derived.slots) {
+    const clue = slot.endpoints?.[0];
+    if (!clue || clue.boundary) continue;
+    const clueKey = keyOf(clue);
+    if (!groupsByClue.has(clueKey)) continue;
+    if (slot.length > CONFIG.MAX_STANDARD_ANSWER_LENGTH
+      && slot.special !== 'ELEVEN_LETTER_BOTTOM_BOUNDARY') continue;
+    groupsByClue.get(clueKey).push(slot);
+  }
+
+  const missing = [...groupsByClue]
+    .filter(([, slots]) => slots.length === 0)
+    .map(([clue]) => clue);
+  if (missing.length) {
+    return { ok: false, reason: 'CLUE_WITHOUT_OUTGOING_SLOT', missing, slots: [] };
+  }
+
+  const groups = [...groupsByClue.entries()]
+    .map(([clueKey, slots]) => ({ clueKey, slots }))
+    .sort((a, b) => a.slots.length - b.slots.length || a.clueKey.localeCompare(b.clueKey));
+
+  const requiredLetters = new Set();
+  for (let row = 0; row < CONFIG.HEIGHT; row++) {
+    for (let col = 0; col < CONFIG.WIDTH; col++) {
+      if (grid[row][col]?.type === 'letter') requiredLetters.add(row + ',' + col);
+    }
+  }
+
+  const selected = [];
+  const covered = new Set();
+  const maxNodes = Math.max(1000, options.selectionNodeLimit ?? 50000);
+  let nodes = 0;
+  let lastLeafDiagnostic = null;
+
+  function connected(slots) {
+    if (!options.requireConnected) return true;
+    if (slots.length <= 1) return true;
+
+    // Word-graph vertices are selected answers. An edge exists only when
+    // two answers occupy the same LETTER coordinate; clue endpoints never
+    // create connectivity.
+    const adjacency = new Map(slots.map((slot, index) => [index, new Set()]));
+    const ownersByLetter = new Map();
+    for (let index = 0; index < slots.length; index++) {
+      for (const coordinate of slots[index].coordinates) {
+        const key = keyOf(coordinate);
+        const owners = ownersByLetter.get(key) ?? [];
+        owners.push(index);
+        ownersByLetter.set(key, owners);
+      }
+    }
+    for (const owners of ownersByLetter.values()) {
+      for (let i = 0; i < owners.length; i++) {
+        for (let j = i + 1; j < owners.length; j++) {
+          adjacency.get(owners[i])?.add(owners[j]);
+          adjacency.get(owners[j])?.add(owners[i]);
+        }
+      }
+    }
+
+    const visited = new Set([0]);
+    const queue = [0];
+    for (let cursor = 0; cursor < queue.length; cursor++) {
+      for (const next of adjacency.get(queue[cursor]) ?? []) {
+        if (visited.has(next)) continue;
+        visited.add(next);
+        queue.push(next);
+      }
+    }
+    lastLeafDiagnostic = {
+      graphVertices: slots.length,
+      connectedVertices: visited.size,
+      disconnectedSlotIds: slots.filter((slot, index) => !visited.has(index)).map(slot => slot.id)
+    };
+    return visited.size === slots.length;
+  }
+
+  function remainingCanCover(index) {
+    const possible = new Set(covered);
+    for (let i = index; i < groups.length; i++) {
+      for (const slot of groups[i].slots) {
+        for (const point of slot.coordinates) possible.add(keyOf(point));
+      }
+    }
+    for (const key of requiredLetters) if (!possible.has(key)) return false;
+    return true;
+  }
+
+  function search(index) {
+    if (++nodes > maxNodes) return false;
+    if (index === groups.length) {
+      const missingLetters = [...requiredLetters].filter(key => !covered.has(key));
+      if (missingLetters.length) {
+        lastLeafDiagnostic = {
+          reason: 'LETTER_COVERAGE',
+          covered: covered.size,
+          required: requiredLetters.size,
+          missingLetters
+        };
+        return false;
+      }
+      const isConnected = connected(selected);
+      lastLeafDiagnostic = {
+        ...(lastLeafDiagnostic ?? {}),
+        reason: isConnected ? 'VALID' : 'DISCONNECTED',
+        selected: selected.map(slot => ({
+          clue: keyOf(slot.endpoints[0]),
+          terminal: slot.endpoints[1]?.boundary ? 'boundary' : keyOf(slot.endpoints[1]),
+          length: slot.length,
+          special: slot.special ?? null
+        }))
+      };
+      return isConnected;
+    }
+    if (!remainingCanCover(index)) return false;
+
+    const group = groups[index];
+    const candidates = [...group.slots].sort((a, b) => {
+      const newA = a.coordinates.reduce((count, point) => count + Number(!covered.has(keyOf(point))), 0);
+      const newB = b.coordinates.reduce((count, point) => count + Number(!covered.has(keyOf(point))), 0);
+      const verticalA = a.requiredDirection === 'down' ? 1 : 0;
+      const verticalB = b.requiredDirection === 'down' ? 1 : 0;
+      return newB - newA || verticalB - verticalA || a.length - b.length || a.id.localeCompare(b.id);
+    });
+
+    for (const slot of candidates) {
+      const newlyCovered = [];
+      for (const point of slot.coordinates) {
+        const key = keyOf(point);
+        if (!covered.has(key)) {
+          covered.add(key);
+          newlyCovered.push(key);
+        }
+      }
+      selected.push(slot);
+      if (search(index + 1)) return true;
+      selected.pop();
+      for (const key of newlyCovered) covered.delete(key);
+      if (nodes > maxNodes) return false;
+    }
+    return false;
+  }
+
+  if (!search(0)) {
+    return {
+      ok: false,
+      reason: nodes > maxNodes ? 'DIRECTED_SELECTION_LIMIT' : 'NO_COHERENT_DIRECTED_SELECTION',
+      nodes,
+      questionCount: questionKeys.length,
+      candidateSlotCount: derived.slots.length,
+      uncoveredLetters: [...requiredLetters].filter(key => !covered.has(key)).slice(0, 20),
+      lastLeafDiagnostic,
+      slots: []
+    };
+  }
+
+  return {
+    ok: true,
+    nodes,
+    questionCount: questionKeys.length,
+    candidateSlotCount: derived.slots.length,
+    slots: selected
+  };
 }
 
 /**
@@ -324,17 +569,16 @@ export function validateTopology(grid, options = {}) {
     });
   }
 
-  if (grid[0][1].type !== 'question') {
-    errors.push({
-      type: 'TOP_LEFT_BORDER_ANCHOR_MISSING',
-      message: 'Клетка (0,1) должна быть вопросной: верхний ряд не имеет вопросной границы слева от неё.',
-      row: 0,
-      col: 1
-    });
+  for (let col = 1; col < CONFIG.WIDTH; col++) {
+    if (grid[0][col]?.type !== 'question') {
+      errors.push({
+        type: 'TOP_ROW_NOT_QUESTION',
+        message: 'Верхняя строка должна состоять из вопросных клеток, кроме угла (0,0).',
+        row: 0,
+        col
+      });
+    }
   }
-
-  // The top row is intentionally dynamic. Letter cells are permitted only
-  // when a horizontal slot between two question cells covers them.
   for (let row = 1; row < CONFIG.HEIGHT; row++) {
     if (grid[row][0].type !== 'question') {
       errors.push({
@@ -344,6 +588,48 @@ export function validateTopology(grid, options = {}) {
         col: 0
       });
     }
+  }
+
+  for (let row = 1; row < CONFIG.HEIGHT; row++) {
+    if (grid[row][CONFIG.WIDTH - 1]?.type === 'question') {
+      errors.push({
+        type: 'RIGHTMOST_COLUMN_QUESTION_FORBIDDEN',
+        message: 'В правом столбце не допускаются вопросные клетки.',
+        row,
+        col: CONFIG.WIDTH - 1
+      });
+    }
+  }
+
+  let centralQuestionCount = 0;
+  const centralRows = new Set();
+  const centralColumns = new Set();
+  for (let row = 2; row <= 9; row++) {
+    for (let col = 2; col <= 5; col++) {
+      if (grid[row][col]?.type === 'question') {
+        centralQuestionCount++;
+        centralRows.add(row);
+        centralColumns.add(col);
+      }
+    }
+  }
+  if (centralQuestionCount < 5 || centralRows.size < 3 || centralColumns.size < 2) {
+    errors.push({
+      type: 'CENTRAL_QUESTION_DISTRIBUTION_INVALID',
+      message: 'В центре нужны не менее пяти вопросных клеток, распределённых минимум по трём строкам и двум столбцам.',
+      actual: { cells: centralQuestionCount, rows: centralRows.size, columns: centralColumns.size }
+    });
+  }
+
+  const leftBorderQuestionCount = grid.slice(1)
+    .filter(row => row[0]?.type === 'question').length;
+  if (leftBorderQuestionCount < (options.minimumLeftBorderQuestionCells ?? 0)) {
+    errors.push({
+      type: 'INSUFFICIENT_LEFT_BORDER_QUESTIONS',
+      message: 'В левом столбце недостаточно вопросных клеток.',
+      expected: options.minimumLeftBorderQuestionCells ?? 0,
+      actual: leftBorderQuestionCount
+    });
   }
 
   let questionCells = 0;
@@ -403,30 +689,54 @@ export function validateTopology(grid, options = {}) {
   errors.push(...derived.errors);
   warnings.push(...derived.warnings);
 
-  const coverage = collectSlotCoverage(derived.slots);
+  const selectedSlots = Array.isArray(options.selectedSlots) ? options.selectedSlots : null;
+  let slotsForValidation = selectedSlots ?? derived.slots;
+  if (selectedSlots) {
+    const canonical = new Map(derived.slots.map(slot => [slot.id, slot]));
+    const seenIds = new Set();
+    for (const candidate of selectedSlots) {
+      const expected = canonical.get(candidate?.id);
+      if (!expected || seenIds.has(candidate.id)
+        || JSON.stringify(candidate) !== JSON.stringify(expected)) {
+        errors.push({
+          type: 'SELECTED_SLOT_NOT_IN_CANDIDATE_GEOMETRY',
+          message: 'Выбранный ответ не совпадает с независимо восстановленным допустимым геометрическим слотом.',
+          slotId: candidate?.id ?? null
+        });
+      }
+      if (candidate?.id) seenIds.add(candidate.id);
+    }
+    slotsForValidation = selectedSlots;
+  }
+  const coverage = collectSlotCoverage(slotsForValidation);
+  const outgoingCounts = new Map();
+  for (const slot of slotsForValidation) {
+    const clue = slot.endpoints?.[0];
+    if (clue && !clue.boundary) {
+      const key = keyOf(clue);
+      outgoingCounts.set(key, (outgoingCounts.get(key) ?? 0) + 1);
+    }
+  }
 
   for (let row = 0; row < CONFIG.HEIGHT; row++) {
     for (let col = 0; col < CONFIG.WIDTH; col++) {
       const cell = grid[row][col];
       if (!cell) continue;
-
       const key = row + ',' + col;
       if (cell.type === 'letter' && !coverage.letterCoverage.has(key)) {
         errors.push({
           type: 'ORPHAN_LETTER',
-          message: 'Буква не входит ни в один геометрически допустимый ответ.',
-          row,
-          col,
-          letter: cell.letter ?? null
+          message: 'Буква не входит ни в один выбранный ответ.',
+          row, col, letter: cell.letter ?? null
         });
       }
-
-      if (cell.type === 'question' && !coverage.clueCoverage.has(key)) {
-        errors.push({
-          type: 'QUESTION_WITHOUT_SLOT',
-          message: 'Вопросная клетка не ограничивает ни один допустимый ответ.',
-          row,
-          col
+      if (cell.type === 'question') {
+        const outgoing = outgoingCounts.get(key) ?? 0;
+        const validCount = selectedSlots ? outgoing === 1 : outgoing >= 1;
+        if (!validCount) errors.push({
+          type: selectedSlots ? 'QUESTION_OUTGOING_COUNT' : 'QUESTION_WITHOUT_SLOT',
+          message: 'У каждой вопросной клетки должен быть исходящий ответ; в выбранной топологии он должен быть ровно один.',
+          row, col, actual: outgoing
         });
       }
     }
@@ -435,10 +745,9 @@ export function validateTopology(grid, options = {}) {
   if (options.requireConnected) {
     const questionKeys = [];
     const adjacency = new Map();
-
     for (let row = 0; row < CONFIG.HEIGHT; row++) {
       for (let col = 0; col < CONFIG.WIDTH; col++) {
-        if (grid[row][col].type === 'question') {
+        if (grid[row][col]?.type === 'question') {
           const key = row + ',' + col;
           questionKeys.push(key);
           adjacency.set(key, new Set());
@@ -446,26 +755,38 @@ export function validateTopology(grid, options = {}) {
       }
     }
 
-    for (const slot of derived.slots) {
-      const clueKeys = slot.endpoints.filter(item => !item.boundary).map(keyOf);
-      if (clueKeys.length === 2) {
-        adjacency.get(clueKeys[0])?.add(clueKeys[1]);
-        adjacency.get(clueKeys[1])?.add(clueKeys[0]);
+    // Selected answer paths connect at shared question endpoints and at
+    // crossing letter cells; unused geometric candidates do not count.
+    const letterOwners = new Map();
+    const slotsByClue = new Map();
+    for (const slot of slotsForValidation) {
+      for (const endpoint of slot.endpoints.filter(point => !point.boundary)) {
+        const clueKey = keyOf(endpoint);
+        const owners = slotsByClue.get(clueKey) ?? [];
+        owners.push(slot);
+        slotsByClue.set(clueKey, owners);
+      }
+      for (const point of slot.coordinates) {
+        const key = keyOf(point);
+        const owners = letterOwners.get(key) ?? [];
+        owners.push(slot);
+        letterOwners.set(key, owners);
+      }
+      const endpoints = slot.endpoints.filter(point => !point.boundary).map(keyOf);
+      for (let i = 0; i < endpoints.length; i++) {
+        for (let j = i + 1; j < endpoints.length; j++) {
+          adjacency.get(endpoints[i])?.add(endpoints[j]);
+          adjacency.get(endpoints[j])?.add(endpoints[i]);
+        }
       }
     }
-
-    for (let firstIndex = 0; firstIndex < derived.slots.length; firstIndex++) {
-      const first = derived.slots[firstIndex];
-      const firstLetters = new Set(first.coordinates.map(keyOf));
-
-      for (let secondIndex = firstIndex + 1; secondIndex < derived.slots.length; secondIndex++) {
-        const second = derived.slots[secondIndex];
-        if (!second.coordinates.some(item => firstLetters.has(keyOf(item)))) continue;
-
-        const firstClues = first.endpoints.filter(item => !item.boundary).map(keyOf);
-        const secondClues = second.endpoints.filter(item => !item.boundary).map(keyOf);
-        for (const a of firstClues) {
-          for (const b of secondClues) {
+    for (const owners of slotsByClue.values()) {
+      for (let i = 0; i < owners.length; i++) {
+        for (let j = i + 1; j < owners.length; j++) {
+          const left = owners[i].endpoints.filter(point => !point.boundary).map(keyOf);
+          const right = owners[j].endpoints.filter(point => !point.boundary).map(keyOf);
+          for (const a of left) for (const b of right) {
+            if (a === b) continue;
             adjacency.get(a)?.add(b);
             adjacency.get(b)?.add(a);
           }
@@ -473,31 +794,77 @@ export function validateTopology(grid, options = {}) {
       }
     }
 
-    const reached = new Set();
-    const queue = questionKeys.length ? [questionKeys[0]] : [];
-    if (queue.length) reached.add(queue[0]);
-
-    for (let cursor = 0; cursor < queue.length; cursor++) {
-      const current = queue[cursor];
-      for (const next of adjacency.get(current) ?? []) {
-        if (!reached.has(next)) {
-          reached.add(next);
-          queue.push(next);
+    for (const owners of letterOwners.values()) {
+      for (let i = 0; i < owners.length; i++) {
+        for (let j = i + 1; j < owners.length; j++) {
+          const left = owners[i].endpoints.filter(point => !point.boundary).map(keyOf);
+          const right = owners[j].endpoints.filter(point => !point.boundary).map(keyOf);
+          for (const a of left) for (const b of right) {
+            adjacency.get(a)?.add(b);
+            adjacency.get(b)?.add(a);
+          }
         }
       }
     }
 
-    if (reached.size !== questionKeys.length) {
+    // Adjacent clue cells form a continuous clue block even when they
+    // do not enclose a one-letter answer between them. The letter gap is
+    // deliberately not promoted to a word.
+    for (let row = 0; row < CONFIG.HEIGHT; row++) {
+      for (let col = 0; col < CONFIG.WIDTH; col++) {
+        if (grid[row][col]?.type !== 'question') continue;
+        const key = row + ',' + col;
+        for (const [dr, dc] of [[0, 1], [1, 0]]) {
+          const nextRow = row + dr;
+          const nextCol = col + dc;
+          if (grid[nextRow]?.[nextCol]?.type !== 'question') continue;
+          const nextKey = nextRow + ',' + nextCol;
+          adjacency.get(key)?.add(nextKey);
+          adjacency.get(nextKey)?.add(key);
+        }
+      }
+    }
+
+    const unseen = new Set(questionKeys);
+    const components = [];
+    while (unseen.size) {
+      const first = unseen.values().next().value;
+      unseen.delete(first);
+      const component = new Set([first]);
+      const queue = [first];
+      for (let cursor = 0; cursor < queue.length; cursor++) {
+        for (const next of adjacency.get(queue[cursor]) ?? []) {
+          if (!unseen.has(next)) continue;
+          unseen.delete(next);
+          component.add(next);
+          queue.push(next);
+        }
+      }
+      components.push(component);
+    }
+    const header = components.find(component =>
+      [...component].every(key => key.startsWith('0,'))
+    );
+    const main = components.find(component => component !== header);
+    const headerEdgeAnswer = Boolean(header && header.size <= 2 && slotsForValidation.some(slot =>
+      slot.special === 'RIGHT_EDGE_STANDARD_BOUNDARY'
+      && header.has(keyOf(slot.endpoints[0]))
+    ));
+    const connected = components.length === 1
+      || (components.length === 2 && headerEdgeAnswer && main?.size
+        && [...main].some(key => !key.startsWith('0,')));
+    if (!connected) {
       errors.push({
         type: 'DISCONNECTED_TOPOLOGY',
-        message: 'Вопросные клетки не образуют единую связанную структуру.',
-        connectedQuestionCells: reached.size,
-        totalQuestionCells: questionKeys.length
+        message: 'Вопросные клетки должны образовывать связную сеть; допускается только отдельная верхняя цепочка, необходимая для граничной геометрии.',
+        connectedQuestionCells: questionKeys.length - (header?.size ?? 0),
+        totalQuestionCells: questionKeys.length,
+        componentSizes: components.map(component => component.size)
       });
     }
   }
 
-  const slots = derived.slots;
+  const slots = slotsForValidation;
   return {
     valid: errors.length === 0,
     errors,
@@ -510,7 +877,11 @@ export function validateTopology(grid, options = {}) {
       coveredLetters: coverage.letterCoverage.size,
       horizontalSlots: slots.filter(slot => slot.axis === 'horizontal').length,
       verticalSlots: slots.filter(slot => slot.axis === 'vertical').length,
-      specialElevenLetterSlots: slots.filter(slot => slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY').length
+      bottomEdgeSlots: slots.filter(slot => slot.special === 'BOTTOM_EDGE_STANDARD_BOUNDARY').length,
+      rightEdgeSlots: slots.filter(slot => slot.special === 'RIGHT_EDGE_STANDARD_BOUNDARY').length,
+      specialElevenLetterSlots: slots.filter(slot => slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY').length,
+      centerQuestionCells: centralQuestionCount,
+      leftBorderQuestionCells: leftBorderQuestionCount
     }
   };
 }

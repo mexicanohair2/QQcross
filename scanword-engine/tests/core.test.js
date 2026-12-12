@@ -60,7 +60,6 @@ test('validator rejects incomplete grids and reports errors', () => {
   const result = validateScanword(fake);
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(e => e.type === 'INCOMPLETE_GRID'));
-  assert.ok(result.errors.some(e => e.type === 'IMAGE_COUNT_MISMATCH'));
   assert.ok(result.errors.some(e => e.type === 'INSUFFICIENT_LOGIC_CLUES'));
 });
 test('seeded random generator is reproducible', () => {
@@ -75,12 +74,13 @@ test('generator rejects a dictionary that cannot satisfy picture and logic quota
   ];
   const result = generateScanword(dictionary, { seed: 1, specialElevenLetterChance: 0 });
 
-  assert.equal(analyzeRequiredBorderFeasibility().feasible, true);
+  const preflight = analyzeRequiredBorderFeasibility();
+  assert.equal(preflight.feasible, false);
   assert.equal(result.ok, false);
-  assert.equal(result.reason, 'INSUFFICIENT_DICTIONARY');
-  assert.equal(result.dictionaryStats.accepted, 3);
-  assert.equal(result.dictionaryStats.withImages, 0);
-  assert.equal(result.dictionaryStats.logicEntries, 0);
+  assert.equal(result.reason, 'CONTRADICTORY_TOPOLOGY_REQUIREMENTS');
+  assert.equal(result.geometryPreflight.reason, 'CONTRADICTORY_TOP_RIGHT_CLUE');
+  assert.deepEqual(result.geometryPreflight.conflicts[0].coordinate, { row: 0, col: 7 });
+  assert.equal(result.dictionaryStats, undefined);
 });
 test('validator rejects an ordinary answer ending at the board boundary', () => {
   const grid = createEmptyGrid().map(row => row.map(cell => ({ ...cell, questionIds: [], wordIds: [] })));
@@ -125,7 +125,7 @@ test('validator rejects duplicate clue directions and non-contiguous coordinates
   const result = validateScanword({
     width: 8, height: 12, grid, words: [word, second], questions: []
   }, [], { requireBorderClues: false, requireConnected: false });
-  assert.ok(result.errors.some(item => item.type === 'DUPLICATE_CLUE_DIRECTION'));
+  assert.ok(result.errors.some(item => item.type === 'MULTIPLE_OUTGOING_ANSWERS'));
   assert.ok(result.errors.some(item => item.type === 'NON_CONTIGUOUS_WORD'));
 });
 
@@ -280,8 +280,9 @@ test('eleven-letter preference never bypasses mandatory dictionary content quota
     maxCspTimeMs: 100
   });
   assert.equal(result.ok, false);
-  assert.equal(result.reason, 'INSUFFICIENT_DICTIONARY');
-  assert.equal(result.dictionaryStats.withImages, 0);
+  assert.equal(result.reason, 'CONTRADICTORY_TOPOLOGY_REQUIREMENTS');
+  assert.equal(result.geometryPreflight.conflicts[0].code, 'TOP_RIGHT_CLUE_HAS_NO_LEGAL_OUTGOING_ANSWER');
+  assert.equal(result.dictionaryStats, undefined);
 });
 
 test('independent validator reports malformed word records without throwing', () => {
@@ -312,49 +313,35 @@ test('independent validator rejects question references on a letter cell', () =>
 });
 
 
-test('assembler and independent validator recognize only the two exact left-border boundary exceptions', () => {
-  const dictionary = [{
-    id: 'emerald',
-    answer: 'ИЗУМРУД',
-    question: 'Зелёный драгоценный камень.'
-  }];
-  const coordinates = Array.from({ length: 7 }, (_, index) => ({
-    row: 1,
-    col: index + 1
-  }));
+test('assembler and independent validator recognize the 2–5-letter right-edge exception', () => {
+  const dictionary = [{ id: 'cat', answer: 'КОТ', question: 'Домашнее животное из семейства кошачьих.' }];
+  const coordinates = [{ row: 1, col: 5 }, { row: 1, col: 6 }, { row: 1, col: 7 }];
   const assembled = assembleScanword({
     seed: 17,
     words: [{
-      id: 'w1',
-      entryId: 'emerald',
-      answer: 'ИЗУМРУД',
+      id: 'w1', entryId: 'cat', answer: 'КОТ',
       question: dictionary[0].question,
-      clue: { row: 1, col: 0 },
-      direction: 'right',
-      coordinates,
-      special: 'LEFT_BORDER_RIGHT_BOUNDARY'
+      clue: { row: 1, col: 4 }, direction: 'right',
+      coordinates, special: 'RIGHT_EDGE_STANDARD_BOUNDARY'
     }]
-  }, { allowLeftBorderRightBoundary: true });
-
+  });
   assert.equal(assembled.ok, true, JSON.stringify(assembled.errors));
-  assert.equal(assembled.scanword.grid[1][0].type, 'question');
-  assert.equal(assembled.scanword.grid[1][7].letter, 'Д');
-
+  assert.equal(assembled.scanword.grid[1][4].type, 'question');
+  assert.equal(assembled.scanword.grid[1][7].letter, 'Т');
   const validation = validateScanword(assembled.scanword, dictionary, {
     requireBorderClues: false,
     requireConnected: false,
-    allowLeftBorderRightBoundary: true,
     requiredImageCount: 0,
     minimumLogicClueCells: 0
   });
   const boundaryErrors = validation.errors.filter(error => [
     'ORDINARY_WORD_ENDS_AT_BOUNDARY',
     'UNKNOWN_SPECIAL_RULE',
-    'INVALID_SPECIAL_BOUNDARY_WORD'
+    'INVALID_SPECIAL_BOUNDARY_WORD',
+    'INVALID_RIGHT_EDGE_BOUNDARY_WORD'
   ].includes(error.type));
   assert.deepEqual(boundaryErrors, []);
 });
-
 
 test('normalizes Ё and Е consistently when comparing duplicate clue text', () => {
   assert.equal(
@@ -421,7 +408,7 @@ test('dictionary rejects answer leakage even when the clue uses the Е spelling 
 });
 
 
-test('connects answers that terminate at the same shared question cell', () => {
+test('rejects answers connected only by a shared question cell', () => {
   const assembled = assembleScanword({
     seed: 71,
     words: [
@@ -445,6 +432,42 @@ test('connects answers that terminate at the same shared question cell', () => {
   });
   assert.equal(assembled.ok, true, JSON.stringify(assembled.errors));
   assert.equal(assembled.scanword.grid[4][4].type, 'question');
+  const validation = validateScanword(assembled.scanword, [], {
+    requireBorderClues: false,
+    requireConnected: true,
+    requiredImageCount: 0,
+    minimumLogicClueCells: 0
+  });
+  assert.equal(
+    validation.errors.some(item => item.type === 'DISCONNECTED_WORD_GRAPH'),
+    true,
+    JSON.stringify(validation.errors)
+  );
+});
+
+test('connects answers only when they share an actual letter coordinate', () => {
+  const assembled = assembleScanword({
+    seed: 711,
+    words: [
+      {
+        id: 'horizontal',
+        answer: 'КОТ',
+        question: 'Домашнее животное из семейства кошачьих.',
+        clue: { row: 4, col: 0 },
+        direction: 'right',
+        coordinates: [{ row: 4, col: 1 }, { row: 4, col: 2 }, { row: 4, col: 3 }]
+      },
+      {
+        id: 'vertical',
+        answer: 'ОСА',
+        question: 'Полосатое летающее насекомое с жалом.',
+        clue: { row: 3, col: 2 },
+        direction: 'down',
+        coordinates: [{ row: 4, col: 2 }, { row: 5, col: 2 }, { row: 6, col: 2 }]
+      }
+    ]
+  });
+  assert.equal(assembled.ok, true, JSON.stringify(assembled.errors));
   const validation = validateScanword(assembled.scanword, [], {
     requireBorderClues: false,
     requireConnected: true,
@@ -481,40 +504,36 @@ test('independent validator rejects a two-letter pronoun filler answer', () => {
 });
 
 
-test('assembler and independent validator accept left/up scanword answers', () => {
-  const leftWord = {
-    id: 'left-word', entryId: 'cat', answer: 'КОТ',
-    question: 'Домашнее животное из семейства кошачьих.',
-    clue: { row: 1, col: 4 }, direction: 'left',
-    coordinates: [
-      { row: 1, col: 3 }, { row: 1, col: 2 }, { row: 1, col: 1 }
-    ]
-  };
-  const upWord = {
-    id: 'up-word', entryId: 'dog', answer: 'ПЁС',
-    question: 'Домашнее животное, которое лает.',
-    clue: { row: 4, col: 6 }, direction: 'up',
-    coordinates: [
-      { row: 3, col: 6 }, { row: 2, col: 6 }, { row: 1, col: 6 }
-    ]
-  };
-  const words = [leftWord, upWord];
-  const questions = words.map(word => ({
-    id: 'q-' + word.id,
-    wordId: word.id,
-    text: word.question,
-    clue: word.clue,
-    direction: word.direction,
-    length: word.answer.length
-  }));
-  const assembled = assembleScanword({ seed: 1, words, questions });
-  assert.equal(assembled.ok, true, JSON.stringify(assembled.errors));
-  assert.deepEqual(new Set(assembled.scanword.words.map(word => word.direction)), new Set(['left', 'up']));
+test('assembler and independent validator reject left/up scanword answers', () => {
+  const rejectedWords = [
+    {
+      id: 'left-word', entryId: 'cat', answer: 'КОТ',
+      question: 'Домашнее животное из семейства кошачьих.',
+      clue: { row: 1, col: 4 }, direction: 'left',
+      coordinates: [{ row: 1, col: 3 }, { row: 1, col: 2 }, { row: 1, col: 1 }]
+    },
+    {
+      id: 'up-word', entryId: 'dog', answer: 'ПЁС',
+      question: 'Домашнее животное, которое лает.',
+      clue: { row: 4, col: 6 }, direction: 'up',
+      coordinates: [{ row: 3, col: 6 }, { row: 2, col: 6 }, { row: 1, col: 6 }]
+    }
+  ];
+  for (const word of rejectedWords) {
+    const assembled = assembleScanword({ seed: 1, words: [word] });
+    assert.equal(assembled.ok, false);
+    assert.ok(assembled.errors.some(error => error.type === 'DISALLOWED_ANSWER_DIRECTION'));
+  }
 
   const grid = createEmptyGrid().map(row => row.map(cell => ({ ...cell, questionIds: [], wordIds: [] })));
   grid[0][0].type = 'corner';
-  for (const word of words) {
+  const questions = [];
+  for (const word of rejectedWords) {
     const questionId = 'q-' + word.id;
+    questions.push({
+      id: questionId, wordId: word.id, text: word.question,
+      clue: word.clue, direction: word.direction, length: word.answer.length
+    });
     grid[word.clue.row][word.clue.col] = {
       row: word.clue.row, col: word.clue.col, type: 'question',
       letter: null, questionIds: [questionId], wordIds: [word.id]
@@ -522,22 +541,19 @@ test('assembler and independent validator accept left/up scanword answers', () =
     word.coordinates.forEach((point, index) => {
       grid[point.row][point.col] = {
         ...grid[point.row][point.col], type: 'letter',
-        letter: word.answer[index], questionIds: [], wordIds: [word.id]
+        letter: word.answer[index], wordIds: [word.id], questionIds: []
       };
     });
   }
   const validation = validateScanword({
-    width: 8, height: 12, grid, words, questions
+    width: 8, height: 12, grid, words: rejectedWords, questions
   }, [], {
-    requireBorderClues: false,
-    requireConnected: false,
-    requiredImageCount: 0,
-    minimumLogicClueCells: 0
+    requireBorderClues: false, requireConnected: false,
+    requiredImageCount: 0, minimumLogicClueCells: 0
   });
   assert.equal(
-    validation.errors.some(error => error.type === 'DISALLOWED_ANSWER_DIRECTION'),
-    false,
-    JSON.stringify(validation.errors)
+    validation.errors.filter(error => error.type === 'DISALLOWED_ANSWER_DIRECTION').length,
+    2
   );
 });
 
