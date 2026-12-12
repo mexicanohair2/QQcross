@@ -112,7 +112,7 @@ export function enforceCrossingArcConsistency(domains, foldYo = false, diagnosti
 function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requirements = {}) {
   if (!indexes) return null;
   const normalizeInitial = letter => foldYo && letter === 'Ё' ? 'Е' : letter;
-  const requiredImageCount = requirements.requiredImageCount ?? 0;
+  const requiredImageCount = requirements.requiredImageCount ?? 4;
   const minimumLogicClueCells = requirements.minimumLogicClueCells ?? 3;
   const rowPatterns = [];
 
@@ -363,7 +363,7 @@ export function generateScanword(inputDictionary, options = {}) {
     maxCspTimeMs,
     Number.isFinite(options.specialMaxCspTimeMs) ? options.specialMaxCspTimeMs : 1500
   );
-  const requiredImageCount = options.requiredImageCount ?? 0;
+  const requiredImageCount = options.requiredImageCount ?? 4;
   const minimumLogicClueCells = options.minimumLogicClueCells ?? 3;
   const rejectedReasons = Object.create(null);
   const attempts = [];
