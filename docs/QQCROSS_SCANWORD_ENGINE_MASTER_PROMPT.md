@@ -67,7 +67,7 @@ Keep Ё policy explicit and configurable. Do not silently collapse Е/Ё when th
 
 Semantic quality cannot be perfectly proven by string rules. Separate objective errors from warnings/review flags. Never claim that a heuristic similarity check proves semantic uniqueness.
 
-Preserve existing gameplay-specific content rules where appropriate. The current builder/tests have picture-clue and logic-clue expectations, including five distinct picture clues in some tests. Reconcile this with the new spec's optional images; do not silently break the existing game. Missing image assets must not break generation.
+Preserve existing gameplay-specific content rules where appropriate. The current builder/tests previously expected five distinct picture clues. The active project contract supersedes that legacy quota: allow zero to four distinct picture clues, use four as the production default, and ensure missing image assets do not break generation. Missing image assets must not break generation.
 
 ## 5. Algorithm architecture
 
