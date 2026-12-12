@@ -8,7 +8,7 @@ Required for production eligibility:
 - Russian uppercase answer, 2–11 letters.
 - Two-letter answers require explicit approval; the initial allowlist is АД, ЁЖ, УМ, УС, ЯД.
 - A non-empty clue that does not contain the answer as a whole token after Е/Ё folding.
-- A named lexical source marked `source.verified: true`.
+- A named lexical source marked `source.verified: true`, with a valid HTTPS `source.url` and a non-empty, entry-specific `source.reference`. A bare source name or boolean flag is insufficient.
 - Explicit editorial approval (`editorialApproved: true`).
 
 Optional metadata: `meaning`, `partOfSpeech`, `category`, `difficulty` (1–5). Missing metadata remains visible as a review warning; it is not fabricated.
@@ -24,6 +24,9 @@ Optional metadata: `meaning`, `partOfSpeech`, `category`, `difficulty` (1–5). 
 - `auditProductionLexicon(records)`: audits legacy production data through the strict review gate.
 - `adaptCuratedEntry(record, batchNumber, index)`: maps a reviewed batch entry without claiming an independently verified dictionary source.
 - `auditCuratedBatches(batches)`: audits multiple curated batches together, including cross-batch duplicates.
+
+
+Source traceability is deliberately stricter than a boolean flag: production eligibility requires a source name, HTTPS URL and a specific entry reference. This does not itself prove that the cited source is authoritative; the reviewer must verify the cited entry before setting `verified: true`.
 
 ## Important limits
 
