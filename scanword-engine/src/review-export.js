@@ -2,7 +2,8 @@ const COLUMNS = [
   'record_id', 'batch_number', 'record_number', 'answer', 'length',
   'clue', 'clue_score', 'meaning', 'category', 'difficulty',
   'frequency_status', 'frequency_lemma', 'absolute_frequency', 'ipm',
-  'source_status', 'editorial_approved', 'review_warnings'
+  'source_status', 'source_names', 'source_urls', 'source_references',
+  'source_scopes', 'verified_by', 'verified_at', 'editorial_approved', 'review_warnings'
 ];
 
 function csvCell(value) {
@@ -20,6 +21,10 @@ export function toReviewCsv(records) {
   for (const record of Array.isArray(records) ? records : []) {
     const idMatch = String(record?.id ?? '').match(/^curated-(\d+)-(\d+)-/u);
     const evidence = record?.frequencyEvidence ?? {};
+    const sources = Array.isArray(record?.sources)
+      ? record.sources
+      : (record?.source ? [record.source] : []);
+    const sourceField = key => sources.map(source => source?.[key] ?? '').filter(Boolean);
     const values = [
       record?.id,
       idMatch?.[1] ?? '',
@@ -36,6 +41,12 @@ export function toReviewCsv(records) {
       evidence.absolute_frequency,
       evidence.ipm,
       record?.sourceVerified === true ? 'verified' : 'pending',
+      sourceField('name'),
+      sourceField('url'),
+      sourceField('reference'),
+      [...new Set(sources.flatMap(source => Array.isArray(source?.supports) ? source.supports : []))],
+      sourceField('verifiedBy'),
+      sourceField('verifiedAt'),
       record?.editorialApproved === true ? 'yes' : 'no',
       record?.reviewWarnings
     ];
