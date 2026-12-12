@@ -63,13 +63,14 @@ test("premium home and shop cards remain within the mobile viewport", async ({ p
 
   await page.locator('.nav button[data-tab="Магазин"]').click();
   await expect(page.locator(".qq-shop-grid")).toBeVisible();
-  const shop = await page.locator(".qq-shop-item").evaluateAll(nodes =>
-    nodes.map(node => {
+  const shop = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    cards: [...document.querySelectorAll(".qq-shop-item")].map(node => {
       const rect = node.getBoundingClientRect();
       return { left: rect.left, right: rect.right, width: rect.width };
     })
-  );
-  expect(shop).toHaveLength(4);
-  expect(shop.every(card => card.left >= 0 && card.right <= document.documentElement.clientWidth + 1)).toBeTruthy();
+  }));
+  expect(shop.cards).toHaveLength(4);
+  expect(shop.cards.every(card => card.left >= 0 && card.right <= shop.viewport + 1)).toBeTruthy();
   await expectNoHorizontalOverflow(page);
 });
