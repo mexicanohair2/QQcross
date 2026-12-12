@@ -52,6 +52,18 @@ test('accepts a fully approved Russian entry within 2–11 letters', () => {
   assert.equal(result.record.length, 6);
 });
 
+test("supports a dedicated eleven-letter answer through generator adaptation", () => {
+  const result = validateLexiconRecord(approved(
+    "путешествие",
+    "Длительная поездка с посещением разных мест."
+  ));
+
+  assert.equal(result.valid, true);
+  assert.equal(result.record.length, 11);
+  assert.equal(result.eligibleForGeneration, true);
+  assert.equal(toGeneratorEntry(result.record).answer, "путешествие");
+});
+
 test('rejects one-letter, overlong, non-Russian and unapproved two-letter answers', () => {
   for (const answer of ['Я', 'ЭЛЕКТРОНИКААА', 'CAT', 'АБ']) {
     assert.equal(validateLexiconRecord(approved(answer, 'Подходящее описание слова.')).valid, false);
