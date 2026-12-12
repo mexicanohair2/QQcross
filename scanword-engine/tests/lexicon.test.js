@@ -170,6 +170,26 @@ test('does not accept a verified flag without reviewer identity and timestamp', 
   assert.ok(result.warnings.includes('LEXICAL_SOURCE_NOT_VERIFIED'));
 });
 
+test('keeps records pending when definition or difficulty metadata is missing', () => {
+  const missingMeaning = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Прибор, помогающий определить стороны света.',
+    { meaning: '' }
+  ));
+  assert.equal(missingMeaning.valid, true);
+  assert.equal(missingMeaning.eligibleForGeneration, false);
+  assert.ok(missingMeaning.warnings.includes('MEANING_MISSING'));
+
+  const missingDifficulty = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Прибор, помогающий определить стороны света.',
+    { difficulty: null }
+  ));
+  assert.equal(missingDifficulty.valid, true);
+  assert.equal(missingDifficulty.eligibleForGeneration, false);
+  assert.ok(missingDifficulty.warnings.includes('DIFFICULTY_REQUIRES_REVIEW'));
+});
+
 test('requires both spelling and meaning evidence scopes', () => {
   const spellingOnly = validateLexiconRecord(approved(
     'КОМПАС',
