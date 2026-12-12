@@ -310,6 +310,24 @@ test('does not accept a verified flag without reviewer identity and timestamp', 
   assert.ok(result.warnings.includes('LEXICAL_SOURCE_NOT_VERIFIED'));
 });
 
+test('distinguishes rejected and invalid content-safety review states', () => {
+  const rejected = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Прибор, помогающий определить стороны света.',
+    { contentSafetyStatus: 'rejected' }
+  ));
+  assert.equal(rejected.valid, false);
+  assert.ok(rejected.errors.includes('CONTENT_SAFETY_REJECTED'));
+
+  const invalid = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Прибор, помогающий определить стороны света.',
+    { contentSafetyStatus: 'unknown' }
+  ));
+  assert.equal(invalid.valid, false);
+  assert.ok(invalid.errors.includes('CONTENT_SAFETY_STATUS_INVALID'));
+});
+
 test('keeps records pending until content-safety review is explicitly approved', () => {
   const result = validateLexiconRecord(approved(
     'КОМПАС',
