@@ -130,3 +130,25 @@ Commit `1b5a21ff03c74fa22062f6ccb46970826852545f` changes `analyzeRequiredBorder
 The topology unit test was updated in commit `572f0011195a26a589a8cd8e7d6e62b21cbfa46b` to assert the contradiction and required border metadata. The updated files were fetched back from the feature branch and confirmed to contain the new implementation and assertion.
 
 This is a fail-closed preflight correction, not a resolution of the geometry contract. The production generator/topology builder remains blocked; no claim of passing CI is made for these two commits because no workflow run was returned for the latest commit SHA at the time of this checkpoint update.
+
+
+
+## Follow-up correction — production fail-fast and obsolete tests
+
+Commits:
+- `6547979c53902bf3b2152fb9d05ab6ae23bf2a72`: generator entry point checks geometry before dictionary preparation and CSP.
+- `77f39b2b20f5469a2ff82e923c06401734c172c8`: generator unit test asserts the geometry failure is returned before dictionary statistics are produced.
+- `cd57ded4505f8a31437c7a9090c5912cbb116524`: topology builder now performs the same preflight and returns `CONTRADICTORY_TOPOLOGY_REQUIREMENTS` with zero search attempts.
+- `c096a9e3b856dba7533563963446636dc5f4251e` and `f10fdf299b8c530ea13f62e8b058518e0ac70018`: obsolete tests that expected dynamic top-row gaps, optional special geometry, or successful generation were rewritten to assert the v2.3 contract and fail-fast result.
+- `863bceed6cb896dbc9853f3afe1db2bb13ffd3b1`: corrected the final stale assertion that still expected the old anchor-only rule.
+
+The fail-fast guard prevents expensive topology/CSP loops from running against a mathematically contradictory geometry contract. It does **not** make a playable topology. The 8×12 geometry remains blocked at (0,7) until the requirements owner explicitly resolves the conflict.
+
+At commit `f10fdf299b8c530ea13f62e8b058518e0ac70018`, CI reported:
+- Scanword engine unit tests: 87 passed / 1 failed; the sole failure was a stale assertion expecting the former anchor-only rule. That assertion was corrected in `863bceed6cb896dbc9853f3afe1db2bb13ffd3b1`.
+- Scanword verification: failed immediately with `CONTRADICTORY_TOPOLOGY_REQUIREMENTS`, as expected while the geometry conflict remains unresolved.
+- Integrated party game tests: passed.
+- Validate QQcross: passed.
+- Playwright browser tests: still running at the time of this note.
+
+CI for `863bceed6cb896dbc9853f3afe1db2bb13ffd3b1` is running; no result is claimed here.
