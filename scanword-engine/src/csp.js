@@ -327,10 +327,9 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
   const requiredImageCount = options.requiredImageCount ?? 0;
   const minimumLogicClueCells = options.minimumLogicClueCells ?? 3;
   const requireEveryClueStarts = options.requireEveryClueStarts !== false;
-  const allowedDirections = new Set(
-    (Array.isArray(options.allowedDirections) ? options.allowedDirections : ['right', 'down'])
-      .filter(direction => direction === 'right' || direction === 'down')
-  );
+  const allowedDirections = Array.isArray(options.allowedDirections)
+    ? new Set(options.allowedDirections)
+    : null;
 
   if (!Number.isInteger(requiredImageCount) || requiredImageCount < 0 || requiredImageCount > 4) {
     return {
