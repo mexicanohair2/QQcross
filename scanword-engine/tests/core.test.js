@@ -406,7 +406,7 @@ test('dictionary rejects answer leakage even when the clue uses the Е spelling 
 });
 
 
-test('connects answers that terminate at the same shared question cell', () => {
+test('rejects answers connected only by a shared question cell', () => {
   const assembled = assembleScanword({
     seed: 71,
     words: [
@@ -430,6 +430,42 @@ test('connects answers that terminate at the same shared question cell', () => {
   });
   assert.equal(assembled.ok, true, JSON.stringify(assembled.errors));
   assert.equal(assembled.scanword.grid[4][4].type, 'question');
+  const validation = validateScanword(assembled.scanword, [], {
+    requireBorderClues: false,
+    requireConnected: true,
+    requiredImageCount: 0,
+    minimumLogicClueCells: 0
+  });
+  assert.equal(
+    validation.errors.some(item => item.type === 'DISCONNECTED_WORD_GRAPH'),
+    true,
+    JSON.stringify(validation.errors)
+  );
+});
+
+test('connects answers only when they share an actual letter coordinate', () => {
+  const assembled = assembleScanword({
+    seed: 711,
+    words: [
+      {
+        id: 'horizontal',
+        answer: 'КОТ',
+        question: 'Домашнее животное из семейства кошачьих.',
+        clue: { row: 4, col: 0 },
+        direction: 'right',
+        coordinates: [{ row: 4, col: 1 }, { row: 4, col: 2 }, { row: 4, col: 3 }]
+      },
+      {
+        id: 'vertical',
+        answer: 'ОСА',
+        question: 'Полосатое летающее насекомое с жалом.',
+        clue: { row: 3, col: 2 },
+        direction: 'down',
+        coordinates: [{ row: 4, col: 2 }, { row: 5, col: 2 }, { row: 6, col: 2 }]
+      }
+    ]
+  });
+  assert.equal(assembled.ok, true, JSON.stringify(assembled.errors));
   const validation = validateScanword(assembled.scanword, [], {
     requireBorderClues: false,
     requireConnected: true,
