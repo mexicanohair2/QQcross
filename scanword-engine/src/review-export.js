@@ -12,10 +12,10 @@ function csvCell(value) {
   const sanitize = item => {
     const text = String(item);
     // Prevent spreadsheet formula execution when a reviewer opens the CSV.
-    return /^[\\s]*[=+@-]/u.test(text) ? "'" + text : text;
+    return /^[\s]*[=+@-]/u.test(text) ? "'" + text : text;
   };
   const text = isList ? value.map(sanitize).join('; ') : sanitize(value);
-  return isList || /[",\\r\\n]/u.test(text)
+  return isList || /[",\r\n]/u.test(text)
     ? '"' + text.replaceAll('"', '""') + '"'
     : text;
 }
