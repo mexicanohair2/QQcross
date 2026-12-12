@@ -12,7 +12,7 @@ export function normalizeLexeme(value) {
     .normalize('NFC')
     .trim()
     .toLocaleUpperCase('ru-RU')
-    .replace(/\\s+/gu, '');
+    .replace(/\s+/gu, '');
 }
 
 export function lexicalIdentity(value) {
@@ -25,7 +25,7 @@ export function scoreClue(text, answer) {
   const answerKey = lexicalIdentity(answer);
   const tokens = normalized.toLocaleUpperCase('ru-RU').match(/[А-ЯЁ]+/gu) ?? [];
   const leaksAnswer = tokens.some(token => lexicalIdentity(token) === answerKey);
-  const words = normalized.split(/\\s+/u).filter(Boolean).length;
+  const words = normalized.split(/\s+/u).filter(Boolean).length;
   let score = 100;
   const warnings = [];
 
