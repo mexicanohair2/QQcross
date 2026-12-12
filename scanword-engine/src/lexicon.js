@@ -1,0 +1,148 @@
+import { normalizeQuestion } from './dictionary.js';
+
+const RUSSIAN_WORD = /^[А-ЯЁ]+$/u;
+const SHORT_WORD_ALLOWLIST = new Set(['АД', 'ЁЖ', 'УМ', 'УС', 'ЯД']);
+const FORBIDDEN_POS = new Set([
+  'pronoun', 'preposition', 'conjunction', 'particle', 'interjection',
+  'местоимение', 'предлог', 'союз', 'частица', 'междометие'
+]);
+
+export function normalizeLexeme(value) {
+  return String(value ?? '')
+    .normalize('NFC')
+    .trim()
+    .toLocaleUpperCase('ru-RU')
+    .replace(/\\s+/gu, '');
+}
+
+export function lexicalIdentity(value) {
+  return normalizeLexeme(value).replaceAll('Ё', 'Е');
+}
+
+export function scoreClue(text, answer) {
+  const clue = String(text ?? '').normalize('NFC').trim();
+  const normalized = normalizeQuestion(clue);
+  const answerKey = lexicalIdentity(answer);
+  const tokens = normalized.toLocaleUpperCase('ru-RU').match(/[А-ЯЁ]+/gu) ?? [];
+  const leaksAnswer = tokens.some(token => lexicalIdentity(token) === answerKey);
+  const words = normalized.split(/\\s+/u).filter(Boolean).length;
+  let score = 100;
+  const warnings = [];
+
+  if (clue.length < 18) { score -= 15; warnings.push('CLUE_TOO_SHORT'); }
+  if (clue.length > 110) { score -= 10; warnings.push('CLUE_TOO_LONG'); }
+  if (words < 3) { score -= 10; warnings.push('TOO_FEW_WORDS'); }
+  if (words > 18) { score -= 10; warnings.push('TOO_MANY_WORDS'); }
+  if (!/[.!?]$/u.test(clue)) { score -= 5; warnings.push('MISSING_TERMINAL_PUNCTUATION'); }
+  if (leaksAnswer) { score = 0; warnings.push('ANSWER_LEAKAGE'); }
+  if (/первая буква слова|последняя буква слова|начинается на букву|заканчивается на букву/iu.test(clue)) {
+    score -= 25;
+    warnings.push('LETTER_POSITION_FILLER');
+  }
+  return { score: Math.max(0, score), warnings, leaksAnswer };
+}
+
+export function validateLexiconRecord(raw, options = {}) {
+  const errors = [];
+  const warnings = [];
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { valid: false, eligibleForGeneration: false, errors: ['RECORD_NOT_OBJECT'], warnings, record: null };
+  }
+
+  const answer = normalizeLexeme(raw.answer);
+  const clue = String(raw.clue ?? raw.question ?? '').normalize('NFC').trim();
+  const length = [...answer].length;
+  const partOfSpeech = String(raw.partOfSpeech ?? '').trim().toLocaleLowerCase('ru-RU');
+  const shortAllowlist = new Set(options.shortWordAllowlist ?? SHORT_WORD_ALLOWLIST);
+
+  if (!RUSSIAN_WORD.test(answer)) errors.push('ANSWER_MUST_USE_RUSSIAN_LETTERS');
+  if (length < 2 || length > 11) errors.push('ANSWER_LENGTH_OUT_OF_RANGE');
+  if (length === 2 && !shortAllowlist.has(answer)) errors.push('SHORT_WORD_REQUIRES_EXPLICIT_APPROVAL');
+  if (FORBIDDEN_POS.has(partOfSpeech)) errors.push('UNSUITABLE_PART_OF_SPEECH');
+  if (!clue) errors.push('EMPTY_CLUE');
+
+  const clueCheck = scoreClue(clue, answer);
+  if (clueCheck.leaksAnswer) errors.push('ANSWER_LEAKAGE');
+  warnings.push(...clueCheck.warnings.filter(code => code !== 'ANSWER_LEAKAGE'));
+
+  const sourceVerified = raw.source?.verified === true
+    && typeof raw.source?.name === 'string'
+    && raw.source.name.trim().length > 0;
+  if (!sourceVerified) warnings.push('LEXICAL_SOURCE_NOT_VERIFIED');
+  if (raw.editorialApproved !== true) warnings.push('EDITORIAL_REVIEW_REQUIRED');
+
+  const record = {
+    id: String(raw.id ?? ''),
+    answer,
+    normalized: lexicalIdentity(answer),
+    length,
+    partOfSpeech: raw.partOfSpeech ?? null,
+    meaning: String(raw.meaning ?? ''),
+    category: String(raw.category ?? ''),
+    difficulty: Number.isInteger(raw.difficulty) ? Math.min(5, Math.max(1, raw.difficulty)) : null,
+    clue,
+    clueScore: clueCheck.score,
+    source: raw.source ?? null,
+    sourceVerified,
+    editorialApproved: raw.editorialApproved === true,
+    eligibleForGeneration: errors.length === 0 && sourceVerified && raw.editorialApproved === true
+  };
+
+  if (!record.meaning) warnings.push('MEANING_MISSING');
+  if (!record.category) warnings.push('CATEGORY_MISSING');
+  if (record.difficulty === null) warnings.push('DIFFICULTY_REQUIRES_REVIEW');
+
+  return {
+    valid: errors.length === 0,
+    eligibleForGeneration: record.eligibleForGeneration,
+    errors,
+    warnings,
+    record
+  };
+}
+
+export function prepareLexicon(input, options = {}) {
+  const accepted = [];
+  const pending = [];
+  const rejected = [];
+  const seenAnswers = new Map();
+  const seenClues = new Map();
+
+  for (let index = 0; index < (Array.isArray(input) ? input.length : 0); index++) {
+    const result = validateLexiconRecord(input[index], options);
+    if (!result.valid) {
+      rejected.push({ index, answer: input[index]?.answer ?? null, errors: result.errors });
+      continue;
+    }
+
+    const record = result.record;
+    const previousAnswer = seenAnswers.get(record.normalized);
+    if (previousAnswer) {
+      rejected.push({ index, answer: record.answer, errors: ['DUPLICATE_ANSWER_E_OR_YO'] });
+      continue;
+    }
+    const clueKey = normalizeQuestion(record.clue);
+    const previousClue = seenClues.get(clueKey);
+    if (previousClue && previousClue.normalized !== record.normalized) {
+      rejected.push({ index, answer: record.answer, errors: ['DUPLICATE_CLUE_FOR_DIFFERENT_ANSWER'] });
+      continue;
+    }
+
+    seenAnswers.set(record.normalized, record);
+    seenClues.set(clueKey, record);
+    if (result.eligibleForGeneration) accepted.push(record);
+    else pending.push({ ...record, reviewWarnings: result.warnings });
+  }
+
+  return {
+    accepted,
+    pending,
+    rejected,
+    stats: {
+      input: Array.isArray(input) ? input.length : 0,
+      accepted: accepted.length,
+      pending: pending.length,
+      rejected: rejected.length
+    }
+  };
+}
