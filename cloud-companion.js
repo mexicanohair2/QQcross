@@ -20,7 +20,7 @@
   const reduced=()=>document.documentElement.dataset.qqReduceMotion==="true"||!!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const readProfile=()=>{try{return window.QQCrossPlayerProfile||JSON.parse(localStorage.getItem("qqcross_profile_v2")||"null")}catch{return null}};
   const identity=()=>{const p=readProfile();return p&&p.id&&!String(p.id).startsWith("local-")?"user:"+p.id:"guest"};
-  const defaults=()=>({visible:true,animations:true,autoGreeting:true,contextTips:true,position:null,tutorialIndex:-1,tutorialDone:false,lastGreeting:0,greetingCount:0});
+  const defaults=()=>({visible:true,animations:true,autoGreeting:true,contextTips:true,position:null,tutorialIndex:-1,tutorialDone:false,lastGreeting:0,greetingCount:0,seenTips:{}});
   let settings=defaults(), root=null, bubble=null, panel=null, greetingTimer=0, drag=null, tutorialIndex=-1, draggedRecently=false, activeIdentity="";
   const storageKey=()=>KEY+":"+identity();
   function load(){try{settings={...defaults(),...JSON.parse(localStorage.getItem(storageKey())||"{}")}}catch{settings=defaults()}}
@@ -114,6 +114,32 @@
     const exit=document.createElement("button");exit.type="button";exit.textContent="Закрыть";exit.onclick=()=>{document.querySelectorAll(".qq-cloud-highlight").forEach(el=>el.classList.remove("qq-cloud-highlight"));panel.hidden=true;settings.tutorialIndex=tutorialIndex;save()};
     controls.append(back,next,exit);card.appendChild(controls);panel.appendChild(card);emotion("teaching");
   }
+  let contextTipTimer=0, lastContextTab="";
+  const contextTips={
+    "Главная":"Выбирай режим игры и начинай новый сканворд. Здесь же находятся основные игровые активности.",
+    "ИИ":"Здесь открыт отдельный ИИ-раздел QQCross. Облачко остаётся рядом, если понадобится короткая подсказка.",
+    "История":"В этом разделе можно вернуться к сохранённым партиям и посмотреть предыдущие результаты.",
+    "Друзья":"Здесь находятся социальные функции: поиск игроков, заявки и список друзей.",
+    "Магазин":"В магазине можно посмотреть игровые предметы и оформление профиля.",
+    "Профиль":"Здесь собраны твоя статистика, достижения, титулы и настройки профиля."
+  };
+  function checkContextTip(){
+    if(!settings.contextTips||!bubble||bubble.hidden||!document.querySelector(".nav"))return;
+    if(document.querySelector(".game-screen,.qq-party-game-screen,.lobby-screen,.daily-screen"))return;
+    const active=document.querySelector('.nav [data-tab].active');
+    const tab=active?.getAttribute("data-tab");
+    if(!tab||!contextTips[tab]||lastContextTab===tab||settings.seenTips?.[tab])return;
+    lastContextTab=tab;
+    clearTimeout(contextTipTimer);
+    contextTipTimer=setTimeout(()=>{
+      if(!settings.contextTips||!bubble||bubble.hidden||!document.querySelector('.nav [data-tab].active'))return;
+      if(document.querySelector(".game-screen,.qq-party-game-screen,.lobby-screen,.daily-screen"))return;
+      if(document.querySelector('.nav [data-tab].active')?.getAttribute("data-tab")!==tab)return;
+      settings.seenTips=settings.seenTips||{};
+      settings.seenTips[tab]=true;save();
+      showMessage(contextTips[tab],"helping",6500);
+    },650);
+  }
   function welcome(){
     let greeted=false;try{greeted=sessionStorage.getItem(SESSION_KEY)==="1"}catch{}
     if(!settings.autoGreeting||greeted)return;
@@ -163,7 +189,7 @@
     if(!appReady())return;
     mount();
   }
-  const observer=new MutationObserver(()=>{if(!bubble&&appReady())boot();else if(bubble&&activeIdentity!==identity()){activeIdentity=identity();load();bubble.hidden=!settings.visible;position()}});
+  const observer=new MutationObserver(()=>{if(!bubble&&appReady())boot();else if(bubble&&activeIdentity!==identity()){activeIdentity=identity();load();bubble.hidden=!settings.visible;position()}if(bubble)checkContextTip()});
   observer.observe(document.documentElement,{childList:true,subtree:true});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){clearTimeout(greetingTimer);if(panel)panel.hidden=true}});
   window.addEventListener("resize",()=>{if(bubble)position()});
