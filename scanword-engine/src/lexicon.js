@@ -42,6 +42,31 @@ export function scoreClue(text, answer) {
   return { score: Math.max(0, score), warnings, leaksAnswer };
 }
 
+/** Map the live QQCross dictionary shape into the strict lexicon review schema.
+ * This adapter never invents source verification or editorial approval.
+ */
+export function adaptProductionEntry(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
+  return {
+    id: raw.id,
+    answer: raw.answer,
+    clue: raw.clue ?? raw.question ?? '',
+    partOfSpeech: raw.partOfSpeech ?? '',
+    meaning: raw.meaning ?? raw.definition ?? '',
+    category: raw.category ?? (Array.isArray(raw.tags) ? raw.tags.join(', ') : ''),
+    difficulty: raw.difficulty,
+    source: raw.source ?? null,
+    editorialApproved: raw.editorialApproved === true,
+    imageKey: raw.imageKey ?? raw.image?.key ?? null,
+    logic: raw.logic === true
+  };
+}
+
+export function auditProductionLexicon(input, options = {}) {
+  const records = Array.isArray(input) ? input.map(adaptProductionEntry) : [];
+  return prepareLexicon(records, options);
+}
+
 export function validateLexiconRecord(raw, options = {}) {
   const errors = [];
   const warnings = [];
@@ -49,12 +74,14 @@ export function validateLexiconRecord(raw, options = {}) {
     return { valid: false, eligibleForGeneration: false, errors: ['RECORD_NOT_OBJECT'], warnings, record: null };
   }
 
-  const answer = normalizeLexeme(raw.answer);
+  const rawAnswer = String(raw.answer ?? '').normalize('NFC').trim();
+  const answer = normalizeLexeme(rawAnswer);
   const clue = String(raw.clue ?? raw.question ?? '').normalize('NFC').trim();
   const length = [...answer].length;
   const partOfSpeech = String(raw.partOfSpeech ?? '').trim().toLocaleLowerCase('ru-RU');
   const shortAllowlist = new Set(options.shortWordAllowlist ?? SHORT_WORD_ALLOWLIST);
 
+  if (/\\s/u.test(rawAnswer)) errors.push('ANSWER_MUST_BE_SINGLE_WORD');
   if (!RUSSIAN_WORD.test(answer)) errors.push('ANSWER_MUST_USE_RUSSIAN_LETTERS');
   if (length < 2 || length > 11) errors.push('ANSWER_LENGTH_OUT_OF_RANGE');
   if (length === 2 && !shortAllowlist.has(answer)) errors.push('SHORT_WORD_REQUIRES_EXPLICIT_APPROVAL');
