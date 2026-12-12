@@ -40,7 +40,7 @@ function makeError(type, message, extra = {}) {
 export function validateScanword(scanword, dictionary = [], options = {}) {
   const errors = [];
   const warnings = [];
-  const requiredImageCount = options.requiredImageCount ?? 5;
+  const requiredImageCount = options.requiredImageCount;
   const minimumLogicClueCells = options.minimumLogicClueCells ?? 3;
   const add = (type, message, extra) => errors.push(makeError(type, message, extra));
 
@@ -196,8 +196,8 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       });
       continue;
     }
-    if (!['right', 'left', 'down', 'up'].includes(word.direction)) {
-      add('DISALLOWED_ANSWER_DIRECTION', 'Ответы QQCross могут идти вправо, влево, вниз или вверх.', {
+    if (!['right', 'down'].includes(word.direction)) {
+      add('DISALLOWED_ANSWER_DIRECTION', 'Ответы QQCross могут идти только вправо или вниз.', {
         wordId: word.id, direction: word.direction
       });
       continue;
@@ -690,8 +690,17 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
   const imageWords = words.filter(word => word.imageKey);
   const imageKeys = imageWords.map(word => word.imageKey);
   const imageClueCells = imageWords.map(word => pointKey(word.clue));
-  if (imageWords.length !== requiredImageCount) {
-    add('IMAGE_COUNT_MISMATCH', 'Количество картинок не совпадает с обязательным значением.', {
+  if (imageWords.length > 4) {
+    add('IMAGE_COUNT_OUT_OF_RANGE', 'В одном сканворде допускается от нуля до четырёх изображений.', {
+      minimum: 0, maximum: 4, actual: imageWords.length
+    });
+  }
+  if (requiredImageCount !== undefined && (!Number.isInteger(requiredImageCount) || requiredImageCount < 0 || requiredImageCount > 4)) {
+    add('INVALID_REQUIRED_IMAGE_COUNT', 'Точное требуемое количество изображений должно быть целым числом от нуля до четырёх.', {
+      actual: requiredImageCount
+    });
+  } else if (requiredImageCount !== undefined && imageWords.length !== requiredImageCount) {
+    add('IMAGE_COUNT_MISMATCH', 'Количество изображений не совпадает с явно заданным значением.', {
       expected: requiredImageCount, actual: imageWords.length
     });
   }
@@ -699,7 +708,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     add('DUPLICATE_IMAGE_KEY', 'Одно изображение использовано более одного раза.', { imageKeys });
   }
   if (new Set(imageClueCells).size !== imageClueCells.length) {
-    add('IMAGE_CLUE_CELL_COLLISION', 'Две картинки не могут занимать одну вопросную клетку: игрок должен видеть пять отдельных изображений.', {
+    add('IMAGE_CLUE_CELL_COLLISION', 'Две картинки не могут занимать одну вопросную клетку: каждое изображение должно занимать отдельную вопросную клетку.', {
       imageClueCells
     });
   }
