@@ -46,7 +46,7 @@ This is a deterministic quality gate, not a full Russian morphology engine or an
 
 Run `npm run audit:lexicon` from `scanword-engine/` to produce accepted/pending/rejected counts and review-warning totals for the existing dictionary. Legacy records without explicit verified source metadata and editorial approval remain pending; this is intentional and prevents an unsafe automatic promotion.
 
-Run `npm run export:review` from `scanword-engine/` to emit a CSV containing pending candidates, their clues, frequency evidence, and review warnings. The CI workflow uploads this CSV as the `curated-lexicon-review` artifact for 14 days. The export is a review aid only; it does not mark any candidate as source-verified or production-approved.
+Run `npm run export:review` from `scanword-engine/` to emit a CSV containing pending candidates, their clues, frequency evidence, any recorded source names/URLs/references/scopes/reviewer timestamps, and review warnings. The CI workflow uploads this CSV as the `curated-lexicon-review` artifact for 14 days. The export is a review aid only; it does not mark any candidate as source-verified or production-approved.
 
 ## Curated batch audit
 
