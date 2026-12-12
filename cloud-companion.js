@@ -152,10 +152,12 @@
     history.forEach(query=>{const b=document.createElement("button");b.type="button";b.textContent=query;b.addEventListener("click",()=>{const input=document.querySelector("#qqCloudSearchInput");if(input){input.value=query;runCloudSearch(query)}});row.appendChild(b)});
     host.appendChild(row);
   }
+  let searchRequest=0;
   async function runCloudSearch(raw){
+    const requestId=++searchRequest;
     const input=document.querySelector("#qqCloudSearchInput"),button=document.querySelector("#qqCloudSearchButton"),out=document.querySelector("#qqCloudSearchResults");
     if(!out)return;
-    const query=String(raw??input?.value??"").trim().replace(/\\s+/g," ").slice(0,100);
+    const query=String(raw??input?.value??"").trim().replace(/\s+/g," ").slice(0,100);
     out.replaceChildren();
     if(query.length<2){const p=document.createElement("p");p.className="small muted";p.textContent="Введи не менее двух символов.";out.appendChild(p);return}
     if(button){button.disabled=true;button.textContent="Ищем…"}
@@ -164,7 +166,7 @@
       const url="https://ru.wikipedia.org/w/api.php?"+new URLSearchParams({action:"query",list:"search",srsearch:query,format:"json",origin:"*",srlimit:"5",utf8:"1"});
       const response=await fetch(url,{headers:{Accept:"application/json"}});
       if(!response.ok)throw new Error("Сервис поиска ответил с ошибкой "+response.status);
-      const data=await response.json();if(data?.error)throw new Error(data.error.info||"Сервис поиска вернул ошибку.");const items=data?.query?.search||[];
+      const data=await response.json();if(requestId!==searchRequest)return;if(data?.error)throw new Error(data.error.info||"Сервис поиска вернул ошибку.");const items=data?.query?.search||[];
       out.replaceChildren();
       if(!items.length){const p=document.createElement("p");p.className="small muted";p.textContent="По этому запросу ничего не найдено. Попробуй другие слова.";out.appendChild(p);return}
       const history=readSearchHistory().filter(x=>x.toLowerCase()!==query.toLowerCase());history.unshift(query);
@@ -172,13 +174,13 @@
       items.forEach(item=>{
         const card=document.createElement("article");card.className="qq-cloud-search__result";
         const title=document.createElement("a");title.textContent=String(item.title||"Статья");title.href="https://ru.wikipedia.org/?curid="+encodeURIComponent(String(Number(item.pageid)||0));title.target="_blank";title.rel="noopener noreferrer";
-        const snippet=document.createElement("p");const decoder=document.createElement("textarea");decoder.innerHTML=String(item.snippet||"").replace(/<[^>]*>/g," ");snippet.textContent=decoder.value.replace(/\\s+/g," ").trim()||"Открой статью, чтобы прочитать подробности.";
+        const snippet=document.createElement("p");const decoder=document.createElement("textarea");decoder.innerHTML=String(item.snippet||"").replace(/<[^>]*>/g," ");snippet.textContent=decoder.value.replace(/\s+/g," ").trim()||"Открой статью, чтобы прочитать подробности.";
         card.append(title,snippet);out.appendChild(card);
       });
       const note=document.createElement("p");note.className="qq-cloud-search__source";note.textContent="Источник: русская Википедия. Это поиск по энциклопедии, а не по всему интернету.";out.appendChild(note);
       renderSearchHistory(out);
-    }catch(error){out.replaceChildren();const p=document.createElement("p");p.className="small muted";p.textContent=error?.message||"Не удалось выполнить поиск. Проверь подключение к интернету.";out.appendChild(p)}
-    finally{if(button){button.disabled=false;button.textContent="Найти"}}
+    }catch(error){if(requestId!==searchRequest)return;out.replaceChildren();const p=document.createElement("p");p.className="small muted";p.textContent=error?.message||"Не удалось выполнить поиск. Проверь подключение к интернету.";out.appendChild(p)}
+    finally{if(requestId===searchRequest&&button){button.disabled=false;button.textContent="Найти"}}
   }
   function bindSearch(){
     const input=document.querySelector("#qqCloudSearchInput"),button=document.querySelector("#qqCloudSearchButton"),out=document.querySelector("#qqCloudSearchResults");
