@@ -74,12 +74,13 @@ test('generator rejects a dictionary that cannot satisfy picture and logic quota
   ];
   const result = generateScanword(dictionary, { seed: 1, specialElevenLetterChance: 0 });
 
-  assert.equal(analyzeRequiredBorderFeasibility().feasible, true);
+  const preflight = analyzeRequiredBorderFeasibility();
+  assert.equal(preflight.feasible, false);
   assert.equal(result.ok, false);
-  assert.equal(result.reason, 'INSUFFICIENT_DICTIONARY');
-  assert.equal(result.dictionaryStats.accepted, 3);
-  assert.equal(result.dictionaryStats.withImages, 0);
-  assert.equal(result.dictionaryStats.logicEntries, 0);
+  assert.equal(result.reason, 'CONTRADICTORY_TOPOLOGY_REQUIREMENTS');
+  assert.equal(result.geometryPreflight.reason, 'CONTRADICTORY_TOP_RIGHT_CLUE');
+  assert.deepEqual(result.geometryPreflight.conflicts[0].coordinate, { row: 0, col: 7 });
+  assert.equal(result.dictionaryStats, undefined);
 });
 test('validator rejects an ordinary answer ending at the board boundary', () => {
   const grid = createEmptyGrid().map(row => row.map(cell => ({ ...cell, questionIds: [], wordIds: [] })));
