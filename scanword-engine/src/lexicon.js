@@ -62,6 +62,41 @@ export function adaptProductionEntry(raw) {
   };
 }
 
+const DIFFICULTY_MAP = Object.freeze({ 'лёгкая': 1, 'легкая': 1, 'средняя': 3, 'сложная': 5 });
+
+export function adaptCuratedEntry(raw, batchNumber = 0, index = 0) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
+  const checks = raw.validation?.checks ?? {};
+  const editorialChecksPassed = [
+    'russian_lemma', 'spelling', 'common_word', 'answer_clue_match',
+    'scanword_suitability', 'unique_answer', 'unique_clue'
+  ].every(key => ['passed', 'editorial_pass'].includes(checks[key]));
+  return {
+    id: `curated-${batchNumber}-${index}-${raw.answer ?? 'unknown'}`,
+    answer: raw.answer,
+    clue: raw.clue,
+    category: raw.category ?? '',
+    difficulty: DIFFICULTY_MAP[String(raw.difficulty ?? '').toLocaleLowerCase('ru-RU')] ?? null,
+    meaning: '',
+    source: null,
+    editorialApproved: raw.validation?.status === 'editorial_reviewed' && editorialChecksPassed,
+    imageKey: raw.imageKey ?? null,
+    logic: raw.logic === true
+  };
+}
+
+export function auditCuratedBatches(batches, options = {}) {
+  const records = [];
+  for (const [batchIndex, batch] of (Array.isArray(batches) ? batches : []).entries()) {
+    const batchNumber = Number(batch?.batch_number) || batchIndex + 1;
+    const entries = Array.isArray(batch?.records) ? batch.records : [];
+    for (const [recordIndex, raw] of entries.entries()) {
+      records.push(adaptCuratedEntry(raw, batchNumber, recordIndex + 1));
+    }
+  }
+  return prepareLexicon(records, options);
+}
+
 export function auditProductionLexicon(input, options = {}) {
   const records = Array.isArray(input) ? input.map(adaptProductionEntry) : [];
   return prepareLexicon(records, options);
