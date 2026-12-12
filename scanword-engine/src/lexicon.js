@@ -24,7 +24,14 @@ export function scoreClue(text, answer) {
   const normalized = normalizeQuestion(clue);
   const answerKey = lexicalIdentity(answer);
   const tokens = normalized.toLocaleUpperCase('ru-RU').match(/[А-ЯЁ]+/gu) ?? [];
-  const leaksAnswer = tokens.some(token => lexicalIdentity(token) === answerKey);
+  // Detect whole-answer tokens and common inflected forms without broad substring matching.
+  const inflectionSuffixes = ['АМИ', 'ЯМИ', 'ОВ', 'ЕВ', 'ОМ', 'ЕМ', 'ОЙ', 'ЕЙ', 'АХ', 'ЯХ', 'АМ', 'ЯМ', 'У', 'Ю', 'А', 'Я', 'Ы', 'И', 'Е'];
+  const leaksAnswer = tokens.some(token => {
+    const tokenKey = lexicalIdentity(token);
+    if (tokenKey === answerKey) return true;
+    if (answerKey.length < 5 || !tokenKey.startsWith(answerKey)) return false;
+    return inflectionSuffixes.includes(tokenKey.slice(answerKey.length));
+  });
   const words = normalized.split(/\s+/u).filter(Boolean).length;
   let score = 100;
   const warnings = [];
@@ -126,6 +133,8 @@ export function validateLexiconRecord(raw, options = {}) {
 
   const clueCheck = scoreClue(clue, answer);
   if (clueCheck.leaksAnswer) errors.push('ANSWER_LEAKAGE');
+  if (clueCheck.warnings.includes('LETTER_POSITION_FILLER')) errors.push('CLUE_USES_LETTER_POSITION_FILLER');
+  if (clueCheck.score < 70) errors.push('CLUE_QUALITY_BELOW_THRESHOLD');
   warnings.push(...clueCheck.warnings.filter(code => code !== 'ANSWER_LEAKAGE'));
 
   const sourceUrl = String(raw.source?.url ?? '').trim();
