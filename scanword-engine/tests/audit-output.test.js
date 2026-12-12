@@ -25,11 +25,11 @@ test("production dictionary audit exposes aggregate data only", () => {
 
   const allowedTopLevelKeys = new Set([
     "source", "rawRecords", "playableUniqueEntries", "validVariants", "rejectedRecords",
-    "duplicateAnswerGroups", "duplicateAnswerRecords", "duplicateQuestionGroupsAcrossAnswers",
+    "rejectionCodes", "duplicateAnswerGroups", "duplicateAnswerRecords", "duplicateQuestionGroupsAcrossAnswers",
     "safeSharedImagePromptGroups", "suspiciousDuplicateQuestionGroups", "rawAnswerLengths",
     "entriesWithImages", "entriesMarkedLogic", "shortCluesUnder15Characters",
     "longCluesOver110Characters", "oneLetterAnswers", "answersOver11Letters",
-    "invalidAnswerCharacters", "warningCounts",
+    "emptyAnswers", "emptyClues", "invalidAnswerCharacters", "warningCounts",
   ]);
   const allowedWarningKeys = new Set([
     "duplicateAnswers", "duplicateQuestions", "shortQuestionReview",
