@@ -556,6 +556,14 @@ test('converts only eligible records to the current generator dictionary shape',
     editorialApproved: true,
     eligibleForGeneration: true
   }), /complete production gate/);
+
+  const forgedShortClue = approved(
+    'КОМПАС',
+    'Прибор, помогающий определить стороны света.',
+    { clueShort: 'КОМПАС' }
+  );
+  forgedShortClue.eligibleForGeneration = true;
+  assert.throws(() => toGeneratorEntry(forgedShortClue), /complete production gate/);
 });
 
 test('frequency corpus evidence is retained but never substitutes for dictionary verification', () => {
