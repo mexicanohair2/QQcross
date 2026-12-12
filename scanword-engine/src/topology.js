@@ -22,14 +22,14 @@ export function analyzeRequiredBorderFeasibility(options = {}) {
   }
   return {
     feasible: true,
-    reason: 'DYNAMIC_TOP_BORDER_SUPPORTED',
+    reason: 'FIXED_V23_CLUE_BORDERS',
     width,
     height,
-    requiredTopAnchor: { row: 0, col: 1 },
+    requiredTopClueCells: Array.from({ length: width - 1 }, (_, index) => ({ row: 0, col: index + 1 })),
     requiredLeftBorderRows: Array.from({ length: height - 1 }, (_, index) => index + 1),
-    optionalTopCells: Array.from({ length: width - 2 }, (_, index) => ({ row: 0, col: index + 2 })),
+    requiredSpecialElevenClues: [{ row: 0, col: 1 }, { row: 0, col: 2 }],
     conflicts: [],
-    message: 'Верхняя строка может содержать буквы между корректными горизонтальными вопросными границами; расположение внутренних вопросных клеток генерируется динамически.'
+    message: 'По эталону v2.3 вся верхняя строка и весь левый столбец, кроме угла (0,0), являются вопросными клетками.'
   };
 }
 
@@ -231,32 +231,34 @@ export function deriveWordSlots(grid, options = {}) {
     }
   }
 
-  // The sole 11-letter exception begins one cell right of the top-left
-  // corner and runs down to the lower boundary.
+  // v2.3 requires two independent 11-letter downward paths from (0,1) and (0,2).
   if (options.allowSpecialElevenBoundary === true) {
-    const clue = grid[0][1];
-    const coordinates = Array.from({ length: 11 }, (_, index) => point(index + 1, 1));
-    const uninterrupted = clue.type === 'question'
-      && coordinates.every(item => grid[item.row][item.col]?.type === 'letter');
-    if (!uninterrupted) {
-      errors.push({
-        type: 'INVALID_SPECIAL_ELEVEN_PATH',
-        message: 'Специальный ответ из 11 букв должен идти строго вниз из клетки (0,1).'
-      });
-    } else {
+    for (const clueCol of [1, 2]) {
+      const clue = grid[0][clueCol];
+      const coordinates = Array.from({ length: 11 }, (_, index) => point(index + 1, clueCol));
+      const uninterrupted = clue?.type === 'question'
+        && coordinates.every(item => grid[item.row][item.col]?.type === 'letter');
+      if (!uninterrupted) {
+        errors.push({
+          type: 'INVALID_SPECIAL_ELEVEN_PATH',
+          message: 'Каждый специальный ответ из 11 букв должен идти строго вниз из (0,1) и (0,2).',
+          clue: { row: 0, col: clueCol }
+        });
+        continue;
+      }
       slots.push({
-        id: 'special-eleven:0,1>bottom-boundary',
+        id: 'special-eleven:0,' + clueCol + '>bottom-boundary',
         axis: 'vertical',
         requiredDirection: 'down',
         length: 11,
         endpoints: [
-          point(0, 1),
-          { row: CONFIG.HEIGHT, col: 1, boundary: true }
+          point(0, clueCol),
+          { row: CONFIG.HEIGHT, col: clueCol, boundary: true }
         ],
         coordinates,
         directionOptions: [{
-          clueCell: point(0, 1),
-          terminalCell: { row: CONFIG.HEIGHT, col: 1, boundary: true },
+          clueCell: point(0, clueCol),
+          terminalCell: { row: CONFIG.HEIGHT, col: clueCol, boundary: true },
           direction: 'down',
           coordinates: coordinates.map(item => ({ ...item }))
         }],
