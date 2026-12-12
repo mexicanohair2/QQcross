@@ -184,10 +184,10 @@ export function deriveWordSlots(grid, options = {}) {
   for (let row = 0; row < CONFIG.HEIGHT; row++) scanLine('horizontal', row);
   for (let col = 0; col < CONFIG.WIDTH; col++) scanLine('vertical', col);
 
-  // Each row has a terminal answer to the right board edge. The final
-  // question cell in that row is the clue; columns 6 and 7 remain letters.
+  // Rows 1–11 have a terminal answer to the right board edge.
+  // Row 0 is the mandatory all-question header and has no horizontal run.
   if (options.requireRightEdgeCoverage === true) {
-    for (let row = 0; row < CONFIG.HEIGHT; row++) {
+    for (let row = 1; row < CONFIG.HEIGHT; row++) {
       const questionColumns = [];
       for (let col = 0; col < CONFIG.WIDTH; col++) {
         if (grid[row][col]?.type === 'question') questionColumns.push(col);
@@ -587,17 +587,16 @@ export function validateTopology(grid, options = {}) {
     });
   }
 
-  if (grid[0][1].type !== 'question') {
-    errors.push({
-      type: 'TOP_LEFT_BORDER_ANCHOR_MISSING',
-      message: 'Клетка (0,1) должна быть вопросной: верхний ряд не имеет вопросной границы слева от неё.',
-      row: 0,
-      col: 1
-    });
+  for (let col = 1; col < CONFIG.WIDTH; col++) {
+    if (grid[0][col]?.type !== 'question') {
+      errors.push({
+        type: 'TOP_ROW_NOT_QUESTION',
+        message: 'Верхняя строка должна состоять из вопросных клеток, кроме угла (0,0).',
+        row: 0,
+        col
+      });
+    }
   }
-
-  // The top row is intentionally dynamic. Letter cells are permitted only
-  // when a horizontal slot between two question cells covers them.
   for (let row = 1; row < CONFIG.HEIGHT; row++) {
     if (grid[row][0].type !== 'question') {
       errors.push({
@@ -609,7 +608,7 @@ export function validateTopology(grid, options = {}) {
     }
   }
 
-  for (let row = 0; row < CONFIG.HEIGHT; row++) {
+  for (let row = 1; row < CONFIG.HEIGHT; row++) {
     if (grid[row][CONFIG.WIDTH - 1]?.type === 'question') {
       errors.push({
         type: 'RIGHTMOST_COLUMN_QUESTION_FORBIDDEN',
