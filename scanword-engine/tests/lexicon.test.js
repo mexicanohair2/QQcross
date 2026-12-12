@@ -151,6 +151,12 @@ test('rejects non-Russian clues and flags heavily mixed-script clues', () => {
   ));
   assert.equal(mixed.valid, false);
   assert.ok(mixed.errors.includes('CLUE_LANGUAGE_MIXED_SCRIPT'));
+
+  const abbreviation = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Прибор GPS для определения сторон света.'
+  ));
+  assert.equal(abbreviation.errors.includes('CLUE_LANGUAGE_MIXED_SCRIPT'), false);
 });
 
 test('blocks inflected answer leakage and weak or mechanical clues', () => {
