@@ -370,3 +370,24 @@ html[data-qq-theme] .qq-profile-cosmetics .btn{min-height:44px}
   html[data-qq-theme] .qq-game-launch-grid{gap:7px}
   html[data-qq-theme] .qq-game-launch{padding:11px;min-height:112px}
 }
+
+
+/* Navigation state marker and hover feedback. */
+html[data-qq-theme] .nav button{position:relative}
+html[data-qq-theme] .nav button.active::after{
+  content:"";position:absolute;left:50%;bottom:2px;transform:translateX(-50%);
+  width:18px;height:2px;border-radius:999px;
+  background:var(--qq-premium-accent,var(--qq-theme-accent));
+  box-shadow:0 0 10px color-mix(in srgb,var(--qq-premium-accent,var(--qq-theme-accent)) 35%,transparent);
+}
+@media(hover:hover) and (pointer:fine){
+  html[data-qq-theme] .btn:not(:disabled):hover,
+  html[data-qq-theme] .qq-game-launch:hover{
+    border-color:var(--qq-premium-accent,var(--qq-theme-accent));
+    filter:brightness(1.06);
+  }
+  html[data-qq-theme] .nav button:hover:not(.active){
+    background:rgba(255,255,255,.035);
+    color:var(--qq-premium-text,var(--qq-theme-text));
+  }
+}
