@@ -21,7 +21,7 @@
   const readProfile=()=>{try{return window.QQCrossPlayerProfile||JSON.parse(localStorage.getItem("qqcross_profile_v2")||"null")}catch{return null}};
   const identity=()=>{const p=readProfile();return p&&p.id&&!String(p.id).startsWith("local-")?"user:"+p.id:"guest"};
   const defaults=()=>({visible:true,animations:true,autoGreeting:true,contextTips:true,position:null,tutorialIndex:-1,tutorialDone:false,lastGreeting:0,greetingCount:0,seenTips:{}});
-  let settings=defaults(), root=null, bubble=null, panel=null, greetingTimer=0, drag=null, tutorialIndex=-1, draggedRecently=false, activeIdentity="";
+  let settings=defaults(), root=null, bubble=null, panel=null, greetingTimer=0, drag=null, tutorialIndex=-1, draggedRecently=false, activeIdentity="", tutorialWaiting=false;
   const storageKey=()=>KEY+":"+identity();
   function load(){try{settings={...defaults(),...JSON.parse(localStorage.getItem(storageKey())||"{}")}}catch{settings=defaults()}}
   function save(){try{localStorage.setItem(storageKey(),JSON.stringify(settings))}catch{}}
@@ -92,7 +92,8 @@
   }
   function showTutorialStep(){
     const available=tabs.filter(t=>document.querySelector(t.selector));
-    if(!available.length){showMessage("Сейчас разделы приложения ещё загружаются. Попробуй открыть обучение позже.","thinking");return}
+    if(!available.length){tutorialWaiting=true;showMessage("Обучение начнётся, когда откроется игровое меню.","thinking");return}
+    tutorialWaiting=false;
     if(tutorialIndex>=available.length){
       document.querySelectorAll(".qq-cloud-highlight").forEach(el=>el.classList.remove("qq-cloud-highlight"));
       settings.tutorialDone=true;settings.tutorialIndex=-1;save();
@@ -269,7 +270,7 @@
     if(!appReady())return;
     mount();
   }
-  const observer=new MutationObserver(()=>{if(!bubble&&appReady())boot();else if(bubble&&activeIdentity!==identity()){activeIdentity=identity();load();bubble.hidden=!settings.visible;position()}if(bubble)checkContextTip()});
+  const observer=new MutationObserver(()=>{if(!bubble&&appReady())boot();else if(bubble&&activeIdentity!==identity()){activeIdentity=identity();load();bubble.hidden=!settings.visible;position()}if(bubble&&tutorialWaiting&&document.querySelector(".nav")){tutorialWaiting=false;showTutorialStep()}if(bubble)checkContextTip()});
   observer.observe(document.documentElement,{childList:true,subtree:true});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){clearTimeout(greetingTimer);if(panel)panel.hidden=true}});
   window.addEventListener("resize",()=>{if(bubble)position()});
