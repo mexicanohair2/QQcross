@@ -14,6 +14,7 @@ declare
   v_user uuid := auth.uid();
   v_reward integer;
   v_points integer;
+  v_raw_score integer;
   v_coins integer;
   v_games integer;
   v_wins integer;
@@ -51,7 +52,7 @@ begin
   end;
 
   if v_match_uuid is not null then
-    select mp.score into v_points
+    select mp.score into v_raw_score
       from public.matches m
       join public.match_players mp on mp.match_id=m.id
       where m.id=v_match_uuid
@@ -73,8 +74,8 @@ begin
       from public.match_players mp
       where mp.match_id=v_match_uuid and mp.status='finished';
 
-    v_points:=greatest(0,least(v_points,10000));
-    v_is_winner := v_points=v_max_score and v_top_count=1;
+    v_points:=greatest(0,least(v_raw_score,10000));
+    v_is_winner := v_raw_score=v_max_score and v_top_count=1;
     v_reward:=greatest(10,v_points);
   else
     if match_id not like 'match-%' then raise exception 'Недопустимый идентификатор партии'; end if;
