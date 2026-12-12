@@ -349,115 +349,45 @@ export function selectDirectedWordSlots(grid, options = {}) {
 
   function connected(slots) {
     if (!options.requireConnected) return true;
-    const adjacency = new Map(questionKeys.map(key => [key, new Set()]));
-    const ownersByLetter = new Map();
+    if (slots.length <= 1) return true;
 
-    const slotsByClue = new Map();
-    for (const slot of slots) {
-      const clues = slot.endpoints.filter(point => !point.boundary).map(keyOf);
-      for (const clueKey of clues) {
-        const owners = slotsByClue.get(clueKey) ?? [];
-        owners.push(slot);
-        slotsByClue.set(clueKey, owners);
-      }
-      for (let i = 0; i < clues.length; i++) {
-        for (let j = i + 1; j < clues.length; j++) {
-          adjacency.get(clues[i])?.add(clues[j]);
-          adjacency.get(clues[j])?.add(clues[i]);
-        }
-      }
-      for (const point of slot.coordinates) {
-        const key = keyOf(point);
+    // Word-graph vertices are selected answers. An edge exists only when
+    // two answers occupy the same LETTER coordinate; clue endpoints never
+    // create connectivity.
+    const adjacency = new Map(slots.map((slot, index) => [index, new Set()]));
+    const ownersByLetter = new Map();
+    for (let index = 0; index < slots.length; index++) {
+      for (const coordinate of slots[index].coordinates) {
+        const key = keyOf(coordinate);
         const owners = ownersByLetter.get(key) ?? [];
-        owners.push(slot);
+        owners.push(index);
         ownersByLetter.set(key, owners);
       }
     }
-
-    for (const owners of slotsByClue.values()) {
-      for (let i = 0; i < owners.length; i++) {
-        for (let j = i + 1; j < owners.length; j++) {
-          const left = owners[i].endpoints.filter(point => !point.boundary).map(keyOf);
-          const right = owners[j].endpoints.filter(point => !point.boundary).map(keyOf);
-          for (const a of left) for (const b of right) {
-            if (a === b) continue;
-            adjacency.get(a)?.add(b);
-            adjacency.get(b)?.add(a);
-          }
-        }
-      }
-    }
-
     for (const owners of ownersByLetter.values()) {
       for (let i = 0; i < owners.length; i++) {
         for (let j = i + 1; j < owners.length; j++) {
-          const left = owners[i].endpoints.filter(point => !point.boundary).map(keyOf);
-          const right = owners[j].endpoints.filter(point => !point.boundary).map(keyOf);
-          for (const a of left) for (const b of right) {
-            adjacency.get(a)?.add(b);
-            adjacency.get(b)?.add(a);
-          }
+          adjacency.get(owners[i])?.add(owners[j]);
+          adjacency.get(owners[j])?.add(owners[i]);
         }
       }
     }
 
-    // Adjacent clue cells form a continuous clue block even when they
-    // do not enclose a one-letter answer between them. The letter gap is
-    // deliberately not promoted to a word.
-    for (let row = 0; row < CONFIG.HEIGHT; row++) {
-      for (let col = 0; col < CONFIG.WIDTH; col++) {
-        if (grid[row][col]?.type !== 'question') continue;
-        const key = row + ',' + col;
-        for (const [dr, dc] of [[0, 1], [1, 0]]) {
-          const nextRow = row + dr;
-          const nextCol = col + dc;
-          if (grid[nextRow]?.[nextCol]?.type !== 'question') continue;
-          const nextKey = nextRow + ',' + nextCol;
-          adjacency.get(key)?.add(nextKey);
-          adjacency.get(nextKey)?.add(key);
-        }
+    const visited = new Set([0]);
+    const queue = [0];
+    for (let cursor = 0; cursor < queue.length; cursor++) {
+      for (const next of adjacency.get(queue[cursor]) ?? []) {
+        if (visited.has(next)) continue;
+        visited.add(next);
+        queue.push(next);
       }
-    }
-
-    const unseen = new Set(questionKeys);
-    const components = [];
-    while (unseen.size) {
-      const first = unseen.values().next().value;
-      unseen.delete(first);
-      const component = new Set([first]);
-      const queue = [first];
-      for (let cursor = 0; cursor < queue.length; cursor++) {
-        for (const next of adjacency.get(queue[cursor]) ?? []) {
-          if (!unseen.has(next)) continue;
-          unseen.delete(next);
-          component.add(next);
-          queue.push(next);
-        }
-      }
-      components.push(component);
     }
     lastLeafDiagnostic = {
-      componentSizes: components.map(component => component.size),
-      components: components.map(component => [...component].sort()),
-      questionCount: questionKeys.length
+      graphVertices: slots.length,
+      connectedVertices: visited.size,
+      disconnectedSlotIds: slots.filter((slot, index) => !visited.has(index)).map(slot => slot.id)
     };
-    if (components.length === 1) return true;
-    if (components.length !== 2) return false;
-
-    // The top-row entry and its final right-edge entry form one isolated
-    // header island by design: (0,1) is reserved for the special down word,
-    // leaving a separate rightward top-row chain. No other disconnected
-    // components are allowed.
-    const header = components.find(component =>
-      [...component].every(key => key.startsWith('0,'))
-    );
-    const main = components.find(component => component !== header);
-    if (!header || header.size > 2 || !main?.size) return false;
-    const hasHeaderEdgeAnswer = slots.some(slot =>
-      slot.special === 'RIGHT_EDGE_STANDARD_BOUNDARY'
-      && header.has(keyOf(slot.endpoints[0]))
-    );
-    return hasHeaderEdgeAnswer && [...main].some(key => !key.startsWith('0,'));
+    return visited.size === slots.length;
   }
 
   function remainingCanCover(index) {
