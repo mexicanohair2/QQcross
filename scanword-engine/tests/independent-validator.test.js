@@ -97,3 +97,17 @@ test('independent audit rejects more than one answer from a clue cell', () => {
   assert.ok(result.errors.some(error => error.code === 'MULTIPLE_WORDS_FROM_CLUE_CELL'));
   assert.ok(result.errors.some(error => error.code === 'QUESTION_CELL_MUST_HAVE_ONE_ANSWER'));
 });
+
+
+test('independent audit rejects more than four image clues', () => {
+  const scanword = fixture('right');
+  scanword.words = Array.from({ length: 5 }, (_, index) => ({
+    ...scanword.words[0],
+    id: 'image-word-' + index,
+    imageKey: 'asset-' + index,
+    clue: { row: 1 + index, col: 0 }
+  }));
+  const result = auditScanwordIndependently(scanword, dictionary);
+  assert.ok(result.errors.some(error => error.code === 'TOO_MANY_IMAGES'));
+  assert.equal(result.metrics.imageCount, 5);
+});
