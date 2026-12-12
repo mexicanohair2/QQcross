@@ -397,3 +397,10 @@ html[data-qq-theme] .nav button.active::after{
     color:var(--qq-premium-text,var(--qq-theme-text));
   }
 }
+
+
+html[data-qq-theme] .qq-daily-profile__intro{
+  min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;
+}
+html[data-qq-theme] .qq-daily-profile__intro strong{font-size:14px;line-height:1.25}
+html[data-qq-theme] .qq-daily-profile__stats{display:flex;align-items:center;gap:8px}
