@@ -1,0 +1,389 @@
+/**
+ * QQCross independent scanword audit.
+ *
+ * This module intentionally does not import generator, topology, placement,
+ * CSP, or production-validator code. It audits the serialized board contract
+ * from first principles.
+ */
+const WIDTH = 8;
+const HEIGHT = 12;
+const TOTAL_CELLS = WIDTH * HEIGHT;
+const CENTER_ROWS = new Set([3, 4, 5, 6, 7, 8]);
+const CENTER_COLS = new Set([3, 4, 5]);
+const DIRECTIONS = Object.freeze({
+  right: { dr: 0, dc: 1 },
+  down: { dr: 1, dc: 0 }
+});
+
+const keyOf = ({ row, col }) => row + ',' + col;
+const inBounds = ({ row, col } = {}) =>
+  Number.isInteger(row) && Number.isInteger(col)
+  && row >= 0 && row < HEIGHT && col >= 0 && col < WIDTH;
+
+function normalizedAnswer(value) {
+  return String(value ?? '').normalize('NFC').trim().toLocaleUpperCase('ru-RU');
+}
+
+function sameArrayAsSet(actual, expected) {
+  if (!Array.isArray(actual)) return false;
+  const a = [...new Set(actual)].sort();
+  const e = [...new Set(expected)].sort();
+  return a.length === e.length && a.every((value, index) => value === e[index]);
+}
+
+function issue(errors, code, message, details = {}) {
+  errors.push({ code, message, ...details });
+}
+
+/**
+ * @param {object} scanword Serialized QQCross scanword.
+ * @param {Array<object>} dictionary Approved dictionary entries (id, answer,
+ *   question or clue). Dictionary is mandatory for a lexical audit.
+ * @returns {{valid:boolean, errors:Array, metrics:object}}
+ */
+export function auditScanwordIndependently(scanword, dictionary) {
+  const errors = [];
+  const metrics = {
+    totalCells: TOTAL_CELLS,
+    assignedCells: 0,
+    questionCells: 0,
+    letterCells: 0,
+    words: 0,
+    crossings: 0,
+    centerQuestionCells: 0,
+    rightColumnQuestionCells: 0,
+    specialElevenLetterWords: 0
+  };
+
+  if (!scanword || typeof scanword !== 'object') {
+    issue(errors, 'INVALID_SCANWORD', 'Не передан объект сканворда.');
+    return { valid: false, errors, metrics };
+  }
+
+  if (scanword.width !== WIDTH || scanword.height !== HEIGHT) {
+    issue(errors, 'INVALID_DIMENSIONS', 'Размер должен быть строго 8×12.', {
+      expected: { width: WIDTH, height: HEIGHT },
+      actual: { width: scanword.width, height: scanword.height }
+    });
+  }
+
+  const grid = scanword.grid;
+  if (!Array.isArray(grid) || grid.length !== HEIGHT
+    || grid.some(row => !Array.isArray(row) || row.length !== WIDTH)) {
+    issue(errors, 'INVALID_GRID_SHAPE', 'Сетка должна содержать 12 строк по 8 клеток.');
+    return { valid: false, errors, metrics };
+  }
+
+  const words = Array.isArray(scanword.words) ? scanword.words : [];
+  const questions = Array.isArray(scanword.questions) ? scanword.questions : [];
+  metrics.words = words.length;
+
+  if (!Array.isArray(dictionary) || dictionary.length === 0) {
+    issue(errors, 'DICTIONARY_REQUIRED', 'Для независимой проверки существования слов необходим утверждённый словарь.');
+  }
+  const dictionaryById = new Map(
+    (Array.isArray(dictionary) ? dictionary : [])
+      .filter(entry => entry && entry.id != null)
+      .map(entry => [String(entry.id), entry])
+  );
+
+  const wordsById = new Map();
+  const wordsByClue = new Map();
+  const expectedOwners = new Map();
+  const expectedLetters = new Map();
+  const answerOwners = new Map();
+
+  for (const word of words) {
+    if (!word || typeof word !== 'object' || word.id == null || String(word.id) === '') {
+      issue(errors, 'INVALID_WORD_RECORD', 'У каждого ответа должен быть ID.');
+      continue;
+    }
+    const wordId = String(word.id);
+    if (wordsById.has(wordId)) {
+      issue(errors, 'DUPLICATE_WORD_ID', 'Повторяется ID ответа.', { wordId });
+      continue;
+    }
+    wordsById.set(wordId, word);
+
+    const answer = normalizedAnswer(word.answer);
+    if (!/^[А-ЯЁ]{2,11}$/u.test(answer)) {
+      issue(errors, 'INVALID_RUSSIAN_ANSWER', 'Ответ должен содержать от 2 до 11 русских букв.', {
+        wordId, answer
+      });
+    }
+    if (word.answer !== answer) {
+      issue(errors, 'NON_NORMALIZED_ANSWER', 'Ответ должен быть записан заглавными русскими буквами.', {
+        wordId, expected: answer, actual: word.answer
+      });
+    }
+    if (word.length !== answer.length) {
+      issue(errors, 'WORD_LENGTH_MISMATCH', 'Заявленная длина не совпадает с длиной ответа.', {
+        wordId, expected: answer.length, actual: word.length
+      });
+    }
+    if (answerOwners.has(answer)) {
+      issue(errors, 'DUPLICATE_ANSWER', 'Один ответ повторяется в одном сканворде.', {
+        wordId, otherWordId: answerOwners.get(answer), answer
+      });
+    } else {
+      answerOwners.set(answer, wordId);
+    }
+
+    const clue = word.clue;
+    if (!inBounds(clue)) {
+      issue(errors, 'INVALID_CLUE_COORDINATE', 'Координата вопроса находится вне поля.', {
+        wordId, clue: clue ?? null
+      });
+      continue;
+    }
+
+    const clueKey = keyOf(clue);
+    if (!wordsByClue.has(clueKey)) wordsByClue.set(clueKey, []);
+    wordsByClue.get(clueKey).push(word);
+
+    const direction = DIRECTIONS[word.direction];
+    if (!direction) {
+      issue(errors, 'DISALLOWED_DIRECTION', 'Разрешены только RIGHT и DOWN.', {
+        wordId, direction: word.direction, clue
+      });
+      continue;
+    }
+
+    if (grid[clue.row][clue.col]?.type !== 'question') {
+      issue(errors, 'WORD_START_NOT_QUESTION', 'Ответ должен начинаться в вопросительной клетке.', {
+        wordId, clue
+      });
+    }
+    if (!Array.isArray(word.coordinates) || word.coordinates.length !== answer.length) {
+      issue(errors, 'COORDINATE_COUNT_MISMATCH', 'Количество координат не совпадает с длиной ответа.', {
+        wordId, expected: answer.length, actual: word.coordinates?.length ?? null
+      });
+      continue;
+    }
+
+    for (let index = 0; index < answer.length; index++) {
+      const point = word.coordinates[index];
+      const expected = {
+        row: clue.row + direction.dr * (index + 1),
+        col: clue.col + direction.dc * (index + 1)
+      };
+      if (!inBounds(point)) {
+        issue(errors, 'LETTER_OUT_OF_BOUNDS', 'Координата буквы находится за пределами поля.', {
+          wordId, index, coordinate: point ?? null
+        });
+        continue;
+      }
+      if (point.row !== expected.row || point.col !== expected.col) {
+        issue(errors, 'NON_CONTIGUOUS_WORD', 'Координаты не соответствуют направлению и порядку букв.', {
+          wordId, index, expected, actual: point
+        });
+      }
+      const cellKey = keyOf(point);
+      const cell = grid[point.row][point.col];
+      if (cell?.type !== 'letter') {
+        issue(errors, 'WORD_CROSSES_NON_LETTER', 'Ответ проходит через клетку, которая не является буквой.', {
+          wordId, coordinate: point, cellType: cell?.type ?? null
+        });
+      }
+      if (cell?.letter !== answer[index]) {
+        issue(errors, 'LETTER_MISMATCH', 'Буква сетки не совпадает с буквой ответа.', {
+          wordId, coordinate: point, expected: answer[index], actual: cell?.letter ?? null
+        });
+      }
+      if (!expectedOwners.has(cellKey)) expectedOwners.set(cellKey, new Set());
+      expectedOwners.get(cellKey).add(wordId);
+      const prior = expectedLetters.get(cellKey);
+      if (prior != null && prior !== answer[index]) {
+        issue(errors, 'CROSSING_CONFLICT', 'Пересекающиеся ответы требуют разные буквы.', {
+          wordId, coordinate: point, expected: prior, actual: answer[index]
+        });
+      } else {
+        expectedLetters.set(cellKey, answer[index]);
+      }
+    }
+
+    if (word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY') {
+      metrics.specialElevenLetterWords++;
+      const correct = answer.length === 11 && clue.row === 0 && clue.col === 1
+        && word.direction === 'down'
+        && word.coordinates.every((point, index) => point.row === index + 1 && point.col === 1);
+      if (!correct) {
+        issue(errors, 'INVALID_SPECIAL_ELEVEN', 'Специальный ответ должен идти из (0,1) вниз ровно на 11 букв.', {
+          wordId, clue, direction: word.direction
+        });
+      }
+    } else if (word.special != null) {
+      issue(errors, 'UNKNOWN_SPECIAL_RULE', 'Неизвестное специальное правило ответа.', {
+        wordId, special: word.special
+      });
+    }
+
+    if (dictionaryById.size > 0) {
+      const entry = dictionaryById.get(String(word.entryId));
+      if (!entry) {
+        issue(errors, 'WORD_NOT_IN_DICTIONARY', 'Ответ отсутствует в переданном словаре.', {
+          wordId, entryId: word.entryId ?? null, answer
+        });
+      } else {
+        const dictionaryAnswer = normalizedAnswer(entry.answer);
+        if (dictionaryAnswer !== answer) {
+          issue(errors, 'DICTIONARY_ANSWER_MISMATCH', 'Ответ не совпадает с записью словаря.', {
+            wordId, expected: dictionaryAnswer, actual: answer
+          });
+        }
+        const dictionaryQuestion = String(entry.question ?? entry.clue ?? '').trim();
+        if (dictionaryQuestion && String(word.question ?? '').trim() !== dictionaryQuestion) {
+          issue(errors, 'DICTIONARY_QUESTION_MISMATCH', 'Вопрос не совпадает с утверждённой записью словаря.', {
+            wordId, entryId: word.entryId
+          });
+        }
+      }
+    }
+  }
+
+  for (const [clueKey, linkedWords] of wordsByClue) {
+    if (linkedWords.length !== 1) {
+      issue(errors, 'MULTIPLE_WORDS_FROM_CLUE_CELL', 'Из одной вопросительной клетки должен выходить ровно один ответ.', {
+        clue: clueKey, wordIds: linkedWords.map(word => String(word.id))
+      });
+    }
+  }
+
+  if (metrics.specialElevenLetterWords > 1) {
+    issue(errors, 'MULTIPLE_SPECIAL_ELEVEN', 'На одном поле допускается не более одного специального ответа из 11 букв.', {
+      count: metrics.specialElevenLetterWords
+    });
+  }
+
+  const questionById = new Map();
+  const questionsByWord = new Map();
+  const questionsByCell = new Map();
+  for (const question of questions) {
+    if (!question || question.id == null || questionById.has(String(question.id))) {
+      issue(errors, 'DUPLICATE_OR_MISSING_QUESTION_ID', 'У каждого вопроса должен быть уникальный ID.', {
+        questionId: question?.id ?? null
+      });
+      continue;
+    }
+    questionById.set(String(question.id), question);
+    const wordId = String(question.wordId ?? '');
+    const word = wordsById.get(wordId);
+    if (!word) {
+      issue(errors, 'QUESTION_WITHOUT_WORD', 'Вопрос не связан с существующим ответом.', {
+        questionId: question.id, wordId
+      });
+      continue;
+    }
+    if (!questionsByWord.has(wordId)) questionsByWord.set(wordId, []);
+    questionsByWord.get(wordId).push(question);
+    const cellKey = keyOf(word.clue);
+    if (!questionsByCell.has(cellKey)) questionsByCell.set(cellKey, []);
+    questionsByCell.get(cellKey).push(String(question.id));
+
+    if (question.clue?.row !== word.clue?.row || question.clue?.col !== word.clue?.col
+      || question.direction !== word.direction || question.length !== word.length
+      || question.text !== word.question) {
+      issue(errors, 'QUESTION_WORD_MISMATCH', 'Запись вопроса не совпадает с ответом.', {
+        questionId: question.id, wordId
+      });
+    }
+  }
+
+  for (const word of words) {
+    const linked = questionsByWord.get(String(word.id)) ?? [];
+    if (linked.length !== 1) {
+      issue(errors, 'WORD_QUESTION_COUNT', 'У каждого ответа должен быть ровно один вопрос.', {
+        wordId: String(word.id), actual: linked.length
+      });
+    }
+  }
+
+  for (let row = 0; row < HEIGHT; row++) {
+    for (let col = 0; col < WIDTH; col++) {
+      const cell = grid[row][col];
+      const coordinate = { row, col };
+      const cellKey = keyOf(coordinate);
+      if (!cell || !['corner', 'question', 'letter'].includes(cell.type)) {
+        issue(errors, 'UNASSIGNED_CELL', 'Каждая клетка должна иметь роль corner, question или letter.', {
+          row, col, actual: cell?.type ?? null
+        });
+        continue;
+      }
+      metrics.assignedCells++;
+
+      if (row === 0 && col === 0) {
+        if (cell.type !== 'corner' || cell.letter != null) {
+          issue(errors, 'INVALID_TOP_LEFT_CORNER', 'Клетка (0,0) должна быть пустым углом.', { row, col });
+        }
+      } else if (cell.type === 'corner') {
+        issue(errors, 'EXTRA_CORNER', 'Пустой угол разрешён только в (0,0).', { row, col });
+      }
+
+      if (cell.type === 'question') {
+        metrics.questionCells++;
+        if (CENTER_ROWS.has(row) && CENTER_COLS.has(col)) metrics.centerQuestionCells++;
+        if (col === WIDTH - 1) metrics.rightColumnQuestionCells++;
+        const outgoing = wordsByClue.get(cellKey) ?? [];
+        if (outgoing.length !== 1) {
+          issue(errors, 'QUESTION_CELL_MUST_HAVE_ONE_ANSWER', 'Каждая вопросительная клетка должна содержать ровно один вопрос с одним ответом.', {
+            row, col, answerCount: outgoing.length
+          });
+        }
+        const expectedQuestionIds = questionsByCell.get(cellKey) ?? [];
+        if (!sameArrayAsSet(cell.questionIds, expectedQuestionIds)) {
+          issue(errors, 'QUESTION_REFERENCE_MISMATCH', 'Ссылки на вопрос в клетке не совпадают с независимой реконструкцией.', {
+            row, col, expected: expectedQuestionIds, actual: cell.questionIds ?? null
+          });
+        }
+        if ((cell.wordIds?.length ?? 0) !== 0) {
+          issue(errors, 'QUESTION_HAS_WORD_REFERENCES', 'В вопросительной клетке не должно быть ссылок на буквенные вхождения.', {
+            row, col, actual: cell.wordIds
+          });
+        }
+      } else if (cell.type === 'letter') {
+        metrics.letterCells++;
+        if (typeof cell.letter !== 'string' || !/^[А-ЯЁ]$/u.test(cell.letter)) {
+          issue(errors, 'INVALID_LETTER', 'Буквенная клетка должна содержать ровно одну русскую заглавную букву.', {
+            row, col, actual: cell.letter ?? null
+          });
+        }
+        const owners = expectedOwners.get(cellKey) ?? new Set();
+        if (owners.size === 0) {
+          issue(errors, 'ORPHAN_LETTER', 'Буква не принадлежит ни одному ответу.', { row, col, letter: cell.letter });
+        }
+        if (!sameArrayAsSet(cell.wordIds, [...owners])) {
+          issue(errors, 'LETTER_OWNER_MISMATCH', 'Список владельцев буквы не совпадает с восстановленными ответами.', {
+            row, col, expected: [...owners].sort(), actual: cell.wordIds ?? null
+          });
+        }
+        if ((cell.questionIds?.length ?? 0) !== 0) {
+          issue(errors, 'LETTER_HAS_QUESTION_REFERENCES', 'Буквенная клетка не должна ссылаться на вопросы.', {
+            row, col, actual: cell.questionIds
+          });
+        }
+      }
+    }
+  }
+
+  if (grid[0][0]?.type === 'corner' && grid[0][1]?.type !== 'question') {
+    issue(errors, 'TOP_ANCHOR_MISSING', 'Верхняя вопросительная граница должна начинаться в (0,1).', {
+      row: 0, col: 1
+    });
+  }
+  for (let row = 1; row < HEIGHT; row++) {
+    if (grid[row][0]?.type !== 'question') {
+      issue(errors, 'LEFT_BORDER_QUESTION_MISSING', 'Левый столбец должен содержать вопросительные клетки.', {
+        row, col: 0
+      });
+    }
+  }
+  if (metrics.centerQuestionCells < 5) {
+    issue(errors, 'INSUFFICIENT_CENTER_QUESTIONS', 'В центральной области должно быть не менее пяти вопросительных клеток.', {
+      expected: 5, actual: metrics.centerQuestionCells,
+      region: { rows: [3, 8], cols: [3, 5] }
+    });
+  }
+
+  metrics.crossings = [...expectedOwners.values()].filter(owners => owners.size > 1).length;
+  return { valid: errors.length === 0, errors, metrics };
+}
