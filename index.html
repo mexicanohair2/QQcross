@@ -81,7 +81,12 @@
     var app=document.createElement("script");
     app.src="./app.js?v=20261122-quantum-ai-chat-v3";
     app.dataset.qqApp="true";
-    app.onload=function(){\n      var cloud=document.createElement("script");\n      cloud.src="./cloud-companion.js?v=20261212-cloud-v1";\n      cloud.onerror=function(){console.warn("QQ Cloud Companion: не удалось загрузить модуль")};\n      document.body.appendChild(cloud);\n    };
+    app.onload=function(){
+      var cloud=document.createElement("script");
+      cloud.src="./cloud-companion.js?v=20261212-cloud-v1";
+      cloud.onerror=function(){console.warn("QQ Cloud Companion: не удалось загрузить модуль")};
+      document.body.appendChild(cloud);
+    };
     app.onerror=function(){window.dispatchEvent(new ErrorEvent("error",{message:"Не удалось загрузить app.js"}))};
     document.body.appendChild(app);
   }
