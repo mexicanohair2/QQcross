@@ -236,7 +236,7 @@ export function validateLexiconRecord(raw, options = {}) {
     normalized: lexicalIdentity(answer),
     length,
     partOfSpeech: raw.partOfSpeech ?? null,
-    meaning: String(raw.meaning ?? ''),
+    meaning: typeof raw.meaning === 'string' ? raw.meaning.trim() : '',
     category: String(raw.category ?? ''),
     difficulty: Number.isInteger(raw.difficulty) && raw.difficulty >= 1 && raw.difficulty <= 5 ? raw.difficulty : null,
     clue,
@@ -256,7 +256,8 @@ export function validateLexiconRecord(raw, options = {}) {
     eligibleForGeneration: errors.length === 0
       && sourceVerified
       && raw.editorialApproved === true
-      && Boolean(String(raw.meaning ?? '').trim())
+      && typeof raw.meaning === 'string'
+      && raw.meaning.trim().length > 0
       && Number.isInteger(raw.difficulty)
       && raw.difficulty >= 1
       && raw.difficulty <= 5
