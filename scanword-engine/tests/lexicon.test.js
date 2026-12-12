@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { toReviewCsv } from '../src/review-export.js';
+import { prepareDictionary } from '../src/dictionary.js';
 import {
   adaptProductionEntry,
   auditProductionLexicon,
@@ -343,7 +344,12 @@ test('converts only eligible records to the current generator dictionary shape',
     category: 'техника'
   });
   const audit = prepareLexicon([valid]);
-  const [entry] = toGeneratorDictionary(audit);
+  const generated = toGeneratorDictionary(audit);
+  const [entry] = generated;
+  const productionAudit = prepareDictionary(generated);
+  assert.equal(productionAudit.stats.accepted, 1);
+  assert.equal(productionAudit.errors.length, 0);
+  assert.equal(productionAudit.entries[0].question, valid.clue);
   assert.equal(entry.answer, 'КОМПАС');
   assert.equal(entry.question, valid.clue);
   assert.equal(entry.clueShort, valid.clueShort);
