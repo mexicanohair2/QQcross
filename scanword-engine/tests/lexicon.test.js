@@ -33,6 +33,7 @@ const approved = (answer, clue, extra = {}) => ({
     verified: true
   },
   editorialApproved: true,
+    contentSafetyApproved: true,
   ...extra
 });
 
