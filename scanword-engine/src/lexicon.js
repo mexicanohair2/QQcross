@@ -286,6 +286,7 @@ export function validateLexiconRecord(raw, options = {}) {
     sources,
     sourceVerified,
     editorialApproved: raw.editorialApproved === true,
+    contentSafetyStatus,
     contentSafetyApproved,
     tags: Array.isArray(raw.tags) ? raw.tags : (raw.category ? [String(raw.category)] : []),
     logic: raw.logic === true,
