@@ -115,7 +115,8 @@
     controls.append(back,next,exit);card.appendChild(controls);panel.appendChild(card);emotion("teaching");
   }
   function welcome(){
-    let greeted=false;try{greeted=sessionStorage.getItem(SESSION_KEY)==="1"}catch{}\n    if(!settings.autoGreeting||greeted)return;
+    let greeted=false;try{greeted=sessionStorage.getItem(SESSION_KEY)==="1"}catch{}
+    if(!settings.autoGreeting||greeted)return;
     const first=!settings.lastGreeting;
     const now=Date.now(),eligible=first||now-settings.lastGreeting>7*86400000;
     if(!eligible)return;
