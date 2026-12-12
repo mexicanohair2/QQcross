@@ -116,3 +116,17 @@ The v2.3 etalon requires:
 These rules interact at the top-right and left-border rows. The current builder still has legacy masks and right-edge assumptions. Before further changing the scaffold or edge exceptions, the topology owner must provide a constructive 8×12 role mask and a slot list proving that every border clue has exactly one legal outgoing answer, no one-letter gap, no clue overlap, and complete letter coverage. Do not invent an extra boundary exception or silently permit right-column clues. The validator changes in this branch are intentionally stricter; the generator remains blocked until the geometry proof and builder agree.
 
 No changes were made to `main`, Pages, Supabase, or the legacy generator.
+
+
+## Follow-up correction — preflight feasibility
+
+Commit `1b5a21ff03c74fa22062f6ccb46970826852545f` changes `analyzeRequiredBorderFeasibility()` from a false-positive `feasible: true` to an explicit infeasible result:
+
+- `feasible: false`
+- `reason: CONTRADICTORY_TOP_RIGHT_CLUE`
+- conflict code: `TOP_RIGHT_CLUE_HAS_NO_LEGAL_OUTGOING_ANSWER`
+- exact coordinate: `(0,7)`
+
+The topology unit test was updated in commit `572f0011195a26a589a8cd8e7d6e62b21cbfa46b` to assert the contradiction and required border metadata. The updated files were fetched back from the feature branch and confirmed to contain the new implementation and assertion.
+
+This is a fail-closed preflight correction, not a resolution of the geometry contract. The production generator/topology builder remains blocked; no claim of passing CI is made for these two commits because no workflow run was returned for the latest commit SHA at the time of this checkpoint update.
