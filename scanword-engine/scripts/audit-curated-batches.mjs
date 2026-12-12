@@ -31,5 +31,5 @@ console.log(JSON.stringify({
   pendingWarningCounts: warningCounts,
   rejectedByCode,
   batchIssues: audit.batchIssues,
-  rejectedRecords: audit.rejected
+  rejectedCount: audit.rejected.length
 }, null, 2));
