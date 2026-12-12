@@ -27,6 +27,7 @@
 <meta name="description" content="QQCross — играй в сканворды">
 <link rel="manifest" href="./manifest.json?v=qqcross-brand-20261117">
 <link rel="stylesheet" href="./styles.css?v=20261122-wordle-keyboard-bottom-v1">
+<link rel="stylesheet" href="./cloud-companion.css?v=20261212-cloud-v1">
 <link rel="stylesheet" href="./brand.css?v=qqcross-brand-20261117">
 <link rel="stylesheet" href="./theme-polish.css?v=20261119-theme-polish-v1">
 <link rel="stylesheet" href="./visual-repair.css?v=20261120-phone-fit-5rack-v5">
@@ -80,7 +81,7 @@
     var app=document.createElement("script");
     app.src="./app.js?v=20261122-quantum-ai-chat-v3";
     app.dataset.qqApp="true";
-    app.onload=function(){};
+    app.onload=function(){\n      var cloud=document.createElement("script");\n      cloud.src="./cloud-companion.js?v=20261212-cloud-v1";\n      cloud.onerror=function(){console.warn("QQ Cloud Companion: не удалось загрузить модуль")};\n      document.body.appendChild(cloud);\n    };
     app.onerror=function(){window.dispatchEvent(new ErrorEvent("error",{message:"Не удалось загрузить app.js"}))};
     document.body.appendChild(app);
   }
