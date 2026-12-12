@@ -165,13 +165,19 @@ export function validateLexiconRecord(raw, options = {}) {
     const sourceUrl = String(source.url ?? '').trim();
     const sourceReference = String(source.reference ?? '').trim();
     const sourceName = String(source.name ?? '').trim();
+    const verifiedBy = String(source.verifiedBy ?? '').trim();
+    const verifiedAt = String(source.verifiedAt ?? '').trim();
+    const parsedVerifiedAt = Date.parse(verifiedAt);
+    const verificationTimestampValid = Number.isFinite(parsedVerifiedAt)
+      && new Date(parsedVerifiedAt).toISOString() === verifiedAt;
     let validHttpsUrl = false;
     try {
       validHttpsUrl = new URL(sourceUrl).protocol === 'https:';
     } catch {
       validHttpsUrl = false;
     }
-    return Boolean(sourceName && sourceReference && validHttpsUrl);
+    return Boolean(sourceName && sourceReference && validHttpsUrl
+      && verifiedBy && verificationTimestampValid);
   });
   const evidenceScopes = new Set(verifiedSources.flatMap(source =>
     Array.isArray(source.supports) ? source.supports : []
