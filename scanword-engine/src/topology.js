@@ -249,7 +249,7 @@ export function deriveWordSlots(grid, options = {}) {
 
   // v2.3 requires two independent 11-letter downward paths from (0,1) and (0,2).
   if (options.allowSpecialElevenBoundary === true) {
-    for (const clueCol of [1, 2]) {
+    for (const clueCol of [1, 2, CONFIG.WIDTH - 1]) {
       const clue = grid[0][clueCol];
       const coordinates = Array.from({ length: 11 }, (_, index) => point(index + 1, clueCol));
       const uninterrupted = clue?.type === 'question'
@@ -257,7 +257,7 @@ export function deriveWordSlots(grid, options = {}) {
       if (!uninterrupted) {
         errors.push({
           type: 'INVALID_SPECIAL_ELEVEN_PATH',
-          message: 'Каждый специальный ответ из 11 букв должен идти строго вниз из (0,1) и (0,2).',
+          message: 'Три граничных ответа из 11 букв должны идти строго вниз из (0,1), (0,2) и (0,7).',
           clue: { row: 0, col: clueCol }
         });
         continue;
