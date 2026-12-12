@@ -21,7 +21,12 @@ const approved = (answer, clue, extra = {}) => ({
   meaning: 'Проверенное значение слова.',
   category: 'общая лексика',
   difficulty: 2,
-  source: { name: 'Тестовый словарный источник', verified: true },
+  source: {
+    name: 'Тестовый словарный источник',
+    url: 'https://example.org/dictionary/lemma',
+    reference: 'Словарная статья: ' + answer,
+    verified: true
+  },
   editorialApproved: true,
   ...extra
 });
@@ -56,6 +61,17 @@ test('detects direct answer leakage after Е/Ё normalization', () => {
   const result = scoreClue('БЕРЕЗА — лиственное дерево.', 'БЕРЁЗА');
   assert.equal(result.leaksAnswer, true);
   assert.ok(result.warnings.includes('ANSWER_LEAKAGE'));
+});
+
+
+test('does not trust a source flag without a traceable HTTPS citation', () => {
+  const result = validateLexiconRecord({
+    answer: 'КОМПАС',
+    clue: 'Прибор, помогающий определить стороны света.',
+    source: { name: 'Словарь', verified: true }
+  });
+  assert.equal(result.eligibleForGeneration, false);
+  assert.ok(result.warnings.includes('LEXICAL_SOURCE_NOT_VERIFIED'));
 });
 
 test('keeps unverified or unreviewed records pending, not production-approved', () => {
