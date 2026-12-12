@@ -181,6 +181,8 @@ export function validateLexiconRecord(raw, options = {}) {
   const rawAnswer = String(raw.answer ?? '').normalize('NFC').trim();
   const answer = normalizeLexeme(rawAnswer);
   const clue = String(raw.clue ?? raw.question ?? '').normalize('NFC').trim();
+  const suppliedShortClue = String(raw.clueShort ?? raw.shortClue ?? '').normalize('NFC').trim();
+  const clueShort = suppliedShortClue || clue;
   const length = [...answer].length;
   const partOfSpeech = String(raw.partOfSpeech ?? '').trim().toLocaleLowerCase('ru-RU');
   const shortAllowlist = new Set(options.shortWordAllowlist ?? SHORT_WORD_ALLOWLIST);
@@ -206,6 +208,14 @@ export function validateLexiconRecord(raw, options = {}) {
   if (clueCheck.warnings.includes('LETTER_POSITION_FILLER')) errors.push('CLUE_USES_LETTER_POSITION_FILLER');
   if (clueCheck.score < 80) errors.push('CLUE_QUALITY_BELOW_THRESHOLD');
   warnings.push(...clueCheck.warnings.filter(code => code !== 'ANSWER_LEAKAGE'));
+
+  const shortClueCheck = scoreClue(clueShort, answer);
+  if (shortClueCheck.leaksAnswer) errors.push('SHORT_CLUE_ANSWER_LEAKAGE');
+  if (shortClueCheck.warnings.includes('LETTER_POSITION_FILLER')) errors.push('SHORT_CLUE_USES_LETTER_POSITION_FILLER');
+  const shortCyrillicCount = (clueShort.match(/[А-ЯЁа-яё]/gu) ?? []).length;
+  const shortLatinCount = (clueShort.match(/[A-Za-z]/gu) ?? []).length;
+  if (clueShort && shortCyrillicCount === 0) errors.push('SHORT_CLUE_MUST_BE_RUSSIAN');
+  else if (shortLatinCount > Math.max(2, shortCyrillicCount * 0.25)) errors.push('SHORT_CLUE_LANGUAGE_MIXED_SCRIPT');
 
   const sources = Array.isArray(raw.sources)
     ? raw.sources
@@ -251,7 +261,7 @@ export function validateLexiconRecord(raw, options = {}) {
     difficulty: Number.isInteger(raw.difficulty) && raw.difficulty >= 1 && raw.difficulty <= 5 ? raw.difficulty : null,
     clue,
     question: clue,
-    clueShort: String(raw.clueShort ?? raw.shortClue ?? clue).normalize('NFC').trim(),
+    clueShort,
     clueScore: clueCheck.score,
     source: raw.source ?? null,
     sources,
