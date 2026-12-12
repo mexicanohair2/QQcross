@@ -5,6 +5,7 @@ const { performance } = require("node:perf_hooks");
 async function main() {
   const { generateScanword } = await import("../scanword-engine/src/generator.js");
   const { validateScanword } = await import("../scanword-engine/src/validator.js");
+  const { auditScanwordIndependently } = await import("../scanword-engine/audit/independent-validator.mjs");
   const dictionary = JSON.parse(fs.readFileSync("data/scanword-dictionary.json", "utf8"));
   const options = {
     maxTopologyAttempts: 16,
@@ -40,6 +41,7 @@ async function main() {
       requireTopAnchor: true,
       requireConnected: true
     });
+    const independentValidation = auditScanwordIndependently(result.scanword, dictionary);
     const words = result.scanword.words;
     const images = words.filter(word => word.imageKey);
     const shortAnswers = words.filter(word => word.length === 2);
@@ -56,7 +58,7 @@ async function main() {
     runs.push({
       index,
       seed,
-      ok: validation.valid,
+      ok: validation.valid && independentValidation.valid,
       elapsedMs,
       answerCount: words.length,
       questionCells: validation.metrics.questionCells,
@@ -71,6 +73,8 @@ async function main() {
       specialGenerated: special,
       musicNoteAnswers: words.filter(word => ['ДО','РЕ','МИ','ФА','ЛЯ','СИ'].includes(word.answer)).map(word => word.answer),
       validationErrors: validation.errors.slice(0, 5),
+      independentValidationErrors: independentValidation.errors.slice(0, 8),
+      independentMetrics: independentValidation.metrics,
       ...(index === 4 ? { specialPlanDiagnostics: result.stats.specialElevenPlanDiagnostics ?? null, specialFailureDiagnostics: result.stats.specialElevenFailureDiagnostics ?? null } : {})
     });
   }
