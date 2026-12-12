@@ -99,11 +99,14 @@ export function adaptCuratedEntry(raw, batchNumber = 0, index = 0) {
   const difficulty = Number.isInteger(rawDifficulty) && rawDifficulty >= 1 && rawDifficulty <= 5
     ? rawDifficulty
     : DIFFICULTY_MAP[String(rawDifficulty ?? '').toLocaleLowerCase('ru-RU')] ?? null;
+  const clue = typeof raw.clue === 'string' && raw.clue.trim()
+    ? raw.clue
+    : (raw.question ?? '');
   return {
     id: `curated-${batchNumber}-${index}-${raw.answer ?? 'unknown'}`,
     answer: raw.answer,
-    clue: raw.clue,
-    clueShort: raw.clueShort ?? raw.clue,
+    clue,
+    clueShort: raw.clueShort ?? raw.shortClue ?? clue,
     category: raw.category ?? '',
     difficulty,
     meaning: raw.meaning ?? '',
