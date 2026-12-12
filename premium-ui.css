@@ -83,7 +83,10 @@ html[data-qq-theme] .btn{
   padding:11px 16px;
   border:1px solid color-mix(in srgb,var(--qq-premium-border,var(--qq-theme-border)) 92%,transparent)!important;
   border-radius:var(--qq-control-radius)!important;
-  font-family:inherit;\n  font-size:14px;\n  font-weight:600;\n  line-height:1.2;
+  font-family:inherit;
+  font-size:14px;
+  font-weight:600;
+  line-height:1.2;
   letter-spacing:.005em;
   box-shadow:0 2px 8px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.035);
   -webkit-tap-highlight-color:transparent;
@@ -260,7 +263,8 @@ html[data-qq-theme] .qq-daily-profile{
   background:var(--qq-theme-panel,linear-gradient(135deg,rgba(63,39,62,.82),rgba(27,18,31,.94)));
   box-shadow:0 8px 22px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.035);
 }
-html[data-qq-theme] .qq-daily-profile>:first-child{min-width:0;flex:1 1 auto}\nhtml[data-qq-theme] .qq-daily-profile__stats{
+html[data-qq-theme] .qq-daily-profile>:first-child{min-width:0;flex:1 1 auto}
+html[data-qq-theme] .qq-daily-profile__stats{
   display:grid;grid-template-columns:auto auto;align-items:center;gap:3px 8px;
   text-align:right;font-size:11px;color:var(--qq-premium-muted,var(--qq-theme-muted));
 }
