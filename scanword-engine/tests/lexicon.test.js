@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   adaptProductionEntry,
   auditProductionLexicon,
+  auditCuratedBatches,
   lexicalIdentity,
   normalizeLexeme,
   prepareLexicon,
@@ -105,4 +107,22 @@ test('adapts the live QQCross schema without inventing verification', () => {
   assert.equal(audit.stats.pending, 1);
   assert.equal(audit.stats.accepted, 0);
   assert.ok(audit.pending[0].reviewWarnings.includes('LEXICAL_SOURCE_NOT_VERIFIED'));
+});
+
+test('audits both curated batches against the strict production contract', () => {
+  const batches = [
+    'scanword-curated-batch-001.json',
+    'scanword-curated-batch-002.json'
+  ].map(file => JSON.parse(readFileSync(new URL(`../../data/${file}`, import.meta.url), 'utf8')));
+  const audit = auditCuratedBatches(batches);
+  assert.equal(audit.stats.input, 251);
+  assert.equal(audit.stats.accepted, 0);
+  assert.equal(audit.stats.pending, 249);
+  assert.equal(audit.stats.rejected, 2);
+  assert.deepEqual(audit.rejected.map(item => item.errors[0]), [
+    'ANSWER_LENGTH_OUT_OF_RANGE',
+    'ANSWER_LENGTH_OUT_OF_RANGE'
+  ]);
+  assert.ok(audit.pending.every(item => item.editorialApproved === true));
+  assert.ok(audit.pending.every(item => item.sourceVerified === false));
 });
