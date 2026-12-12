@@ -26,5 +26,6 @@ console.log(JSON.stringify({
   ...audit.stats,
   pendingWarningCounts: warningCounts,
   rejectedByCode,
+  batchIssues: audit.batchIssues,
   rejectedRecords: audit.rejected
 }, null, 2));
