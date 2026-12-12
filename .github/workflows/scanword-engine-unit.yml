@@ -29,3 +29,5 @@ jobs:
         run: npm test
       - name: Audit the real QQCross dictionary
         run: npm run audit
+      - name: Audit legacy content against strict lexicon policy
+        run: npm run audit:lexicon
