@@ -30,26 +30,55 @@ function validateSlotGeometry(slot) {
   if (slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY') {
     if (
       slot.length !== 11
-      || pointKey(slot.endpoints[0]) !== '0,1'
+      || slot.endpoints[0]?.row !== 0
+      || ![1, 2, CONFIG.WIDTH - 1].includes(slot.endpoints[0]?.col)
       || slot.endpoints[1]?.row !== CONFIG.HEIGHT
-      || slot.endpoints[1]?.col !== 1
+      || slot.endpoints[1]?.col !== slot.endpoints[0]?.col
       || slot.endpoints[1]?.boundary !== true
     ) return false;
     const option = slot.directionOptions[0];
     if (
-      pointKey(option.clueCell) !== '0,1'
+      pointKey(option.clueCell) !== pointKey(slot.endpoints[0])
       || option.direction !== 'down'
       || !option.terminalCell?.boundary
       || option.terminalCell.row !== CONFIG.HEIGHT
-      || option.terminalCell.col !== 1
+      || option.terminalCell.col !== slot.endpoints[0].col
       || option.coordinates.length !== 11
     ) return false;
     return option.coordinates.every((coordinate, index) =>
       coordinate.row === index + 1
-      && coordinate.col === 1
+      && coordinate.col === slot.endpoints[0].col
       && slot.coordinates[index]?.row === coordinate.row
       && slot.coordinates[index]?.col === coordinate.col
     );
+  }
+
+  if (slot.special === 'BOTTOM_EDGE_STANDARD_BOUNDARY') {
+    if (
+      slot.axis !== 'vertical'
+      || slot.length < CONFIG.MIN_WORD_LENGTH
+      || slot.length > CONFIG.MAX_STANDARD_ANSWER_LENGTH
+      || slot.endpoints[0]?.boundary
+      || slot.endpoints[1]?.row !== CONFIG.HEIGHT
+      || slot.endpoints[1]?.col !== slot.endpoints[0]?.col
+      || slot.endpoints[1]?.boundary !== true
+    ) return false;
+    const clue = slot.endpoints[0];
+    const option = slot.directionOptions[0];
+    if (
+      pointKey(option.clueCell) !== pointKey(clue)
+      || option.direction !== 'down'
+      || !option.terminalCell?.boundary
+      || option.terminalCell.row !== CONFIG.HEIGHT
+      || option.terminalCell.col !== clue.col
+      || option.coordinates.length !== slot.length
+    ) return false;
+    return option.coordinates.every((coordinate, index) =>
+      coordinate.row === clue.row + index + 1
+      && coordinate.col === clue.col
+      && slot.coordinates[index]?.row === coordinate.row
+      && slot.coordinates[index]?.col === coordinate.col
+    ) && clue.row + slot.length === CONFIG.HEIGHT - 1;
   }
 
   if (slot.special === 'RIGHT_EDGE_STANDARD_BOUNDARY') {
