@@ -24,6 +24,8 @@ Optional metadata: `meaning`, `partOfSpeech`, `category`, `difficulty` (1–5). 
 - `auditProductionLexicon(records)`: audits legacy production data through the strict review gate.
 - `adaptCuratedEntry(record, batchNumber, index)`: maps a reviewed batch entry without claiming an independently verified dictionary source.
 - `auditCuratedBatches(batches)`: audits multiple curated batches together, including cross-batch duplicates, Russian-language metadata, declared record counts, unique batch numbers, and declared answer lengths.
+- `toReviewCsv(records)`: exports pending curated records into an escaped CSV review sheet.
+
 
 
 Source traceability is deliberately stricter than a boolean flag: production eligibility requires a source name, HTTPS URL and a specific entry reference. This does not itself prove that the cited source is authoritative; the reviewer must verify the cited entry before setting `verified: true`.
@@ -38,6 +40,8 @@ This is a deterministic quality gate, not a full Russian morphology engine or an
 ## Production audit
 
 Run `npm run audit:lexicon` from `scanword-engine/` to produce accepted/pending/rejected counts and review-warning totals for the existing dictionary. Legacy records without explicit verified source metadata and editorial approval remain pending; this is intentional and prevents an unsafe automatic promotion.
+
+Run `npm run export:review` from `scanword-engine/` to emit a CSV containing pending candidates, their clues, frequency evidence, and review warnings. The CI workflow uploads this CSV as the `curated-lexicon-review` artifact for 14 days. The export is a review aid only; it does not mark any candidate as source-verified or production-approved.
 
 ## Curated batch audit
 
