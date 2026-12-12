@@ -141,6 +141,7 @@ test('rejects a declared answer length that disagrees with the actual spelling',
 test('flags missing or invalid curated batch identifiers and counts', () => {
   const audit = auditCuratedBatches([{ language: 'ru', records: [] }]);
   assert.deepEqual(audit.batchIssues, [
+    { batchNumber: 1, code: 'BATCH_MUST_NOT_BE_EMPTY' },
     { batchNumber: 1, code: 'BATCH_NUMBER_INVALID', actual: null },
     { batchNumber: 1, code: 'BATCH_RECORD_COUNT_MISMATCH', declared: null, actual: 0 }
   ]);
