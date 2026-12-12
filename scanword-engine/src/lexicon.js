@@ -128,9 +128,20 @@ export function validateLexiconRecord(raw, options = {}) {
   if (clueCheck.leaksAnswer) errors.push('ANSWER_LEAKAGE');
   warnings.push(...clueCheck.warnings.filter(code => code !== 'ANSWER_LEAKAGE'));
 
+  const sourceUrl = String(raw.source?.url ?? '').trim();
+  const sourceReference = String(raw.source?.reference ?? '').trim();
+  let sourceUrlValid = false;
+  try {
+    const parsedSourceUrl = new URL(sourceUrl);
+    sourceUrlValid = parsedSourceUrl.protocol === 'https:';
+  } catch {
+    sourceUrlValid = false;
+  }
   const sourceVerified = raw.source?.verified === true
     && typeof raw.source?.name === 'string'
-    && raw.source.name.trim().length > 0;
+    && raw.source.name.trim().length > 0
+    && sourceUrlValid
+    && sourceReference.length > 0;
   if (!sourceVerified) warnings.push('LEXICAL_SOURCE_NOT_VERIFIED');
   if (raw.editorialApproved !== true) warnings.push('EDITORIAL_REVIEW_REQUIRED');
 
