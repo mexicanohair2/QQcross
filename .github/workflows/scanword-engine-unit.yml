@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/qqcross-scanword-engine
+      - feature/lexicon-clue-engine
   pull_request:
     branches:
       - main
