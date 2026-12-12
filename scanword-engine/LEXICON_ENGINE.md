@@ -8,7 +8,7 @@ Required for production eligibility:
 - Russian uppercase answer, 2–11 letters.
 - Two-letter answers require explicit approval; the initial allowlist is АД, ЁЖ, УМ, УС, ЯД.
 - A non-empty clue that does not disclose the answer as a whole token or a conservatively recognized inflected form after Е/Ё folding. Mechanical letter-position clues are rejected, and the heuristic clue score must be at least 80/100.
-- A named lexical source marked `source.verified: true`, with a valid HTTPS `source.url` and a non-empty, entry-specific `source.reference`. A bare source name or boolean flag is insufficient.
+- Verified, traceable lexical evidence for both spelling and meaning. Each item must have a source name, HTTPS URL, entry-specific reference, `verified: true`, and a `supports` array containing `spelling` or `meaning`. A single source may support both scopes only when its article actually establishes both.
 - Explicit editorial approval (`editorialApproved: true`).
 
 Optional metadata: `meaning`, `partOfSpeech`, `category`, `difficulty` (1–5). Missing metadata remains visible as a review warning; it is not fabricated. When difficulty is supplied, it must be an integer from 1 through 5; invalid values are rejected rather than silently clamped.
@@ -19,6 +19,7 @@ Optional metadata: `meaning`, `partOfSpeech`, `category`, `difficulty` (1–5). 
 - `lexicalIdentity(value)`: duplicate key; folds Ё to Е.
 - `scoreClue(text, answer)`: clue quality heuristics and answer-leakage check, including a conservative set of common inflected endings.
 - `validateLexiconRecord(record)`: record-level validation and production eligibility.
+- `LEXICAL_SOURCE_POLICY.md`: authoritative source hierarchy and evidence-scope requirements.
 - `prepareLexicon(records)`: separates accepted, pending-review and rejected records.
 - `adaptProductionEntry(record)`: maps the current QQCross `{ answer, clue/question, ... }` shape without fabricating source verification or editorial approval.
 - `auditProductionLexicon(records)`: audits legacy production data through the strict review gate.
@@ -32,6 +33,9 @@ Source traceability is deliberately stricter than a boolean flag: production eli
 
 
 Curated batch metadata is checked separately from individual lexical records. A batch with a non-Russian language tag, incorrect `record_count`, or duplicate batch number is reported in `batchIssues`. Each record's optional declared `length` is also checked against the actual normalized answer length; a mismatch rejects that record.
+
+
+The source gate requires two independently meaningful evidence scopes: spelling and meaning. `sources` is the preferred array shape; the legacy singular `source` field is accepted as a one-item compatibility form, but it must still include `supports`. A source marked verified without the required scopes remains pending. See `LEXICAL_SOURCE_POLICY.md` for source selection and evidence boundaries.
 
 ## Important limits
 
