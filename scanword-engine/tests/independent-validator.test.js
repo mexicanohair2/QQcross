@@ -1,0 +1,99 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { auditScanwordIndependently } from '../audit/independent-validator.mjs';
+
+function fixture(direction) {
+  const grid = Array.from({ length: 12 }, (_, row) =>
+    Array.from({ length: 8 }, (_, col) => ({
+      row, col, type: 'letter', letter: 'А', questionIds: [], wordIds: []
+    }))
+  );
+  const clue = { row: 5, col: 5 };
+  grid[clue.row][clue.col] = {
+    ...clue, type: 'question', letter: null, questionIds: ['q1'], wordIds: []
+  };
+  const vector = {
+    right: { dr: 0, dc: 1 },
+    down: { dr: 1, dc: 0 },
+    left: { dr: 0, dc: -1 },
+    up: { dr: -1, dc: 0 }
+  }[direction];
+  const coordinates = Array.from({ length: 3 }, (_, index) => ({
+    row: clue.row + vector.dr * (index + 1),
+    col: clue.col + vector.dc * (index + 1)
+  }));
+  const answer = 'КОТ';
+  coordinates.forEach((point, index) => {
+    grid[point.row][point.col] = {
+      ...point, type: 'letter', letter: answer[index],
+      questionIds: [], wordIds: ['w1']
+    };
+  });
+  const word = {
+    id: 'w1', entryId: 'entry1', answer, question: 'Домашнее животное.',
+    clue, direction, length: 3, coordinates
+  };
+  return {
+    width: 8, height: 12, grid, words: [word],
+    questions: [{
+      id: 'q1', wordId: 'w1', text: word.question, clue,
+      direction, length: 3
+    }]
+  };
+}
+
+const dictionary = [{
+  id: 'entry1', answer: 'КОТ', question: 'Домашнее животное.'
+}];
+
+test('independent audit explicitly rejects LEFT and UP', () => {
+  for (const direction of ['left', 'up']) {
+    const result = auditScanwordIndependently(fixture(direction), dictionary);
+    assert.ok(
+      result.errors.some(error => error.code === 'DISALLOWED_DIRECTION'),
+      direction + ' must be rejected'
+    );
+  }
+});
+
+test('independent audit accepts RIGHT and DOWN as allowed directions', () => {
+  for (const direction of ['right', 'down']) {
+    const result = auditScanwordIndependently(fixture(direction), dictionary);
+    assert.ok(
+      !result.errors.some(error => error.code === 'DISALLOWED_DIRECTION'),
+      direction + ' must remain allowed'
+    );
+  }
+});
+
+test('independent audit reports the 8x12 board dimensions', () => {
+  const result = auditScanwordIndependently(fixture('right'), dictionary);
+  assert.equal(result.metrics.totalCells, 96);
+  assert.equal(result.metrics.assignedCells, 96);
+});
+
+test('independent audit requires a dictionary for lexical verification', () => {
+  const result = auditScanwordIndependently(fixture('right'), []);
+  assert.ok(result.errors.some(error => error.code === 'DICTIONARY_REQUIRED'));
+});
+
+test('independent audit enforces at least five central question cells', () => {
+  const result = auditScanwordIndependently(fixture('right'), dictionary);
+  assert.ok(result.errors.some(error => error.code === 'INSUFFICIENT_CENTER_QUESTIONS'));
+});
+
+test('independent audit rejects more than one answer from a clue cell', () => {
+  const scanword = fixture('right');
+  const second = {
+    ...scanword.words[0], id: 'w2', entryId: 'entry2',
+    direction: 'down',
+    coordinates: [{ row: 6, col: 5 }, { row: 7, col: 5 }, { row: 8, col: 5 }]
+  };
+  scanword.words.push(second);
+  const result = auditScanwordIndependently(scanword, [
+    ...dictionary,
+    { id: 'entry2', answer: 'ЛЕС', question: 'Место, покрытое деревьями.' }
+  ]);
+  assert.ok(result.errors.some(error => error.code === 'MULTIPLE_WORDS_FROM_CLUE_CELL'));
+  assert.ok(result.errors.some(error => error.code === 'QUESTION_CELL_MUST_HAVE_ONE_ANSWER'));
+});
