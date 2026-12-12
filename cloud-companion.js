@@ -1,0 +1,180 @@
+/* QQ Cloud Companion — lightweight client-side shell.
+   Server-backed hints/search are intentionally delegated to their existing APIs in later modules. */
+(function(){
+  "use strict";
+  if(window.QQCloud && window.QQCloud.version) return;
+
+  const VERSION="0.1.0";
+  const KEY="qqcross_cloud_companion_v1";
+  const SESSION_KEY="qqcross_cloud_greeted_session_v1";
+  const greetings=["С возвращением!","Рад снова тебя видеть!","Готов к новой игре?","Привет! Чем займёмся сегодня?"];
+  const tabs=[
+    {name:"Главная",selector:'[data-tab="Главная"]',text:"Здесь собраны основные игровые режимы и ежедневные испытания."},
+    {name:"ИИ",selector:'[data-tab="ИИ"]',text:"Здесь находится отдельный ИИ-помощник QQCross."},
+    {name:"История",selector:'[data-tab="История"]',text:"Здесь можно продолжить незавершённые партии и посмотреть историю."},
+    {name:"Друзья",selector:'[data-tab="Друзья"]',text:"Ищи игроков, отправляй заявки и смотри список друзей."},
+    {name:"Магазин",selector:'[data-tab="Магазин"]',text:"Здесь доступны игровые предметы и оформление."},
+    {name:"Профиль",selector:'[data-tab="Профиль"]',text:"Здесь находятся профиль, статистика, титулы и достижения."},
+    {name:"Настройки",selector:"#qqSettingsGear",text:"Здесь можно настроить звук, оформление, фон и удобство интерфейса."}
+  ];
+  const reduced=()=>document.documentElement.dataset.qqReduceMotion==="true"||!!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const readProfile=()=>{try{return window.QQCrossPlayerProfile||JSON.parse(localStorage.getItem("qqcross_profile_v2")||"null")}catch{return null}};
+  const identity=()=>{const p=readProfile();return p&&p.id&&!String(p.id).startsWith("local-")?"user:"+p.id:"guest"};
+  const defaults=()=>({visible:true,animations:true,autoGreeting:true,contextTips:true,position:null,tutorialIndex:-1,tutorialDone:false,lastGreeting:0,greetingCount:0});
+  let settings=defaults(), root=null, bubble=null, panel=null, greetingTimer=0, drag=null, tutorialIndex=-1;
+  const storageKey=()=>KEY+":"+identity();
+  function load(){try{settings={...defaults(),...JSON.parse(localStorage.getItem(storageKey())||"{}")}}catch{settings=defaults()}}
+  function save(){try{localStorage.setItem(storageKey(),JSON.stringify(settings))}catch{}}
+  function emotion(name){if(!bubble)return;bubble.dataset.emotion=name||"idle";bubble.classList.toggle("is-animated",settings.animations&&!reduced()&&settings.visible)}
+  function showMessage(message,kind="idle",duration=0){
+    if(!panel)return;
+    panel.hidden=false;panel.innerHTML='<div class="qq-cloud-message"><span class="qq-cloud-message__text"></span><button type="button" class="qq-cloud-close" aria-label="Закрыть сообщение">×</button></div>';
+    panel.querySelector(".qq-cloud-message__text").textContent=message;
+    panel.querySelector(".qq-cloud-close").addEventListener("click",()=>{panel.hidden=true;emotion("idle")});
+    emotion(kind);
+    if(duration){clearTimeout(greetingTimer);greetingTimer=setTimeout(()=>{if(panel&&!panel.hidden){panel.hidden=true;emotion("idle")}},duration)}
+  }
+  function position(){
+    if(!bubble)return;
+    const rect=bubble.getBoundingClientRect(),pad=8;
+    const x=Math.max(pad,Math.min(innerWidth-rect.width-pad,settings.position?.x??(innerWidth-rect.width-14)));
+    const y=Math.max(pad,Math.min(innerHeight-rect.height-pad,settings.position?.y??(innerHeight-rect.height-112)));
+    bubble.style.left=x+"px";bubble.style.top=y+"px";bubble.style.right="auto";bubble.style.bottom="auto";
+    settings.position={x,y};save();
+  }
+  function makePanel(){
+    panel=document.createElement("div");panel.className="qq-cloud-panel";panel.hidden=true;
+    bubble.appendChild(panel);
+  }
+  function menu(){
+    if(!panel)return;
+    panel.hidden=false;panel.innerHTML="";
+    const wrap=document.createElement("div");wrap.className="qq-cloud-menu";
+    const title=document.createElement("div");title.className="qq-cloud-menu__title";title.textContent="Помощник QQCross";wrap.appendChild(title);
+    const actions=[
+      ["Обучение по вкладкам",()=>startTutorial()],
+      ["Настройки облачка",()=>showSettings()],
+      ["Спрятать облачко",()=>{settings.visible=false;save();bubble.hidden=true;panel.hidden=true;ensureRestoreButton()}]
+    ];
+    actions.forEach(([label,fn])=>{const b=document.createElement("button");b.type="button";b.className="qq-cloud-menu__action";b.textContent=label;b.addEventListener("click",fn);wrap.appendChild(b)});
+    const close=document.createElement("button");close.type="button";close.className="qq-cloud-menu__close";close.textContent="Закрыть";close.onclick=()=>panel.hidden=true;wrap.appendChild(close);
+    panel.appendChild(wrap);emotion("curious");
+  }
+  function showSettings(){
+    panel.hidden=false;panel.innerHTML="";
+    const wrap=document.createElement("div");wrap.className="qq-cloud-menu";
+    const title=document.createElement("div");title.className="qq-cloud-menu__title";title.textContent="Настройки облачка";wrap.appendChild(title);
+    const fields=[
+      ["Показывать облачко","visible"],
+      ["Анимации","animations"],
+      ["Автоматические приветствия","autoGreeting"],
+      ["Контекстные подсказки","contextTips"]
+    ];
+    fields.forEach(([label,key])=>{
+      const row=document.createElement("label");row.className="qq-cloud-setting";
+      const text=document.createElement("span");text.textContent=label;
+      const input=document.createElement("input");input.type="checkbox";input.checked=!!settings[key];
+      input.addEventListener("change",()=>{settings[key]=input.checked;save();if(key==="visible"){bubble.hidden=!input.checked;ensureRestoreButton()}if(key==="animations")emotion("idle")});
+      row.append(text,input);wrap.appendChild(row);
+    });
+    const reset=document.createElement("button");reset.type="button";reset.className="qq-cloud-menu__action";reset.textContent="Вернуть стандартное положение";reset.onclick=()=>{settings.position=null;save();position()};wrap.appendChild(reset);
+    const close=document.createElement("button");close.type="button";close.className="qq-cloud-menu__close";close.textContent="Готово";close.onclick=()=>panel.hidden=true;wrap.appendChild(close);
+    panel.appendChild(wrap);emotion("thinking");
+  }
+  function ensureRestoreButton(){
+    let btn=document.querySelector(".qq-cloud-restore");
+    if(settings.visible){btn?.remove();return}
+    if(!btn){btn=document.createElement("button");btn.type="button";btn.className="qq-cloud-restore";btn.textContent="☁";btn.setAttribute("aria-label","Показать облачко");btn.addEventListener("click",()=>{settings.visible=true;save();bubble.hidden=false;btn.remove();position();showMessage("Я снова здесь. Нажми на меня, если понадобится помощь.","happy",3500)});document.body.appendChild(btn)}
+  }
+  function startTutorial(){
+    tutorialIndex=0;settings.tutorialIndex=0;save();showTutorialStep();
+  }
+  function showTutorialStep(){
+    const available=tabs.filter(t=>document.querySelector(t.selector));
+    if(!available.length){showMessage("Сейчас разделы приложения ещё загружаются. Попробуй открыть обучение позже.","thinking");return}
+    if(tutorialIndex>=available.length){
+      document.querySelectorAll(".qq-cloud-highlight").forEach(el=>el.classList.remove("qq-cloud-highlight"));
+      settings.tutorialDone=true;settings.tutorialIndex=-1;save();
+      showMessage("Экскурсия завершена! Если понадобится, её можно повторить через меня.","celebrating",6500);return;
+    }
+    const item=available[tutorialIndex];
+    document.querySelectorAll(".qq-cloud-highlight").forEach(el=>el.classList.remove("qq-cloud-highlight"));
+    const target=document.querySelector(item.selector);
+    if(target){
+      target.classList.add("qq-cloud-highlight");
+      target.scrollIntoView?.({behavior:reduced()?"auto":"smooth",block:"nearest",inline:"nearest"});
+    }
+    panel.hidden=false;panel.innerHTML="";
+    const card=document.createElement("div");card.className="qq-cloud-menu";
+    const head=document.createElement("div");head.className="qq-cloud-menu__title";head.textContent=item.name+" · "+(tutorialIndex+1)+"/"+available.length;card.appendChild(head);
+    const copy=document.createElement("p");copy.className="qq-cloud-tutorial-copy";copy.textContent=item.text;card.appendChild(copy);
+    const controls=document.createElement("div");controls.className="qq-cloud-tutorial-controls";
+    const back=document.createElement("button");back.type="button";back.textContent="Назад";back.disabled=tutorialIndex===0;back.onclick=()=>{tutorialIndex=Math.max(0,tutorialIndex-1);settings.tutorialIndex=tutorialIndex;save();showTutorialStep()};
+    const next=document.createElement("button");next.type="button";next.className="is-primary";next.textContent=tutorialIndex===available.length-1?"Завершить":"Далее";next.onclick=()=>{tutorialIndex++;settings.tutorialIndex=tutorialIndex;save();showTutorialStep()};
+    const exit=document.createElement("button");exit.type="button";exit.textContent="Закрыть";exit.onclick=()=>{document.querySelectorAll(".qq-cloud-highlight").forEach(el=>el.classList.remove("qq-cloud-highlight"));panel.hidden=true;settings.tutorialIndex=tutorialIndex;save()};
+    controls.append(back,next,exit);card.appendChild(controls);panel.appendChild(card);emotion("teaching");
+  }
+  function welcome(){
+    if(!settings.autoGreeting||sessionStorage.getItem(SESSION_KEY))return;
+    const first=!settings.lastGreeting;
+    const now=Date.now(),eligible=first||now-settings.lastGreeting>7*86400000;
+    if(!eligible)return;
+    sessionStorage.setItem(SESSION_KEY,"1");settings.lastGreeting=now;settings.greetingCount++;save();
+    const message=first?"Привет! Я твоё облачко QQCross. Буду помогать тебе разобраться в приложении и подсказывать во время игры. Рад знакомству!":greetings[(settings.greetingCount-1)%greetings.length];
+    showMessage(message,"happy",first?8500:5000);
+    if(first){
+      const start=document.createElement("button");start.type="button";start.className="qq-cloud-welcome-tour";start.textContent="Показать приложение";
+      start.addEventListener("click",startTutorial);panel.querySelector(".qq-cloud-message")?.appendChild(start);
+    }
+  }
+  function attachDrag(){
+    bubble.addEventListener("pointerdown",e=>{
+      if(e.target.closest("button,.qq-cloud-panel"))return;
+      const r=bubble.getBoundingClientRect();drag={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top,moved:false};
+      bubble.setPointerCapture?.(e.pointerId);bubble.classList.add("is-dragging");e.preventDefault();
+    });
+    bubble.addEventListener("pointermove",e=>{
+      if(!drag||drag.id!==e.pointerId)return;
+      const x=Math.max(6,Math.min(innerWidth-bubble.offsetWidth-6,e.clientX-drag.dx));
+      const y=Math.max(6,Math.min(innerHeight-bubble.offsetHeight-6,e.clientY-drag.dy));
+      bubble.style.left=x+"px";bubble.style.top=y+"px";drag.moved=true;
+    });
+    const end=e=>{if(!drag||drag.id!==e.pointerId)return;drag=null;bubble.classList.remove("is-dragging");const r=bubble.getBoundingClientRect();settings.position={x:r.left,y:r.top};save()};
+    bubble.addEventListener("pointerup",end);bubble.addEventListener("pointercancel",end);
+  }
+  function mount(){
+    if(document.querySelector(".qq-cloud-bubble"))return;
+    const host=document.createElement("div");host.className="qq-cloud-host";
+    bubble=document.createElement("button");bubble.type="button";bubble.className="qq-cloud-bubble";bubble.setAttribute("aria-label","Открыть помощника QQCross");bubble.innerHTML='<svg viewBox="0 0 84 68" aria-hidden="true"><defs><linearGradient id="qqCloudFill" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".58" stop-color="#e9ddff"/><stop offset="1" stop-color="#bda6e8"/></linearGradient></defs><path class="qq-cloud-shape" d="M20 53C9 53 3 46 3 36c0-9 7-16 17-17C24 7 34 3 45 7c7 2 12 8 14 15 11-2 22 6 22 17 0 9-7 15-17 15H20Z"/><ellipse cx="32" cy="34" rx="2.7" ry="3.6" class="qq-cloud-eye"/><ellipse cx="54" cy="34" rx="2.7" ry="3.6" class="qq-cloud-eye"/><path d="M39 43q4 4 8 0" class="qq-cloud-mouth"/></svg><span class="qq-cloud-spark qq-cloud-spark-a">✦</span><span class="qq-cloud-spark qq-cloud-spark-b">·</span>';
+    host.appendChild(bubble);document.body.appendChild(host);makePanel();
+    bubble.addEventListener("click",()=>{if(drag?.moved)return;menu()});
+    attachDrag();load();bubble.hidden=!settings.visible;
+    if(settings.position)position();else position();
+    ensureRestoreButton();
+    if(settings.animations&&!reduced())bubble.classList.add("is-animated");
+    setTimeout(welcome,450);
+  }
+  function appReady(){
+    return !!(document.querySelector(".nav")||document.querySelector(".game-screen")||document.querySelector("#guestPlay"));
+  }
+  function boot(){
+    if(!appReady())return;
+    mount();
+  }
+  const observer=new MutationObserver(()=>{if(!bubble&&appReady())boot()});
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){clearTimeout(greetingTimer);if(panel)panel.hidden=true}});
+  window.addEventListener("resize",()=>{if(bubble)position()});
+  window.addEventListener("storage",e=>{if(e.key===storageKey()){load();if(bubble){bubble.hidden=!settings.visible;position()}}});
+  window.QQCloud={
+    version:VERSION,
+    setEmotion:emotion,
+    showMessage,
+    moveTo(x,y){if(!bubble)return;const rect=bubble.getBoundingClientRect();settings.position={x:Math.max(6,Math.min(innerWidth-rect.width-6,x)),y:Math.max(6,Math.min(innerHeight-rect.height-6,y))};position()},
+    startTutorial,
+    resetTutorial(){tutorialIndex=0;settings.tutorialDone=false;settings.tutorialIndex=0;save();startTutorial()},
+    greet(){welcome()},
+    getSettings(){return {...settings}}
+  };
+  if(document.readyState!=="loading"&&appReady())boot();
+})();
