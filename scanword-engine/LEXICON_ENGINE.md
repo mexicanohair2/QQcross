@@ -23,6 +23,7 @@ Review metadata: `meaning`, `partOfSpeech`, `category`, `difficulty` (1–5). Me
 - `scoreClue(text, answer)`: clue quality heuristics and answer-leakage check, including conservative inflected forms for approved short words and common answer-derived adjective endings.
 - `validateLexiconRecord(record)`: record-level validation and production eligibility.
 - `LEXICAL_SOURCE_POLICY.md`: authoritative source hierarchy and evidence-scope requirements.
+- `CONTENT_REVIEW_WORKFLOW.md`: human approval checklist and safety-state lifecycle.
 - `prepareLexicon(records)`: separates accepted, pending-review and rejected records.
 - `adaptProductionEntry(record)`: maps the current QQCross `{ answer, clue/question, ... }` shape without fabricating source verification or editorial approval.
 - `auditProductionLexicon(records)`: audits legacy production data through the strict review gate.
