@@ -7,8 +7,11 @@ const COLUMNS = [
 
 function csvCell(value) {
   if (value === null || value === undefined) return '';
-  const text = Array.isArray(value) ? value.join('; ') : String(value);
-  return /[",\r\n]/u.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
+  const isList = Array.isArray(value);
+  const text = isList ? value.join('; ') : String(value);
+  return isList || /[",\r\n]/u.test(text)
+    ? '"' + text.replaceAll('"', '""') + '"'
+    : text;
 }
 
 /** Export pending lexicon records for human source and semantic review. */
