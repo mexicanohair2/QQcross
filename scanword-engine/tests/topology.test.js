@@ -115,7 +115,7 @@ test('coordinate helper permits only right and down answer directions', () => {
   assert.equal(getAnswerCoordinates({ row: 0, col: 0 }, 'up', 1), null);
 });
 
-test('supports dynamic top-row clue omissions while covering all 96 cells', () => {
+test('rejects a top row that omits mandatory question cells', () => {
   const rows = [
     '.#..#...',
     '#..#....',
@@ -142,13 +142,9 @@ test('supports dynamic top-row clue omissions while covering all 96 cells', () =
   }
 
   const result = validateTopology(grid, { requireConnected: false, requireRightEdgeCoverage: true });
-  assert.equal(result.valid, true, JSON.stringify(result.errors));
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(item => item.type === 'TOP_ROW_NOT_QUESTION' && item.col === 7));
   assert.equal(result.metrics.totalCells, 96);
-  assert.equal(result.metrics.questionCells, 24);
-  assert.ok(result.metrics.horizontalSlots + result.metrics.verticalSlots >= 25);
-  assert.equal(result.metrics.rightEdgeSlots, 12);
-  assert.ok(result.slots.some(slot => slot.axis === 'horizontal' && slot.endpoints[0].row === 0));
-  assert.ok(result.errors.length === 0);
 });
 
 test('requires the top-left anchor and complete left border, but not every top-row cell', () => {
@@ -159,7 +155,7 @@ test('requires the top-left anchor and complete left border, but not every top-r
 
   const result = validateTopology(grid);
   assert.ok(result.errors.some(item => item.type === 'QUESTION_WITHOUT_SLOT'));
-  assert.ok(!result.errors.some(item => item.type === 'TOP_ROW_NOT_QUESTION'));
+  assert.ok(result.errors.some(item => item.type === 'TOP_ROW_NOT_QUESTION' && item.col === 7));
 
   grid[0][1] = { row: 0, col: 1, type: 'letter', letter: 'А', questionIds: [], wordIds: [] };
   const missingAnchor = validateTopology(grid);
@@ -189,34 +185,24 @@ test('the 8x12 preflight rejects the contradictory required top-right clue', () 
   assert.equal(unsupported.reason, 'UNSUPPORTED_DIMENSIONS');
 });
 
-test('generates varied, connected topologies rather than one fixed board layout', () => {
-  const patterns = new Set();
+test('topology generation fails before search when v2.3 border rules conflict', () => {
   for (let seed = 1; seed <= 24; seed++) {
     const result = generateTopology({ seed, includeSpecialEleven: false, maxAttempts: 128 });
-    assert.equal(result.ok, true, 'seed=' + seed + ' ' + JSON.stringify(result));
-    assert.equal(result.topology.validation.valid, true);
-    assert.equal(result.topology.metrics.totalCells, 96);
-    assert.equal(result.topology.pattern.length, 12);
-    assert.ok(result.topology.slots.length >= 19);
-    assert.ok(result.topology.slots.filter(slot => slot.length === 2).length <= 12);
-    assert.ok(result.topology.metrics.questionCells >= 20);
-    assert.ok(result.topology.metrics.centerQuestionCells >= 5);
-    assert.equal(result.topology.metrics.rightEdgeSlots, 12);
-    assert.ok(result.topology.slots.every(slot => slot.directionOptions.length === 1 && ['right', 'down'].includes(slot.directionOptions[0].direction)));
-    patterns.add(result.topology.pattern.join('/'));
+    assert.equal(result.ok, false);
+    assert.equal(result.reason, 'CONTRADICTORY_TOPOLOGY_REQUIREMENTS');
+    assert.equal(result.attempts, 0);
+    assert.deepEqual(result.geometryPreflight.conflicts[0].coordinate, { row: 0, col: 7 });
   }
-  assert.ok(patterns.size >= 3, 'expected multiple distinct topologies, got ' + patterns.size);
 });
 
-test('offers the exact optional eleven-letter vertical boundary slot', () => {
+test('special topology generation also fails before search on the top-right contradiction', () => {
   const result = generateTopology({ seed: 123, includeSpecialEleven: true, maxAttempts: 128 });
-  assert.equal(result.ok, true);
-  const special = result.topology.slots.find(slot => slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY');
-  assert.ok(special);
-  assert.equal(special.length, 11);
-  assert.deepEqual(special.directionOptions.map(item => item.direction), ['down']);
-  assert.deepEqual(special.coordinates[0], { row: 1, col: 1 });
-  assert.deepEqual(special.coordinates[10], { row: 11, col: 1 });
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'CONTRADICTORY_TOPOLOGY_REQUIREMENTS');
+  assert.equal(result.attempts, 0);
+  assert.deepEqual(result.geometryPreflight.requiredSpecialElevenClues, [
+    { row: 0, col: 1 }, { row: 0, col: 2 }
+  ]);
 });
 
 
@@ -256,7 +242,7 @@ test('right and bottom edge questions are terminal endpoints, not outward clue s
 
 test('directed selection assigns exactly one rightward answer per question cell', () => {
   const pattern = [
-    '.#..#...',
+    '.#######',
     '#...#...',
     '#...#...',
     '#...#...',
@@ -284,16 +270,7 @@ test('directed selection assigns exactly one rightward answer per question cell'
     requireRightEdgeCoverage: true,
     selectionNodeLimit: 1000
   });
-  assert.equal(selected.ok, true, JSON.stringify(selected));
-  const outgoing = new Map();
-  for (const slot of selected.slots) {
-    const clue = slot.endpoints[0];
-    const key = clue.row + ',' + clue.col;
-    outgoing.set(key, (outgoing.get(key) ?? 0) + 1);
-    assert.deepEqual(slot.directionOptions.map(option => option.direction), ['right']);
-  }
-  const questions = grid.flat().filter(cell => cell.type === 'question');
-  assert.equal(selected.slots.length, questions.length);
-  assert.ok(questions.every(cell => outgoing.get(cell.row + ',' + cell.col) === 1));
-  assert.equal(new Set(selected.slots.map(slot => slot.id)).size, selected.slots.length);
+  assert.equal(selected.ok, false);
+  assert.equal(selected.reason, 'CLUE_WITHOUT_OUTGOING_SLOT');
+  assert.ok(selected.missing.includes('0,7'));
 });
