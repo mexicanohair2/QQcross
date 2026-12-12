@@ -240,7 +240,7 @@ export function toGeneratorEntry(record) {
   // Revalidate at the final boundary; never trust a caller-supplied eligibility boolean.
   const validation = validateLexiconRecord(record);
   if (!validation.eligibleForGeneration) {
-    throw new TypeError('Only lexicon records that pass the complete production gate can be converted.');
+    throw new TypeError('Only fully eligible lexicon records that pass the complete production gate can be converted.');
   }
   return {
     id: String(record.id ?? ''),
