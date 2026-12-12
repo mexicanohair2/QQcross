@@ -26,6 +26,7 @@ const approved = (answer, clue, extra = {}) => ({
     name: 'Тестовый словарный источник',
     url: 'https://example.org/dictionary/lemma',
     reference: 'Словарная статья: ' + answer,
+    supports: ['spelling', 'meaning'],
     verified: true
   },
   editorialApproved: true,
@@ -151,6 +152,28 @@ test('blocks inflected answer leakage and weak or mechanical clues', () => {
   assert.ok(weak.errors.includes('CLUE_QUALITY_BELOW_THRESHOLD'));
 });
 
+test('requires both spelling and meaning evidence scopes', () => {
+  const spellingOnly = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Прибор, помогающий определить стороны света.',
+    { source: {
+      name: 'Академос',
+      url: 'https://orfo.ruslang.ru/search/word',
+      reference: 'Статья: КОМПАС',
+      supports: ['spelling'],
+      verified: true
+    }}
+  ));
+  assert.equal(spellingOnly.eligibleForGeneration, false);
+  assert.ok(spellingOnly.warnings.includes('LEXICAL_SOURCE_NOT_VERIFIED'));
+
+  const complete = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Прибор, помогающий определить стороны света.'
+  ));
+  assert.equal(complete.eligibleForGeneration, true);
+});
+
 test('does not trust a source flag without a traceable HTTPS citation', () => {
   const result = validateLexiconRecord({
     answer: 'КОМПАС',
@@ -265,7 +288,8 @@ test('converts only eligible records to the current generator dictionary shape',
 test('frequency corpus evidence is retained but never substitutes for dictionary verification', () => {
   const result = validateLexiconRecord(approved('КОМПАС', 'Прибор для определения сторон света.', {
     frequencyEvidence: { status: 'matched', dataset: 'DetCorpus 50,000 Russian lemmas' },
-    source: null
+    source: null,
+    sources: []
   }));
   assert.equal(result.record.frequencyEvidence.status, 'matched');
   assert.equal(result.eligibleForGeneration, false);
