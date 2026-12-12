@@ -115,11 +115,11 @@
     controls.append(back,next,exit);card.appendChild(controls);panel.appendChild(card);emotion("teaching");
   }
   function welcome(){
-    if(!settings.autoGreeting||sessionStorage.getItem(SESSION_KEY))return;
+    let greeted=false;try{greeted=sessionStorage.getItem(SESSION_KEY)==="1"}catch{}\n    if(!settings.autoGreeting||greeted)return;
     const first=!settings.lastGreeting;
     const now=Date.now(),eligible=first||now-settings.lastGreeting>7*86400000;
     if(!eligible)return;
-    sessionStorage.setItem(SESSION_KEY,"1");settings.lastGreeting=now;settings.greetingCount++;save();
+    try{sessionStorage.setItem(SESSION_KEY,"1")}catch{}settings.lastGreeting=now;settings.greetingCount++;save();
     const message=first?"Привет! Я твоё облачко QQCross. Буду помогать тебе разобраться в приложении и подсказывать во время игры. Рад знакомству!":greetings[(settings.greetingCount-1)%greetings.length];
     showMessage(message,"happy",first?8500:5000);
     if(first){
@@ -147,7 +147,7 @@
     const host=document.createElement("div");host.className="qq-cloud-host";
     bubble=document.createElement("button");bubble.type="button";bubble.className="qq-cloud-bubble";bubble.setAttribute("aria-label","Открыть помощника QQCross");bubble.innerHTML='<svg viewBox="0 0 84 68" aria-hidden="true"><defs><linearGradient id="qqCloudFill" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".58" stop-color="#e9ddff"/><stop offset="1" stop-color="#bda6e8"/></linearGradient></defs><path class="qq-cloud-shape" d="M20 53C9 53 3 46 3 36c0-9 7-16 17-17C24 7 34 3 45 7c7 2 12 8 14 15 11-2 22 6 22 17 0 9-7 15-17 15H20Z"/><ellipse cx="32" cy="34" rx="2.7" ry="3.6" class="qq-cloud-eye"/><ellipse cx="54" cy="34" rx="2.7" ry="3.6" class="qq-cloud-eye"/><path d="M39 43q4 4 8 0" class="qq-cloud-mouth"/></svg><span class="qq-cloud-spark qq-cloud-spark-a">✦</span><span class="qq-cloud-spark qq-cloud-spark-b">·</span>';
     host.appendChild(bubble);document.body.appendChild(host);makePanel();activeIdentity=identity();
-    bubble.addEventListener("click",()=>{if(draggedRecently){draggedRecently=false;return}menu()});
+    bubble.addEventListener("click",e=>{if(e.target.closest(".qq-cloud-panel"))return;if(draggedRecently){draggedRecently=false;return}menu()});
     attachDrag();load();bubble.hidden=!settings.visible;
     if(settings.position)position();else position();
     ensureRestoreButton();
