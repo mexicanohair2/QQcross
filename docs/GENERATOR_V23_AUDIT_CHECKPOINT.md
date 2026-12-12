@@ -1,0 +1,53 @@
+# QQCross generator v2.3 — implementation checkpoint
+
+Date: 2026-12-12
+Branch: feature/qqcross-generator-v23-integration
+Base commit: e9470a75f088e1d72690cca2313a226bee039dd2
+Status: audit checkpoint; no production readiness claimed.
+
+## Authority
+
+The binding requirements are `QQCross_SCANWORD_ETALON_v2.3.txt` and the user's Critical Error Prevention Protocol. Existing code, old topology notes, and historical CI results do not override them.
+
+## Confirmed hard contract
+
+- Matrix is exactly 12 rows × 8 columns (96 cells); only (0,0) is SPECIAL/corner.
+- Every other cell in row 0 and column 0 is QUESTION.
+- Each QUESTION owns exactly one clue, one direction (RIGHT or DOWN), and one answer.
+- Answers proceed only right/down; no reverse orientation.
+- Every LETTER belongs to at least one complete dictionary-backed answer.
+- Every crossing agrees character-for-character at the same coordinate.
+- The answer graph is connected by shared LETTER coordinates only.
+- Answers are unique under the agreed Е/Ё canonicalization; normalized clue text is also unique, except separately identified distinct image objects where the content contract explicitly allows it.
+- Answer lengths are 2–11. Two-letter entries must be genuine standalone words; function words, interjections, musical note names, and filler are forbidden.
+- The geometry of the mandatory full top and left borders forces two vertical 11-letter answers starting at (0,1) and (0,2). This is not an optional per-puzzle feature.
+- Image clues are optional, 0–4; target at least three genuine logic clues. The target of 34+ answers is subordinate to all hard constraints.
+
+## Verified defects in the inspected implementation
+
+1. `topology.js` explicitly permits a dynamic top row. That contradicts v2.3.
+2. `topology-builder.js` normalizes the top row to `.#..##..` or `.##..#..`, so it does not produce the required full top question border.
+3. The topology model recognizes only one 11-letter bottom-boundary slot, at (0,1); v2.3 requires two, at (0,1) and (0,2).
+4. The builder invents ordinary right-edge terminal answers. These must be reconciled with the strict question-cell ownership and in-board answer geometry; no generic boundary exception may be assumed.
+5. The existing connectivity implementation also connects adjacent QUESTION cells and shared clue endpoints. That is not proof of the required word graph. Final connectivity must be reconstructed from answer records and shared LETTER coordinates only.
+6. Existing CI on base commit e9470a75f088e1d72690cca2313a226bee039dd2 failed: engine unit tests 81/87; scanword verification failed at `NO_SPECIAL_ELEVEN_PLAN`; browser tests failed. These are historical results for that exact commit, not results for this branch.
+
+## Integration boundary
+
+The topology module owns only immutable geometry, question coordinates, direction and slot coordinate paths. The lexicon module owns only dictionary normalization, entry validation, clue quality and candidate retrieval. The solver owns assignment/backtracking. The independent validator reconstructs geometry and the answer graph from the assembled board and dictionary records.
+
+The lexicon workstream has described a `getCandidates(...)`-style API and a payload containing `wordId`, `answer`, `normalized`, `length`, `meaning`, `category`, `difficulty`, `clue`, and `validation`; the final exported module name and exact argument/result signature still require confirmation from that workstream. Do not silently substitute the old `findCandidates()` contract.
+
+## Next implementation gates
+
+1. Obtain and freeze the topology and lexicon workstream's actual exported interfaces.
+2. Replace the current permissive topology with v2.3-compliant masks and exactly one outgoing slot per question.
+3. Model both mandatory 11-letter paths explicitly and prove all other slot terminal rules.
+4. Replace question-cell connectivity with independent word-graph connectivity via shared letter coordinates.
+5. Connect the agreed lexicon candidate API to CSP; reject duplicate answers and normalized clue text.
+6. Rebuild the assembler/validator contract; no result is playable before independent validation.
+7. Run unit tests, real generation, seeded batches, and browser tests. Record exact counts and failure reasons.
+
+## Safety of changes
+
+This branch is isolated from `main` and GitHub Pages. Do not merge, publish, or change Supabase schema as part of this checkpoint. No generated board is certified by this document.
