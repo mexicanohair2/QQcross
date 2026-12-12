@@ -86,3 +86,46 @@ test("premium home and shop cards remain within the mobile viewport", async ({ p
   expect(shop.cards.every(card => card.left >= 0 && card.right <= shop.viewport + 1)).toBeTruthy();
   await expectNoHorizontalOverflow(page);
 });
+
+
+test("premium interface remains usable at compact 320px width across every saved theme", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await enterGuestHome(page);
+
+  const themes = [
+    "burgundy", "crimson", "ember", "amber", "olive", "forest",
+    "emerald", "teal", "lagoon", "ocean", "sapphire", "indigo",
+    "purple", "violet", "plum", "orchid", "graphite"
+  ];
+
+  for (const theme of themes) {
+    await page.evaluate(value => {
+      document.documentElement.dataset.qqTheme = value;
+    }, theme);
+    await expectNoHorizontalOverflow(page);
+    const navTargets = await page.locator(".nav button").evaluateAll(nodes =>
+      nodes.map(node => {
+        const rect = node.getBoundingClientRect();
+        return { width: rect.width, height: rect.height };
+      })
+    );
+    expect(navTargets).toHaveLength(6);
+    expect(navTargets.every(target => target.width >= 42 && target.height >= 49)).toBeTruthy();
+  }
+
+  await page.locator('.nav button[data-tab="Магазин"]').click();
+  await expect(page.locator(".qq-shop-grid")).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+
+  await page.locator('.nav button[data-tab="Профиль"]').click();
+  await expect(page.locator(".qq-profile-avatar-card")).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const motion = await page.locator(".nav button").first().evaluate(node => ({
+    transitionDuration: getComputedStyle(node).transitionDuration,
+    animationDuration: getComputedStyle(node).animationDuration
+  }));
+  expect(motion.transitionDuration.split(",").every(value => parseFloat(value) <= 0.01)).toBeTruthy();
+  expect(motion.animationDuration.split(",").every(value => parseFloat(value) <= 0.01)).toBeTruthy();
+});
