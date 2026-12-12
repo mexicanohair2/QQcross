@@ -146,6 +146,14 @@ test('validates short clues independently from full clues', () => {
   assert.equal(leaked.valid, false);
   assert.ok(leaked.errors.includes('SHORT_CLUE_ANSWER_LEAKAGE'));
 
+  const inflected = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Прибор для определения сторон света.',
+    { clueShort: 'компасом' }
+  ));
+  assert.equal(inflected.valid, false);
+  assert.ok(inflected.errors.includes('SHORT_CLUE_ANSWER_LEAKAGE'));
+
   const filler = validateLexiconRecord(approved(
     'КОМПАС',
     'Прибор для определения сторон света.',
