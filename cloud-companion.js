@@ -56,6 +56,7 @@
       ["Настройки облачка",()=>showSettings()],
       ["Спрятать облачко",()=>{settings.visible=false;save();bubble.hidden=true;panel.hidden=true;ensureRestoreButton()}]
     ];
+    if(document.querySelector(".game-screen")&&document.querySelector("#bulb"))actions.splice(1,0,["Подсказать одну букву · из инвентаря",()=>{const control=document.querySelector(".game-screen #bulb");if(control){panel.hidden=true;control.click();emotion("helping")}}]);
     actions.forEach(([label,fn])=>{const b=document.createElement("button");b.type="button";b.className="qq-cloud-menu__action";b.textContent=label;b.addEventListener("click",fn);wrap.appendChild(b)});
     const close=document.createElement("button");close.type="button";close.className="qq-cloud-menu__close";close.textContent="Закрыть";close.onclick=()=>panel.hidden=true;wrap.appendChild(close);
     panel.appendChild(wrap);emotion("curious");
