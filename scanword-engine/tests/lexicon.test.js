@@ -255,6 +255,15 @@ test('keeps records pending when definition or difficulty metadata is missing', 
   assert.equal(missingMeaning.eligibleForGeneration, false);
   assert.ok(missingMeaning.warnings.includes('MEANING_MISSING'));
 
+  const nonTextMeaning = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Прибор, помогающий определить стороны света.',
+    { meaning: 12345 }
+  ));
+  assert.equal(nonTextMeaning.eligibleForGeneration, false);
+  assert.equal(nonTextMeaning.record.meaning, '');
+  assert.ok(nonTextMeaning.warnings.includes('MEANING_MISSING'));
+
   const missingDifficulty = validateLexiconRecord(approved(
     'КОМПАС',
     'Прибор, помогающий определить стороны света.',
