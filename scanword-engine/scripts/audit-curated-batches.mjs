@@ -20,6 +20,12 @@ for (const record of audit.rejected) {
     rejectedByCode[code] = (rejectedByCode[code] ?? 0) + 1;
   }
 }
+const contentSafetyPendingCount = audit.pending.filter(record =>
+  record.reviewWarnings?.includes('CONTENT_SAFETY_REVIEW_REQUIRED')
+).length;
+const contentSafetyRejectedCount = audit.rejected.filter(record =>
+  record.errors?.includes('CONTENT_SAFETY_REJECTED')
+).length;
 
 if (audit.batchIssues.length > 0) {
   process.exitCode = 1;
@@ -31,5 +37,7 @@ console.log(JSON.stringify({
   pendingWarningCounts: warningCounts,
   rejectedByCode,
   batchIssues: audit.batchIssues,
-  rejectedCount: audit.rejected.length
+  rejectedCount: audit.rejected.length,
+  contentSafetyPendingCount,
+  contentSafetyRejectedCount
 }, null, 2));
