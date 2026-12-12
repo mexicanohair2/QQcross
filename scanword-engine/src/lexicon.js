@@ -58,7 +58,7 @@ export function scoreClue(text, answer) {
   if (words > 18) { score -= 10; warnings.push('TOO_MANY_WORDS'); }
   if (!/[.!?]$/u.test(clue)) { score -= 5; warnings.push('MISSING_TERMINAL_PUNCTUATION'); }
   if (leaksAnswer) { score = 0; warnings.push('ANSWER_LEAKAGE'); }
-  if (/первая буква слова|последняя буква слова|начинается на букву|заканчивается на букву/iu.test(clue)) {
+  if (/первая буква(?: слова)?|последняя буква(?: слова)?|начинается на букву|заканчивается на букву/iu.test(clue)) {
     score -= 25;
     warnings.push('LETTER_POSITION_FILLER');
   }
