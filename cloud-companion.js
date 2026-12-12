@@ -176,6 +176,7 @@
         card.append(title,snippet);out.appendChild(card);
       });
       const note=document.createElement("p");note.className="qq-cloud-search__source";note.textContent="Источник: русская Википедия. Это поиск по энциклопедии, а не по всему интернету.";out.appendChild(note);
+      renderSearchHistory(out);
     }catch(error){out.replaceChildren();const p=document.createElement("p");p.className="small muted";p.textContent=error?.message||"Не удалось выполнить поиск. Проверь подключение к интернету.";out.appendChild(p)}
     finally{if(button){button.disabled=false;button.textContent="Найти"}}
   }
