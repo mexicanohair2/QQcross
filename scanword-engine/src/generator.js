@@ -3,6 +3,7 @@ import { buildIndexes, canonicalAnswerKey, findCandidates, prepareDictionary } f
 import { solveSlotsCsp } from './csp.js';
 import { assembleScanword } from './assembler.js';
 import { validateScanword } from './validator.js';
+import { analyzeRequiredBorderFeasibility } from './topology.js';
 import { generateTopology, getTopologyScaffolds } from './topology-builder.js';
 import { scoreScanword } from './scoring.js';
 import { createRng } from './rng.js';
@@ -375,6 +376,17 @@ export function generateScanword(inputDictionary, options = {}) {
     });
   }
   const minimumLogicClueCells = options.minimumLogicClueCells ?? 3;
+
+  // Fail before dictionary preparation or CSP search when the fixed v2.3
+  // border contract is mathematically contradictory. Never disguise a
+  // geometry blocker as a missing-dictionary or special-answer failure.
+  const geometryPreflight = analyzeRequiredBorderFeasibility();
+  if (geometryPreflight.feasible === false) {
+    return fail('CONTRADICTORY_TOPOLOGY_REQUIREMENTS', seed, started, attempts, rejectedReasons, {
+      geometryPreflight,
+      message: geometryPreflight.message
+    });
+  }
 
   if (!Array.isArray(inputDictionary) || inputDictionary.length === 0) {
     return fail('EMPTY_DICTIONARY', seed, started, attempts, rejectedReasons);
