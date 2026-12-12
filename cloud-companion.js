@@ -52,7 +52,7 @@
     const wrap=document.createElement("div");wrap.className="qq-cloud-menu";
     const title=document.createElement("div");title.className="qq-cloud-menu__title";title.textContent="Помощник QQCross";wrap.appendChild(title);
     const actions=[
-      ["Обучение по вкладкам",()=>startTutorial()],
+      [settings.tutorialIndex>=0?"Продолжить обучение":(settings.tutorialDone?"Повторить обучение":"Обучение по вкладкам"),()=>{if(settings.tutorialIndex>=0){tutorialIndex=settings.tutorialIndex;showTutorialStep()}else startTutorial()}],
       ["Настройки облачка",()=>showSettings()],
       ["Спрятать облачко",()=>{settings.visible=false;save();bubble.hidden=true;panel.hidden=true;ensureRestoreButton()}]
     ];
