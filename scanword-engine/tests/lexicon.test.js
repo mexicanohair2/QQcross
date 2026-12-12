@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { prepareDictionary } from '../src/dictionary.js';
 import {
   adaptProductionEntry,
+  adaptCuratedEntry,
   auditProductionLexicon,
   auditCuratedBatches,
   lexicalIdentity,
@@ -319,6 +320,34 @@ test('rejects whitespace inside an answer instead of silently joining words', ()
   const result = validateLexiconRecord(approved('СНЕЖНЫЙ ДЕНЬ', 'Погодное явление зимнего сезона.'));
   assert.equal(result.valid, false);
   assert.ok(result.errors.includes('ANSWER_MUST_BE_SINGLE_WORD'));
+});
+
+test('preserves per-record source evidence when adapting curated entries', () => {
+  const sources = [{
+    name: 'Academic dictionary',
+    url: 'https://example.org/dictionary/kompas',
+    reference: 'Headword: КОМПАС',
+    supports: ['spelling'],
+    verifiedBy: 'lexicon-reviewer',
+    verifiedAt: '2026-12-13T00:00:00.000Z',
+    verified: true
+  }];
+  const adapted = adaptCuratedEntry({
+    answer: 'КОМПАС',
+    clue: 'Прибор для определения сторон света.',
+    sources,
+    validation: { status: 'editorial_reviewed', checks: {
+      russian_lemma: 'passed',
+      spelling: 'passed',
+      common_word: 'passed',
+      answer_clue_match: 'passed',
+      scanword_suitability: 'passed',
+      unique_answer: 'passed',
+      unique_clue: 'passed'
+    }}
+  }, 4, 2);
+  assert.deepEqual(adapted.sources, sources);
+  assert.equal(adapted.source, null);
 });
 
 test('adapts the live QQCross schema without inventing verification', () => {
