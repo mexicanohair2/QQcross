@@ -17,7 +17,7 @@ Review metadata: `meaning`, `partOfSpeech`, `category`, `difficulty` (1–5). Me
 
 - `normalizeLexeme(value)`: display normalization; preserves Ё.
 - `lexicalIdentity(value)`: duplicate key; folds Ё to Е.
-- `scoreClue(text, answer)`: clue quality heuristics and answer-leakage check, including a conservative set of common inflected endings.
+- `scoreClue(text, answer)`: clue quality heuristics and answer-leakage check, including a conservative set of common inflected and answer-derived adjective endings.
 - `validateLexiconRecord(record)`: record-level validation and production eligibility.
 - `LEXICAL_SOURCE_POLICY.md`: authoritative source hierarchy and evidence-scope requirements.
 - `prepareLexicon(records)`: separates accepted, pending-review and rejected records.
