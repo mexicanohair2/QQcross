@@ -34,3 +34,21 @@
 @keyframes qqCloudFloat{0%,100%{translate:0 0}50%{translate:0 -4px}}
 @media(prefers-reduced-motion:reduce){.qq-cloud-bubble.is-animated{animation:none}.qq-cloud-bubble{transition:none}}
 @media(max-width:380px){.qq-cloud-bubble{width:56px;height:50px}.qq-cloud-panel{width:min(270px,calc(100vw - 18px))}}
+
+.qq-cloud-search{margin:12px 0;border:1px solid #5b456d;background:linear-gradient(145deg,#241a30,#17111f)}
+.qq-cloud-search__head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.qq-cloud-search__head h3{margin:0 0 3px;color:#f0e7ff}
+.qq-cloud-search__head>span{font-size:30px;color:#c9b0ee}
+.qq-cloud-search__row{display:flex;gap:7px;margin-top:10px}
+.qq-cloud-search__row .input{min-width:0;flex:1}
+.qq-cloud-search__row .btn{flex:0 0 auto}
+.qq-cloud-search__results{display:grid;gap:8px;margin-top:10px}
+.qq-cloud-search__result{padding:10px 11px;border:1px solid #493957;border-radius:11px;background:#1a1424}
+.qq-cloud-search__result a{color:#e4d2ff;font-weight:700;text-decoration:none}
+.qq-cloud-search__result a:focus-visible,.qq-cloud-search__history button:focus-visible{outline:2px solid #c5a6fa;outline-offset:3px}
+.qq-cloud-search__result p{margin:5px 0 0;color:#d0c4dc;font-size:12px;line-height:1.45}
+.qq-cloud-search__source{margin:0;color:#a99bb8;font-size:10px;line-height:1.4}
+.qq-cloud-search__history{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.qq-cloud-search__history>span{width:100%;font-size:10px;color:#a99bb8}
+.qq-cloud-search__history button{border:1px solid #4b3b5c;border-radius:20px;padding:4px 8px;background:#21182c;color:#d8c8eb;font-size:10px}
+@media(max-width:380px){.qq-cloud-search__row{flex-direction:column}.qq-cloud-search__row .btn{width:100%}}
