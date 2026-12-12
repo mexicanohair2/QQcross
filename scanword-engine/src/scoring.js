@@ -36,7 +36,7 @@ export function scoreScanword(scanword, validation) {
     completeness: cellCompleteness ? 20 : 0,
     independentValidity: validation.valid ? 20 : 0,
     crossingQuality: clamp(crossingRatio / 0.38, 0, 1) * 18,
-    directionDiversity: directions >= 3 ? 8 : directions / 3 * 8,
+    directionDiversity: directions >= 2 ? 8 : directions / 2 * 8,
     clueQuality: readableClues / Math.max(1, words.length) * 12,
     clueBalance: clamp(1 - Math.abs(avgClueWords - 6) / 8, 0, 1) * 6,
     answerVariety: clamp(lengthVariety / 6, 0, 1) * 6,
