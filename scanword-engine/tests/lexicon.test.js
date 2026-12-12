@@ -176,6 +176,13 @@ test('blocks inflected answer leakage and weak or mechanical clues', () => {
   assert.equal(inflected.eligibleForGeneration, false);
   assert.ok(inflected.errors.includes('ANSWER_LEAKAGE'));
 
+  const derivedAdjective = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Компасный прибор для ориентирования на местности.'
+  ));
+  assert.equal(derivedAdjective.eligibleForGeneration, false);
+  assert.ok(derivedAdjective.errors.includes('ANSWER_LEAKAGE'));
+
   const filler = validateLexiconRecord(approved(
     'КОМПАС',
     'Первая буква слова — К.'
