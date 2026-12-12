@@ -81,6 +81,7 @@ export function adaptProductionEntry(raw) {
     source: raw.source ?? null,
     sources: Array.isArray(raw.sources) ? raw.sources : (raw.source ? [raw.source] : []),
     editorialApproved: raw.editorialApproved === true,
+    contentSafetyApproved: raw.contentSafetyApproved === true,
     imageKey: raw.imageKey ?? raw.image?.key ?? null,
     logic: raw.logic === true
   };
@@ -117,6 +118,7 @@ export function adaptCuratedEntry(raw, batchNumber = 0, index = 0) {
     source: raw.source ?? null,
     sources: Array.isArray(raw.sources) ? raw.sources : (raw.source ? [raw.source] : []),
     editorialApproved: raw.validation?.status === 'editorial_reviewed' && editorialChecksPassed,
+    contentSafetyApproved: raw.contentSafetyApproved === true,
     imageKey: raw.imageKey ?? null,
     logic: raw.logic === true,
     frequencyEvidence: raw.frequency_evidence ?? null
@@ -249,6 +251,8 @@ export function validateLexiconRecord(raw, options = {}) {
   const sourceVerified = evidenceScopes.has('spelling') && evidenceScopes.has('meaning');
   if (!sourceVerified) warnings.push('LEXICAL_SOURCE_NOT_VERIFIED');
   if (raw.editorialApproved !== true) warnings.push('EDITORIAL_REVIEW_REQUIRED');
+  const contentSafetyApproved = raw.contentSafetyApproved === true;
+  if (!contentSafetyApproved) warnings.push('CONTENT_SAFETY_REVIEW_REQUIRED');
 
   const record = {
     id: String(raw.id ?? ''),
@@ -267,6 +271,7 @@ export function validateLexiconRecord(raw, options = {}) {
     sources,
     sourceVerified,
     editorialApproved: raw.editorialApproved === true,
+    contentSafetyApproved,
     tags: Array.isArray(raw.tags) ? raw.tags : (raw.category ? [String(raw.category)] : []),
     logic: raw.logic === true,
     type: raw.type === 'image' || raw.imageKey ? 'image' : 'text',
@@ -276,6 +281,7 @@ export function validateLexiconRecord(raw, options = {}) {
     eligibleForGeneration: errors.length === 0
       && sourceVerified
       && raw.editorialApproved === true
+      && contentSafetyApproved
       && typeof raw.meaning === 'string'
       && raw.meaning.trim().length > 0
       && Number.isInteger(raw.difficulty)
