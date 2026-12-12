@@ -465,6 +465,7 @@ test('preserves content-safety approval in production-schema adaptation', () => 
   });
   assert.equal(adapted.contentSafetyApproved, true);
   assert.equal(adapted.contentSafetyStatus, 'approved');
+  assert.equal(adapted.contentSafetyStatus, 'approved');
 });
 
 test('preserves per-record source evidence when adapting curated entries', () => {
