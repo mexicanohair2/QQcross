@@ -95,13 +95,19 @@ export function adaptCuratedEntry(raw, batchNumber = 0, index = 0) {
     'russian_lemma', 'spelling', 'common_word', 'answer_clue_match',
     'scanword_suitability', 'unique_answer', 'unique_clue'
   ].every(key => ['passed', 'editorial_pass'].includes(checks[key]));
+  const rawDifficulty = raw.difficulty;
+  const difficulty = Number.isInteger(rawDifficulty) && rawDifficulty >= 1 && rawDifficulty <= 5
+    ? rawDifficulty
+    : DIFFICULTY_MAP[String(rawDifficulty ?? '').toLocaleLowerCase('ru-RU')] ?? null;
   return {
     id: `curated-${batchNumber}-${index}-${raw.answer ?? 'unknown'}`,
     answer: raw.answer,
     clue: raw.clue,
     category: raw.category ?? '',
-    difficulty: DIFFICULTY_MAP[String(raw.difficulty ?? '').toLocaleLowerCase('ru-RU')] ?? null,
-    meaning: '',
+    difficulty,
+    meaning: raw.meaning ?? '',
+    partOfSpeech: raw.partOfSpeech ?? '',
+    tags: Array.isArray(raw.tags) ? raw.tags : [],
     source: raw.source ?? null,
     sources: Array.isArray(raw.sources) ? raw.sources : (raw.source ? [raw.source] : []),
     editorialApproved: raw.validation?.status === 'editorial_reviewed' && editorialChecksPassed,
