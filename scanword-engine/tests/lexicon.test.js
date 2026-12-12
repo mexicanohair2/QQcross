@@ -127,9 +127,11 @@ test('audits both curated batches against the strict production contract', () =>
   ]);
   assert.ok(audit.pending.every(item => item.editorialApproved === true));
   assert.ok(audit.pending.every(item => item.sourceVerified === false));
-  assert.equal(audit.pending.filter(item => item.frequencyEvidence?.status === 'matched').length, 236);
-  assert.equal(audit.pending.filter(item => item.frequencyEvidence?.status === 'not_found_in_top_50000').length, 13);
+  assert.equal(audit.pending.filter(item => item.frequencyEvidence?.status === 'matched').length, 235);
+  assert.equal(audit.pending.filter(item => item.frequencyEvidence?.status === 'not_found_in_top_50000').length, 14);
   assert.ok(audit.pending.every(item => item.frequencyEvidence?.source_blob_sha === 'd5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4'));
+  assert.equal(audit.rejected.find(item => item.answer === 'ОГНЕТУШИТЕЛЬ').frequencyEvidence.status, 'matched');
+  assert.equal(audit.rejected.find(item => item.answer === 'СОЛНЦЕЗАЩИТА').frequencyEvidence.status, 'not_found_in_top_50000');
 });
 
 test('converts only eligible records to the current generator dictionary shape', () => {
