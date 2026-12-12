@@ -169,6 +169,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
   const terminalQuestionKeys = new Set();
   const registeredNormalSlots = new Set();
   let specialCount = 0;
+  const specialColumns = new Set();
   const rightEdgeRows = new Set();
   const outgoingClueUse = new Map();
 
@@ -325,20 +326,24 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     if (word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY') {
       specialCount++;
       const exactCoordinates = word.coordinates.every((coordinate, index) =>
-        coordinate.row === index + 1 && coordinate.col === 1
+        coordinate.row === index + 1 && coordinate.col === clue.col
       );
+      const validSpecialColumn = clue.col === 1 || clue.col === 2;
       if (
         answer.length !== 11
         || clue.row !== 0
-        || clue.col !== 1
+        || !validSpecialColumn
+        || specialColumns.has(clue.col)
         || word.direction !== 'down'
         || !exactCoordinates
         || terminal.row !== CONFIG.HEIGHT
-        || terminal.col !== 1
+        || terminal.col !== clue.col
       ) {
-        add('INVALID_SPECIAL_BOUNDARY_WORD', 'Исключение допускается только для ответа из 11 букв вниз из (0,1) до нижней границы.', {
+        add('INVALID_SPECIAL_BOUNDARY_WORD', 'Специальный ответ из 11 букв должен идти вниз из (0,1) или (0,2) до нижней границы; каждый столбец используется один раз.', {
           wordId: word.id, answer, clue, direction: word.direction, terminal
         });
+      } else {
+        specialColumns.add(clue.col);
       }
     } else if (word.special === 'RIGHT_EDGE_STANDARD_BOUNDARY') {
       const exactCoordinates = word.coordinates.every((coordinate, index) =>
@@ -420,9 +425,12 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     }
   }
 
-  if (specialCount !== 2) {
-    add('SPECIAL_ELEVEN_COUNT_MISMATCH', 'По эталону v2.3 на поле должны быть ровно два специальных ответа из 11 букв.', {
-      expected: 2, actual: specialCount
+  if (specialCount !== 2 || specialColumns.size !== 2
+    || !specialColumns.has(1) || !specialColumns.has(2)) {
+    add('SPECIAL_ELEVEN_COUNT_MISMATCH', 'По эталону v2.3 обязательны два специальных ответа из 11 букв: вниз из (0,1) и (0,2).', {
+      expected: [{ row: 0, col: 1 }, { row: 0, col: 2 }],
+      actualCount: specialCount,
+      actualColumns: [...specialColumns].sort((a, b) => a - b)
     });
   }
   const questionById = new Map();
