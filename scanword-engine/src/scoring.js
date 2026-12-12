@@ -41,7 +41,7 @@ export function scoreScanword(scanword, validation) {
     clueBalance: clamp(1 - Math.abs(avgClueWords - 6) / 8, 0, 1) * 6,
     answerVariety: clamp(lengthVariety / 6, 0, 1) * 6,
     topicDiversity: clamp(categories / 6, 0, 1) * 3,
-    pictures: imageCount === 5 ? 4 : 0,
+    pictures: clamp(imageCount / 4, 0, 1) * 4,
     logic: logicCount >= 3 ? 3 : logicCount
   };
   const score = Object.values(breakdown).reduce((sum, value) => sum + value, 0);
