@@ -53,6 +53,8 @@ A source citation is not enough by itself to admit a record. The lexicon entry m
 
 ## Editorial checks remain separate
 
+A separate content-safety review must explicitly approve an entry before it can enter the generator. Missing safety review leaves the entry pending; this decision is not inferred from dictionary citations or frequency evidence.
+
 Dictionary evidence does not establish that:
 - the clue is clear, concise and unambiguous;
 - the candidate is appropriate for the intended audience;
