@@ -223,6 +223,26 @@ test('rejects non-HTTPS and malformed lexical source audit evidence', () => {
   }
 });
 
+test('does not combine verified spelling with unverified meaning evidence', () => {
+  const base = approved('КОМПАС', 'Прибор, помогающий определить стороны света.');
+  const sources = [
+    { ...base.source, supports: ['spelling'] },
+    {
+      ...base.source,
+      name: 'Unverified explanatory source',
+      supports: ['meaning'],
+      verified: false
+    }
+  ];
+  const result = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Прибор, помогающий определить стороны света.',
+    { source: null, sources }
+  ));
+  assert.equal(result.eligibleForGeneration, false);
+  assert.ok(result.warnings.includes('LEXICAL_SOURCE_NOT_VERIFIED'));
+});
+
 test('accepts separate verified spelling and explanatory meaning sources', () => {
   const base = approved('КОМПАС', 'Прибор, помогающий определить стороны света.');
   const sources = [
