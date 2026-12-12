@@ -255,6 +255,7 @@
     attachDrag();load();bubble.hidden=!settings.visible;
     if(settings.position)position();else position();
     ensureRestoreButton();
+    bindSearch();
     if(settings.animations&&!reduced())bubble.classList.add("is-animated");
     setTimeout(welcome,450);
   }
