@@ -11,7 +11,7 @@ Required for production eligibility:
 - A named lexical source marked `source.verified: true`, with a valid HTTPS `source.url` and a non-empty, entry-specific `source.reference`. A bare source name or boolean flag is insufficient.
 - Explicit editorial approval (`editorialApproved: true`).
 
-Optional metadata: `meaning`, `partOfSpeech`, `category`, `difficulty` (1–5). Missing metadata remains visible as a review warning; it is not fabricated.
+Optional metadata: `meaning`, `partOfSpeech`, `category`, `difficulty` (1–5). Missing metadata remains visible as a review warning; it is not fabricated. When difficulty is supplied, it must be an integer from 1 through 5; invalid values are rejected rather than silently clamped.
 
 ## API
 
