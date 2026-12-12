@@ -7,7 +7,7 @@ This module is a strict content-quality gate layered beside the existing scanwor
 Required for production eligibility:
 - Russian uppercase answer, 2–11 letters.
 - Two-letter answers require explicit approval; the initial allowlist is АД, ЁЖ, УМ, УС, ЯД.
-- A non-empty clue that does not contain the answer as a whole token after Е/Ё folding.
+- A non-empty clue that does not disclose the answer as a whole token or a conservatively recognized inflected form after Е/Ё folding. Mechanical letter-position clues are rejected, and the heuristic clue score must be at least 80/100.
 - A named lexical source marked `source.verified: true`, with a valid HTTPS `source.url` and a non-empty, entry-specific `source.reference`. A bare source name or boolean flag is insufficient.
 - Explicit editorial approval (`editorialApproved: true`).
 
@@ -17,7 +17,7 @@ Optional metadata: `meaning`, `partOfSpeech`, `category`, `difficulty` (1–5). 
 
 - `normalizeLexeme(value)`: display normalization; preserves Ё.
 - `lexicalIdentity(value)`: duplicate key; folds Ё to Е.
-- `scoreClue(text, answer)`: clue quality heuristics and answer-leakage check.
+- `scoreClue(text, answer)`: clue quality heuristics and answer-leakage check, including a conservative set of common inflected endings.
 - `validateLexiconRecord(record)`: record-level validation and production eligibility.
 - `prepareLexicon(records)`: separates accepted, pending-review and rejected records.
 - `adaptProductionEntry(record)`: maps the current QQCross `{ answer, clue/question, ... }` shape without fabricating source verification or editorial approval.
