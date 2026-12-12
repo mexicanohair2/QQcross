@@ -33,3 +33,12 @@ jobs:
         run: npm run audit:lexicon
       - name: Audit curated candidate batches
         run: npm run audit:curated
+      - name: Export pending curated records for human review
+        run: npm run export:review > ../curated-review.csv
+      - name: Upload curated review CSV
+        uses: actions/upload-artifact@v4
+        with:
+          name: curated-lexicon-review
+          path: curated-review.csv
+          if-no-files-found: error
+          retention-days: 14
