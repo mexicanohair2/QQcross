@@ -209,7 +209,13 @@ export function validateLexiconRecord(raw, options = {}) {
     imageKey: typeof raw.imageKey === 'string' && raw.imageKey.trim() ? raw.imageKey.trim() : null,
     image: raw.image ?? null,
     frequencyEvidence: raw.frequencyEvidence ?? null,
-    eligibleForGeneration: errors.length === 0 && sourceVerified && raw.editorialApproved === true
+    eligibleForGeneration: errors.length === 0
+      && sourceVerified
+      && raw.editorialApproved === true
+      && Boolean(String(raw.meaning ?? '').trim())
+      && Number.isInteger(raw.difficulty)
+      && raw.difficulty >= 1
+      && raw.difficulty <= 5
   };
 
   if (!record.meaning) warnings.push('MEANING_MISSING');
