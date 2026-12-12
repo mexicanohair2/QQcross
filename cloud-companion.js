@@ -142,6 +142,7 @@
   };
   function checkContextTip(){
     if(!settings.contextTips||!bubble||bubble.hidden||!document.querySelector(".nav"))return;
+    if(panel&&!panel.hidden)return;
     if(document.querySelector(".game-screen,.qq-party-game-screen,.lobby-screen,.daily-screen"))return;
     const active=document.querySelector('.nav [data-tab].active');
     const tab=active?.getAttribute("data-tab");
@@ -149,7 +150,8 @@
     lastContextTab=tab;
     clearTimeout(contextTipTimer);
     contextTipTimer=setTimeout(()=>{
-      if(!settings.contextTips||!bubble||bubble.hidden||!document.querySelector('.nav [data-tab].active'))return;
+      if(!settings.contextTips||!bubble||bubble.hidden||!document.querySelector('.nav [data-tab].active')){lastContextTab="";return}
+      if(panel&&!panel.hidden){lastContextTab="";return}
       if(document.querySelector(".game-screen,.qq-party-game-screen,.lobby-screen,.daily-screen"))return;
       if(document.querySelector('.nav [data-tab].active')?.getAttribute("data-tab")!==tab)return;
       settings.seenTips=settings.seenTips||{};
