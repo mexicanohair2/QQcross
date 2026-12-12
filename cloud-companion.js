@@ -143,6 +143,50 @@
       showMessage(contextTips[tab],"helping",6500);
     },650);
   }
+  function searchHistoryKey(){return KEY+":search:"+identity()}
+  function readSearchHistory(){try{const data=JSON.parse(localStorage.getItem(searchHistoryKey())||"[]");return Array.isArray(data)?data.filter(x=>typeof x==="string").slice(0,6):[]}catch{return []}}
+  function renderSearchHistory(host){
+    const history=readSearchHistory();if(!history.length)return;
+    const row=document.createElement("div");row.className="qq-cloud-search__history";
+    const caption=document.createElement("span");caption.textContent="Недавние запросы";row.appendChild(caption);
+    history.forEach(query=>{const b=document.createElement("button");b.type="button";b.textContent=query;b.addEventListener("click",()=>{const input=document.querySelector("#qqCloudSearchInput");if(input){input.value=query;runCloudSearch(query)}});row.appendChild(b)});
+    host.appendChild(row);
+  }
+  async function runCloudSearch(raw){
+    const input=document.querySelector("#qqCloudSearchInput"),button=document.querySelector("#qqCloudSearchButton"),out=document.querySelector("#qqCloudSearchResults");
+    if(!out)return;
+    const query=String(raw??input?.value??"").trim().replace(/\\s+/g," ").slice(0,100);
+    out.replaceChildren();
+    if(query.length<2){const p=document.createElement("p");p.className="small muted";p.textContent="Введи не менее двух символов.";out.appendChild(p);return}
+    if(button){button.disabled=true;button.textContent="Ищем…"}
+    const status=document.createElement("p");status.className="small muted";status.textContent="Ищем статьи в русской энциклопедии…";out.appendChild(status);
+    try{
+      const url="https://ru.wikipedia.org/w/api.php?"+new URLSearchParams({action:"query",list:"search",srsearch:query,format:"json",origin:"*",srlimit:"5",utf8:"1"});
+      const response=await fetch(url,{headers:{Accept:"application/json"}});
+      if(!response.ok)throw new Error("Сервис поиска ответил с ошибкой "+response.status);
+      const data=await response.json(),items=data?.query?.search||[];
+      out.replaceChildren();
+      if(!items.length){const p=document.createElement("p");p.className="small muted";p.textContent="По этому запросу ничего не найдено. Попробуй другие слова.";out.appendChild(p);return}
+      const history=readSearchHistory().filter(x=>x.toLowerCase()!==query.toLowerCase());history.unshift(query);
+      try{localStorage.setItem(searchHistoryKey(),JSON.stringify(history.slice(0,6)))}catch{}
+      items.forEach(item=>{
+        const card=document.createElement("article");card.className="qq-cloud-search__result";
+        const title=document.createElement("a");title.textContent=String(item.title||"Статья");title.href="https://ru.wikipedia.org/?curid="+encodeURIComponent(String(Number(item.pageid)||0));title.target="_blank";title.rel="noopener noreferrer";
+        const snippet=document.createElement("p");const decoder=document.createElement("textarea");decoder.innerHTML=String(item.snippet||"").replace(/<[^>]*>/g," ");snippet.textContent=decoder.value.replace(/\\s+/g," ").trim()||"Открой статью, чтобы прочитать подробности.";
+        card.append(title,snippet);out.appendChild(card);
+      });
+      const note=document.createElement("p");note.className="qq-cloud-search__source";note.textContent="Источник: русская Википедия. Это поиск по энциклопедии, а не по всему интернету.";out.appendChild(note);
+    }catch(error){out.replaceChildren();const p=document.createElement("p");p.className="small muted";p.textContent=error?.message||"Не удалось выполнить поиск. Проверь подключение к интернету.";out.appendChild(p)}
+    finally{if(button){button.disabled=false;button.textContent="Найти"}}
+  }
+  function bindSearch(){
+    const input=document.querySelector("#qqCloudSearchInput"),button=document.querySelector("#qqCloudSearchButton"),out=document.querySelector("#qqCloudSearchResults");
+    if(!input||!button||!out||button.dataset.qqBound==="1")return;
+    button.dataset.qqBound="1";
+    button.addEventListener("click",()=>runCloudSearch(input.value));
+    input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();runCloudSearch(input.value)}});
+    renderSearchHistory(out);
+  }
   let lastGameSnapshot=null;
   function onGameRender(next){
     if(!next||typeof next!=="object")return;
@@ -230,6 +274,7 @@
     version:VERSION,
     setEmotion:emotion,
     onGameRender,
+    bindSearch,
     showMessage,
     moveTo(x,y){if(!bubble)return;const rect=bubble.getBoundingClientRect();settings.position={x:Math.max(6,Math.min(innerWidth-rect.width-6,x)),y:Math.max(6,Math.min(innerHeight-rect.height-6,y))};position()},
     startTutorial,
