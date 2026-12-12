@@ -286,7 +286,7 @@
     mount();
   }
   const observer=new MutationObserver(()=>{if(!bubble&&appReady())boot();else if(bubble&&activeIdentity!==identity()){activeIdentity=identity();load();tutorialIndex=settings.tutorialIndex;tutorialWaiting=false;clearTimeout(contextTipTimer);lastContextTab="";document.querySelectorAll(".qq-cloud-highlight").forEach(el=>el.classList.remove("qq-cloud-highlight"));if(panel)panel.hidden=true;bubble.hidden=!settings.visible;position();ensureRestoreButton()}if(bubble&&tutorialWaiting&&document.querySelector(".nav")){tutorialWaiting=false;showTutorialStep()}if(bubble)checkContextTip()});
-  observer.observe(document.documentElement,{childList:true,subtree:true});
+  observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){clearTimeout(greetingTimer);if(panel)panel.hidden=true}});
   window.addEventListener("resize",()=>{if(bubble){position();placePanel()}});
   window.addEventListener("storage",e=>{if(e.key===storageKey()){load();tutorialIndex=settings.tutorialIndex;if(bubble){bubble.hidden=!settings.visible;position();ensureRestoreButton();if(panel)panel.hidden=true}}});
