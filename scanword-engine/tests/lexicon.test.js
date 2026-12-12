@@ -137,6 +137,31 @@ test('detects inflected forms of approved two-letter answers', () => {
   assert.equal(scoreClue('Способность человека мыслить и рассуждать, ума.', 'УМ').leaksAnswer, true);
 });
 
+test('validates short clues independently from full clues', () => {
+  const leaked = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Прибор для определения сторон света.',
+    { clueShort: 'КОМПАС' }
+  ));
+  assert.equal(leaked.valid, false);
+  assert.ok(leaked.errors.includes('SHORT_CLUE_ANSWER_LEAKAGE'));
+
+  const filler = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Прибор для определения сторон света.',
+    { clueShort: 'Первая буква — К.' }
+  ));
+  assert.equal(filler.valid, false);
+  assert.ok(filler.errors.includes('SHORT_CLUE_USES_LETTER_POSITION_FILLER'));
+
+  const fallback = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Прибор для определения сторон света.',
+    { clueShort: '   ' }
+  ));
+  assert.equal(fallback.record.clueShort, 'Прибор для определения сторон света.');
+});
+
 test('rejects non-Russian clues and flags heavily mixed-script clues', () => {
   const english = validateLexiconRecord(approved(
     'КОМПАС',
