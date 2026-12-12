@@ -21,7 +21,7 @@
   const readProfile=()=>{try{return window.QQCrossPlayerProfile||JSON.parse(localStorage.getItem("qqcross_profile_v2")||"null")}catch{return null}};
   const identity=()=>{const p=readProfile();return p&&p.id&&!String(p.id).startsWith("local-")?"user:"+p.id:"guest"};
   const defaults=()=>({visible:true,animations:true,autoGreeting:true,contextTips:true,position:null,tutorialIndex:-1,tutorialDone:false,lastGreeting:0,greetingCount:0});
-  let settings=defaults(), root=null, bubble=null, panel=null, greetingTimer=0, drag=null, tutorialIndex=-1;
+  let settings=defaults(), root=null, bubble=null, panel=null, greetingTimer=0, drag=null, tutorialIndex=-1, draggedRecently=false;
   const storageKey=()=>KEY+":"+identity();
   function load(){try{settings={...defaults(),...JSON.parse(localStorage.getItem(storageKey())||"{}")}}catch{settings=defaults()}}
   function save(){try{localStorage.setItem(storageKey(),JSON.stringify(settings))}catch{}}
@@ -139,7 +139,7 @@
       const y=Math.max(6,Math.min(innerHeight-bubble.offsetHeight-6,e.clientY-drag.dy));
       bubble.style.left=x+"px";bubble.style.top=y+"px";drag.moved=true;
     });
-    const end=e=>{if(!drag||drag.id!==e.pointerId)return;drag=null;bubble.classList.remove("is-dragging");const r=bubble.getBoundingClientRect();settings.position={x:r.left,y:r.top};save()};
+    const end=e=>{if(!drag||drag.id!==e.pointerId)return;draggedRecently=drag.moved;drag=null;bubble.classList.remove("is-dragging");const r=bubble.getBoundingClientRect();settings.position={x:r.left,y:r.top};save()};
     bubble.addEventListener("pointerup",end);bubble.addEventListener("pointercancel",end);
   }
   function mount(){
@@ -147,7 +147,7 @@
     const host=document.createElement("div");host.className="qq-cloud-host";
     bubble=document.createElement("button");bubble.type="button";bubble.className="qq-cloud-bubble";bubble.setAttribute("aria-label","Открыть помощника QQCross");bubble.innerHTML='<svg viewBox="0 0 84 68" aria-hidden="true"><defs><linearGradient id="qqCloudFill" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".58" stop-color="#e9ddff"/><stop offset="1" stop-color="#bda6e8"/></linearGradient></defs><path class="qq-cloud-shape" d="M20 53C9 53 3 46 3 36c0-9 7-16 17-17C24 7 34 3 45 7c7 2 12 8 14 15 11-2 22 6 22 17 0 9-7 15-17 15H20Z"/><ellipse cx="32" cy="34" rx="2.7" ry="3.6" class="qq-cloud-eye"/><ellipse cx="54" cy="34" rx="2.7" ry="3.6" class="qq-cloud-eye"/><path d="M39 43q4 4 8 0" class="qq-cloud-mouth"/></svg><span class="qq-cloud-spark qq-cloud-spark-a">✦</span><span class="qq-cloud-spark qq-cloud-spark-b">·</span>';
     host.appendChild(bubble);document.body.appendChild(host);makePanel();
-    bubble.addEventListener("click",()=>{if(drag?.moved)return;menu()});
+    bubble.addEventListener("click",()=>{if(draggedRecently){draggedRecently=false;return}menu()});
     attachDrag();load();bubble.hidden=!settings.visible;
     if(settings.position)position();else position();
     ensureRestoreButton();
