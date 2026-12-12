@@ -8,6 +8,7 @@ Required for production eligibility:
 - Russian uppercase answer, 2–11 letters.
 - Two-letter answers require explicit approval; the initial allowlist is АД, ЁЖ, УМ, УС, ЯД.
 - A non-empty clue that does not disclose the answer as a whole token or a conservatively recognized inflected form after Е/Ё folding. Mechanical letter-position clues are rejected, and the heuristic clue score must be at least 80/100.
+- A supplied short clue is validated separately for answer leakage, mechanical filler and Russian-script requirements. An empty short clue falls back to the full clue.
 - Clue text must contain Cyrillic letters. Clues dominated by Latin-script text are flagged for editorial review; isolated Latin abbreviations may remain.
 - Verified, traceable lexical evidence for both spelling and meaning. Each item must have a source name, HTTPS URL to a non-root article/search path without embedded credentials, entry-specific reference, `verified: true`, reviewer identity (`verifiedBy`), an exact ISO-8601 verification timestamp (`verifiedAt`), and a `supports` array containing `spelling` or `meaning`. A single source may support both scopes only when its article actually establishes both.
 - Explicit editorial approval (`editorialApproved: true`).
