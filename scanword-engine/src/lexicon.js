@@ -143,10 +143,17 @@ export function validateLexiconRecord(raw, options = {}) {
     category: String(raw.category ?? ''),
     difficulty: Number.isInteger(raw.difficulty) ? Math.min(5, Math.max(1, raw.difficulty)) : null,
     clue,
+    question: clue,
+    clueShort: String(raw.clueShort ?? raw.shortClue ?? clue).normalize('NFC').trim(),
     clueScore: clueCheck.score,
     source: raw.source ?? null,
     sourceVerified,
     editorialApproved: raw.editorialApproved === true,
+    tags: Array.isArray(raw.tags) ? raw.tags : (raw.category ? [String(raw.category)] : []),
+    logic: raw.logic === true,
+    type: raw.type === 'image' || raw.imageKey ? 'image' : 'text',
+    imageKey: typeof raw.imageKey === 'string' && raw.imageKey.trim() ? raw.imageKey.trim() : null,
+    image: raw.image ?? null,
     eligibleForGeneration: errors.length === 0 && sourceVerified && raw.editorialApproved === true
   };
 
@@ -161,6 +168,33 @@ export function validateLexiconRecord(raw, options = {}) {
     warnings,
     record
   };
+}
+
+/** Convert only fully eligible records to the current scanword dictionary contract. */
+export function toGeneratorEntry(record) {
+  if (!record || record.eligibleForGeneration !== true) {
+    throw new TypeError('Only lexicon records explicitly eligible for generation can be converted.');
+  }
+  return {
+    id: String(record.id ?? ''),
+    answer: record.answer,
+    question: record.clue,
+    clueShort: record.clueShort || record.clue,
+    difficulty: record.difficulty ?? undefined,
+    partOfSpeech: record.partOfSpeech ?? '',
+    tags: Array.isArray(record.tags) ? record.tags : [],
+    logic: record.logic === true,
+    type: record.type === 'image' || record.imageKey ? 'image' : 'text',
+    imageKey: record.imageKey ?? null,
+    image: record.image ?? null
+  };
+}
+
+export function toGeneratorDictionary(audit) {
+  if (!audit || !Array.isArray(audit.accepted)) {
+    throw new TypeError('Expected a prepareLexicon/audit result with an accepted array.');
+  }
+  return audit.accepted.map(toGeneratorEntry);
 }
 
 export function prepareLexicon(input, options = {}) {
