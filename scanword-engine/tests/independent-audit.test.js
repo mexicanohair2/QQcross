@@ -56,6 +56,22 @@ test('rejects more than four image clues', () => {
   assert.ok(result.errors.some(error => error.code === 'TOO_MANY_IMAGES'));
 });
 
+test('requires every 11-letter answer to use the single approved special slot', () => {
+  const puzzle = emptyPuzzle();
+  puzzle.grid[0][1] = { row: 0, col: 1, type: 'question', letter: null, questionIds: ['q1'], wordIds: [] };
+  puzzle.words = [{
+    id: 'w1', answer: 'АБВГДЕЖЗИЙК', question: 'Тестовый ответ из одиннадцати букв.',
+    length: 11, clue: { row: 0, col: 1 }, direction: 'down',
+    coordinates: Array.from({ length: 11 }, (_, i) => ({ row: i + 1, col: 1 }))
+  }];
+  puzzle.questions = [{
+    id: 'q1', wordId: 'w1', text: puzzle.words[0].question,
+    clue: { row: 0, col: 1 }, direction: 'down', length: 11
+  }];
+  const result = auditScanwordIndependent(puzzle, []);
+  assert.ok(result.errors.some(error => error.code === 'UNMARKED_ELEVEN_LETTER_ANSWER'));
+});
+
 test('does not trust a forged internal valid flag', () => {
   const puzzle = emptyPuzzle();
   puzzle.metadata.valid = true;
