@@ -20,6 +20,10 @@ for (const record of audit.rejected) {
     rejectedByCode[code] = (rejectedByCode[code] ?? 0) + 1;
   }
 }
+
+if (audit.batchIssues.length > 0) {
+  process.exitCode = 1;
+}
 console.log(JSON.stringify({
   source: batchFiles,
   policy: 'Editorially reviewed candidates remain pending until lexical source verification; invalid records are rejected.',
