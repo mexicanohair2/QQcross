@@ -70,6 +70,8 @@ export function scoreClue(text, answer) {
  */
 export function adaptProductionEntry(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
+  const contentSafetyStatus = raw.contentSafetyStatus
+    ?? (raw.contentSafetyApproved === true ? 'approved' : 'pending');
   return {
     id: raw.id,
     answer: raw.answer,
@@ -81,7 +83,8 @@ export function adaptProductionEntry(raw) {
     source: raw.source ?? null,
     sources: Array.isArray(raw.sources) ? raw.sources : (raw.source ? [raw.source] : []),
     editorialApproved: raw.editorialApproved === true,
-    contentSafetyApproved: raw.contentSafetyApproved === true,
+    contentSafetyStatus,
+    contentSafetyApproved: contentSafetyStatus === 'approved',
     imageKey: raw.imageKey ?? raw.image?.key ?? null,
     logic: raw.logic === true
   };
@@ -100,6 +103,8 @@ export function adaptCuratedEntry(raw, batchNumber = 0, index = 0) {
   const difficulty = Number.isInteger(rawDifficulty) && rawDifficulty >= 1 && rawDifficulty <= 5
     ? rawDifficulty
     : DIFFICULTY_MAP[String(rawDifficulty ?? '').toLocaleLowerCase('ru-RU')] ?? null;
+  const contentSafetyStatus = raw.contentSafetyStatus
+    ?? (raw.contentSafetyApproved === true ? 'approved' : 'pending');
   const clue = typeof raw.clue === 'string' && raw.clue.trim()
     ? raw.clue
     : (raw.question ?? '');
@@ -118,7 +123,8 @@ export function adaptCuratedEntry(raw, batchNumber = 0, index = 0) {
     source: raw.source ?? null,
     sources: Array.isArray(raw.sources) ? raw.sources : (raw.source ? [raw.source] : []),
     editorialApproved: raw.validation?.status === 'editorial_reviewed' && editorialChecksPassed,
-    contentSafetyApproved: raw.contentSafetyApproved === true,
+    contentSafetyStatus,
+    contentSafetyApproved: contentSafetyStatus === 'approved',
     imageKey: raw.imageKey ?? null,
     logic: raw.logic === true,
     frequencyEvidence: raw.frequency_evidence ?? null
@@ -251,8 +257,17 @@ export function validateLexiconRecord(raw, options = {}) {
   const sourceVerified = evidenceScopes.has('spelling') && evidenceScopes.has('meaning');
   if (!sourceVerified) warnings.push('LEXICAL_SOURCE_NOT_VERIFIED');
   if (raw.editorialApproved !== true) warnings.push('EDITORIAL_REVIEW_REQUIRED');
-  const contentSafetyApproved = raw.contentSafetyApproved === true;
-  if (!contentSafetyApproved) warnings.push('CONTENT_SAFETY_REVIEW_REQUIRED');
+  const allowedContentSafetyStatuses = new Set(['pending', 'approved', 'rejected']);
+  const contentSafetyStatus = raw.contentSafetyStatus
+    ?? (raw.contentSafetyApproved === true ? 'approved' : 'pending');
+  const contentSafetyApproved = contentSafetyStatus === 'approved';
+  if (!allowedContentSafetyStatuses.has(contentSafetyStatus)) {
+    errors.push('CONTENT_SAFETY_STATUS_INVALID');
+  } else if (contentSafetyStatus === 'rejected') {
+    errors.push('CONTENT_SAFETY_REJECTED');
+  } else if (!contentSafetyApproved) {
+    warnings.push('CONTENT_SAFETY_REVIEW_REQUIRED');
+  }
 
   const record = {
     id: String(raw.id ?? ''),
