@@ -52,6 +52,10 @@ test("premium interface layer keeps the six navigation targets touch-sized and a
   await expect(page.locator(".qq-profile-avatar-card")).toBeVisible();
   await expect(page.locator(".qq-profile-cosmetics")).toBeVisible();
   await expectNoHorizontalOverflow(page);
+  await page.locator('.nav button[data-tab="Профиль"]').click();
+  await expect(page.locator(".qq-profile-avatar-card")).toBeVisible();
+  await testInfo.attach("premium-profile", { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
+  await expectNoHorizontalOverflow(page);
 });
 
 test("premium home and shop cards remain within the mobile viewport", async ({ page }, testInfo) => {
@@ -59,6 +63,14 @@ test("premium home and shop cards remain within the mobile viewport", async ({ p
   await expect(page.locator(".qq-daily-profile")).toBeVisible();
   await expect(page.locator(".home-hero")).toBeVisible();
   await expect(page.locator(".qq-game-launch-grid")).toBeVisible();
+  const buttonStyle = await page.locator(".btn").first().evaluate(node => ({
+    fontSize: getComputedStyle(node).fontSize,
+    minHeight: getComputedStyle(node).minHeight,
+    borderRadius: getComputedStyle(node).borderRadius
+  }));
+  expect(buttonStyle.fontSize).toBe("14px");
+  expect(parseFloat(buttonStyle.minHeight)).toBeGreaterThanOrEqual(44);
+  expect(buttonStyle.borderRadius).toBe("14px");
   await expectNoHorizontalOverflow(page);
   await testInfo.attach("premium-home", { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
 
