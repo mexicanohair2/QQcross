@@ -95,14 +95,27 @@ export function adaptCuratedEntry(raw, batchNumber = 0, index = 0) {
 
 export function auditCuratedBatches(batches, options = {}) {
   const records = [];
+  const batchIssues = [];
+  const seenBatchNumbers = new Set();
   for (const [batchIndex, batch] of (Array.isArray(batches) ? batches : []).entries()) {
     const batchNumber = Number(batch?.batch_number) || batchIndex + 1;
     const entries = Array.isArray(batch?.records) ? batch.records : [];
+    if (batch?.language !== 'ru') {
+      batchIssues.push({ batchNumber, code: 'BATCH_LANGUAGE_MUST_BE_RU', actual: batch?.language ?? null });
+    }
+    if (Number.isInteger(batch?.record_count) && batch.record_count !== entries.length) {
+      batchIssues.push({ batchNumber, code: 'BATCH_RECORD_COUNT_MISMATCH', declared: batch.record_count, actual: entries.length });
+    }
+    if (seenBatchNumbers.has(batchNumber)) {
+      batchIssues.push({ batchNumber, code: 'DUPLICATE_BATCH_NUMBER' });
+    }
+    seenBatchNumbers.add(batchNumber);
     for (const [recordIndex, raw] of entries.entries()) {
       records.push(adaptCuratedEntry(raw, batchNumber, recordIndex + 1));
     }
   }
-  return prepareLexicon(records, options);
+  const audit = prepareLexicon(records, options);
+  return { ...audit, batchIssues };
 }
 
 export function auditProductionLexicon(input, options = {}) {
@@ -127,6 +140,7 @@ export function validateLexiconRecord(raw, options = {}) {
   if (/\s/u.test(rawAnswer)) errors.push('ANSWER_MUST_BE_SINGLE_WORD');
   if (!RUSSIAN_WORD.test(answer)) errors.push('ANSWER_MUST_USE_RUSSIAN_LETTERS');
   if (length < 2 || length > 11) errors.push('ANSWER_LENGTH_OUT_OF_RANGE');
+  if (raw.length !== undefined && raw.length !== length) errors.push('DECLARED_ANSWER_LENGTH_MISMATCH');
   if (length === 2 && !shortAllowlist.has(answer)) errors.push('SHORT_WORD_REQUIRES_EXPLICIT_APPROVAL');
   if (FORBIDDEN_POS.has(partOfSpeech)) errors.push('UNSUITABLE_PART_OF_SPEECH');
   if (!clue) errors.push('EMPTY_CLUE');
