@@ -122,7 +122,7 @@ test("premium interface remains usable at compact 320px width across every saved
   await expectNoHorizontalOverflow(page);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const motion = await page.locator(".nav button").first().evaluate(node => ({
+  const motion = await page.locator(".qq-game-launch").first().evaluate(node => ({
     transitionDuration: getComputedStyle(node).transitionDuration,
     animationDuration: getComputedStyle(node).animationDuration
   }));
