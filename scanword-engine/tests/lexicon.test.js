@@ -310,6 +310,17 @@ test('does not accept a verified flag without reviewer identity and timestamp', 
   assert.ok(result.warnings.includes('LEXICAL_SOURCE_NOT_VERIFIED'));
 });
 
+test('explicit pending status overrides a legacy approval boolean', () => {
+  const result = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Прибор, помогающий определить стороны света.',
+    { contentSafetyStatus: 'pending' }
+  ));
+  assert.equal(result.eligibleForGeneration, false);
+  assert.equal(result.record.contentSafetyApproved, false);
+  assert.ok(result.warnings.includes('CONTENT_SAFETY_REVIEW_REQUIRED'));
+});
+
 test('distinguishes rejected and invalid content-safety review states', () => {
   const rejected = validateLexiconRecord(approved(
     'КОМПАС',
