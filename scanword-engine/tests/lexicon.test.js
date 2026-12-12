@@ -92,6 +92,15 @@ test('rejects a declared answer length that disagrees with the actual spelling',
   assert.ok(result.errors.includes('DECLARED_ANSWER_LENGTH_MISMATCH'));
 });
 
+test('fails closed when the curated batch collection is missing or empty', () => {
+  assert.deepEqual(auditCuratedBatches(null).batchIssues, [
+    { batchNumber: null, code: 'BATCHES_MUST_BE_ARRAY' }
+  ]);
+  assert.deepEqual(auditCuratedBatches([]).batchIssues, [
+    { batchNumber: null, code: 'BATCHES_MUST_NOT_BE_EMPTY' }
+  ]);
+});
+
 test('flags missing or invalid curated batch identifiers and counts', () => {
   const audit = auditCuratedBatches([{ language: 'ru', records: [] }]);
   assert.deepEqual(audit.batchIssues, [
