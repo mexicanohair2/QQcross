@@ -223,6 +223,27 @@ test('rejects non-HTTPS and malformed lexical source audit evidence', () => {
   }
 });
 
+test('accepts separate verified spelling and explanatory meaning sources', () => {
+  const base = approved('КОМПАС', 'Прибор, помогающий определить стороны света.');
+  const sources = [
+    { ...base.source, name: 'Академос', supports: ['spelling'] },
+    {
+      ...base.source,
+      name: 'Толковый словарь',
+      url: 'https://example.org/explanatory/kompas',
+      reference: 'Статья: КОМПАС, значение 1',
+      supports: ['meaning']
+    }
+  ];
+  const result = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Прибор, помогающий определить стороны света.',
+    { source: null, sources }
+  ));
+  assert.equal(result.eligibleForGeneration, true);
+  assert.equal(result.record.sources.length, 2);
+});
+
 test('does not accept a verified flag without reviewer identity and timestamp', () => {
   const result = validateLexiconRecord(approved(
     'КОМПАС',
