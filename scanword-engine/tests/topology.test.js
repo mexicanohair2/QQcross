@@ -166,13 +166,22 @@ test('requires the top-left anchor and complete left border, but not every top-r
   assert.ok(missingAnchor.errors.some(item => item.type === 'TOP_LEFT_BORDER_ANCHOR_MISSING'));
 });
 
-test('the 8x12 preflight permits the dynamically generated top border', () => {
+test('the 8x12 preflight rejects the contradictory required top-right clue', () => {
   const result = analyzeRequiredBorderFeasibility();
-  assert.equal(result.feasible, true);
-  assert.equal(result.reason, 'DYNAMIC_TOP_BORDER_SUPPORTED');
+  assert.equal(result.feasible, false);
+  assert.equal(result.reason, 'CONTRADICTORY_TOP_RIGHT_CLUE');
   assert.equal(result.width, 8);
   assert.equal(result.height, 12);
-  assert.deepEqual(result.requiredTopAnchor, { row: 0, col: 1 });
+  assert.deepEqual(result.requiredTopClueCells, [
+    { row: 0, col: 1 }, { row: 0, col: 2 }, { row: 0, col: 3 },
+    { row: 0, col: 4 }, { row: 0, col: 5 }, { row: 0, col: 6 },
+    { row: 0, col: 7 }
+  ]);
+  assert.deepEqual(result.requiredSpecialElevenClues, [
+    { row: 0, col: 1 }, { row: 0, col: 2 }
+  ]);
+  assert.equal(result.conflicts[0].code, 'TOP_RIGHT_CLUE_HAS_NO_LEGAL_OUTGOING_ANSWER');
+  assert.deepEqual(result.conflicts[0].coordinate, { row: 0, col: 7 });
   assert.deepEqual(result.requiredLeftBorderRows, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
 
   const unsupported = analyzeRequiredBorderFeasibility({ width: 9, height: 12 });
