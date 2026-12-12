@@ -23,6 +23,21 @@ test("production dictionary audit exposes aggregate data only", () => {
   assert.notEqual(report, null);
   assert.equal(Array.isArray(report), false);
 
+  const allowedTopLevelKeys = new Set([
+    "source", "rawRecords", "playableUniqueEntries", "validVariants", "rejectedRecords",
+    "duplicateAnswerGroups", "duplicateAnswerRecords", "duplicateQuestionGroupsAcrossAnswers",
+    "safeSharedImagePromptGroups", "suspiciousDuplicateQuestionGroups", "rawAnswerLengths",
+    "entriesWithImages", "entriesMarkedLogic", "shortCluesUnder15Characters",
+    "longCluesOver110Characters", "oneLetterAnswers", "answersOver11Letters",
+    "invalidAnswerCharacters", "warningCounts",
+  ]);
+  const allowedWarningKeys = new Set([
+    "duplicateAnswers", "duplicateQuestions", "shortQuestionReview",
+  ]);
+
+  assert.deepEqual(Object.keys(report).sort(), [...allowedTopLevelKeys].sort());
+  assert.deepEqual(Object.keys(report.warningCounts).sort(), [...allowedWarningKeys].sort());
+
   const inspect = (value, location) => {
     if (typeof value === "number") {
       assert.equal(Number.isFinite(value), true, location);
