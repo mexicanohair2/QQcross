@@ -340,6 +340,17 @@ test('rejects whitespace inside an answer instead of silently joining words', ()
   assert.ok(result.errors.includes('ANSWER_MUST_BE_SINGLE_WORD'));
 });
 
+test('accepts question as a fallback field in curated records', () => {
+  const adapted = adaptCuratedEntry({
+    answer: 'КОМПАС',
+    question: 'Прибор для определения сторон света.',
+    meaning: 'Устройство для определения сторон света.',
+    difficulty: 3
+  }, 5, 1);
+  assert.equal(adapted.clue, 'Прибор для определения сторон света.');
+  assert.equal(adapted.clueShort, 'Прибор для определения сторон света.');
+});
+
 test('preserves per-record source evidence when adapting curated entries', () => {
   const sources = [{
     name: 'Academic dictionary',
