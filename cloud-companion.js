@@ -31,6 +31,7 @@
     panel.hidden=false;panel.innerHTML='<div class="qq-cloud-message"><span class="qq-cloud-message__text"></span><button type="button" class="qq-cloud-close" aria-label="Закрыть сообщение">×</button></div>';
     panel.querySelector(".qq-cloud-message__text").textContent=message;
     panel.querySelector(".qq-cloud-close").addEventListener("click",()=>{panel.hidden=true;emotion("idle")});
+    placePanel();
     emotion(kind);
     if(duration){clearTimeout(greetingTimer);greetingTimer=setTimeout(()=>{if(panel&&!panel.hidden){panel.hidden=true;emotion("idle")}},duration)}
   }
@@ -46,6 +47,18 @@
     panel=document.createElement("div");panel.className="qq-cloud-panel";panel.hidden=true;
     bubble.appendChild(panel);
   }
+  function placePanel(){
+    if(!panel||panel.hidden||!bubble)return;
+    const bubbleRect=bubble.getBoundingClientRect(),panelRect=panel.getBoundingClientRect(),pad=8,gap=9;
+    const left=Math.max(pad,Math.min(innerWidth-panelRect.width-pad,bubbleRect.left+bubbleRect.width-panelRect.width));
+    let top=bubbleRect.top-panelRect.height-gap;
+    if(top<pad)top=bubbleRect.bottom+gap;
+    top=Math.max(pad,Math.min(innerHeight-panelRect.height-pad,top));
+    panel.style.left=(left-bubbleRect.left)+"px";
+    panel.style.right="auto";
+    panel.style.top=(top-bubbleRect.top)+"px";
+    panel.style.bottom="auto";
+  }
   function menu(){
     if(!panel)return;
     panel.hidden=false;panel.innerHTML="";
@@ -59,7 +72,7 @@
     if(document.querySelector(".game-screen")&&document.querySelector("#bulb"))actions.splice(1,0,["Подсказать одну букву · из инвентаря",()=>{const control=document.querySelector(".game-screen #bulb");if(control){panel.hidden=true;control.click();emotion("helping")}}]);
     actions.forEach(([label,fn])=>{const b=document.createElement("button");b.type="button";b.className="qq-cloud-menu__action";b.textContent=label;b.addEventListener("click",fn);wrap.appendChild(b)});
     const close=document.createElement("button");close.type="button";close.className="qq-cloud-menu__close";close.textContent="Закрыть";close.onclick=()=>panel.hidden=true;wrap.appendChild(close);
-    panel.appendChild(wrap);emotion("curious");
+    panel.appendChild(wrap);placePanel();emotion("curious");
   }
   function showSettings(){
     panel.hidden=false;panel.innerHTML="";
@@ -80,7 +93,7 @@
     });
     const reset=document.createElement("button");reset.type="button";reset.className="qq-cloud-menu__action";reset.textContent="Вернуть стандартное положение";reset.onclick=()=>{settings.position=null;save();position()};wrap.appendChild(reset);
     const close=document.createElement("button");close.type="button";close.className="qq-cloud-menu__close";close.textContent="Готово";close.onclick=()=>panel.hidden=true;wrap.appendChild(close);
-    panel.appendChild(wrap);emotion("thinking");
+    panel.appendChild(wrap);placePanel();emotion("thinking");
   }
   function ensureRestoreButton(){
     let btn=document.querySelector(".qq-cloud-restore");
@@ -116,7 +129,7 @@
     const back=document.createElement("button");back.type="button";back.textContent="Назад";back.disabled=tutorialIndex===0;back.onclick=()=>{tutorialIndex=Math.max(0,tutorialIndex-1);settings.tutorialIndex=tutorialIndex;save();showTutorialStep()};
     const next=document.createElement("button");next.type="button";next.className="is-primary";next.textContent=tutorialIndex===available.length-1?"Завершить":"Далее";next.onclick=()=>{tutorialIndex++;settings.tutorialIndex=tutorialIndex;save();showTutorialStep()};
     const exit=document.createElement("button");exit.type="button";exit.textContent="Закрыть";exit.onclick=()=>{document.querySelectorAll(".qq-cloud-highlight").forEach(el=>el.classList.remove("qq-cloud-highlight"));panel.hidden=true;settings.tutorialIndex=tutorialIndex;save()};
-    controls.append(back,next,exit);card.appendChild(controls);panel.appendChild(card);emotion("teaching");
+    controls.append(back,next,exit);card.appendChild(controls);panel.appendChild(card);placePanel();emotion("teaching");
   }
   let contextTipTimer=0, lastContextTab="";
   const contextTips={
@@ -231,7 +244,7 @@
     showMessage(message,"happy",first?8500:5000);
     if(first){
       const start=document.createElement("button");start.type="button";start.className="qq-cloud-welcome-tour";start.textContent="Показать приложение";
-      start.addEventListener("click",startTutorial);panel.querySelector(".qq-cloud-message")?.appendChild(start);
+      start.addEventListener("click",startTutorial);panel.querySelector(".qq-cloud-message")?.appendChild(start);placePanel();
     }
   }
   function attachDrag(){
@@ -244,7 +257,7 @@
       if(!drag||drag.id!==e.pointerId)return;
       const x=Math.max(6,Math.min(innerWidth-bubble.offsetWidth-6,e.clientX-drag.dx));
       const y=Math.max(6,Math.min(innerHeight-bubble.offsetHeight-6,e.clientY-drag.dy));
-      bubble.style.left=x+"px";bubble.style.top=y+"px";drag.moved=true;
+      bubble.style.left=x+"px";bubble.style.top=y+"px";drag.moved=true;placePanel();
     });
     const end=e=>{if(!drag||drag.id!==e.pointerId)return;draggedRecently=drag.moved;drag=null;bubble.classList.remove("is-dragging");const r=bubble.getBoundingClientRect();settings.position={x:r.left,y:r.top};save()};
     bubble.addEventListener("pointerup",end);bubble.addEventListener("pointercancel",end);
@@ -273,7 +286,7 @@
   const observer=new MutationObserver(()=>{if(!bubble&&appReady())boot();else if(bubble&&activeIdentity!==identity()){activeIdentity=identity();load();bubble.hidden=!settings.visible;position()}if(bubble&&tutorialWaiting&&document.querySelector(".nav")){tutorialWaiting=false;showTutorialStep()}if(bubble)checkContextTip()});
   observer.observe(document.documentElement,{childList:true,subtree:true});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){clearTimeout(greetingTimer);if(panel)panel.hidden=true}});
-  window.addEventListener("resize",()=>{if(bubble)position()});
+  window.addEventListener("resize",()=>{if(bubble){position();placePanel()}});
   window.addEventListener("storage",e=>{if(e.key===storageKey()){load();if(bubble){bubble.hidden=!settings.visible;position()}}});
   window.QQCloud={
     version:VERSION,
