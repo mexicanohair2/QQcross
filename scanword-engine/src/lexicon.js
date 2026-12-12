@@ -100,13 +100,19 @@ export function auditCuratedBatches(batches, options = {}) {
   const batchIssues = [];
   const seenBatchNumbers = new Set();
   for (const [batchIndex, batch] of (Array.isArray(batches) ? batches : []).entries()) {
-    const batchNumber = Number(batch?.batch_number) || batchIndex + 1;
+    const declaredBatchNumber = batch?.batch_number;
+    const batchNumber = Number.isInteger(declaredBatchNumber) && declaredBatchNumber > 0
+      ? declaredBatchNumber
+      : batchIndex + 1;
     const entries = Array.isArray(batch?.records) ? batch.records : [];
+    if (!Number.isInteger(declaredBatchNumber) || declaredBatchNumber < 1) {
+      batchIssues.push({ batchNumber, code: 'BATCH_NUMBER_INVALID', actual: declaredBatchNumber ?? null });
+    }
     if (batch?.language !== 'ru') {
       batchIssues.push({ batchNumber, code: 'BATCH_LANGUAGE_MUST_BE_RU', actual: batch?.language ?? null });
     }
-    if (Number.isInteger(batch?.record_count) && batch.record_count !== entries.length) {
-      batchIssues.push({ batchNumber, code: 'BATCH_RECORD_COUNT_MISMATCH', declared: batch.record_count, actual: entries.length });
+    if (!Number.isInteger(batch?.record_count) || batch.record_count !== entries.length) {
+      batchIssues.push({ batchNumber, code: 'BATCH_RECORD_COUNT_MISMATCH', declared: batch?.record_count ?? null, actual: entries.length });
     }
     if (seenBatchNumbers.has(batchNumber)) {
       batchIssues.push({ batchNumber, code: 'DUPLICATE_BATCH_NUMBER' });
