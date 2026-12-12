@@ -194,7 +194,8 @@ export function validateLexiconRecord(raw, options = {}) {
       && new Date(parsedVerifiedAt).toISOString() === verifiedAt;
     let validHttpsUrl = false;
     try {
-      validHttpsUrl = new URL(sourceUrl).protocol === 'https:';
+      const parsedUrl = new URL(sourceUrl);
+      validHttpsUrl = parsedUrl.protocol === 'https:' && parsedUrl.pathname !== '/';
     } catch {
       validHttpsUrl = false;
     }
