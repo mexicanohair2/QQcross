@@ -143,6 +143,10 @@ export function validateLexiconRecord(raw, options = {}) {
   if (raw.length !== undefined && raw.length !== length) errors.push('DECLARED_ANSWER_LENGTH_MISMATCH');
   if (length === 2 && !shortAllowlist.has(answer)) errors.push('SHORT_WORD_REQUIRES_EXPLICIT_APPROVAL');
   if (FORBIDDEN_POS.has(partOfSpeech)) errors.push('UNSUITABLE_PART_OF_SPEECH');
+  if (raw.difficulty !== undefined && raw.difficulty !== null
+    && (!Number.isInteger(raw.difficulty) || raw.difficulty < 1 || raw.difficulty > 5)) {
+    errors.push('DIFFICULTY_OUT_OF_RANGE');
+  }
   if (!clue) errors.push('EMPTY_CLUE');
 
   const clueCheck = scoreClue(clue, answer);
@@ -176,7 +180,7 @@ export function validateLexiconRecord(raw, options = {}) {
     partOfSpeech: raw.partOfSpeech ?? null,
     meaning: String(raw.meaning ?? ''),
     category: String(raw.category ?? ''),
-    difficulty: Number.isInteger(raw.difficulty) ? Math.min(5, Math.max(1, raw.difficulty)) : null,
+    difficulty: Number.isInteger(raw.difficulty) && raw.difficulty >= 1 && raw.difficulty <= 5 ? raw.difficulty : null,
     clue,
     question: clue,
     clueShort: String(raw.clueShort ?? raw.shortClue ?? clue).normalize('NFC').trim(),
