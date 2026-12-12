@@ -160,6 +160,14 @@ test('validates short clues independently from full clues', () => {
     { clueShort: '   ' }
   ));
   assert.equal(fallback.record.clueShort, 'Прибор для определения сторон света.');
+
+  const foreignShort = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Прибор для определения сторон света.',
+    { clueShort: 'Compass device' }
+  ));
+  assert.equal(foreignShort.valid, false);
+  assert.ok(foreignShort.errors.includes('SHORT_CLUE_MUST_BE_RUSSIAN'));
 });
 
 test('rejects non-Russian clues and flags heavily mixed-script clues', () => {
