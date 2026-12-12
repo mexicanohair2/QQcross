@@ -31,3 +31,5 @@ jobs:
         run: npm run audit
       - name: Audit legacy content against strict lexicon policy
         run: npm run audit:lexicon
+      - name: Audit curated candidate batches
+        run: npm run audit:curated
