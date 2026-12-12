@@ -280,8 +280,9 @@ test('eleven-letter preference never bypasses mandatory dictionary content quota
     maxCspTimeMs: 100
   });
   assert.equal(result.ok, false);
-  assert.equal(result.reason, 'INSUFFICIENT_DICTIONARY');
-  assert.equal(result.dictionaryStats.withImages, 0);
+  assert.equal(result.reason, 'CONTRADICTORY_TOPOLOGY_REQUIREMENTS');
+  assert.equal(result.geometryPreflight.conflicts[0].code, 'TOP_RIGHT_CLUE_HAS_NO_LEGAL_OUTGOING_ANSWER');
+  assert.equal(result.dictionaryStats, undefined);
 });
 
 test('independent validator reports malformed word records without throwing', () => {
