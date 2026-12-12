@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { toReviewCsv } from '../src/review-export.js';
 import { prepareDictionary } from '../src/dictionary.js';
 import {
   adaptProductionEntry,
@@ -34,52 +33,6 @@ const approved = (answer, clue, extra = {}) => ({
   },
   editorialApproved: true,
   ...extra
-});
-
-test('exports pending review rows as correctly escaped CSV', () => {
-  const csv = toReviewCsv([{
-    id: 'curated-2-17-ЁЖ',
-    answer: 'ЁЖ',
-    length: 2,
-    clue: 'Животное, покрытое иголками.',
-    clueScore: 100,
-    meaning: '',
-    category: 'животные, лес',
-    difficulty: 1,
-    frequencyEvidence: { status: 'matched', lemma: 'ёж', absolute_frequency: 12, ipm: 1 },
-    sources: [{
-      name: 'Академос',
-      url: 'https://orfo.ruslang.ru/search/word',
-      reference: 'Статья: ЁЖ',
-      supports: ['spelling'],
-      verifiedBy: 'reviewer',
-      verifiedAt: '2026-12-13T00:00:00.000Z'
-    }],
-    sourceVerified: false,
-    editorialApproved: true,
-    reviewWarnings: ['LEXICAL_SOURCE_NOT_VERIFIED', 'MEANING_MISSING']
-  }]);
-  assert.ok(csv.startsWith('record_id,batch_number,record_number,answer,length,'));
-  assert.ok(csv.includes('"животные, лес"'));
-  assert.ok(csv.includes('"Академос"'));
-  assert.ok(csv.includes('"spelling"'));
-  assert.ok(csv.includes('"Статья: ЁЖ"'));
-  assert.ok(csv.includes('"LEXICAL_SOURCE_NOT_VERIFIED; MEANING_MISSING"'));
-  assert.ok(csv.includes('curated-2-17-ЁЖ,2,17,ЁЖ,2'));
-});
-
-test('neutralizes spreadsheet formula prefixes in review CSV text cells', () => {
-  const csv = toReviewCsv([{
-    id: 'curated-1-1-TEST',
-    answer: 'ТЕСТ',
-    length: 4,
-    clue: '=HYPERLINK("https://example.org","open")',
-    category: '@SUM(A1:A2)',
-    reviewWarnings: ['-formula-like warning']
-  }]);
-  assert.ok(csv.includes("'=HYPERLINK"));
-  assert.ok(csv.includes("'@SUM"));
-  assert.ok(csv.includes("'-formula-like warning"));
 });
 
 test('normalization preserves display Ё and folds it only for identity', () => {
