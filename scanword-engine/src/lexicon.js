@@ -81,7 +81,7 @@ export function validateLexiconRecord(raw, options = {}) {
   const partOfSpeech = String(raw.partOfSpeech ?? '').trim().toLocaleLowerCase('ru-RU');
   const shortAllowlist = new Set(options.shortWordAllowlist ?? SHORT_WORD_ALLOWLIST);
 
-  if (/\\s/u.test(rawAnswer)) errors.push('ANSWER_MUST_BE_SINGLE_WORD');
+  if (/\s/u.test(rawAnswer)) errors.push('ANSWER_MUST_BE_SINGLE_WORD');
   if (!RUSSIAN_WORD.test(answer)) errors.push('ANSWER_MUST_USE_RUSSIAN_LETTERS');
   if (length < 2 || length > 11) errors.push('ANSWER_LENGTH_OUT_OF_RANGE');
   if (length === 2 && !shortAllowlist.has(answer)) errors.push('SHORT_WORD_REQUIRES_EXPLICIT_APPROVAL');
