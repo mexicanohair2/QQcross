@@ -416,6 +416,79 @@ export function auditScanwordIndependently(scanword, dictionary) {
     });
   }
 
+  // Reconstruct answer slots directly from the role grid, without using the
+  // generator's slot list or trusting the serialized word coordinates.
+  const discoveredSlots = new Set();
+  const slotKey = (axis, first, last) =>
+    axis + '|' + keyOf(first) + '|' + keyOf(last);
+
+  function inspectLine(axis, fixedIndex) {
+    const horizontal = axis === 'horizontal';
+    const lineLength = horizontal ? WIDTH : HEIGHT;
+    const questionPositions = [];
+    for (let offset = 0; offset < lineLength; offset++) {
+      const row = horizontal ? fixedIndex : offset;
+      const col = horizontal ? offset : fixedIndex;
+      if (grid[row][col]?.type === 'question') questionPositions.push(offset);
+    }
+    for (let index = 0; index < questionPositions.length - 1; index++) {
+      const start = questionPositions[index];
+      const end = questionPositions[index + 1];
+      const length = end - start - 1;
+      if (length < 2) continue;
+      const first = horizontal
+        ? { row: fixedIndex, col: start }
+        : { row: start, col: fixedIndex };
+      const last = horizontal
+        ? { row: fixedIndex, col: end }
+        : { row: end, col: fixedIndex };
+      const axisKey = slotKey(axis, first, last);
+      const matches = words.filter(word => {
+        if (!word || word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
+          || !word.clue || !inBounds(word.clue)) return false;
+        const expectedDirection = horizontal ? 'right' : 'down';
+        if (word.direction !== expectedDirection || keyOf(word.clue) !== keyOf(first)) return false;
+        return normalizedAnswer(word.answer).length === length;
+      });
+      if (matches.length !== 1) {
+        issue(
+          errors,
+          matches.length === 0 ? 'UNREGISTERED_GEOMETRIC_SLOT' : 'DUPLICATE_GEOMETRIC_SLOT',
+          matches.length === 0
+            ? 'В сетке найден геометрический слот без ровно одного зарегистрированного ответа RIGHT/DOWN.'
+            : 'Один геометрический слот назначен нескольким ответам.',
+          { axis, first, last, length, wordIds: matches.map(word => String(word.id)) }
+        );
+      } else {
+        discoveredSlots.add(axisKey);
+      }
+    }
+  }
+
+  for (let row = 0; row < HEIGHT; row++) inspectLine('horizontal', row);
+  for (let col = 0; col < WIDTH; col++) inspectLine('vertical', col);
+
+  for (const word of words) {
+    if (!word || word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
+      || !inBounds(word.clue) || !DIRECTIONS[word.direction]) continue;
+    const vector = DIRECTIONS[word.direction];
+    const terminal = {
+      row: word.clue.row + vector.dr * (normalizedAnswer(word.answer).length + 1),
+      col: word.clue.col + vector.dc * (normalizedAnswer(word.answer).length + 1)
+    };
+    const axis = vector.dr === 0 ? 'horizontal' : 'vertical';
+    const key = slotKey(axis, word.clue, terminal);
+    if (!inBounds(terminal) || grid[terminal.row][terminal.col]?.type !== 'question') {
+      issue(errors, 'MISSING_TERMINAL_QUESTION', 'После обычного ответа должна находиться вопросительная клетка внутри поля.', {
+        wordId: String(word.id), terminal
+      });
+    } else if (!discoveredSlots.has(key)) {
+      issue(errors, 'WORD_WITHOUT_RECONSTRUCTED_SLOT', 'Ответ не подтверждается независимым восстановлением слота из сетки.', {
+        wordId: String(word.id), terminal, slot: key
+      });
+    }
+  }
+
   metrics.crossings = [...expectedOwners.values()].filter(owners => owners.size > 1).length;
   return { valid: errors.length === 0, errors, metrics };
 }
