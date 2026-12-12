@@ -219,7 +219,10 @@ export function validateLexiconRecord(raw, options = {}) {
     let validHttpsUrl = false;
     try {
       const parsedUrl = new URL(sourceUrl);
-      validHttpsUrl = parsedUrl.protocol === 'https:' && parsedUrl.pathname !== '/';
+      validHttpsUrl = parsedUrl.protocol === 'https:'
+        && parsedUrl.pathname !== '/'
+        && !parsedUrl.username
+        && !parsedUrl.password;
     } catch {
       validHttpsUrl = false;
     }
