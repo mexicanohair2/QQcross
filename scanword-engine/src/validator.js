@@ -90,7 +90,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
   }
 
   const grid = scanword.grid;
-  for (let row = 0; row < CONFIG.HEIGHT; row++) {
+  for (let row = 1; row < CONFIG.HEIGHT; row++) {
     if (grid[row]?.[CONFIG.WIDTH - 1]?.type === 'question') {
       add('RIGHTMOST_COLUMN_QUESTION_FORBIDDEN', 'В правом столбце вопросных клеток быть не должно.', {
         row, col: CONFIG.WIDTH - 1
@@ -652,10 +652,12 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     }
   }
 
-  if (rightEdgeRows.size !== CONFIG.HEIGHT) {
-    add('RIGHT_EDGE_ROWS_NOT_COVERED', 'В каждой из 12 строк должен быть один ответ, закрывающий правый край.', {
-      expected: CONFIG.HEIGHT, actual: rightEdgeRows.size,
-      missingRows: Array.from({ length: CONFIG.HEIGHT }, (_, row) => row).filter(row => !rightEdgeRows.has(row))
+  const expectedRightEdgeRows = Array.from({ length: CONFIG.HEIGHT - 1 }, (_, index) => index + 1);
+  if (rightEdgeRows.size !== expectedRightEdgeRows.length
+    || expectedRightEdgeRows.some(row => !rightEdgeRows.has(row))) {
+    add('RIGHT_EDGE_ROWS_NOT_COVERED', 'В каждой строке со 2-й по 12-ю должен быть один ответ, закрывающий правый край; верхняя строка целиком отведена под вопросы.', {
+      expected: expectedRightEdgeRows.length, actual: rightEdgeRows.size,
+      missingRows: expectedRightEdgeRows.filter(row => !rightEdgeRows.has(row))
     });
   }
   for (let row = 0; row < CONFIG.HEIGHT; row++) {
