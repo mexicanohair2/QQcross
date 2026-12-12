@@ -619,6 +619,14 @@ test('converts only eligible records to the current generator dictionary shape',
   );
   forgedShortClue.eligibleForGeneration = true;
   assert.throws(() => toGeneratorEntry(forgedShortClue), /complete production gate/);
+
+  const forgedRejectedSafety = approved(
+    'КОМПАС',
+    'Прибор, помогающий определить стороны света.',
+    { contentSafetyStatus: 'rejected' }
+  );
+  forgedRejectedSafety.eligibleForGeneration = true;
+  assert.throws(() => toGeneratorEntry(forgedRejectedSafety), /complete production gate/);
 });
 
 test('frequency corpus evidence is retained but never substitutes for dictionary verification', () => {
