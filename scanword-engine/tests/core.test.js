@@ -60,7 +60,7 @@ test('validator rejects incomplete grids and reports errors', () => {
   const result = validateScanword(fake);
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(e => e.type === 'INCOMPLETE_GRID'));
-  assert.ok(result.errors.some(e => e.type === 'IMAGE_COUNT_MISMATCH'));
+  assert.equal(result.errors.some(e => e.type === 'IMAGE_COUNT_MISMATCH'), false);
   assert.ok(result.errors.some(e => e.type === 'INSUFFICIENT_LOGIC_CLUES'));
 });
 test('seeded random generator is reproducible', () => {
@@ -481,24 +481,32 @@ test('independent validator rejects a two-letter pronoun filler answer', () => {
 });
 
 
-test('assembler and independent validator accept left/up scanword answers', () => {
-  const leftWord = {
-    id: 'left-word', entryId: 'cat', answer: 'КОТ',
-    question: 'Домашнее животное из семейства кошачьих.',
-    clue: { row: 1, col: 4 }, direction: 'left',
-    coordinates: [
-      { row: 1, col: 3 }, { row: 1, col: 2 }, { row: 1, col: 1 }
-    ]
-  };
-  const upWord = {
-    id: 'up-word', entryId: 'dog', answer: 'ПЁС',
-    question: 'Домашнее животное, которое лает.',
-    clue: { row: 4, col: 6 }, direction: 'up',
-    coordinates: [
-      { row: 3, col: 6 }, { row: 2, col: 6 }, { row: 1, col: 6 }
-    ]
-  };
-  const words = [leftWord, upWord];
+test('assembler and independent validator reject left/up scanword answers', () => {
+  const words = [
+    {
+      id: 'left-word', entryId: 'cat', answer: 'КОТ',
+      question: 'Домашнее животное из семейства кошачьих.',
+      clue: { row: 1, col: 4 }, direction: 'left',
+      coordinates: [
+        { row: 1, col: 3 }, { row: 1, col: 2 }, { row: 1, col: 1 }
+      ]
+    },
+    {
+      id: 'up-word', entryId: 'dog', answer: 'ПЁС',
+      question: 'Домашнее животное, которое лает.',
+      clue: { row: 4, col: 6 }, direction: 'up',
+      coordinates: [
+        { row: 3, col: 6 }, { row: 2, col: 6 }, { row: 1, col: 6 }
+      ]
+    }
+  ];
+  const assembled = assembleScanword({ seed: 1, words });
+  assert.equal(assembled.ok, false);
+  assert.equal(
+    assembled.errors.filter(error => error.type === 'DISALLOWED_ANSWER_DIRECTION').length,
+    2
+  );
+
   const questions = words.map(word => ({
     id: 'q-' + word.id,
     wordId: word.id,
@@ -507,11 +515,9 @@ test('assembler and independent validator accept left/up scanword answers', () =
     direction: word.direction,
     length: word.answer.length
   }));
-  const assembled = assembleScanword({ seed: 1, words, questions });
-  assert.equal(assembled.ok, true, JSON.stringify(assembled.errors));
-  assert.deepEqual(new Set(assembled.scanword.words.map(word => word.direction)), new Set(['left', 'up']));
-
-  const grid = createEmptyGrid().map(row => row.map(cell => ({ ...cell, questionIds: [], wordIds: [] })));
+  const grid = createEmptyGrid().map(row => row.map(cell => ({
+    ...cell, questionIds: [], wordIds: []
+  })));
   grid[0][0].type = 'corner';
   for (const word of words) {
     const questionId = 'q-' + word.id;
@@ -531,12 +537,11 @@ test('assembler and independent validator accept left/up scanword answers', () =
   }, [], {
     requireBorderClues: false,
     requireConnected: false,
-    requiredImageCount: 0,
     minimumLogicClueCells: 0
   });
   assert.equal(
-    validation.errors.some(error => error.type === 'DISALLOWED_ANSWER_DIRECTION'),
-    false,
+    validation.errors.filter(error => error.type === 'DISALLOWED_ANSWER_DIRECTION').length,
+    2,
     JSON.stringify(validation.errors)
   );
 });
