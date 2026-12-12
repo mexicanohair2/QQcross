@@ -23,10 +23,13 @@ Optional metadata: `meaning`, `partOfSpeech`, `category`, `difficulty` (1–5). 
 - `adaptProductionEntry(record)`: maps the current QQCross `{ answer, clue/question, ... }` shape without fabricating source verification or editorial approval.
 - `auditProductionLexicon(records)`: audits legacy production data through the strict review gate.
 - `adaptCuratedEntry(record, batchNumber, index)`: maps a reviewed batch entry without claiming an independently verified dictionary source.
-- `auditCuratedBatches(batches)`: audits multiple curated batches together, including cross-batch duplicates.
+- `auditCuratedBatches(batches)`: audits multiple curated batches together, including cross-batch duplicates, Russian-language metadata, declared record counts, unique batch numbers, and declared answer lengths.
 
 
 Source traceability is deliberately stricter than a boolean flag: production eligibility requires a source name, HTTPS URL and a specific entry reference. This does not itself prove that the cited source is authoritative; the reviewer must verify the cited entry before setting `verified: true`.
+
+
+Curated batch metadata is checked separately from individual lexical records. A batch with a non-Russian language tag, incorrect `record_count`, or duplicate batch number is reported in `batchIssues`. Each record's optional declared `length` is also checked against the actual normalized answer length; a mismatch rejects that record.
 
 ## Important limits
 
