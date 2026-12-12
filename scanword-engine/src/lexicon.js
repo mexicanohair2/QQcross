@@ -199,7 +199,7 @@ export function validateLexiconRecord(raw, options = {}) {
   const cyrillicCount = (clue.match(/[А-ЯЁа-яё]/gu) ?? []).length;
   const latinCount = (clue.match(/[A-Za-z]/gu) ?? []).length;
   if (clue && cyrillicCount === 0) errors.push('CLUE_MUST_BE_RUSSIAN');
-  else if (latinCount > Math.max(2, cyrillicCount * 0.25)) warnings.push('CLUE_MIXED_SCRIPT_REVIEW');
+  else if (latinCount > Math.max(2, cyrillicCount * 0.25)) errors.push('CLUE_LANGUAGE_MIXED_SCRIPT');
 
   const clueCheck = scoreClue(clue, answer);
   if (clueCheck.leaksAnswer) errors.push('ANSWER_LEAKAGE');
