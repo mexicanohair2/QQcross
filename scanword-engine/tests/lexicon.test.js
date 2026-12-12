@@ -499,6 +499,26 @@ test('audits both curated batches against the strict production contract', () =>
   assert.equal(audit.rejected.find(item => item.answer === 'СОЛНЦЕЗАЩИТА').frequencyEvidence.status, 'not_found_in_top_50000');
 });
 
+test('preserves image variants through the production adapter', () => {
+  const imageRecord = approved(
+    'КОМПАС',
+    'Прибор для определения сторон света.',
+    {
+      imageKey: 'compass-icon',
+      image: { key: 'compass-icon', alt: 'Компас' },
+      type: 'image'
+    }
+  );
+  const audit = prepareLexicon([imageRecord]);
+  const [entry] = toGeneratorDictionary(audit);
+  assert.equal(entry.type, 'image');
+  assert.equal(entry.imageKey, 'compass-icon');
+  assert.deepEqual(entry.image, { key: 'compass-icon', alt: 'Компас' });
+  const parsed = prepareDictionary([entry]);
+  assert.equal(parsed.errors.length, 0);
+  assert.equal(parsed.entries[0].type, 'image');
+});
+
 test('converts only eligible records to the current generator dictionary shape', () => {
   const valid = approved('КОМПАС', 'Прибор для определения сторон света.', {
     clueShort: 'Прибор для ориентирования.',
