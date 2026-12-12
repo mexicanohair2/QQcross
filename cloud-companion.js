@@ -164,7 +164,7 @@
       const url="https://ru.wikipedia.org/w/api.php?"+new URLSearchParams({action:"query",list:"search",srsearch:query,format:"json",origin:"*",srlimit:"5",utf8:"1"});
       const response=await fetch(url,{headers:{Accept:"application/json"}});
       if(!response.ok)throw new Error("Сервис поиска ответил с ошибкой "+response.status);
-      const data=await response.json(),items=data?.query?.search||[];
+      const data=await response.json();if(data?.error)throw new Error(data.error.info||"Сервис поиска вернул ошибку.");const items=data?.query?.search||[];
       out.replaceChildren();
       if(!items.length){const p=document.createElement("p");p.className="small muted";p.textContent="По этому запросу ничего не найдено. Попробуй другие слова.";out.appendChild(p);return}
       const history=readSearchHistory().filter(x=>x.toLowerCase()!==query.toLowerCase());history.unshift(query);
