@@ -10,7 +10,8 @@ import {
   prepareLexicon,
   scoreClue,
   validateLexiconRecord,
-  toGeneratorDictionary
+  toGeneratorDictionary,
+  toGeneratorEntry
 } from '../src/lexicon.js';
 
 const approved = (answer, clue, extra = {}) => ({
@@ -144,8 +145,10 @@ test('converts only eligible records to the current generator dictionary shape',
   assert.equal(entry.logic, true);
   assert.equal(entry.type, 'image');
   assert.deepEqual(entry.tags, ['техника']);
-  assert.throws(() => toGeneratorDictionary(prepareLexicon([{
+  const pendingAudit = prepareLexicon([{
     answer: 'КОМПАС',
     clue: 'Прибор для определения сторон света.'
-  }])), /eligible/);
+  }]);
+  assert.deepEqual(toGeneratorDictionary(pendingAudit), []);
+  assert.throws(() => toGeneratorEntry(pendingAudit.pending[0]), /eligible/);
 });
