@@ -1506,6 +1506,7 @@ function renderGame(root){
   }
   state.letters=state.playerRacks[state.turn]||[];
   const aiTurn=!!state.aiMatch&&state.turn===1;
+  window.QQCloud?.onGameRender?.({matchId:String(state.matchId||state.onlineMatchId||"game"),filled:Object.keys(state.filled||{}).length,completed:state.completed?.size||0,totalWords:puzzle.words.length,round:state.round||1,turn:state.turn||0,aiTurn,online:!!state.onlineMatchId});
   const untimedSolo=state.partySize===1&&!state.aiMatch&&!state.onlineMatchId;
   const onlineIsMyTurn=(!state.onlineMatchId||state.onlinePlayers[state.turn]?.id===state.profile?.id)&&!aiTurn;
   state.pendingMoves=state.pendingMoves||[];
