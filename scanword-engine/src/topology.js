@@ -28,22 +28,24 @@ export function analyzeRequiredBorderFeasibility(options = {}) {
     { length: height - 1 },
     (_, index) => index + 1
   );
-  const conflicts = [{
-    code: 'TOP_RIGHT_CLUE_HAS_NO_LEGAL_OUTGOING_ANSWER',
-    coordinate: { row: 0, col: width - 1 },
-    explanation: 'Верхняя правая клетка обязана быть вопросом, но RIGHT выходит за поле, а DOWN не может закончиться вопросом в запрещённом для вопросов правом столбце. Две специальные 11-буквенные вертикали закреплены за столбцами 1 и 2.'
-  }];
-
+  // The v2.3 border geometry forces 11-letter DOWN paths from columns 1 and 2.
+  // The previously agreed letter-only right column adds the same forced path
+  // from the top-right clue at column 7. This is feasible, not a contradiction.
+  const requiredSpecialElevenClues = [
+    { row: 0, col: 1 },
+    { row: 0, col: 2 },
+    { row: 0, col: width - 1 }
+  ];
   return {
-    feasible: false,
-    reason: 'CONTRADICTORY_TOP_RIGHT_CLUE',
+    feasible: true,
+    reason: 'FIXED_V23_BORDER_GEOMETRY',
     width,
     height,
     requiredTopClueCells,
     requiredLeftBorderRows,
-    requiredSpecialElevenClues: [{ row: 0, col: 1 }, { row: 0, col: 2 }],
-    conflicts,
-    message: 'Текущие ограничения v2.3 несовместимы: вопросная клетка (0,7) не имеет допустимого исходящего ответа.'
+    requiredSpecialElevenClues,
+    conflicts: [],
+    message: 'Граничная геометрия допустима: обязательные вертикальные 11-буквенные пути идут из столбцов 1, 2 и 7.'
   };
 }
 
