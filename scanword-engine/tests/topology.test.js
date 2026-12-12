@@ -147,7 +147,7 @@ test('rejects a top row that omits mandatory question cells', () => {
   assert.equal(result.metrics.totalCells, 96);
 });
 
-test('requires the top-left anchor and complete left border, but not every top-row cell', () => {
+test('requires the complete top and left clue borders', () => {
   const grid = makeGrid('letter');
   grid[0][0] = { row: 0, col: 0, type: 'corner', letter: null, questionIds: [], wordIds: [] };
   setQuestion(grid, 0, 1);
@@ -159,7 +159,7 @@ test('requires the top-left anchor and complete left border, but not every top-r
 
   grid[0][1] = { row: 0, col: 1, type: 'letter', letter: 'А', questionIds: [], wordIds: [] };
   const missingAnchor = validateTopology(grid);
-  assert.ok(missingAnchor.errors.some(item => item.type === 'TOP_LEFT_BORDER_ANCHOR_MISSING'));
+  assert.ok(missingAnchor.errors.some(item => item.type === 'TOP_ROW_NOT_QUESTION' && item.col === 1));
 });
 
 test('the 8x12 preflight rejects the contradictory required top-right clue', () => {
