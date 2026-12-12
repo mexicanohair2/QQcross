@@ -119,8 +119,14 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       }
     }
   }
-  // Top-row question placement is deliberately dynamic. Any non-question
-  // cell must still be covered by a reconstructed answer slot below.
+  // v2.3: the complete top border is a clue row; only (0,0) is the corner.
+  for (let col = 1; col < CONFIG.WIDTH; col++) {
+    if (grid[0][col]?.type !== 'question') {
+      add('TOP_ROW_NOT_QUESTION', 'Верхняя строка должна состоять из вопросных клеток, кроме угла (0,0).', {
+        row: 0, col, actual: grid[0][col]?.type ?? null
+      });
+    }
+  }
 
   let questionCells = 0;
   let letterCells = 0;
@@ -414,9 +420,9 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     }
   }
 
-  if (specialCount > 1) {
-    add('MULTIPLE_SPECIAL_BOUNDARY_WORDS', 'На одном поле допускается не более одного специального ответа из 11 букв.', {
-      count: specialCount
+  if (specialCount !== 2) {
+    add('SPECIAL_ELEVEN_COUNT_MISMATCH', 'По эталону v2.3 на поле должны быть ровно два специальных ответа из 11 букв.', {
+      expected: 2, actual: specialCount
     });
   }
   const questionById = new Map();
@@ -569,72 +575,21 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
   }
 
   if (options.requireConnected !== false && words.length > 1) {
+    // The answer graph is reconstructed ONLY from shared LETTER coordinates.
+    // Shared clue cells, adjacent clues, and terminal endpoints are not edges.
     const adjacency = new Map(words.map(word => [word.id, new Set()]));
     const ownersByLetter = new Map();
 
     for (const word of words) {
       for (const coordinate of word.coordinates ?? []) {
+        if (!inBounds(coordinate?.row, coordinate?.col)) continue;
         const key = pointKey(coordinate);
-        if (!ownersByLetter.has(key)) ownersByLetter.set(key, []);
-        ownersByLetter.get(key).push(word.id);
+        if (!ownersByLetter.has(key)) ownersByLetter.set(key, new Set());
+        ownersByLetter.get(key).add(word.id);
       }
     }
 
     for (const owners of ownersByLetter.values()) {
-      for (let i = 0; i < owners.length; i++) {
-        for (let j = i + 1; j < owners.length; j++) {
-          adjacency.get(owners[i])?.add(owners[j]);
-          adjacency.get(owners[j])?.add(owners[i]);
-        }
-      }
-    }
-
-    // A question cell is a shared junction whether a word starts there,
-    // ends there, or several words terminate there. The topology validator
-    // treats all endpoint pairs symmetrically, so the independent word-graph
-    // validator must do the same instead of connecting only terminal→start.
-    const ownersByQuestionCell = new Map();
-    for (const word of words) {
-      const endpoints = [word.clue];
-      if (word.special !== 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
-        && word.special !== 'RIGHT_EDGE_STANDARD_BOUNDARY') {
-        const vector = DIRECTIONS[word.direction];
-        if (vector) {
-          endpoints.push({
-            row: word.clue.row + vector.dr * (word.answer.length + 1),
-            col: word.clue.col + vector.dc * (word.answer.length + 1)
-          });
-        }
-      }
-      for (const endpoint of endpoints) {
-        if (!inBounds(endpoint?.row, endpoint?.col)) continue;
-        const key = pointKey(endpoint);
-        if (!ownersByQuestionCell.has(key)) ownersByQuestionCell.set(key, new Set());
-        ownersByQuestionCell.get(key).add(word.id);
-      }
-    }
-    // Clue cells that touch orthogonally form a continuous clue block.
-    // This is a geometric connection only; no one-letter answer is created.
-    const clueCells = [...ownersByQuestionCell.keys()].map(key => {
-      const [row, col] = key.split(',').map(Number);
-      return { key, row, col, owners: ownersByQuestionCell.get(key) };
-    });
-    const cluesByPoint = new Map(clueCells.map(item => [item.key, item]));
-    for (const clue of clueCells) {
-      for (const [dr, dc] of [[0, 1], [1, 0]]) {
-        const adjacent = cluesByPoint.get((clue.row + dr) + ',' + (clue.col + dc));
-        if (!adjacent) continue;
-        for (const leftId of clue.owners) {
-          for (const rightId of adjacent.owners) {
-            if (leftId === rightId) continue;
-            adjacency.get(leftId)?.add(rightId);
-            adjacency.get(rightId)?.add(leftId);
-          }
-        }
-      }
-    }
-
-    for (const owners of ownersByQuestionCell.values()) {
       const ids = [...owners];
       for (let i = 0; i < ids.length; i++) {
         for (let j = i + 1; j < ids.length; j++) {
@@ -645,44 +600,20 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     }
 
     const unseen = new Set(words.map(word => word.id));
-    const components = [];
-    while (unseen.size) {
-      const firstId = unseen.values().next().value;
-      unseen.delete(firstId);
-      const component = new Set([firstId]);
-      const queue = [firstId];
-      for (let cursor = 0; cursor < queue.length; cursor++) {
-        for (const next of adjacency.get(queue[cursor]) ?? []) {
-          if (!unseen.has(next)) continue;
-          unseen.delete(next);
-          component.add(next);
-          queue.push(next);
-        }
+    const queue = unseen.size ? [unseen.values().next().value] : [];
+    if (queue.length) unseen.delete(queue[0]);
+    for (let cursor = 0; cursor < queue.length; cursor++) {
+      for (const next of adjacency.get(queue[cursor]) ?? []) {
+        if (!unseen.has(next)) continue;
+        unseen.delete(next);
+        queue.push(next);
       }
-      components.push(component);
     }
-
-    const wordByIdForConnectivity = new Map(words.map(word => [word.id, word]));
-    const header = components.find(component =>
-      [...component].every(id => {
-        const word = wordByIdForConnectivity.get(id);
-        return word?.clue?.row === 0
-          && (word.coordinates ?? []).every(point => point.row === 0);
-      })
-    );
-    const main = components.find(component => component !== header);
-    const headerEdgeAnswer = Boolean(header && header.size <= 2 && [...header].some(id =>
-      wordByIdForConnectivity.get(id)?.special === 'RIGHT_EDGE_STANDARD_BOUNDARY'
-    ));
-    const connected = components.length === 1
-      || (components.length === 2 && headerEdgeAnswer && main?.size
-        && [...main].some(id => wordByIdForConnectivity.get(id)?.clue?.row > 0));
-    if (!connected) {
-      add('DISCONNECTED_WORD_GRAPH', 'Все ответы должны быть связаны; допускается только отдельная верхняя цепочка, необходимая для граничной геометрии.', {
-        connectedWords: words.length - (header?.size ?? 0),
+    if (unseen.size) {
+      add('DISCONNECTED_WORD_GRAPH', 'Все ответы должны образовывать один связный граф; связь засчитывается только при общей буквенной клетке.', {
+        connectedWords: words.length - unseen.size,
         totalWords: words.length,
-        componentSizes: components.map(component => component.size),
-        disconnectedWordIds: words.filter(word => header?.has(word.id)).map(word => word.id)
+        disconnectedWordIds: [...unseen].sort()
       });
     }
   }
