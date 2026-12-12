@@ -64,6 +64,19 @@ test('detects direct answer leakage after Е/Ё normalization', () => {
 });
 
 
+test('rejects invalid difficulty instead of silently clamping it', () => {
+  for (const difficulty of [0, 6, -1, 2.5, '3']) {
+    const result = validateLexiconRecord(approved(
+      'КОМПАС',
+      'Прибор, помогающий определить стороны света.',
+      { difficulty }
+    ));
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.includes('DIFFICULTY_OUT_OF_RANGE'));
+    assert.equal(result.record.difficulty, null);
+  }
+});
+
 test('rejects a declared answer length that disagrees with the actual spelling', () => {
   const result = validateLexiconRecord(approved(
     'КОМПАС',
