@@ -31,10 +31,21 @@ export function scoreClue(text, answer) {
     'СКИЙ', 'СКАЯ', 'СКОЕ', 'СКИЕ',
     'У', 'Ю', 'А', 'Я', 'Ы', 'И', 'Е'
   ];
+  const shortAnswerSuffixes = {
+    'АД': ['А', 'У', 'ОМ', 'Е'],
+    'ЁЖ': ['А', 'У', 'ОМ', 'Е', 'И'],
+    'УМ': ['А', 'У', 'ОМ', 'Е'],
+    'УС': ['А', 'У', 'ОМ', 'Е'],
+    'ЯД': ['А', 'У', 'ОМ', 'Е']
+  };
   const leaksAnswer = tokens.some(token => {
     const tokenKey = lexicalIdentity(token);
     if (tokenKey === answerKey) return true;
-    if (answerKey.length < 5 || !tokenKey.startsWith(answerKey)) return false;
+    if (answerKey.length < 5) {
+      return (shortAnswerSuffixes[answerKey] ?? []).includes(tokenKey.slice(answerKey.length))
+        && tokenKey.startsWith(answerKey);
+    }
+    if (!tokenKey.startsWith(answerKey)) return false;
     return inflectionSuffixes.includes(tokenKey.slice(answerKey.length));
   });
   const words = normalized.split(/\s+/u).filter(Boolean).length;
