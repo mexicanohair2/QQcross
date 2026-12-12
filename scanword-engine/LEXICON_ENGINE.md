@@ -11,7 +11,7 @@ Required for production eligibility:
 - Verified, traceable lexical evidence for both spelling and meaning. Each item must have a source name, HTTPS URL, entry-specific reference, `verified: true`, reviewer identity (`verifiedBy`), an exact ISO-8601 verification timestamp (`verifiedAt`), and a `supports` array containing `spelling` or `meaning`. A single source may support both scopes only when its article actually establishes both.
 - Explicit editorial approval (`editorialApproved: true`).
 
-Optional metadata: `meaning`, `partOfSpeech`, `category`, `difficulty` (1–5). Missing metadata remains visible as a review warning; it is not fabricated. When difficulty is supplied, it must be an integer from 1 through 5; invalid values are rejected rather than silently clamped.
+Review metadata: `meaning`, `partOfSpeech`, `category`, `difficulty` (1–5). Meaning and a valid difficulty are mandatory for generation eligibility; missing values keep an otherwise valid record pending. Other missing metadata remains visible as a review warning and is not fabricated. When difficulty is supplied, it must be an integer from 1 through 5; invalid values are rejected rather than silently clamped.
 
 ## API
 
