@@ -8,7 +8,7 @@ function fixture(direction) {
       row, col, type: 'letter', letter: 'А', questionIds: [], wordIds: []
     }))
   );
-  const clue = { row: 5, col: 5 };
+  const clue = { row: 5, col: 2 };
   grid[clue.row][clue.col] = {
     ...clue, type: 'question', letter: null, questionIds: ['q1'], wordIds: []
   };
@@ -87,7 +87,7 @@ test('independent audit rejects more than one answer from a clue cell', () => {
   const second = {
     ...scanword.words[0], id: 'w2', entryId: 'entry2',
     direction: 'down',
-    coordinates: [{ row: 6, col: 5 }, { row: 7, col: 5 }, { row: 8, col: 5 }]
+    coordinates: [{ row: 6, col: 2 }, { row: 7, col: 2 }, { row: 8, col: 2 }]
   };
   scanword.words.push(second);
   const result = auditScanwordIndependently(scanword, [
