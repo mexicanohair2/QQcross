@@ -54,15 +54,17 @@ test("premium interface layer keeps the six navigation targets touch-sized and a
   await expectNoHorizontalOverflow(page);
 });
 
-test("premium home and shop cards remain within the mobile viewport", async ({ page }) => {
+test("premium home and shop cards remain within the mobile viewport", async ({ page }, testInfo) => {
   await enterGuestHome(page);
   await expect(page.locator(".qq-daily-profile")).toBeVisible();
   await expect(page.locator(".home-hero")).toBeVisible();
   await expect(page.locator(".qq-game-launch-grid")).toBeVisible();
   await expectNoHorizontalOverflow(page);
+  await testInfo.attach("premium-home", { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
 
   await page.locator('.nav button[data-tab="Магазин"]').click();
   await expect(page.locator(".qq-shop-grid")).toBeVisible();
+  await testInfo.attach("premium-shop", { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
   const shop = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     cards: [...document.querySelectorAll(".qq-shop-item")].map(node => {
