@@ -44,9 +44,12 @@ For each evidence item, retain:
 - HTTPS URL to the resource or article;
 - exact article/headword/sense reference (and edition/page if applicable);
 - a human verification flag set only after opening and checking that exact entry;
+- reviewer identity (`verifiedBy`) and an exact ISO-8601 verification timestamp (`verifiedAt`);
 - the evidence scope (spelling or meaning).
 
 If one source genuinely supports both scopes, it may be recorded once with both scopes. Otherwise, record separate evidence items. Do not copy a homepage URL and mark it as an article citation.
+
+A source citation is not enough by itself to admit a record. The lexicon entry must also contain the reviewed meaning text and a valid difficulty level from 1 through 5. Missing meaning or difficulty keeps the record pending until editorial data is completed.
 
 ## Editorial checks remain separate
 
