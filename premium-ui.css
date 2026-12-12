@@ -258,7 +258,7 @@ html[data-qq-theme] .qq-daily-profile{
   background:linear-gradient(135deg,rgba(63,39,62,.82),rgba(27,18,31,.94));
   box-shadow:0 8px 22px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.035);
 }
-html[data-qq-theme] .qq-daily-profile__stats{
+html[data-qq-theme] .qq-daily-profile>:first-child{min-width:0;flex:1 1 auto}\nhtml[data-qq-theme] .qq-daily-profile__stats{
   display:grid;grid-template-columns:auto auto;align-items:center;gap:3px 8px;
   text-align:right;font-size:11px;color:var(--qq-premium-muted,var(--qq-theme-muted));
 }
@@ -306,7 +306,7 @@ html[data-qq-theme] .qq-frame-product.is-equipped{
 html[data-qq-theme] .qq-frame-product__name{font-size:13px;line-height:1.25}
 html[data-qq-theme] .qq-frame-product__desc{font-size:10px;line-height:1.35;color:var(--qq-premium-muted,var(--qq-theme-muted))}
 html[data-qq-theme] .qq-frame-product__price{font-size:11px;font-weight:650;color:var(--qq-premium-accent,var(--qq-theme-accent))}
-html[data-qq-theme] .qq-frame-product .btn{width:100%;min-height:40px;padding:9px 8px;font-size:11px}
+html[data-qq-theme] .qq-frame-product .btn{width:100%;min-height:44px;padding:9px 8px;font-size:11px}
 html[data-qq-theme] .qq-shop-grid{gap:10px}
 html[data-qq-theme] .qq-shop-item{
   padding:12px;border-radius:16px;gap:10px;
@@ -317,7 +317,7 @@ html[data-qq-theme] .qq-shop-item-copy b{font-size:13px}
 html[data-qq-theme] .qq-shop-item-copy small{font-size:10px;line-height:1.35}
 html[data-qq-theme] .qq-shop-stock{font-size:11px}
 html[data-qq-theme] .qq-shop-buy{gap:6px}
-html[data-qq-theme] .qq-shop-buy .btn{min-height:40px;padding:8px 3px;font-size:10px;letter-spacing:-.02em}
+html[data-qq-theme] .qq-shop-buy .btn{min-height:44px;padding:8px 3px;font-size:10px;letter-spacing:-.02em}
 html[data-qq-theme] .qq-profile-avatar-card{
   display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px;
   background:linear-gradient(145deg,rgba(57,38,59,.9),rgba(27,19,32,.98));
@@ -350,7 +350,7 @@ html[data-qq-theme] .qq-title-chip.is-unlocked{
 html[data-qq-theme] .qq-achievement{padding:13px 0;border-color:color-mix(in srgb,var(--qq-premium-border,var(--qq-theme-border)) 65%,transparent)}
 html[data-qq-theme] .qq-achievement>div{min-width:0}
 html[data-qq-theme] .qq-achievement>span{padding:5px 8px;border-radius:9px;background:rgba(255,255,255,.035);font-variant-numeric:tabular-nums}
-html[data-qq-theme] .qq-profile-cosmetics .btn{min-height:40px}
+html[data-qq-theme] .qq-profile-cosmetics .btn{min-height:44px}
 @media(min-width:650px){
   html[data-qq-theme] .qq-shop-frames{grid-template-columns:repeat(3,minmax(0,1fr))}
   html[data-qq-theme] .qq-game-launch-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
