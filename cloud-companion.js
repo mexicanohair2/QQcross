@@ -141,6 +141,35 @@
       showMessage(contextTips[tab],"helping",6500);
     },650);
   }
+  let lastGameSnapshot=null;
+  function onGameRender(next){
+    if(!next||typeof next!=="object")return;
+    const prev=lastGameSnapshot;
+    lastGameSnapshot=next;
+    if(!prev||prev.matchId!==next.matchId){
+      showMessage("Новая партия началась. Я рядом, если понадобится подсказка.","happy",3800);
+      return;
+    }
+    if(next.totalWords>0&&next.completed>=next.totalWords&&prev.completed<next.totalWords){
+      showMessage("Все слова собраны! Отличная работа.","celebrating",6500);
+      return;
+    }
+    if(next.completed>prev.completed){
+      showMessage("Слово найдено! Продолжай в том же духе.","excited",3200);
+      return;
+    }
+    if(next.aiTurn!==prev.aiTurn&&next.aiTurn){
+      showMessage("Теперь ход ИИ. Посмотрим, что он придумает.","thinking",3200);
+      return;
+    }
+    if(next.turn!==prev.turn||next.round!==prev.round){
+      showMessage("Твой ход. Проверь набор букв и выбери подходящее слово.","helping",3200);
+      return;
+    }
+    if(next.filled-prev.filled>=4){
+      showMessage("Поле постепенно заполняется. Хороший темп!","happy",2800);
+    }
+  }
   function welcome(){
     let greeted=false;try{greeted=sessionStorage.getItem(SESSION_KEY)==="1"}catch{}
     if(!settings.autoGreeting||greeted)return;
@@ -198,6 +227,7 @@
   window.QQCloud={
     version:VERSION,
     setEmotion:emotion,
+    onGameRender,
     showMessage,
     moveTo(x,y){if(!bubble)return;const rect=bubble.getBoundingClientRect();settings.position={x:Math.max(6,Math.min(innerWidth-rect.width-6,x)),y:Math.max(6,Math.min(innerHeight-rect.height-6,y))};position()},
     startTutorial,
