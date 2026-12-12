@@ -24,7 +24,7 @@ Review metadata: `meaning`, `partOfSpeech`, `category`, `difficulty` (1–5). Me
 - `adaptProductionEntry(record)`: maps the current QQCross `{ answer, clue/question, ... }` shape without fabricating source verification or editorial approval.
 - `auditProductionLexicon(records)`: audits legacy production data through the strict review gate.
 - `adaptCuratedEntry(record, batchNumber, index)`: maps a reviewed batch entry without claiming an independently verified dictionary source.
-- `auditCuratedBatches(batches)`: audits multiple curated batches together, including cross-batch duplicates, Russian-language metadata, mandatory positive batch numbers, exact declared record counts, unique batch numbers, and declared answer lengths. Batch metadata issues fail the CI audit rather than being printed as non-blocking warnings.
+- `auditCuratedBatches(batches)`: audits multiple curated batches together, including cross-batch duplicates, Russian-language metadata, mandatory positive batch numbers, non-empty record arrays, exact declared record counts, unique batch numbers, and declared answer lengths. Batch metadata issues fail the CI audit rather than being printed as non-blocking warnings.
 - `toReviewCsv(records)`: exports pending curated records into an escaped CSV review sheet.
 - `toGeneratorEntry(record)`: revalidates the full record at the final conversion boundary; a forged `eligibleForGeneration` flag cannot bypass the gate.
 
