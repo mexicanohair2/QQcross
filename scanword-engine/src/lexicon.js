@@ -134,7 +134,7 @@ export function validateLexiconRecord(raw, options = {}) {
   const clueCheck = scoreClue(clue, answer);
   if (clueCheck.leaksAnswer) errors.push('ANSWER_LEAKAGE');
   if (clueCheck.warnings.includes('LETTER_POSITION_FILLER')) errors.push('CLUE_USES_LETTER_POSITION_FILLER');
-  if (clueCheck.score < 70) errors.push('CLUE_QUALITY_BELOW_THRESHOLD');
+  if (clueCheck.score < 80) errors.push('CLUE_QUALITY_BELOW_THRESHOLD');
   warnings.push(...clueCheck.warnings.filter(code => code !== 'ANSWER_LEAKAGE'));
 
   const sourceUrl = String(raw.source?.url ?? '').trim();
