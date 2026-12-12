@@ -81,7 +81,8 @@ export function adaptCuratedEntry(raw, batchNumber = 0, index = 0) {
     source: null,
     editorialApproved: raw.validation?.status === 'editorial_reviewed' && editorialChecksPassed,
     imageKey: raw.imageKey ?? null,
-    logic: raw.logic === true
+    logic: raw.logic === true,
+    frequencyEvidence: raw.frequency_evidence ?? null
   };
 }
 
@@ -154,10 +155,12 @@ export function validateLexiconRecord(raw, options = {}) {
     type: raw.type === 'image' || raw.imageKey ? 'image' : 'text',
     imageKey: typeof raw.imageKey === 'string' && raw.imageKey.trim() ? raw.imageKey.trim() : null,
     image: raw.image ?? null,
+    frequencyEvidence: raw.frequencyEvidence ?? null,
     eligibleForGeneration: errors.length === 0 && sourceVerified && raw.editorialApproved === true
   };
 
   if (!record.meaning) warnings.push('MEANING_MISSING');
+  if (!record.frequencyEvidence || record.frequencyEvidence.status !== 'matched') warnings.push('FREQUENCY_CORPUS_EVIDENCE_MISSING');
   if (!record.category) warnings.push('CATEGORY_MISSING');
   if (record.difficulty === null) warnings.push('DIFFICULTY_REQUIRES_REVIEW');
 
