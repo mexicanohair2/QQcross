@@ -328,7 +328,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       const exactCoordinates = word.coordinates.every((coordinate, index) =>
         coordinate.row === index + 1 && coordinate.col === clue.col
       );
-      const validSpecialColumn = clue.col === 1 || clue.col === 2;
+      const validSpecialColumn = clue.col === 1 || clue.col === 2 || clue.col === CONFIG.WIDTH - 1;
       if (
         answer.length !== 11
         || clue.row !== 0
@@ -425,10 +425,10 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     }
   }
 
-  if (specialCount !== 2 || specialColumns.size !== 2
-    || !specialColumns.has(1) || !specialColumns.has(2)) {
-    add('SPECIAL_ELEVEN_COUNT_MISMATCH', 'По эталону v2.3 обязательны два специальных ответа из 11 букв: вниз из (0,1) и (0,2).', {
-      expected: [{ row: 0, col: 1 }, { row: 0, col: 2 }],
+  if (specialCount !== 3 || specialColumns.size !== 3
+    || !specialColumns.has(1) || !specialColumns.has(2) || !specialColumns.has(CONFIG.WIDTH - 1)) {
+    add('SPECIAL_ELEVEN_COUNT_MISMATCH', 'По обязательным границам нужны три вертикальных ответа из 11 букв: вниз из (0,1), (0,2) и (0,7).', {
+      expected: [{ row: 0, col: 1 }, { row: 0, col: 2 }, { row: 0, col: CONFIG.WIDTH - 1 }],
       actualCount: specialCount,
       actualColumns: [...specialColumns].sort((a, b) => a - b)
     });
