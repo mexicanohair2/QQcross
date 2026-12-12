@@ -63,6 +63,7 @@ export function adaptProductionEntry(raw) {
     category: raw.category ?? (Array.isArray(raw.tags) ? raw.tags.join(', ') : ''),
     difficulty: raw.difficulty,
     source: raw.source ?? null,
+    sources: Array.isArray(raw.sources) ? raw.sources : (raw.source ? [raw.source] : []),
     editorialApproved: raw.editorialApproved === true,
     imageKey: raw.imageKey ?? raw.image?.key ?? null,
     logic: raw.logic === true
@@ -86,6 +87,7 @@ export function adaptCuratedEntry(raw, batchNumber = 0, index = 0) {
     difficulty: DIFFICULTY_MAP[String(raw.difficulty ?? '').toLocaleLowerCase('ru-RU')] ?? null,
     meaning: '',
     source: null,
+    sources: [],
     editorialApproved: raw.validation?.status === 'editorial_reviewed' && editorialChecksPassed,
     imageKey: raw.imageKey ?? null,
     logic: raw.logic === true,
@@ -155,20 +157,26 @@ export function validateLexiconRecord(raw, options = {}) {
   if (clueCheck.score < 80) errors.push('CLUE_QUALITY_BELOW_THRESHOLD');
   warnings.push(...clueCheck.warnings.filter(code => code !== 'ANSWER_LEAKAGE'));
 
-  const sourceUrl = String(raw.source?.url ?? '').trim();
-  const sourceReference = String(raw.source?.reference ?? '').trim();
-  let sourceUrlValid = false;
-  try {
-    const parsedSourceUrl = new URL(sourceUrl);
-    sourceUrlValid = parsedSourceUrl.protocol === 'https:';
-  } catch {
-    sourceUrlValid = false;
-  }
-  const sourceVerified = raw.source?.verified === true
-    && typeof raw.source?.name === 'string'
-    && raw.source.name.trim().length > 0
-    && sourceUrlValid
-    && sourceReference.length > 0;
+  const sources = Array.isArray(raw.sources)
+    ? raw.sources
+    : (raw.source && typeof raw.source === 'object' ? [raw.source] : []);
+  const verifiedSources = sources.filter(source => {
+    if (!source || typeof source !== 'object' || source.verified !== true) return false;
+    const sourceUrl = String(source.url ?? '').trim();
+    const sourceReference = String(source.reference ?? '').trim();
+    const sourceName = String(source.name ?? '').trim();
+    let validHttpsUrl = false;
+    try {
+      validHttpsUrl = new URL(sourceUrl).protocol === 'https:';
+    } catch {
+      validHttpsUrl = false;
+    }
+    return Boolean(sourceName && sourceReference && validHttpsUrl);
+  });
+  const evidenceScopes = new Set(verifiedSources.flatMap(source =>
+    Array.isArray(source.supports) ? source.supports : []
+  ));
+  const sourceVerified = evidenceScopes.has('spelling') && evidenceScopes.has('meaning');
   if (!sourceVerified) warnings.push('LEXICAL_SOURCE_NOT_VERIFIED');
   if (raw.editorialApproved !== true) warnings.push('EDITORIAL_REVIEW_REQUIRED');
 
@@ -186,6 +194,7 @@ export function validateLexiconRecord(raw, options = {}) {
     clueShort: String(raw.clueShort ?? raw.shortClue ?? clue).normalize('NFC').trim(),
     clueScore: clueCheck.score,
     source: raw.source ?? null,
+    sources,
     sourceVerified,
     editorialApproved: raw.editorialApproved === true,
     tags: Array.isArray(raw.tags) ? raw.tags : (raw.category ? [String(raw.category)] : []),
