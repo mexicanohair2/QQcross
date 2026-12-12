@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { toReviewCsv } from '../src/review-export.js';
 import {
   adaptProductionEntry,
   auditProductionLexicon,
@@ -29,6 +30,27 @@ const approved = (answer, clue, extra = {}) => ({
   },
   editorialApproved: true,
   ...extra
+});
+
+test('exports pending review rows as correctly escaped CSV', () => {
+  const csv = toReviewCsv([{
+    id: 'curated-2-17-ЁЖ',
+    answer: 'ЁЖ',
+    length: 2,
+    clue: 'Животное, покрытое иголками.',
+    clueScore: 100,
+    meaning: '',
+    category: 'животные, лес',
+    difficulty: 1,
+    frequencyEvidence: { status: 'matched', lemma: 'ёж', absolute_frequency: 12, ipm: 1 },
+    sourceVerified: false,
+    editorialApproved: true,
+    reviewWarnings: ['LEXICAL_SOURCE_NOT_VERIFIED', 'MEANING_MISSING']
+  }]);
+  assert.ok(csv.startsWith('record_id,batch_number,record_number,answer,length,'));
+  assert.ok(csv.includes('"животные, лес"'));
+  assert.ok(csv.includes('"LEXICAL_SOURCE_NOT_VERIFIED; MEANING_MISSING"'));
+  assert.ok(csv.includes('curated-2-17-ЁЖ,2,17,ЁЖ,2'));
 });
 
 test('normalization preserves display Ё and folds it only for identity', () => {
