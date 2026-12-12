@@ -36,3 +36,9 @@ Run `npm run audit:lexicon` from `scanword-engine/` to produce accepted/pending/
 ## Curated batch audit
 
 Run `npm run audit:curated` from `scanword-engine/`. The current two candidate batches contain 251 records: 249 remain pending source verification and two are rejected because their answers exceed the 11-letter limit (`СОЛНЦЕЗАЩИТА`, `ОГНЕТУШИТЕЛЬ`). No candidate is automatically admitted to generation. The audit also preserves missing lexical meanings as review warnings rather than inventing definitions.
+
+## Frequency-corpus evidence
+
+The two curated batches are cross-checked against the pinned DetCorpus 50,000-lemma frequency list (CC0-1.0; source blob `d5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4`). Exact lemma matching after Е/Ё folding found 236 of 251 candidates; 15 are absent from this top-50,000 list (including the two overlength rejected entries). Each candidate now carries `frequency_evidence` with the corpus lemma and frequency metrics, or an explicit `not_found_in_top_50000` status.
+
+This is corpus-attestation evidence only: presence in a frequency corpus does not independently prove dictionary normativity, spelling, meaning, or clue correctness. Absence does not prove a word is invalid. The lexical-source gate remains separate, so the 249 candidates stay pending and none is promoted automatically.
