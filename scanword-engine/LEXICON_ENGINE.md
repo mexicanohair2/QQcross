@@ -25,7 +25,6 @@ Review metadata: `meaning`, `partOfSpeech`, `category`, `difficulty` (1–5). Me
 - `auditProductionLexicon(records)`: audits legacy production data through the strict review gate.
 - `adaptCuratedEntry(record, batchNumber, index)`: maps a reviewed batch entry without claiming an independently verified dictionary source.
 - `auditCuratedBatches(batches)`: audits multiple curated batches together, including cross-batch duplicates, Russian-language metadata, mandatory positive batch numbers, non-empty record arrays, exact declared record counts, unique batch numbers, and declared answer lengths. Batch metadata issues fail the CI audit rather than being printed as non-blocking warnings.
-- `toReviewCsv(records)`: exports pending curated records into an escaped CSV review sheet.
 - `toGeneratorEntry(record)`: revalidates the full record at the final conversion boundary; a forged `eligibleForGeneration` flag cannot bypass the gate.
 
 
@@ -45,8 +44,6 @@ This is a deterministic quality gate, not a full Russian morphology engine or an
 ## Production audit
 
 Run `npm run audit:lexicon` from `scanword-engine/` to produce accepted/pending/rejected counts and review-warning totals for the existing dictionary. Legacy records without explicit verified source metadata and editorial approval remain pending; this is intentional and prevents an unsafe automatic promotion.
-
-Run `npm run export:review` from `scanword-engine/` to emit a CSV containing pending candidates, their clues, frequency evidence, any recorded source names/URLs/references/scopes/reviewer timestamps, and review warnings. The CI workflow uploads this CSV as the `curated-lexicon-review` artifact for 14 days. The export is a review aid only; it does not mark any candidate as source-verified or production-approved.
 
 ## Curated batch audit
 
