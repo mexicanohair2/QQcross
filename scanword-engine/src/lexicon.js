@@ -120,7 +120,13 @@ export function auditCuratedBatches(batches, options = {}) {
     const batchNumber = Number.isInteger(declaredBatchNumber) && declaredBatchNumber > 0
       ? declaredBatchNumber
       : batchIndex + 1;
-    const entries = Array.isArray(batch?.records) ? batch.records : [];
+    const recordsAreArray = Array.isArray(batch?.records);
+    const entries = recordsAreArray ? batch.records : [];
+    if (!recordsAreArray) {
+      batchIssues.push({ batchNumber, code: 'BATCH_RECORDS_MUST_BE_ARRAY' });
+    } else if (entries.length === 0) {
+      batchIssues.push({ batchNumber, code: 'BATCH_MUST_NOT_BE_EMPTY' });
+    }
     if (!Number.isInteger(declaredBatchNumber) || declaredBatchNumber < 1) {
       batchIssues.push({ batchNumber, code: 'BATCH_NUMBER_INVALID', actual: declaredBatchNumber ?? null });
     }
