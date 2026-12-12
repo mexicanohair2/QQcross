@@ -156,7 +156,7 @@ export function assembleScanword(assignments, options = {}) {
       if (
         answer.length !== 11
         || clue.row !== 0
-        || ![1, 2].includes(clue.col)
+        || ![1, 2, CONFIG.WIDTH - 1].includes(clue.col)
         || sourceWord.direction !== 'down'
         || !exactCoordinates
         || terminal.row !== CONFIG.HEIGHT
