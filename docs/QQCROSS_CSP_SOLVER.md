@@ -27,7 +27,7 @@ Hard constraints:
 - when enabled, every question endpoint must receive at least one outgoing clue.
 
 Content requirements:
-- default target: five distinct image answers;
+- default target: four distinct image answers (the contract permits zero to four);
 - default target: at least three distinct logic clue cells.
 
 These can be overridden in unit fixtures, but the production adapter must preserve the game's required content policy.
