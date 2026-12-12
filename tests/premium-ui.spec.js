@@ -19,7 +19,7 @@ async function expectNoHorizontalOverflow(page) {
   expect(metrics.body, JSON.stringify(metrics)).toBeLessThanOrEqual(metrics.viewport + 1);
 }
 
-test("premium interface layer keeps the six navigation targets touch-sized and audible", async ({ page }) => {
+test("premium interface layer keeps the six navigation targets touch-sized and audible", async ({ page }, testInfo) => {
   await enterGuestHome(page);
   await expect(page.locator('link[href*="premium-ui.css"]')).toHaveCount(1);
 
@@ -52,8 +52,6 @@ test("premium interface layer keeps the six navigation targets touch-sized and a
   await expect(page.locator(".qq-profile-avatar-card")).toBeVisible();
   await expect(page.locator(".qq-profile-cosmetics")).toBeVisible();
   await expectNoHorizontalOverflow(page);
-  await page.locator('.nav button[data-tab="Профиль"]').click();
-  await expect(page.locator(".qq-profile-avatar-card")).toBeVisible();
   await testInfo.attach("premium-profile", { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
   await expectNoHorizontalOverflow(page);
 });
