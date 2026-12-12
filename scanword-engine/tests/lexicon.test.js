@@ -168,6 +168,11 @@ test('reports curated batch metadata inconsistencies independently of word recor
   ]);
 });
 
+test('detects inflected forms of approved two-letter answers', () => {
+  assert.equal(scoreClue('Небольшое колючее животное, часто вспоминаемое как ежа.', 'ЁЖ').leaksAnswer, true);
+  assert.equal(scoreClue('Способность человека мыслить и рассуждать, ума.', 'УМ').leaksAnswer, true);
+});
+
 test('blocks inflected answer leakage and weak or mechanical clues', () => {
   const inflected = validateLexiconRecord(approved(
     'КОМПАС',
