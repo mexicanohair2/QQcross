@@ -127,6 +127,9 @@ test('audits both curated batches against the strict production contract', () =>
   ]);
   assert.ok(audit.pending.every(item => item.editorialApproved === true));
   assert.ok(audit.pending.every(item => item.sourceVerified === false));
+  assert.equal(audit.pending.filter(item => item.frequencyEvidence?.status === 'matched').length, 236);
+  assert.equal(audit.pending.filter(item => item.frequencyEvidence?.status === 'not_found_in_top_50000').length, 13);
+  assert.ok(audit.pending.every(item => item.frequencyEvidence?.source_blob_sha === 'd5f2859aeadb6d8fb2db3846bb78b7bfd3e4aef4'));
 });
 
 test('converts only eligible records to the current generator dictionary shape', () => {
@@ -151,4 +154,14 @@ test('converts only eligible records to the current generator dictionary shape',
   }]);
   assert.deepEqual(toGeneratorDictionary(pendingAudit), []);
   assert.throws(() => toGeneratorEntry(pendingAudit.pending[0]), /eligible/);
+});
+
+test('frequency corpus evidence is retained but never substitutes for dictionary verification', () => {
+  const result = validateLexiconRecord(approved('КОМПАС', 'Прибор для определения сторон света.', {
+    frequencyEvidence: { status: 'matched', dataset: 'DetCorpus 50,000 Russian lemmas' },
+    source: null
+  }));
+  assert.equal(result.record.frequencyEvidence.status, 'matched');
+  assert.equal(result.eligibleForGeneration, false);
+  assert.ok(result.warnings.includes('LEXICAL_SOURCE_NOT_VERIFIED'));
 });
