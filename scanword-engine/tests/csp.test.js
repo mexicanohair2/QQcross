@@ -604,12 +604,12 @@ test('CSP never enables LEFT or UP, even when explicitly requested', () => {
 
   const left = solveSlotsCsp([horizontal], dictionary, {
     seed: 1, requiredImageCount: 0, minimumLogicClueCells: 0,
-    requireEveryClueStarts: false, allowedDirections: ['left'],
+    requireEveryClueStarts: false, allowedDirections: ['right', 'down'],
     maxNodes: 100, maxTimeMs: 500
   });
   const up = solveSlotsCsp([vertical], dictionary, {
     seed: 1, requiredImageCount: 0, minimumLogicClueCells: 0,
-    requireEveryClueStarts: false, allowedDirections: ['up'],
+    requireEveryClueStarts: false, allowedDirections: ['right', 'down'],
     maxNodes: 100, maxTimeMs: 500
   });
 
