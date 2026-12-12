@@ -20,16 +20,30 @@ export function analyzeRequiredBorderFeasibility(options = {}) {
       message: 'Генератор QQCross поддерживает только поле 8×12.'
     };
   }
+  const requiredTopClueCells = Array.from(
+    { length: width - 1 },
+    (_, index) => ({ row: 0, col: index + 1 })
+  );
+  const requiredLeftBorderRows = Array.from(
+    { length: height - 1 },
+    (_, index) => index + 1
+  );
+  const conflicts = [{
+    code: 'TOP_RIGHT_CLUE_HAS_NO_LEGAL_OUTGOING_ANSWER',
+    coordinate: { row: 0, col: width - 1 },
+    explanation: 'Верхняя правая клетка обязана быть вопросом, но RIGHT выходит за поле, а DOWN не может закончиться вопросом в запрещённом для вопросов правом столбце. Две специальные 11-буквенные вертикали закреплены за столбцами 1 и 2.'
+  }];
+
   return {
-    feasible: true,
-    reason: 'FIXED_V23_CLUE_BORDERS',
+    feasible: false,
+    reason: 'CONTRADICTORY_TOP_RIGHT_CLUE',
     width,
     height,
-    requiredTopClueCells: Array.from({ length: width - 1 }, (_, index) => ({ row: 0, col: index + 1 })),
-    requiredLeftBorderRows: Array.from({ length: height - 1 }, (_, index) => index + 1),
+    requiredTopClueCells,
+    requiredLeftBorderRows,
     requiredSpecialElevenClues: [{ row: 0, col: 1 }, { row: 0, col: 2 }],
-    conflicts: [],
-    message: 'По эталону v2.3 вся верхняя строка и весь левый столбец, кроме угла (0,0), являются вопросными клетками.'
+    conflicts,
+    message: 'Текущие ограничения v2.3 несовместимы: вопросная клетка (0,7) не имеет допустимого исходящего ответа.'
   };
 }
 
