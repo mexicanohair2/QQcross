@@ -83,7 +83,7 @@ html[data-qq-theme] .btn{
   padding:11px 16px;
   border:1px solid color-mix(in srgb,var(--qq-theme-border) 92%,transparent)!important;
   border-radius:var(--qq-control-radius)!important;
-  font:600 14px/1.2 inherit;
+  font-family:inherit;\n  font-size:14px;\n  font-weight:600;\n  line-height:1.2;
   letter-spacing:.005em;
   box-shadow:0 2px 8px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.035);
   -webkit-tap-highlight-color:transparent;
