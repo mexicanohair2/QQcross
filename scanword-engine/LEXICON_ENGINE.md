@@ -8,7 +8,7 @@ Required for production eligibility:
 - Russian uppercase answer, 2–11 letters.
 - Two-letter answers require explicit approval; the initial allowlist is АД, ЁЖ, УМ, УС, ЯД.
 - A non-empty clue that does not disclose the answer as a whole token or a conservatively recognized inflected form after Е/Ё folding. Mechanical letter-position clues are rejected, and the heuristic clue score must be at least 80/100.
-- Verified, traceable lexical evidence for both spelling and meaning. Each item must have a source name, HTTPS URL, entry-specific reference, `verified: true`, reviewer identity (`verifiedBy`), an exact ISO-8601 verification timestamp (`verifiedAt`), and a `supports` array containing `spelling` or `meaning`. A single source may support both scopes only when its article actually establishes both.
+- Verified, traceable lexical evidence for both spelling and meaning. Each item must have a source name, HTTPS URL to a non-root article/search path without embedded credentials, entry-specific reference, `verified: true`, reviewer identity (`verifiedBy`), an exact ISO-8601 verification timestamp (`verifiedAt`), and a `supports` array containing `spelling` or `meaning`. A single source may support both scopes only when its article actually establishes both.
 - Explicit editorial approval (`editorialApproved: true`).
 
 Review metadata: `meaning`, `partOfSpeech`, `category`, `difficulty` (1–5). Meaning and a valid difficulty are mandatory for generation eligibility; missing values keep an otherwise valid record pending. Other missing metadata remains visible as a review warning and is not fabricated. When difficulty is supplied, it must be an integer from 1 through 5; invalid values are rejected rather than silently clamped.
