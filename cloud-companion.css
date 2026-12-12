@@ -1,0 +1,36 @@
+/* QQ Cloud Companion — compact mobile-first overlay */
+.qq-cloud-host{position:fixed;inset:0;z-index:46;pointer-events:none;contain:layout style}
+.qq-cloud-bubble{position:fixed;width:66px;height:58px;padding:0;border:0;background:transparent;cursor:grab;touch-action:none;pointer-events:auto;filter:drop-shadow(0 5px 9px #08030d88);transition:transform .22s ease,filter .22s ease;z-index:2}
+.qq-cloud-bubble:active{cursor:grabbing}.qq-cloud-bubble svg{width:100%;height:100%;overflow:visible}
+.qq-cloud-shape{fill:url(#qqCloudFill);stroke:#d9c9f5;stroke-width:1.2}
+.qq-cloud-eye{fill:#4b345e}.qq-cloud-mouth{fill:none;stroke:#75558f;stroke-width:2;stroke-linecap:round}
+.qq-cloud-spark{position:absolute;color:#d9c4ff;text-shadow:0 0 8px #c5a5ff;font-size:12px;pointer-events:none}
+.qq-cloud-spark-a{top:0;right:5px}.qq-cloud-spark-b{bottom:1px;left:2px;font-size:17px}
+.qq-cloud-bubble.is-animated{animation:qqCloudFloat 3.8s ease-in-out infinite}
+.qq-cloud-bubble[data-emotion="happy"] .qq-cloud-mouth,.qq-cloud-bubble[data-emotion="celebrating"] .qq-cloud-mouth{d:path("M37 41q5 8 11 0")}
+.qq-cloud-bubble[data-emotion="sad"] .qq-cloud-mouth{d:path("M37 47q5 -7 11 0")}
+.qq-cloud-bubble[data-emotion="surprised"] .qq-cloud-mouth{d:path("M40 42q3 -2 6 0q-3 8 -6 0")}
+.qq-cloud-bubble[data-emotion="sleepy"] .qq-cloud-eye{ry:1.2}
+.qq-cloud-bubble[data-emotion="thinking"]{transform:rotate(-5deg)}
+.qq-cloud-bubble.is-dragging{animation:none;transition:none;filter:drop-shadow(0 9px 14px #08030dcc)}
+.qq-cloud-panel{position:absolute;right:0;bottom:calc(100% + 9px);width:min(290px,calc(100vw - 24px));pointer-events:auto;z-index:3}
+.qq-cloud-panel[hidden]{display:none}
+.qq-cloud-message,.qq-cloud-menu{padding:13px;border:1px solid #6c5289;border-radius:16px;background:linear-gradient(145deg,#261a35f5,#140f20f7);box-shadow:0 12px 32px #0008;color:#f8f2ff;backdrop-filter:blur(12px)}
+.qq-cloud-message{position:relative;padding-right:34px;font-size:13px;line-height:1.45}
+.qq-cloud-close{position:absolute;right:7px;top:5px;border:0;background:transparent;color:#cbb9e1;font-size:22px;line-height:1}
+.qq-cloud-welcome-tour{display:block;margin-top:10px;padding:8px 11px;border:1px solid #8061a5;border-radius:10px;background:#3a2851;color:#fff;font-size:12px}
+.qq-cloud-menu__title{font-weight:750;font-size:13px;margin-bottom:9px;color:#e9dcff}
+.qq-cloud-menu__action,.qq-cloud-menu__close{width:100%;text-align:left;padding:9px 10px;margin-top:5px;border:1px solid #473456;border-radius:10px;background:#21172e;color:#f4edff;font-size:12px}
+.qq-cloud-menu__close{background:transparent;text-align:center;color:#c4b5d6}
+.qq-cloud-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #493957;font-size:12px}
+.qq-cloud-setting input{accent-color:#a88bd0;width:18px;height:18px}
+.qq-cloud-restore{position:fixed;right:14px;bottom:92px;z-index:46;width:42px;height:42px;border:1px solid #8061a5;border-radius:50%;background:#24172f;color:#eee3ff;font-size:22px;box-shadow:0 4px 14px #0008}
+.qq-cloud-highlight{position:relative!important;z-index:35!important;outline:2px solid #c5a6fa!important;outline-offset:3px!important;box-shadow:0 0 0 5px #b58bfa33!important;border-radius:12px}
+.qq-cloud-tutorial-copy{font-size:12px;line-height:1.45;margin:4px 0 12px;color:#e2d7ef}
+.qq-cloud-tutorial-controls{display:flex;gap:5px;flex-wrap:wrap}
+.qq-cloud-tutorial-controls button{flex:1;min-width:55px;padding:7px 5px;border:1px solid #554067;border-radius:9px;background:#20172b;color:#f4edff;font-size:11px}
+.qq-cloud-tutorial-controls button.is-primary{background:#604481;border-color:#9471bd}
+.qq-cloud-tutorial-controls button:disabled{opacity:.4}
+@keyframes qqCloudFloat{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@media(prefers-reduced-motion:reduce){.qq-cloud-bubble.is-animated{animation:none}.qq-cloud-bubble{transition:none}}
+@media(max-width:380px){.qq-cloud-bubble{width:56px;height:50px}.qq-cloud-panel{width:min(270px,calc(100vw - 18px))}}
