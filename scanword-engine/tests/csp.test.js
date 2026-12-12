@@ -593,7 +593,7 @@ test('rejects eleven-letter candidates with an impossible mandatory crossing bef
   assert.equal(result.lastDeadEnd.reason, 'SPECIAL_CANDIDATES_UNSUPPORTED_AT_CROSSINGS');
 });
 
-test('CSP never enables LEFT or UP, even when explicitly requested', () => {
+test('CSP respects the production RIGHT/DOWN allowlist', () => {
   const horizontal = slot('horizontal-forward', { row: 1, col: 0 }, { row: 1, col: 4 }, [
     { row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }
   ], 'right', 'left');
@@ -602,19 +602,21 @@ test('CSP never enables LEFT or UP, even when explicitly requested', () => {
   ], 'down', 'up');
   const dictionary = [entry('cat', 'КОТ', 'Домашнее животное из семейства кошачьих.')];
 
-  const left = solveSlotsCsp([horizontal], dictionary, {
+  const rightOnly = solveSlotsCsp([horizontal], dictionary, {
     seed: 1, requiredImageCount: 0, minimumLogicClueCells: 0,
     requireEveryClueStarts: false, allowedDirections: ['right', 'down'],
     maxNodes: 100, maxTimeMs: 500
   });
-  const up = solveSlotsCsp([vertical], dictionary, {
+  const downOnly = solveSlotsCsp([vertical], dictionary, {
     seed: 1, requiredImageCount: 0, minimumLogicClueCells: 0,
     requireEveryClueStarts: false, allowedDirections: ['right', 'down'],
     maxNodes: 100, maxTimeMs: 500
   });
 
-  assert.equal(left.ok, false);
-  assert.equal(up.ok, false);
+  assert.equal(rightOnly.ok, true, rightOnly.message);
+  assert.equal(downOnly.ok, true, downOnly.message);
+  assert.equal(['right', 'down'].includes(rightOnly.words[0].direction), true);
+  assert.equal(['right', 'down'].includes(downOnly.words[0].direction), true);
 });
 
 test('CSP rejects image quotas outside the 0-4 range', () => {
