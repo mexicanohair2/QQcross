@@ -207,6 +207,7 @@ test('rejects non-HTTPS and malformed lexical source audit evidence', () => {
   ).source;
   const invalidSources = [
     { ...validSource, url: 'http://example.org/dictionary/kompas' },
+    { ...validSource, url: 'https://example.org/' },
     { ...validSource, reference: '' },
     { ...validSource, verifiedBy: '' },
     { ...validSource, verifiedAt: 'not-a-date' },
