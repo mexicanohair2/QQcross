@@ -149,7 +149,8 @@ test('rejects non-Russian clues and flags heavily mixed-script clues', () => {
     'КОМПАС',
     'Прибор GPS device для определения направления.'
   ));
-  assert.ok(mixed.warnings.includes('CLUE_MIXED_SCRIPT_REVIEW'));
+  assert.equal(mixed.valid, false);
+  assert.ok(mixed.errors.includes('CLUE_LANGUAGE_MIXED_SCRIPT'));
 });
 
 test('blocks inflected answer leakage and weak or mechanical clues', () => {
