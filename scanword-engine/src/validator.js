@@ -339,11 +339,31 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
         || terminal.row !== CONFIG.HEIGHT
         || terminal.col !== clue.col
       ) {
-        add('INVALID_SPECIAL_BOUNDARY_WORD', 'Специальный ответ из 11 букв должен идти вниз из (0,1) или (0,2) до нижней границы; каждый столбец используется один раз.', {
+        add('INVALID_SPECIAL_BOUNDARY_WORD', 'Три обязательных ответа из 11 букв должны идти вниз из (0,1), (0,2) и (0,7) до нижней границы.', {
           wordId: word.id, answer, clue, direction: word.direction, terminal
         });
       } else {
         specialColumns.add(clue.col);
+      }
+    } else if (word.special === 'BOTTOM_EDGE_STANDARD_BOUNDARY') {
+      const exactCoordinates = word.coordinates.every((coordinate, index) =>
+        coordinate.row === clue.row + index + 1 && coordinate.col === clue.col
+      );
+      const validBoundary = answer.length >= 2
+        && answer.length <= CONFIG.MAX_STANDARD_ANSWER_LENGTH
+        && clue.row + answer.length === CONFIG.HEIGHT - 1
+        && clue.col >= 3
+        && clue.col < CONFIG.WIDTH - 1
+        && word.direction === 'down'
+        && terminal.row === CONFIG.HEIGHT
+        && terminal.col === clue.col
+        && exactCoordinates;
+      if (!validBoundary) {
+        add('INVALID_BOTTOM_EDGE_BOUNDARY_WORD', 'Граничный вертикальный ответ должен идти вниз на две–одиннадцать букв до нижней границы.', {
+          wordId: word.id, answer, clue, direction: word.direction, terminal
+        });
+      } else {
+        registeredNormalSlots.add(slotKey('vertical', clue, { row: CONFIG.HEIGHT, col: clue.col }));
       }
     } else if (word.special === 'RIGHT_EDGE_STANDARD_BOUNDARY') {
       const exactCoordinates = word.coordinates.every((coordinate, index) =>
@@ -517,7 +537,8 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
 
   for (const word of words) {
     if (word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
-      || word.special === 'RIGHT_EDGE_STANDARD_BOUNDARY') continue;
+      || word.special === 'RIGHT_EDGE_STANDARD_BOUNDARY'
+      || word.special === 'BOTTOM_EDGE_STANDARD_BOUNDARY') continue;
     const vector = DIRECTIONS[word.direction];
     if (!vector || !word.clue) continue;
     const terminal = {
