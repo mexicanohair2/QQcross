@@ -152,7 +152,7 @@
     contextTipTimer=setTimeout(()=>{
       if(!settings.contextTips||!bubble||bubble.hidden||!document.querySelector('.nav [data-tab].active')){lastContextTab="";return}
       if(panel&&!panel.hidden){lastContextTab="";return}
-      if(document.querySelector(".game-screen,.qq-party-game-screen,.lobby-screen,.daily-screen"))return;
+      if(document.querySelector(".game-screen,.qq-party-game-screen,.lobby-screen,.daily-screen")){lastContextTab="";return}
       if(document.querySelector('.nav [data-tab].active')?.getAttribute("data-tab")!==tab)return;
       settings.seenTips=settings.seenTips||{};
       settings.seenTips[tab]=true;save();
@@ -285,11 +285,11 @@
     if(!appReady())return;
     mount();
   }
-  const observer=new MutationObserver(()=>{if(!bubble&&appReady())boot();else if(bubble&&activeIdentity!==identity()){activeIdentity=identity();load();bubble.hidden=!settings.visible;position()}if(bubble&&tutorialWaiting&&document.querySelector(".nav")){tutorialWaiting=false;showTutorialStep()}if(bubble)checkContextTip()});
+  const observer=new MutationObserver(()=>{if(!bubble&&appReady())boot();else if(bubble&&activeIdentity!==identity()){activeIdentity=identity();load();tutorialIndex=settings.tutorialIndex;tutorialWaiting=false;clearTimeout(contextTipTimer);lastContextTab="";document.querySelectorAll(".qq-cloud-highlight").forEach(el=>el.classList.remove("qq-cloud-highlight"));if(panel)panel.hidden=true;bubble.hidden=!settings.visible;position();ensureRestoreButton()}if(bubble&&tutorialWaiting&&document.querySelector(".nav")){tutorialWaiting=false;showTutorialStep()}if(bubble)checkContextTip()});
   observer.observe(document.documentElement,{childList:true,subtree:true});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){clearTimeout(greetingTimer);if(panel)panel.hidden=true}});
   window.addEventListener("resize",()=>{if(bubble){position();placePanel()}});
-  window.addEventListener("storage",e=>{if(e.key===storageKey()){load();if(bubble){bubble.hidden=!settings.visible;position()}}});
+  window.addEventListener("storage",e=>{if(e.key===storageKey()){load();tutorialIndex=settings.tutorialIndex;if(bubble){bubble.hidden=!settings.visible;position();ensureRestoreButton();if(panel)panel.hidden=true}}});
   window.QQCloud={
     version:VERSION,
     setEmotion:emotion,
