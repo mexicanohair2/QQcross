@@ -26,6 +26,7 @@ Review metadata: `meaning`, `partOfSpeech`, `category`, `difficulty` (1–5). Me
 - `adaptCuratedEntry(record, batchNumber, index)`: maps a reviewed batch entry without claiming an independently verified dictionary source.
 - `auditCuratedBatches(batches)`: audits multiple curated batches together, including cross-batch duplicates, Russian-language metadata, declared record counts, unique batch numbers, and declared answer lengths.
 - `toReviewCsv(records)`: exports pending curated records into an escaped CSV review sheet.
+- `toGeneratorEntry(record)`: revalidates the full record at the final conversion boundary; a forged `eligibleForGeneration` flag cannot bypass the gate.
 
 
 
