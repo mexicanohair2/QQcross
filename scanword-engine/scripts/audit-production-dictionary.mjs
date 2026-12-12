@@ -93,7 +93,6 @@ const report = {
   emptyAnswers,
   emptyClues,
   invalidAnswerCharacters: invalidCharacters,
-  topDuplicateAnswers: duplicateAnswers.slice(0, 12),
   warningCounts: {
     duplicateAnswers: prepared.stats.duplicateAnswerWarnings,
     duplicateQuestions: prepared.stats.duplicateQuestionWarnings,
