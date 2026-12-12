@@ -137,6 +137,21 @@ test('detects inflected forms of approved two-letter answers', () => {
   assert.equal(scoreClue('Способность человека мыслить и рассуждать, ума.', 'УМ').leaksAnswer, true);
 });
 
+test('rejects non-Russian clues and flags heavily mixed-script clues', () => {
+  const english = validateLexiconRecord(approved(
+    'КОМПАС',
+    'A device used to determine direction.'
+  ));
+  assert.equal(english.valid, false);
+  assert.ok(english.errors.includes('CLUE_MUST_BE_RUSSIAN'));
+
+  const mixed = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Прибор GPS device для определения направления.'
+  ));
+  assert.ok(mixed.warnings.includes('CLUE_MIXED_SCRIPT_REVIEW'));
+});
+
 test('blocks inflected answer leakage and weak or mechanical clues', () => {
   const inflected = validateLexiconRecord(approved(
     'КОМПАС',
