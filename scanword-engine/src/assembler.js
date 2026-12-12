@@ -166,6 +166,25 @@ export function assembleScanword(assignments, options = {}) {
           wordId: sourceWord.id, clue, terminal
         });
       }
+    } else if (sourceWord.special === 'BOTTOM_EDGE_STANDARD_BOUNDARY') {
+      const exactCoordinates = sourceWord.coordinates.every((point, index) =>
+        point.row === clue.row + index + 1 && point.col === clue.col
+      );
+      if (
+        answer.length < 2
+        || answer.length > CONFIG.MAX_STANDARD_ANSWER_LENGTH
+        || clue.row + answer.length !== CONFIG.HEIGHT - 1
+        || clue.col < 3
+        || clue.col >= CONFIG.WIDTH - 1
+        || sourceWord.direction !== 'down'
+        || terminal.row !== CONFIG.HEIGHT
+        || terminal.col !== clue.col
+        || !exactCoordinates
+      ) {
+        fail('INVALID_SPECIAL_BOUNDARY_WORD', 'Обычный вертикальный ответ у нижней границы должен идти вниз на 2–11 букв.', {
+          wordId: sourceWord.id, terminal, length: answer.length
+        });
+      }
     } else if (sourceWord.special === 'RIGHT_EDGE_STANDARD_BOUNDARY') {
       const exactCoordinates = sourceWord.coordinates.every((point, index) =>
         point.row === clue.row && point.col === clue.col + index + 1
