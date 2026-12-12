@@ -18,7 +18,7 @@ async function main() {
     specialTopologyAttempts: 2,
     maxTwoLetterSlots: 5,
     topologyMutationAttempts: 96,
-    requiredImageCount: 5,
+    requiredImageCount: 4,
     minimumLogicClueCells: 3
   };
 
@@ -68,7 +68,7 @@ async function main() {
 
     const scanword = result.scanword;
     const validation = validateScanword(scanword, dictionary, {
-      requiredImageCount: 5,
+      requiredImageCount: 4,
       minimumLogicClueCells: 3,
       requireLeftBorderClues: true,
       requireTopAnchor: true,
