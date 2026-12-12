@@ -9,7 +9,8 @@ import {
   normalizeLexeme,
   prepareLexicon,
   scoreClue,
-  validateLexiconRecord
+  validateLexiconRecord,
+  toGeneratorDictionary
 } from '../src/lexicon.js';
 
 const approved = (answer, clue, extra = {}) => ({
@@ -125,4 +126,26 @@ test('audits both curated batches against the strict production contract', () =>
   ]);
   assert.ok(audit.pending.every(item => item.editorialApproved === true));
   assert.ok(audit.pending.every(item => item.sourceVerified === false));
+});
+
+test('converts only eligible records to the current generator dictionary shape', () => {
+  const valid = approved('КОМПАС', 'Прибор для определения сторон света.', {
+    clueShort: 'Прибор для ориентирования.',
+    imageKey: 'compass_asset',
+    logic: true,
+    category: 'техника'
+  });
+  const audit = prepareLexicon([valid]);
+  const [entry] = toGeneratorDictionary(audit);
+  assert.equal(entry.answer, 'КОМПАС');
+  assert.equal(entry.question, valid.clue);
+  assert.equal(entry.clueShort, valid.clueShort);
+  assert.equal(entry.imageKey, 'compass_asset');
+  assert.equal(entry.logic, true);
+  assert.equal(entry.type, 'image');
+  assert.deepEqual(entry.tags, ['техника']);
+  assert.throws(() => toGeneratorDictionary(prepareLexicon([{
+    answer: 'КОМПАС',
+    clue: 'Прибор для определения сторон света.'
+  }])), /eligible/);
 });
