@@ -323,6 +323,16 @@ test('converts only eligible records to the current generator dictionary shape',
   }]);
   assert.deepEqual(toGeneratorDictionary(pendingAudit), []);
   assert.throws(() => toGeneratorEntry(pendingAudit.pending[0]), /eligible/);
+  assert.throws(() => toGeneratorEntry({
+    id: 'forged',
+    answer: 'КОМПАС',
+    clue: 'Прибор, помогающий определить стороны света.',
+    meaning: 'Определение добавлено вручную.',
+    category: 'общая лексика',
+    difficulty: 2,
+    editorialApproved: true,
+    eligibleForGeneration: true
+  }), /complete production gate/);
 });
 
 test('frequency corpus evidence is retained but never substitutes for dictionary verification', () => {
