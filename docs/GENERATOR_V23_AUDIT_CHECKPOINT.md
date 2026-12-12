@@ -51,3 +51,22 @@ The lexicon workstream has described a `getCandidates(...)`-style API and a payl
 ## Safety of changes
 
 This branch is isolated from `main` and GitHub Pages. Do not merge, publish, or change Supabase schema as part of this checkpoint. No generated board is certified by this document.
+
+
+## Implementation checkpoint — 2026-12-12
+
+Changes committed on this isolated branch:
+
+- `scanword-engine/src/validator.js`
+  - The validator now requires every top-row cell from column 1 through 7 to be a QUESTION cell.
+  - The independent answer graph now creates edges only from shared LETTER coordinates. Shared clue cells, adjacent clue cells, and endpoint ownership no longer count as connectivity.
+  - The validator now requires exactly two special 11-letter answers, one DOWN from (0,1) and one DOWN from (0,2).
+- `scanword-engine/src/assembler.js`
+  - The assembler accepts the two specified special 11-letter paths at columns 1 and 2.
+- `scanword-engine/src/topology.js`
+  - The topology feasibility description now records the fixed top clue border and both special paths.
+  - Special path derivation now checks both (0,1) and (0,2).
+
+**Verification status:** these edits have been committed but the test suite has not yet been run against this branch. They are not a playable-generator milestone and must not be treated as passing validation. The topology builder still emits the previous dynamic top-row masks and must be redesigned together with right-edge handling before end-to-end generation can work. In particular, its current per-row right-edge coverage rule is incompatible with a top row made entirely of clue cells. The next integration step must resolve that geometry at the topology level rather than weakening the independent validator.
+
+No changes were made to `main`, Pages, Supabase, or the legacy generator.
