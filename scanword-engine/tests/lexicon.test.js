@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  adaptProductionEntry,
+  auditProductionLexicon,
   lexicalIdentity,
   normalizeLexeme,
   prepareLexicon,
@@ -76,4 +78,31 @@ test('deduplicates Е/Ё and rejects same clue for different answers', () => {
     'DUPLICATE_ANSWER_E_OR_YO',
     'DUPLICATE_CLUE_FOR_DIFFERENT_ANSWER'
   ]);
+});
+
+test('rejects whitespace inside an answer instead of silently joining words', () => {
+  const result = validateLexiconRecord(approved('СНЕЖНЫЙ ДЕНЬ', 'Погодное явление зимнего сезона.'));
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.includes('ANSWER_MUST_BE_SINGLE_WORD'));
+});
+
+test('adapts the live QQCross schema without inventing verification', () => {
+  const adapted = adaptProductionEntry({
+    id: 'legacy_1',
+    answer: 'КОМПАС',
+    question: 'Прибор для определения сторон света.',
+    clueShort: 'Прибор для ориентирования.',
+    logic: true,
+    imageKey: null
+  });
+  assert.equal(adapted.clue, 'Прибор для определения сторон света.');
+  assert.equal(adapted.editorialApproved, false);
+  assert.equal(adapted.source, null);
+  const audit = auditProductionLexicon([{
+    answer: 'КОМПАС',
+    question: 'Прибор для определения сторон света.'
+  }]);
+  assert.equal(audit.stats.pending, 1);
+  assert.equal(audit.stats.accepted, 0);
+  assert.ok(audit.pending[0].reviewWarnings.includes('LEXICAL_SOURCE_NOT_VERIFIED'));
 });
