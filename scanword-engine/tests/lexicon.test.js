@@ -46,12 +46,23 @@ test('exports pending review rows as correctly escaped CSV', () => {
     category: 'животные, лес',
     difficulty: 1,
     frequencyEvidence: { status: 'matched', lemma: 'ёж', absolute_frequency: 12, ipm: 1 },
+    sources: [{
+      name: 'Академос',
+      url: 'https://orfo.ruslang.ru/search/word',
+      reference: 'Статья: ЁЖ',
+      supports: ['spelling'],
+      verifiedBy: 'reviewer',
+      verifiedAt: '2026-12-13T00:00:00.000Z'
+    }],
     sourceVerified: false,
     editorialApproved: true,
     reviewWarnings: ['LEXICAL_SOURCE_NOT_VERIFIED', 'MEANING_MISSING']
   }]);
   assert.ok(csv.startsWith('record_id,batch_number,record_number,answer,length,'));
   assert.ok(csv.includes('"животные, лес"'));
+  assert.ok(csv.includes('"Академос"'));
+  assert.ok(csv.includes('"spelling"'));
+  assert.ok(csv.includes('"Статья: ЁЖ"'));
   assert.ok(csv.includes('"LEXICAL_SOURCE_NOT_VERIFIED; MEANING_MISSING"'));
   assert.ok(csv.includes('curated-2-17-ЁЖ,2,17,ЁЖ,2'));
 });
