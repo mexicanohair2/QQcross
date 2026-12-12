@@ -27,6 +27,8 @@ const approved = (answer, clue, extra = {}) => ({
     url: 'https://example.org/dictionary/lemma',
     reference: 'Словарная статья: ' + answer,
     supports: ['spelling', 'meaning'],
+    verifiedBy: 'lexicon-reviewer',
+    verifiedAt: '2026-12-13T00:00:00.000Z',
     verified: true
   },
   editorialApproved: true,
@@ -152,6 +154,22 @@ test('blocks inflected answer leakage and weak or mechanical clues', () => {
   assert.ok(weak.errors.includes('CLUE_QUALITY_BELOW_THRESHOLD'));
 });
 
+test('does not accept a verified flag without reviewer identity and timestamp', () => {
+  const result = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Прибор, помогающий определить стороны света.',
+    { source: {
+      name: 'Академический словарь',
+      url: 'https://example.org/dictionary/kompas',
+      reference: 'Статья: КОМПАС',
+      supports: ['spelling', 'meaning'],
+      verified: true
+    }}
+  ));
+  assert.equal(result.eligibleForGeneration, false);
+  assert.ok(result.warnings.includes('LEXICAL_SOURCE_NOT_VERIFIED'));
+});
+
 test('requires both spelling and meaning evidence scopes', () => {
   const spellingOnly = validateLexiconRecord(approved(
     'КОМПАС',
@@ -161,6 +179,8 @@ test('requires both spelling and meaning evidence scopes', () => {
       url: 'https://orfo.ruslang.ru/search/word',
       reference: 'Статья: КОМПАС',
       supports: ['spelling'],
+      verifiedBy: 'lexicon-reviewer',
+      verifiedAt: '2026-12-13T00:00:00.000Z',
       verified: true
     }}
   ));
