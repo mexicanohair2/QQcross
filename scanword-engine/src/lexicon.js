@@ -25,7 +25,12 @@ export function scoreClue(text, answer) {
   const answerKey = lexicalIdentity(answer);
   const tokens = normalized.toLocaleUpperCase('ru-RU').match(/[А-ЯЁ]+/gu) ?? [];
   // Detect whole-answer tokens and common inflected forms without broad substring matching.
-  const inflectionSuffixes = ['АМИ', 'ЯМИ', 'ОВ', 'ЕВ', 'ОМ', 'ЕМ', 'ОЙ', 'ЕЙ', 'АХ', 'ЯХ', 'АМ', 'ЯМ', 'У', 'Ю', 'А', 'Я', 'Ы', 'И', 'Е'];
+  const inflectionSuffixes = [
+    'АМИ', 'ЯМИ', 'ОВ', 'ЕВ', 'ОМ', 'ЕМ', 'ОЙ', 'ЕЙ', 'АХ', 'ЯХ', 'АМ', 'ЯМ',
+    'НЫЙ', 'НАЯ', 'НОЕ', 'НЫЕ', 'НОГО', 'НОМУ', 'НОЙ', 'ОВЫЙ', 'ЕВЫЙ',
+    'СКИЙ', 'СКАЯ', 'СКОЕ', 'СКИЕ',
+    'У', 'Ю', 'А', 'Я', 'Ы', 'И', 'Е'
+  ];
   const leaksAnswer = tokens.some(token => {
     const tokenKey = lexicalIdentity(token);
     if (tokenKey === answerKey) return true;
