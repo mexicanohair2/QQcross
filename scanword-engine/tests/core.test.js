@@ -553,7 +553,7 @@ test('assembler rejects using the lower-right terminal cell as a clue', () => {
     answer: 'КОТ',
     question: 'Домашнее животное из семейства кошачьих.',
     clue: { row: 11, col: 7 },
-    direction: 'left',
+    direction: 'down',
     coordinates: [
       { row: 11, col: 6 }, { row: 11, col: 5 }, { row: 11, col: 4 }
     ]
