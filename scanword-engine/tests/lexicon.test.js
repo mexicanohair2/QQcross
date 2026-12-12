@@ -310,6 +310,17 @@ test('does not accept a verified flag without reviewer identity and timestamp', 
   assert.ok(result.warnings.includes('LEXICAL_SOURCE_NOT_VERIFIED'));
 });
 
+test('keeps records pending until content-safety review is explicitly approved', () => {
+  const result = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Прибор, помогающий определить стороны света.',
+    { contentSafetyApproved: false }
+  ));
+  assert.equal(result.valid, true);
+  assert.equal(result.eligibleForGeneration, false);
+  assert.ok(result.warnings.includes('CONTENT_SAFETY_REVIEW_REQUIRED'));
+});
+
 test('keeps records pending when definition or difficulty metadata is missing', () => {
   const missingMeaning = validateLexiconRecord(approved(
     'КОМПАС',
