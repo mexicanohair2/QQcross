@@ -276,6 +276,12 @@ export function auditScanwordIndependently(scanword, dictionary) {
     }
     if (!questionsByWord.has(wordId)) questionsByWord.set(wordId, []);
     questionsByWord.get(wordId).push(question);
+    if (!inBounds(word.clue)) {
+      issue(errors, 'QUESTION_WORD_CLUE_INVALID', 'У связанного ответа некорректная координата вопроса.', {
+        questionId: question.id, wordId
+      });
+      continue;
+    }
     const cellKey = keyOf(word.clue);
     if (!questionsByCell.has(cellKey)) questionsByCell.set(cellKey, []);
     questionsByCell.get(cellKey).push(String(question.id));
