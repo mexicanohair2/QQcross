@@ -247,7 +247,43 @@ export function deriveWordSlots(grid, options = {}) {
     }
   }
 
-  // v2.3 requires two independent 11-letter downward paths from (0,1) and (0,2).
+  // Standard vertical answers may also terminate at the bottom edge.
+  // The three forced 11-letter columns are handled by the dedicated rule below.
+  if (options.allowBottomEdgeStandardBoundary === true) {
+    for (let clueCol = 3; clueCol < CONFIG.WIDTH - 1; clueCol++) {
+      let lastQuestionRow = -1;
+      for (let row = 0; row < CONFIG.HEIGHT; row++) {
+        if (grid[row][clueCol]?.type === 'question') lastQuestionRow = row;
+      }
+      const length = CONFIG.HEIGHT - 1 - lastQuestionRow;
+      if (lastQuestionRow < 0 || length < MIN_ANSWER_LENGTH
+        || length > CONFIG.MAX_STANDARD_ANSWER_LENGTH) continue;
+      const coordinates = Array.from({ length }, (_, index) =>
+        point(lastQuestionRow + index + 1, clueCol)
+      );
+      if (!coordinates.every(item => grid[item.row][item.col]?.type === 'letter')) continue;
+      const clue = point(lastQuestionRow, clueCol);
+      const terminal = { row: CONFIG.HEIGHT, col: clueCol, boundary: true };
+      slots.push({
+        id: 'bottom-boundary:' + clueCol + ':' + lastQuestionRow,
+        axis: 'vertical',
+        requiredDirection: 'down',
+        length,
+        endpoints: [clue, terminal],
+        coordinates,
+        directionOptions: [{
+          clueCell: { ...clue },
+          terminalCell: { ...terminal },
+          direction: 'down',
+          coordinates: coordinates.map(item => ({ ...item }))
+        }],
+        special: 'BOTTOM_EDGE_STANDARD_BOUNDARY'
+      });
+    }
+  }
+
+  // v2.3 requires the two left-side 11-letter paths; the letter-only right column
+  // forces the matching third path from the top-right clue.
   if (options.allowSpecialElevenBoundary === true) {
     for (const clueCol of [1, 2, CONFIG.WIDTH - 1]) {
       const clue = grid[0][clueCol];
@@ -841,6 +877,7 @@ export function validateTopology(grid, options = {}) {
       coveredLetters: coverage.letterCoverage.size,
       horizontalSlots: slots.filter(slot => slot.axis === 'horizontal').length,
       verticalSlots: slots.filter(slot => slot.axis === 'vertical').length,
+      bottomEdgeSlots: slots.filter(slot => slot.special === 'BOTTOM_EDGE_STANDARD_BOUNDARY').length,
       rightEdgeSlots: slots.filter(slot => slot.special === 'RIGHT_EDGE_STANDARD_BOUNDARY').length,
       specialElevenLetterSlots: slots.filter(slot => slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY').length,
       centerQuestionCells: centralQuestionCount,
