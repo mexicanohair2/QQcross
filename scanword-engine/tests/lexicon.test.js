@@ -427,6 +427,15 @@ test('accepts question as a fallback field in curated records', () => {
   assert.equal(adapted.clueShort, 'Прибор для определения сторон света.');
 });
 
+test('preserves content-safety approval in production-schema adaptation', () => {
+  const adapted = adaptProductionEntry({
+    answer: 'КОМПАС',
+    clue: 'Прибор для определения сторон света.',
+    contentSafetyApproved: true
+  });
+  assert.equal(adapted.contentSafetyApproved, true);
+});
+
 test('preserves per-record source evidence when adapting curated entries', () => {
   const sources = [{
     name: 'Academic dictionary',
