@@ -70,3 +70,49 @@ Changes committed on this isolated branch:
 **Verification status:** these edits have been committed but the test suite has not yet been run against this branch. They are not a playable-generator milestone and must not be treated as passing validation. The topology builder still emits the previous dynamic top-row masks and must be redesigned together with right-edge handling before end-to-end generation can work. In particular, its current per-row right-edge coverage rule is incompatible with a top row made entirely of clue cells. The next integration step must resolve that geometry at the topology level rather than weakening the independent validator.
 
 No changes were made to `main`, Pages, Supabase, or the legacy generator.
+
+
+## CI and cross-chat integration check — 2026-12-12
+
+### Draft PR and CI
+
+- Draft PR: https://github.com/mexicanohair2/QQcross/pull/129
+- Head commit at initial CI run: `9f31680ff2ff6b25bb8b97f548a65cb90cbe0d7c`
+- The PR was opened as draft only; it was not merged.
+- `Scanword engine unit tests`: **failed**, 79 passed / 9 failed.
+- `Scanword verification`: **failed** before topology sampling and generation gates could run.
+- Other PR workflows were still running when this checkpoint was written.
+
+The 9 unit-test failures are concentrated in tests that still encode the previous dynamic top-row / optional-eleven / clue-endpoint connectivity model. These tests need to be rewritten against v2.3; they must not be made green by weakening the new independent checks. The production verification log still reports `NO_SPECIAL_ELEVEN_PLAN` across 8 seeds on this branch snapshot.
+
+### Lexicon engineer handoff inspected
+
+The separate branch `feature/lexicon-clue-engine` contains `scanword-engine/src/lexicon.js` and documentation. Its actual API is:
+
+- `normalizeLexeme(value)`
+- `lexicalIdentity(value)`
+- `scoreClue(text, answer)`
+- `validateLexiconRecord(record, options)`
+- `prepareLexicon(records, options)`
+- `adaptProductionEntry(record)`
+- `auditProductionLexicon(records)`
+- `adaptCuratedEntry(record, batchNumber, index)`
+- `auditCuratedBatches(batches)`
+- `toGeneratorEntry(record)`
+- `toGeneratorDictionary(audit)`
+
+The lexicon branch CI run `49026397478` completed successfully, including tests and the production/curated audit steps. However, the production audit has 2,289 legacy records, 2,006 pending review, 283 rejected, and **0 approved for generation**; curated batches have 249 pending source verification and 2 rejected. Therefore the module is implemented and tested, but it does not yet provide a ready production-approved dictionary for end-to-end generation. Do not silently promote pending records.
+
+### Geometry blocker requiring architecture reconciliation
+
+The v2.3 etalon requires:
+- all 7 cells in the top row after (0,0) to be question cells;
+- all 11 cells in the left column after (0,0) to be question cells;
+- every question to launch exactly one answer right or down;
+- the two 11-letter downward paths from (0,1) and (0,2);
+- no right-column clue cells per the prior explicit user constraint;
+- answers to remain within the board and use valid word lengths.
+
+These rules interact at the top-right and left-border rows. The current builder still has legacy masks and right-edge assumptions. Before further changing the scaffold or edge exceptions, the topology owner must provide a constructive 8×12 role mask and a slot list proving that every border clue has exactly one legal outgoing answer, no one-letter gap, no clue overlap, and complete letter coverage. Do not invent an extra boundary exception or silently permit right-column clues. The validator changes in this branch are intentionally stricter; the generator remains blocked until the geometry proof and builder agree.
+
+No changes were made to `main`, Pages, Supabase, or the legacy generator.
