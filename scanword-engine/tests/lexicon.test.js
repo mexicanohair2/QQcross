@@ -67,9 +67,13 @@ test('deduplicates Е/Ё and rejects same clue for different answers', () => {
     approved('БЕРЁЗА', 'Лиственное дерево с белой корой.'),
     approved('БЕРЕЗА', 'Дерево, часто встречающееся в российских лесах.'),
     approved('ДУБ', 'Лиственное дерево с крепкой древесиной.'),
+    approved('СОСНА', 'Лиственное дерево с крепкой древесиной.'),
     approved('КЛЁН', 'Лиственное дерево с характерными лопастными листьями.')
   ]);
   assert.equal(result.stats.accepted, 3);
-  assert.equal(result.rejected.length, 1);
-  assert.deepEqual(result.rejected[0].errors, ['DUPLICATE_ANSWER_E_OR_YO']);
+  assert.equal(result.rejected.length, 2);
+  assert.deepEqual(result.rejected.map(item => item.errors[0]), [
+    'DUPLICATE_ANSWER_E_OR_YO',
+    'DUPLICATE_CLUE_FOR_DIFFERENT_ANSWER'
+  ]);
 });
