@@ -64,6 +64,38 @@ test('detects direct answer leakage after Е/Ё normalization', () => {
 });
 
 
+test('rejects a declared answer length that disagrees with the actual spelling', () => {
+  const result = validateLexiconRecord(approved(
+    'КОМПАС',
+    'Прибор, помогающий определить стороны света.',
+    { length: 5 }
+  ));
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.includes('DECLARED_ANSWER_LENGTH_MISMATCH'));
+});
+
+test('reports curated batch metadata inconsistencies independently of word records', () => {
+  const audit = auditCuratedBatches([{
+    batch_number: 7,
+    language: 'en',
+    record_count: 2,
+    records: [{
+      answer: 'КОМПАС',
+      clue: 'Прибор, помогающий определить стороны света.',
+      length: 6,
+      validation: { status: 'editorial_reviewed', checks: {
+        russian_lemma: 'passed', spelling: 'passed', common_word: 'passed',
+        answer_clue_match: 'passed', scanword_suitability: 'passed',
+        unique_answer: 'passed', unique_clue: 'passed'
+      }}
+    }]
+  }]);
+  assert.deepEqual(audit.batchIssues, [
+    { batchNumber: 7, code: 'BATCH_LANGUAGE_MUST_BE_RU', actual: 'en' },
+    { batchNumber: 7, code: 'BATCH_RECORD_COUNT_MISMATCH', declared: 2, actual: 1 }
+  ]);
+});
+
 test('blocks inflected answer leakage and weak or mechanical clues', () => {
   const inflected = validateLexiconRecord(approved(
     'КОМПАС',
@@ -153,6 +185,7 @@ test('audits both curated batches against the strict production contract', () =>
     'scanword-curated-batch-002.json'
   ].map(file => JSON.parse(readFileSync(new URL(`../../data/${file}`, import.meta.url), 'utf8')));
   const audit = auditCuratedBatches(batches);
+  assert.deepEqual(audit.batchIssues, []);
   assert.equal(audit.stats.input, 251);
   assert.equal(audit.stats.accepted, 0);
   assert.equal(audit.stats.pending, 249);
