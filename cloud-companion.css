@@ -13,7 +13,8 @@
 .qq-cloud-bubble[data-emotion="sleepy"] .qq-cloud-eye{ry:1.2}
 .qq-cloud-bubble[data-emotion="thinking"]{transform:rotate(-5deg)}
 .qq-cloud-bubble.is-dragging{animation:none;transition:none;filter:drop-shadow(0 9px 14px #08030dcc)}
-.qq-cloud-panel{position:absolute;right:0;bottom:calc(100% + 9px);width:min(290px,calc(100vw - 24px));pointer-events:auto;z-index:3}
+.qq-cloud-panel{position:absolute;right:0;bottom:calc(100% + 9px);width:min(290px,calc(100vw - 24px));max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;z-index:3}
+@supports(height:100dvh){.qq-cloud-panel{max-height:calc(100dvh - 16px)}}
 .qq-cloud-panel[hidden]{display:none}
 .qq-cloud-message,.qq-cloud-menu{padding:13px;border:1px solid #6c5289;border-radius:16px;background:linear-gradient(145deg,#261a35f5,#140f20f7);box-shadow:0 12px 32px #0008;color:#f8f2ff;backdrop-filter:blur(12px)}
 .qq-cloud-message{position:relative;padding-right:34px;font-size:13px;line-height:1.45}
