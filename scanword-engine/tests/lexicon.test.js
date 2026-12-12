@@ -317,6 +317,7 @@ test('distinguishes rejected and invalid content-safety review states', () => {
     { contentSafetyStatus: 'rejected' }
   ));
   assert.equal(rejected.valid, false);
+  assert.equal(rejected.record.contentSafetyStatus, 'rejected');
   assert.ok(rejected.errors.includes('CONTENT_SAFETY_REJECTED'));
 
   const invalid = validateLexiconRecord(approved(
@@ -452,6 +453,7 @@ test('preserves content-safety approval in production-schema adaptation', () => 
     contentSafetyApproved: true
   });
   assert.equal(adapted.contentSafetyApproved, true);
+  assert.equal(adapted.contentSafetyStatus, 'approved');
 });
 
 test('preserves per-record source evidence when adapting curated entries', () => {
