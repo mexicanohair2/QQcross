@@ -324,12 +324,25 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
   const prepared = options.preparedDictionary ?? prepareDictionary(inputDictionary, { foldYo: options.foldYo === true });
   const maxNodes = options.maxNodes ?? CONFIG.MAX_SEARCH_NODES;
   const maxTimeMs = options.maxTimeMs ?? CONFIG.MAX_GENERATION_MS;
-  const requiredImageCount = options.requiredImageCount ?? 5;
+  const requiredImageCount = options.requiredImageCount ?? 0;
   const minimumLogicClueCells = options.minimumLogicClueCells ?? 3;
   const requireEveryClueStarts = options.requireEveryClueStarts !== false;
-  const allowedDirections = Array.isArray(options.allowedDirections)
-    ? new Set(options.allowedDirections)
-    : null;
+  const allowedDirections = new Set(
+    (Array.isArray(options.allowedDirections) ? options.allowedDirections : ['right', 'down'])
+      .filter(direction => direction === 'right' || direction === 'down')
+  );
+
+  if (!Number.isInteger(requiredImageCount) || requiredImageCount < 0 || requiredImageCount > 4) {
+    return {
+      ok: false,
+      reason: 'INVALID_IMAGE_COUNT',
+      message: 'Количество изображений должно быть целым числом от нуля до четырёх.',
+      seed,
+      nodes: 0,
+      elapsedMs: Date.now() - started,
+      dictionaryStats: prepared.stats
+    };
+  }
 
   if (!Array.isArray(inputSlots) || inputSlots.length === 0) {
     return {
