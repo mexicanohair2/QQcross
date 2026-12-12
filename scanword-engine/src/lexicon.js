@@ -115,7 +115,13 @@ export function auditCuratedBatches(batches, options = {}) {
   const records = [];
   const batchIssues = [];
   const seenBatchNumbers = new Set();
-  for (const [batchIndex, batch] of (Array.isArray(batches) ? batches : []).entries()) {
+  const batchesAreArray = Array.isArray(batches);
+  if (!batchesAreArray) {
+    batchIssues.push({ batchNumber: null, code: 'BATCHES_MUST_BE_ARRAY' });
+  } else if (batches.length === 0) {
+    batchIssues.push({ batchNumber: null, code: 'BATCHES_MUST_NOT_BE_EMPTY' });
+  }
+  for (const [batchIndex, batch] of (batchesAreArray ? batches : []).entries()) {
     const declaredBatchNumber = batch?.batch_number;
     const batchNumber = Number.isInteger(declaredBatchNumber) && declaredBatchNumber > 0
       ? declaredBatchNumber
