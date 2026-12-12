@@ -53,7 +53,7 @@ A source citation is not enough by itself to admit a record. The lexicon entry m
 
 ## Editorial checks remain separate
 
-A separate content-safety review must explicitly approve an entry before it can enter the generator. Missing safety review leaves the entry pending; this decision is not inferred from dictionary citations or frequency evidence.
+A separate content-safety review must explicitly approve an entry before it can enter the generator. The supported states are `pending`, `approved` and `rejected`; pending stays out of generation, rejected is an error, and unknown states are invalid. This decision is not inferred from dictionary citations or frequency evidence.
 
 Dictionary evidence does not establish that:
 - the clue is clear, concise and unambiguous;
