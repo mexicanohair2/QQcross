@@ -196,6 +196,10 @@ export function validateLexiconRecord(raw, options = {}) {
     errors.push('DIFFICULTY_OUT_OF_RANGE');
   }
   if (!clue) errors.push('EMPTY_CLUE');
+  const cyrillicCount = (clue.match(/[А-ЯЁа-яё]/gu) ?? []).length;
+  const latinCount = (clue.match(/[A-Za-z]/gu) ?? []).length;
+  if (clue && cyrillicCount === 0) errors.push('CLUE_MUST_BE_RUSSIAN');
+  else if (latinCount > Math.max(2, cyrillicCount * 0.25)) warnings.push('CLUE_MIXED_SCRIPT_REVIEW');
 
   const clueCheck = scoreClue(clue, answer);
   if (clueCheck.leaksAnswer) errors.push('ANSWER_LEAKAGE');
