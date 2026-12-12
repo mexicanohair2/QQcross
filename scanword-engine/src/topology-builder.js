@@ -1,7 +1,7 @@
 import { CONFIG } from './config.js';
 import { createEmptyGrid } from './grid.js';
 import { createRng } from './rng.js';
-import { deriveWordSlots, selectDirectedWordSlots, validateTopology } from './topology.js';
+import { analyzeRequiredBorderFeasibility, deriveWordSlots, selectDirectedWordSlots, validateTopology } from './topology.js';
 
 /*
  * Production masks keep the full left clue border and a letter-only right
@@ -353,6 +353,19 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
  * no answer letters are stored in this stage.
  */
 export function generateTopology(options = {}) {
+  const geometryPreflight = analyzeRequiredBorderFeasibility();
+  if (geometryPreflight.feasible === false) {
+    return {
+      ok: false,
+      reason: 'CONTRADICTORY_TOPOLOGY_REQUIREMENTS',
+      seed: options.seed ?? 1,
+      attempts: 0,
+      rejectedAttempts: 0,
+      geometryPreflight,
+      diagnostics: [],
+      message: geometryPreflight.message
+    };
+  }
   const seed = options.seed ?? 1;
   const random = createRng(seed);
   const includeSpecialEleven = options.includeSpecialEleven === true;
