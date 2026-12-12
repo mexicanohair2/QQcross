@@ -154,6 +154,29 @@ test('blocks inflected answer leakage and weak or mechanical clues', () => {
   assert.ok(weak.errors.includes('CLUE_QUALITY_BELOW_THRESHOLD'));
 });
 
+test('rejects non-HTTPS and malformed lexical source audit evidence', () => {
+  const validSource = approved(
+    'КОМПАС',
+    'Прибор, помогающий определить стороны света.'
+  ).source;
+  const invalidSources = [
+    { ...validSource, url: 'http://example.org/dictionary/kompas' },
+    { ...validSource, reference: '' },
+    { ...validSource, verifiedBy: '' },
+    { ...validSource, verifiedAt: 'not-a-date' },
+    { ...validSource, verifiedAt: '2026-12-13T00:00:00Z' }
+  ];
+  for (const source of invalidSources) {
+    const result = validateLexiconRecord(approved(
+      'КОМПАС',
+      'Прибор, помогающий определить стороны света.',
+      { source }
+    ));
+    assert.equal(result.eligibleForGeneration, false);
+    assert.ok(result.warnings.includes('LEXICAL_SOURCE_NOT_VERIFIED'));
+  }
+});
+
 test('does not accept a verified flag without reviewer identity and timestamp', () => {
   const result = validateLexiconRecord(approved(
     'КОМПАС',
