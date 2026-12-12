@@ -111,3 +111,16 @@ test('independent audit rejects more than four image clues', () => {
   assert.ok(result.errors.some(error => error.code === 'TOO_MANY_IMAGES'));
   assert.equal(result.metrics.imageCount, 5);
 });
+
+
+test('independent audit reconstructs an answer slot from the grid itself', () => {
+  const scanword = fixture('right');
+  scanword.grid[5][6] = {
+    row: 5, col: 6, type: 'question', letter: null,
+    questionIds: [], wordIds: []
+  };
+  scanword.words = [];
+  scanword.questions = [];
+  const result = auditScanwordIndependently(scanword, dictionary);
+  assert.ok(result.errors.some(error => error.code === 'UNREGISTERED_GEOMETRIC_SLOT'));
+});
