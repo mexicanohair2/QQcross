@@ -52,6 +52,7 @@ export function auditScanwordIndependently(scanword, dictionary) {
     crossings: 0,
     centerQuestionCells: 0,
     rightColumnQuestionCells: 0,
+    imageCount: 0,
     specialElevenLetterWords: 0
   };
 
@@ -92,6 +93,8 @@ export function auditScanwordIndependently(scanword, dictionary) {
   const expectedOwners = new Map();
   const expectedLetters = new Map();
   const answerOwners = new Map();
+  const imageKeys = new Set();
+  const imageClueCells = new Set();
 
   for (const word of words) {
     if (!word || typeof word !== 'object' || word.id == null || String(word.id) === '') {
@@ -202,6 +205,23 @@ export function auditScanwordIndependently(scanword, dictionary) {
       }
     }
 
+    if (word.imageKey) {
+      metrics.imageCount++;
+      if (imageKeys.has(String(word.imageKey))) {
+        issue(errors, 'DUPLICATE_IMAGE_KEY', 'Один ключ изображения используется более одного раза.', {
+          wordId, imageKey: word.imageKey
+        });
+      }
+      imageKeys.add(String(word.imageKey));
+      const imageCell = keyOf(clue);
+      if (imageClueCells.has(imageCell)) {
+        issue(errors, 'IMAGE_CLUE_CELL_COLLISION', 'Два изображения не могут занимать одну вопросительную клетку.', {
+          wordId, clue
+        });
+      }
+      imageClueCells.add(imageCell);
+    }
+
     if (word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY') {
       metrics.specialElevenLetterWords++;
       const correct = answer.length === 11 && clue.row === 0 && clue.col === 1
@@ -247,6 +267,12 @@ export function auditScanwordIndependently(scanword, dictionary) {
         clue: clueKey, wordIds: linkedWords.map(word => String(word.id))
       });
     }
+  }
+
+  if (metrics.imageCount > 4) {
+    issue(errors, 'TOO_MANY_IMAGES', 'На одном сканворде допускается не более четырёх изображений.', {
+      expectedMaximum: 4, actual: metrics.imageCount
+    });
   }
 
   if (metrics.specialElevenLetterWords > 1) {
