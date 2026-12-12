@@ -37,6 +37,7 @@ Source citations, reviewer audit metadata, meaning text and editorial workflow f
 ## Fail-closed rules
 
 - Pending and rejected records never enter the generator dictionary.
+- Records without explicit `contentSafetyApproved: true` remain pending and cannot be converted.
 - A fabricated eligibility boolean cannot bypass validation.
 - Missing meaning or difficulty prevents production eligibility.
 - Source evidence must independently cover spelling and meaning and include a traceable article reference, reviewer and timestamp.
