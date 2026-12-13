@@ -376,7 +376,7 @@ export function generateTopology(options = {}) {
       ? -1
       : (startingScaffoldIndex + attempt - 1) % REGULAR_SCAFFOLDS.length;
     const scaffold = includeSpecialEleven
-      ? createSpecialScaffold(Array.isArray(options.specialPattern) ? options.specialPattern : createScaffold(specialRows))
+      ? createSpecialScaffold(Array.isArray(options.specialPattern) ? options.specialPattern : LOW_SHORT_SCAFFOLD)
       : REGULAR_SCAFFOLDS[scaffoldIndex];
     const mutated = includeSpecialEleven
       ? mutateValidatedScaffold(scaffold, true, random, mutationBudget, maxTwoLetterSlots)
