@@ -449,3 +449,51 @@ test("Cloudlet search rejects missing bearer tokens before outbound requests", a
   const response = await Worker.fetch(cloudletSearchRequest({ query: "тест" }, ""), { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" });
   assert.equal(response.status, 401);
 });
+
+function cloudletReadRequest(body, token = "test-access-token") {
+  return new Request("https://worker.test/api/companion/read", {
+    method: "POST",
+    headers: { Origin: "https://mexicanohair2.github.io", "Content-Type": "application/json", Authorization: "Bearer " + token },
+    body: JSON.stringify(body)
+  });
+}
+
+test("Cloudlet page reader authenticates and extracts only allowlisted HTTPS pages", async () => {
+  const validId = "123e4567-e89b-42d3-a456-426614174000";
+  let extractBody = null;
+  const fetchMock = async (input, init = {}) => {
+    if (String(input).endsWith("/auth/v1/user")) return new Response(JSON.stringify({ id: validId, is_anonymous: false, email_confirmed_at: "2026-01-01T00:00:00Z" }), { status: 200, headers: { "Content-Type": "application/json" } });
+    if (String(input) === "https://api.tavily.com/extract") {
+      extractBody = JSON.parse(init.body);
+      return new Response(JSON.stringify({ results: [{ url: "https://ru.wikipedia.org/wiki/Test", raw_content: "Заголовок\n\nТекст страницы." }] }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    throw new Error("Unexpected outbound request: " + input);
+  };
+  const response = await withFetch(fetchMock, () => Worker.fetch(cloudletReadRequest({ url: "https://ru.wikipedia.org/wiki/Test", query: "определение" }), { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" }));
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.available, true);
+  assert.match(data.content, /Текст страницы/);
+  assert.equal(data.trustLevel, "untrusted_external_data");
+  assert.deepEqual(extractBody.urls, ["https://ru.wikipedia.org/wiki/Test"]);
+  assert.equal(extractBody.format, "text");
+  assert.equal(extractBody.chunks_per_source, 5);
+});
+
+test("Cloudlet page reader rejects arbitrary hosts before calling the extraction provider", async () => {
+  const validId = "123e4567-e89b-42d3-a456-426614174000";
+  let providerCalls = 0;
+  const fetchMock = async input => {
+    if (String(input).endsWith("/auth/v1/user")) return new Response(JSON.stringify({ id: validId, is_anonymous: false, email_confirmed_at: "2026-01-01T00:00:00Z" }), { status: 200, headers: { "Content-Type": "application/json" } });
+    providerCalls += 1;
+    throw new Error("Extraction provider must not be called");
+  };
+  const response = await withFetch(fetchMock, () => Worker.fetch(cloudletReadRequest({ url: "https://127.0.0.1/admin" }), { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" }));
+  assert.equal(response.status, 400);
+  assert.equal(providerCalls, 0);
+});
+
+test("Cloudlet page reader rejects missing authentication before extraction", async () => {
+  const response = await Worker.fetch(cloudletReadRequest({ url: "https://ru.wikipedia.org/" }, ""), { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" });
+  assert.equal(response.status, 401);
+});
