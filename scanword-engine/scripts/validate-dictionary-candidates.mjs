@@ -48,13 +48,14 @@ export function validateCandidateRecords(records) {
     }
 
     if (!nonEmpty(item.clue) || item.clue.trim().length < 8 || item.clue.length > 240) fail('INVALID_CLUE');
+    if (item.clueOrigin !== 'independently_authored') fail('CLUE_NOT_INDEPENDENTLY_AUTHORED');
     if (!['candidate', 'needs_review', 'lexically_verified'].includes(item.status)) fail('INVALID_STATUS');
     if (!item.source || typeof item.source !== 'object' || Array.isArray(item.source)) {
       fail('SOURCE_MISSING');
     } else {
       const s = item.source;
       if (!nonEmpty(s.sourceId)) fail('SOURCE_ID_MISSING');
-      try { new URL(s.url); } catch { fail('SOURCE_URL_INVALID'); }
+      try { const parsed = new URL(s.url); if (!['http:', 'https:'].includes(parsed.protocol)) fail('SOURCE_URL_INVALID'); } catch { fail('SOURCE_URL_INVALID'); }
       if (!nonEmpty(s.version)) fail('SOURCE_VERSION_MISSING');
       if (!isDateTime(s.retrievedAt)) fail('SOURCE_RETRIEVED_AT_INVALID');
       if (typeof s.sha256 !== 'string' || !SHA256_RE.test(s.sha256)) fail('SOURCE_SHA256_INVALID');
