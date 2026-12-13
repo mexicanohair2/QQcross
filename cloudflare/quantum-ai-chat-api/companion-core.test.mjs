@@ -217,4 +217,6 @@ test("marks missing modules unavailable and rejects malformed routing context", 
   assert.equal(result.results.vision.status, "unavailable");
   const invalid = await executeCompanionModules({}, {});
   assert.equal(invalid.error.code, "INVALID_ROUTING_CONTEXT");
+  const invalidRegistry = await executeCompanionModules({ capabilities: ["dialogue"] }, null);
+  assert.equal(invalidRegistry.error.code, "INVALID_ROUTING_CONTEXT");
 });
