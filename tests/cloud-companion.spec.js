@@ -2,6 +2,7 @@ const { test, expect } = require("@playwright/test");
 
 test("Cloud companion connects, keeps memory automatic, and supports follow-up questions", async ({ page }) => {
   let capturedChatBody = null;
+  let chatRequests = 0;
   await page.route("https://quantum-ai-chat-api.qq-ai-cloud.workers.dev/**", async route => {
     const url = new URL(route.request().url());
     if (url.pathname === "/health") {
@@ -9,6 +10,7 @@ test("Cloud companion connects, keeps memory automatic, and supports follow-up q
     }
     if (url.pathname === "/api/chat" && route.request().method() === "POST") {
       capturedChatBody = route.request().postDataJSON();
+      chatRequests++;
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ reply: "Помню твои предпочтения.", sources: [], quota: { used: 1, reserved: 0, remaining: 9999, limit: 10000 } }) });
     }
     if (url.pathname === "/api/balance") {
@@ -81,11 +83,12 @@ test("Cloud companion connects, keeps memory automatic, and supports follow-up q
   expect(automaticWrite.learned_preferences.some(item => item.type === "unrelated_preference")).toBe(true);
   await replyBubble.locator(".qq-cloud-reply-next").click();
   await expect(overlay).toBeVisible();
+  await expect(overlay.locator("#qqQuantumPrompt")).toBeEnabled();
   await overlay.locator("#qqQuantumPrompt").fill("А можешь объяснить ещё раз?");
   await overlay.locator("#qqQuantumSend").click();
   await expect(overlay).toBeHidden();
-  await expect(replyBubble).toContainText("Помню твои предпочтения.");
-  await expect(overlay).toBeHidden();
+  await expect.poll(() => chatRequests).toBe(2);
+  await expect(replyBubble.locator(".qq-cloud-reply-text")).toHaveText("Помню твои предпочтения.");
 });
 
 
