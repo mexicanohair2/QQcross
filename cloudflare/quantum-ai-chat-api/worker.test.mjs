@@ -249,3 +249,64 @@ test("Worker rejects an unconfirmed Supabase account", async () => {
   assert.equal(response.status, 403);
   assert.match((await response.json()).error, /подтверждённый аккаунт/);
 });
+
+
+test("handleChat retries a transient idempotent settlement with the same reservation", async () => {
+  const mock = quotaFetchMock();
+  let settlementAttempts = 0;
+  const retryFetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url.endsWith("/functions/v1/qqcross-ai-neuron-quota")) {
+      const body = JSON.parse(init.body || "{}");
+      if (body.action === "settle" && settlementAttempts++ === 0) {
+        mock.calls.push({ type: "quota", body, hasAbortSignal: init.signal instanceof AbortSignal });
+        return new Response(JSON.stringify({ error: "temporary settlement outage" }), {
+          status: 503, headers: { "Content-Type": "application/json" }
+        });
+      }
+    }
+    return mock.fetchMock(input, init);
+  };
+  await withFetch(retryFetch, async () => {
+    const result = await handleChat(
+      chatRequest({ messages: [{ role: "user", content: "Привет" }] }),
+      testEnv(async () => ({ response: "Здравствуйте." })),
+      { id: "test-user" }
+    );
+    assert.equal(result.reply, "Здравствуйте.");
+  });
+  const settlements = mock.calls.filter(call => call.type === "quota" && call.body.action === "settle");
+  assert.equal(settlements.length, 2);
+  assert.equal(settlements[0].body.reservationId, settlements[1].body.reservationId);
+  assert.equal(settlements[0].body.actualNeurons, settlements[1].body.actualNeurons);
+});
+
+test("handleChat does not call the model or settle when reservation is denied", async () => {
+  const mock = quotaFetchMock();
+  let modelCalls = 0;
+  const deniedFetch = async (input, init = {}) => {
+    if (String(input).endsWith("/functions/v1/qqcross-ai-neuron-quota")) {
+      const body = JSON.parse(init.body || "{}");
+      mock.calls.push({ type: "quota", body, hasAbortSignal: init.signal instanceof AbortSignal });
+      if (body.action === "reserve") {
+        return new Response(JSON.stringify({
+          allowed: false,
+          quota: { used: 10000, reserved: 0, remaining: 0, limit: 10000 }
+        }), { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+    }
+    return mock.fetchMock(input, init);
+  };
+  await withFetch(deniedFetch, async () => {
+    await assert.rejects(
+      handleChat(
+        chatRequest({ messages: [{ role: "user", content: "Привет" }] }),
+        testEnv(async () => { modelCalls += 1; return { response: "Не должен вызываться" }; }),
+        { id: "test-user" }
+      ),
+      error => error.status === 429
+    );
+  });
+  assert.equal(modelCalls, 0);
+  assert.equal(mock.calls.some(call => call.type === "quota" && call.body.action === "settle"), false);
+});
