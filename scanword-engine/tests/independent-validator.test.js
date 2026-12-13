@@ -135,3 +135,17 @@ test('independent audit rejects question cells in the rightmost column', () => {
   const result = auditScanwordIndependently(scanword, dictionary);
   assert.ok(result.errors.some(error => error.code === 'RIGHT_COLUMN_QUESTION_FORBIDDEN'));
 });
+
+
+test('independent audit permits the maximum of four image clues', () => {
+  const scanword = fixture('right');
+  scanword.words = Array.from({ length: 4 }, (_, index) => ({
+    ...scanword.words[0],
+    id: 'image-word-' + index,
+    imageKey: 'asset-' + index,
+    clue: { row: 1 + index, col: 0 }
+  }));
+  const result = auditScanwordIndependently(scanword, dictionary);
+  assert.equal(result.metrics.imageCount, 4);
+  assert.ok(!result.errors.some(error => error.code === 'TOO_MANY_IMAGES'));
+});
