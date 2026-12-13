@@ -318,6 +318,36 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     }
   }
 
+  // Row-segment permutations explore a different topology neighborhood
+  // while preserving the mandatory left border, the top anchors, and the
+  // lower-right terminal. Each permutation is accepted only after a full
+  // independent geometry/slot validation.
+  const targetRowSwaps = 1 + Math.floor(random() * 3);
+  const triedRowPairs = new Set();
+  let acceptedRowSwaps = 0;
+  for (let attempt = 0; attempt < budget && acceptedRowSwaps < targetRowSwaps; attempt++) {
+    const firstRow = 1 + Math.floor(random() * (CONFIG.HEIGHT - 1));
+    let secondRow = 1 + Math.floor(random() * (CONFIG.HEIGHT - 1));
+    if (secondRow === firstRow) continue;
+    const pairKey = Math.min(firstRow, secondRow) + ':' + Math.max(firstRow, secondRow);
+    if (triedRowPairs.has(pairKey)) continue;
+    triedRowPairs.add(pairKey);
+    const first = matrix[firstRow].slice(3, CONFIG.WIDTH - 1);
+    const second = matrix[secondRow].slice(3, CONFIG.WIDTH - 1);
+    matrix[firstRow].splice(3, CONFIG.WIDTH - 4, ...second);
+    matrix[secondRow].splice(3, CONFIG.WIDTH - 4, ...first);
+    tried++;
+    const next = inspectCandidate(matrix, false, maxTwoLetterSlots, 6, 5);
+    if (next) {
+      candidate = next;
+      acceptedRowSwaps++;
+      accepted++;
+    } else {
+      matrix[firstRow].splice(3, CONFIG.WIDTH - 4, ...first);
+      matrix[secondRow].splice(3, CONFIG.WIDTH - 4, ...second);
+    }
+  }
+
   const requiredInterior = 6;
   if ((candidate?.metrics.interiorQuestionCells ?? 0) < requiredInterior
     || (candidate?.metrics.centerQuestionCells ?? 0) < 5) {
