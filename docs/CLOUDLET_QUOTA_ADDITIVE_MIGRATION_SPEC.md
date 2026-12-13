@@ -172,7 +172,6 @@ The existing cleanup function must not release active Cloudlet reservations base
 Required compatibility behavior:
 
 - Narrow the legacy cleanup query to reservations where cloudlet_request_id IS NULL, retaining the current legacy age rule until separately reviewed. This small predicate change is necessary: otherwise the existing function would continue releasing Cloudlet-linked pending reservations based only on age.
-- Preserve cleanup for legacy reservations where cloudlet_request_id IS NULL, retaining the current legacy age rule until separately reviewed.
 - For Cloudlet-linked reservations, join the request lifecycle table and release only when the request is in an explicitly recoverable abandoned state, its lease is expired, it has no candidate response awaiting settlement, and the cleanup successfully acquires the required row locks.
 - Never release a reservation linked to settlement_pending.
 - Never release a reservation linked to completed.
