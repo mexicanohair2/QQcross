@@ -5,8 +5,8 @@ const MAX_MESSAGE_CHARS = 4000;
 const MAX_ATTACHMENTS = 3;
 const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
 
-const SEARCH_PATTERN = /\b(сегодня|сейчас|последн\w*|актуальн\w*|найди|поищи|источник\w*|ссылк\w*|новост\w*|курс валют|погод\w*|кто сейчас|what is the latest|search for|find sources|current price)\b/i;
-const EDUCATION_PATTERN = /\b(объясни|реши|решение|задач\w*|уравнен\w*|формул\w*|домашн\w*|вычисли|докажи|сочинени\w*|правил\w*|разбер\w*|почему|как работает|explain|solve|homework|equation|formula)\b/i;
+const SEARCH_PATTERN = /(?:^|[^\p{L}\p{N}_])(?:сегодня|сейчас|последн\w*|актуальн\w*|найди|поищи|источник\w*|ссылк\w*|новост\w*|курс валют|погод\w*|кто сейчас|what is the latest|search for|find sources|current price)(?=$|[^\p{L}\p{N}_])/iu;
+const EDUCATION_PATTERN = /(?:^|[^\p{L}\p{N}_])(?:объясни|реши|решение|задач\w*|уравнен\w*|формул\w*|домашн\w*|вычисли|докажи|сочинени\w*|правил\w*|разбер\w*|почему|как работает|explain|solve|homework|equation|formula)(?=$|[^\p{L}\p{N}_])/iu;
 
 function failure(status, code, message) {
   return Object.freeze({ ok: false, status, error: Object.freeze({ code, message }) });
