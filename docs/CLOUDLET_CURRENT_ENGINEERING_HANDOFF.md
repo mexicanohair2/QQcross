@@ -35,7 +35,7 @@ Supabase stores authenticated conversation history and durable memory with owner
 9. Designed Companion Core module contracts.
 10. Defined personality, education, and mobile UI specifications.
 11. Recorded security and reliability findings, including rate-limit separation and reservation accounting risk.
-12. Defined the 15 specialist work roles. All 15 contributed scoped design/review work in this assistant/tool session; no 15 independent model instances were launched.
+12. Defined the 15 specialist work roles. Twelve roles were activated for scoped design/review work in this assistant/tool session; no independent model instances were launched.
 
 ## Key files
 
@@ -135,3 +135,15 @@ Supabase stores authenticated conversation history and durable memory with owner
 5. Connect module adapters incrementally behind feature flags; keep the existing Worker and UI unchanged until contract, security, and regression tests pass.
 
 The existing Supabase INACTIVE blocker and no-production-change rule remain in force.
+
+
+## Server authentication boundary follow-up (2026-12-13)
+
+- Re-reviewed the current Worker route: both `/api/chat` and `/api/balance` call `authenticatePlayer` before quota or model work.
+- Authentication is delegated to the Supabase Auth `GET /auth/v1/user` endpoint with the incoming Bearer token. The Worker does not decode an untrusted client JWT payload or accept a client-supplied user ID.
+- Hardened the authenticated user response check: the returned `user.id` must be a UUID, the account must not be anonymous, and email confirmation must be present.
+- Added three Worker tests: malformed identity is rejected before quota access; Supabase Auth rejection of malformed/expired/wrong-audience token cases blocks quota access; a valid UUID from Supabase Auth is used while client-supplied identity is ignored.
+- Latest commits: Worker validation `85cdc57d945c600b553dc25c0550144386025766`; auth-boundary tests `5a8ae27a36c0015a8a620bfd54d186e5a70da633`.
+- CI lookup for the test commit returned no workflow run. Therefore these new tests are committed but **not yet CI-verified**. The previously verified 30/30 result applies to the earlier code baseline only.
+- These tests mock Supabase Auth responses; they verify the Worker boundary and delegation contract, not Supabase's real cryptographic JWT validation, expiry handling, issuer/audience policy, or live project behavior.
+- Companion Core is still not wired into the Worker route. The next implementation step is a narrow server-only adapter that takes the identity returned by `authenticatePlayer`, maps it into the Core's internal authenticated context, and never reads identity/capability flags from request JSON. It must remain isolated from the existing legacy chat path until regression tests pass.
