@@ -140,3 +140,29 @@ The earlier raw normalization-only count (2,103 distinct keys, 163 duplicate gro
 ### What this proves — and does not prove
 
 The dictionary-only workflow completed successfully and its report was uploaded. It proves that the production audit script executes independently and consistently against the branch checkout. It does **not** certify semantic correctness, normative spelling, source licensing, or editorial quality of the 2,027 runtime-accepted answers. No records were promoted to `verified`.
+
+
+## A01-R3 source reconciliation against Library checkpoint
+
+The full `QQCross_dictionary_A01_editorial_review_R3.csv` was located and read from the Library (53 data rows; 56 lines including header/metadata).
+
+- All 53 entries remain `needs_review`.
+- All 53 have `external_dictionary_check=not_completed`.
+- All 53 have `semantic_status=not_verified`.
+- 52 rows have `mechanical_lint=no_mechanical_flags`.
+- 1 row (`чай`) has `answer_root_in_derived_form`; this is a lexical-root/clue wording flag, not proof the answer itself is invalid.
+- No R3 row is eligible for `verified` or production integration based on this file.
+
+The R3 sheet contains a proposed clue for each answer, but the proposals remain editorial drafts. The most material unresolved ambiguities include `дело`, `жизнь`, `день`, `лицо`, `мир`, `земля`, `машина`, `история`, `голос`, `путь`, and `язык`, where the answer has multiple dictionary senses and the proposed clue must select one sense unambiguously.
+
+This is consistent with the earlier R2 internal review: R2 was not independent external dictionary verification. R3's clean mechanical lint on 52 rows must not be interpreted as semantic acceptance.
+
+### Reconciliation outcome
+
+The production audit branch now has:
+1. A reproducible raw/ runtime audit of the production dictionary.
+2. A dedicated dictionary-only CI workflow, successfully executed.
+3. A preserved record of unresolved source-license status for A01.
+4. An explicit reconciliation of all 53 R3 records and their non-verified statuses.
+
+No production data was modified and no candidate status was upgraded.
