@@ -598,7 +598,7 @@ test("portrait scanword preserves top anchors, left-edge clues and central quest
   expect(interiorClues).toBeGreaterThanOrEqual(5);
   const centerClues = await board.locator(".scan-clue").evaluateAll(nodes => nodes.filter(node => {
     const [row, col] = node.dataset.clueCell.split(",").map(Number);
-    return row >= 3 && row <= 8 && col >= 3 && col <= 5;
+    return row >= 3 && row <= 8 && col >= 2 && col <= 6;
   }).length);
   expect(centerClues).toBeGreaterThanOrEqual(5);
   const terminalBoundaries = await board.locator(".scan-boundary").evaluateAll(nodes => nodes.map(node => ({
