@@ -101,3 +101,10 @@ Latest run should be inspected after the workflow update. Passing unit tests onl
 - The legacy AI-first JS/CSS remain unloaded from the app shell.
 - Bumped the Cloudlet JS/CSS cache query versions to avoid stale mobile browser assets.
 - GitHub Actions run #69, ID `49101375770`, passed after the final HTML asset-version update: **88 passed, 0 failed, 0 skipped**.
+
+
+## Request-body streaming limit — verification update (2026-12-13)
+
+- Search and page-read request bodies are now read as streams and stopped at 4 KB; oversized bodies are rejected before JSON parsing.
+- Added tests for both endpoints to verify oversized requests do not reach the provider.
+- GitHub Actions run #71, ID `49101459332`, passed against the final code commit: **89 passed, 0 failed, 0 skipped**.
