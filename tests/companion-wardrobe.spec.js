@@ -99,23 +99,23 @@ test("wardrobe previews real SVG layers and only equips after confirmation", asy
 
   await page.locator("#wardrobe-test-host").locator('[data-wardrobe-preview="cat"]').click();
   await expect(page.locator("#wardrobe-test-host").locator("#qqWardrobePreviewActions")).toBeVisible();
-  await expect(page.locator("#wardrobe-test-host").locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(4);
+  await expect(page.locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(4);
   expect(await page.evaluate(() => window.__wardrobeRpcCalls.length)).toBe(0);
 
   await page.locator("#wardrobe-test-host").locator("#qqWardrobeCancelPreview").click();
   await expect(page.locator("#wardrobe-test-host").locator("#qqWardrobePreviewActions")).toBeHidden();
   await page.locator("#wardrobe-test-host").locator('[data-wardrobe-item="cat-ears"]').click();
-  await expect(page.locator("#wardrobe-test-host").locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(1);
+  await expect(page.locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(1);
   await expect(page.locator("#wardrobe-test-host").locator("#qqWardrobePreviewTitle")).toHaveText("Собранный образ");
   await page.locator("#wardrobe-test-host").locator("#qqWardrobeCancelPreview").click();
-  await expect(page.locator("#wardrobe-test-host").locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(0);
-  await expect(page.locator("#wardrobe-test-host").locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(0);
+  await expect(page.locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(0);
+  await expect(page.locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(0);
   expect(await page.evaluate(() => window.__wardrobeRpcCalls.length)).toBe(0);
 
   await page.locator("#wardrobe-test-host").locator('[data-wardrobe-preview="cat"]').click();
   await page.locator("#wardrobe-test-host").locator("#qqWardrobeConfirmPreview").click();
   await expect(page.locator("#wardrobe-test-host").locator("#qqWardrobePreviewActions")).toBeHidden();
-  await expect(page.locator("#wardrobe-test-host").locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(4);
+  await expect(page.locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(4);
   const calls = await page.evaluate(() => window.__wardrobeRpcCalls);
   expect(calls).toHaveLength(1);
   expect(calls[0].name).toBe("equip_companion_items");
