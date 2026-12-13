@@ -104,13 +104,14 @@ test('every production scaffold can produce a five-center valid topology', () =>
     });
     assert.equal(result.ok, true, 'scaffoldIndex=' + scaffoldIndex + ' ' + JSON.stringify(result));
     assert.ok(result.topology.metrics.centerQuestionCells >= 5);
+    assert.equal(result.topology.metrics.uniqueClueStartMatching, true);
     assert.equal(result.topology.validation.valid, true);
   }
 });
 
 test('low-short scaffold is accepted only with its mandatory 11-letter crossing chain', () => {
   const scaffolds = getTopologyScaffolds();
-  assert.equal(scaffolds.length, 10);
+  assert.equal(scaffolds.length, 11);
   const specialPattern = scaffolds[3];
   assert.deepEqual(specialPattern, [
     '.#...###',
