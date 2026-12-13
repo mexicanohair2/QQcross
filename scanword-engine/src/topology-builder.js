@@ -145,6 +145,66 @@ const STANDARD_SCAFFOLD_VARIANT_9 = Object.freeze([
   '#.....##'
 ]);
 
+const STANDARD_SCAFFOLD_VARIANT_10 = Object.freeze([
+  '.#....##',
+  '#....#..',
+  '#...#...',
+  '#..#....',
+  '#.....#.',
+  '#....#..',
+  '#...#..#',
+  '#..#...#',
+  '#...#...',
+  '#....##.',
+  '#.....#.',
+  '#...#..#'
+]);
+
+const STANDARD_SCAFFOLD_VARIANT_11 = Object.freeze([
+  '.#....##',
+  '#....#..',
+  '#...#...',
+  '#..#....',
+  '#.....#.',
+  '#....##.',
+  '#...#..#',
+  '#..#...#',
+  '#...#...',
+  '#....##.',
+  '#.....#.',
+  '#...#..#'
+]);
+
+const STANDARD_SCAFFOLD_VARIANT_12 = Object.freeze([
+  '.#....##',
+  '#....#..',
+  '#...#...',
+  '#..#....',
+  '#.....#.',
+  '#....#..',
+  '#...#..#',
+  '#..#...#',
+  '#...#...',
+  '#....#..',
+  '#.....#.',
+  '#...#..#'
+]);
+
+const STANDARD_SCAFFOLD_VARIANT_13 = Object.freeze([
+  '.#....##',
+  '#....#..',
+  '#...#...',
+  '#..#....',
+  '#.....#.',
+  '#....#..',
+  '#...#..#',
+  '#..#...#',
+  '#...#...',
+  '#....#..',
+  '#....##.',
+  '#...#..#'
+]);
+
 const SCAFFOLD_VARIANTS = Object.freeze([
   STANDARD_SCAFFOLD,
   STANDARD_SCAFFOLD_VARIANT_2,
@@ -154,7 +214,11 @@ const SCAFFOLD_VARIANTS = Object.freeze([
   STANDARD_SCAFFOLD_VARIANT_6,
   STANDARD_SCAFFOLD_VARIANT_7,
   STANDARD_SCAFFOLD_VARIANT_8,
-  STANDARD_SCAFFOLD_VARIANT_9
+  STANDARD_SCAFFOLD_VARIANT_9,
+  STANDARD_SCAFFOLD_VARIANT_10,
+  STANDARD_SCAFFOLD_VARIANT_11,
+  STANDARD_SCAFFOLD_VARIANT_12,
+  STANDARD_SCAFFOLD_VARIANT_13
 ]);
 
 /*
@@ -164,17 +228,17 @@ const SCAFFOLD_VARIANTS = Object.freeze([
  */
 const LOW_SHORT_SCAFFOLD = Object.freeze([
   '.##...##',
+  '#....#..',
+  '#....#..',
+  '#...#..#',
   '#...##..',
-  '#...#...',
-  '#...#...',
-  '#......#',
-  '#....##.',
-  '#...#...',
-  '#...#...',
-  '#......#',
-  '#....##.',
   '#.....#.',
-  '#......#'
+  '#.....#.',
+  '#....#..',
+  '#...#..#',
+  '#...#...',
+  '#...#...',
+  '#....###'
 ]);
 
 function createScaffold(extraRows) {
