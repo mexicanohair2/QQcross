@@ -154,9 +154,85 @@
   }
   function schedule(){clearInterval(moveTimer);moveTimer=setInterval(chooseDestination,7200);setTimeout(chooseDestination,900);clearTimeout(ambientTimer);ambientTimer=setTimeout(ambientExpression,2800);clearTimeout(poseTimer);poseTimer=setTimeout(ambientPose,5600)}
 
-  el.addEventListener("pointerdown",e=>{if(e.button!==0&&e.pointerType==="mouse")return;drag={x:e.clientX,y:e.clientY,left:el.offsetLeft,top:el.offsetTop,moved:false};velocityX=velocityY=0;el.setPointerCapture?.(e.pointerId);wake(false);el.classList.add("is-squished","is-touched");setMood("happy")});
-  el.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>7)drag.moved=true;if(drag.moved){el.style.left=clamp(drag.left+dx,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(drag.top+dy,65,innerHeight-el.offsetHeight-70)+"px";targetX=el.offsetLeft;targetY=el.offsetTop;el.style.setProperty("--drag-x",clamp(dx*.16,-12,12)+"deg");el.style.setProperty("--drag-y",clamp(dy*.08,-7,7)+"deg")}});
-  el.addEventListener("pointerup",()=>{if(!drag)return;const moved=drag.moved;drag=null;el.classList.remove("is-touched");el.classList.add("is-release");setTimeout(()=>el.classList.remove("is-squished","is-release"),520);el.style.setProperty("--drag-x","0deg");el.style.setProperty("--drag-y","0deg");if(!moved){el.classList.add("is-happy");const greeting=awayGreeting;awayGreeting="";say(greeting||["Ура!","Приветик!","Пух! ☁","Хи-хи!","Щекотно!"][Math.floor(Math.random()*5)]);setTimeout(()=>el.classList.remove("is-happy"),1400);if(panel.hidden)openPanel()}else{velocityX=(Math.random()-.5)*2;velocityY=-1.8;targetX=el.offsetLeft+(Math.random()-.5)*70;targetY=el.offsetTop-25;suppressClick=true;setTimeout(()=>{suppressClick=false},0)}resetIdle()});
+  const petCloud=()=>{
+   petCount++;changeAffection(1);el.classList.remove("is-purring","is-love");void el.offsetWidth;el.classList.add("is-purring","is-love");
+   moodState="happy";say(["Мр-р-р…","Как приятно! ☁","Ещё немного…","*довольно жмурится*","Мне щекотно!"][Math.floor(Math.random()*5)]);
+   setTimeout(()=>el.classList.remove("is-purring","is-love"),1800);
+  };
+  const refreshAnger=()=>{
+   el.dataset.rage=String(anger);el.classList.toggle("is-irritated",anger>=18);el.classList.toggle("is-angry",anger>=55);
+   if(anger<18)el.classList.remove("is-irritated","is-angry");
+  };
+  const calmAnger=()=>{
+   clearTimeout(angerDecayTimer);
+   angerDecayTimer=setTimeout(()=>{if(Date.now()<penModeUntil)return;anger=Math.max(0,anger-12);refreshAnger();if(anger>0)calmAnger()},18000);
+  };
+  const startPenStorm=()=>{
+   if(Date.now()<penModeUntil)return;
+   anger=100;penModeUntil=Date.now()+120000;clearTimeout(angerDecayTimer);
+   el.classList.add("is-pen-form","is-furious");el.classList.remove("is-irritated","is-angry","is-happy","is-love");
+   moodState="furious";say("ПИШУ МОЛНИЯМИ! ⚡");document.body.classList.add("qq-cloud-storming");
+   clearInterval(stormPulse);
+   stormPulse=setInterval(()=>{
+    if(Date.now()>=penModeUntil){clearInterval(stormPulse);return}
+    document.body.classList.add("qq-cloud-shake");setTimeout(()=>document.body.classList.remove("qq-cloud-shake"),190);
+   },3100);
+   clearTimeout(stormTimer);
+   stormTimer=setTimeout(()=>{
+    el.classList.remove("is-pen-form","is-furious");document.body.classList.remove("qq-cloud-storming","qq-cloud-shake");
+    clearInterval(stormPulse);anger=0;penModeUntil=0;moodState="awake";refreshAnger();
+    say("Фух… я снова облачко ☁");chooseDestination();
+   },120000);
+  };
+  const roughHandle=info=>{
+   if(!info||info.distance<210||info.reversals<3)return false;
+   anger=Math.min(100,anger+36+Math.min(18,info.reversals*3));refreshAnger();
+   say(anger>=55?"Эй! Я уже сержусь!":"Полегче, пожалуйста!");
+   el.classList.add("is-shaken");setTimeout(()=>el.classList.remove("is-shaken"),700);
+   if(anger>=100)startPenStorm();else calmAnger();
+   return true;
+  };
+  el.addEventListener("pointerdown",e=>{
+   if(e.button!==0&&e.pointerType==="mouse")return;
+   drag={x:e.clientX,y:e.clientY,left:el.offsetLeft,top:el.offsetTop,moved:false,distance:0,reversals:0,lastX:0,lastY:0};
+   velocityX=velocityY=0;try{el.setPointerCapture?.(e.pointerId)}catch{}
+   wake(false);el.classList.add("is-squished","is-touched");
+  });
+  el.addEventListener("pointermove",e=>{
+   if(!drag)return;
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   if(Math.abs(dx)+Math.abs(dy)>7)drag.moved=true;
+   if(drag.moved){
+    const stepX=e.clientX-(drag.x+drag.lastX),stepY=e.clientY-(drag.y+drag.lastY);
+    drag.distance+=Math.hypot(stepX,stepY);
+    const axis=Math.abs(stepX)>Math.abs(stepY)?"x":"y",step=axis==="x"?stepX:stepY,prev=axis==="x"?drag.lastX:drag.lastY;
+    if(Math.abs(step)>5&&Math.abs(prev)>5&&Math.sign(step)!==Math.sign(prev))drag.reversals++;
+    drag.lastX=stepX;drag.lastY=stepY;
+    el.style.left=clamp(drag.left+dx,8,innerWidth-el.offsetWidth-8)+"px";
+    el.style.top=clamp(drag.top+dy,65,innerHeight-el.offsetHeight-70)+"px";
+    targetX=el.offsetLeft;targetY=el.offsetTop;
+    el.style.setProperty("--drag-x",clamp(dx*.16,-12,12)+"deg");
+    el.style.setProperty("--drag-y",clamp(dy*.08,-7,7)+"deg");
+   }
+  });
+  el.addEventListener("pointerup",()=>{
+   if(!drag)return;
+   const info={moved:drag.moved,distance:drag.distance,reversals:drag.reversals};drag=null;
+   el.classList.remove("is-touched");el.classList.add("is-release");
+   setTimeout(()=>el.classList.remove("is-squished","is-release"),520);
+   el.style.setProperty("--drag-x","0deg");el.style.setProperty("--drag-y","0deg");
+   if(!info.moved){
+    petCloud();const greeting=awayGreeting;awayGreeting="";
+    if(greeting)say(greeting);else if(panel.hidden){say("Привет! ☁");openPanel()}
+   }else if(!roughHandle(info)&&info.distance>=28&&info.distance<=190&&info.reversals<=1){
+    petCloud();
+   }else if(info.distance>190){
+    velocityX=(Math.random()-.5)*2;velocityY=-1.8;
+    targetX=el.offsetLeft+(Math.random()-.5)*90;targetY=el.offsetTop-25;
+   }
+   if(info.moved){suppressClick=true;setTimeout(()=>{suppressClick=false},0)}
+   resetIdle();
+  });
   el.addEventListener("pointercancel",()=>{drag=null;el.classList.remove("is-touched","is-squished");el.style.setProperty("--drag-x","0deg");el.style.setProperty("--drag-y","0deg");resetIdle()});
   document.addEventListener("visibilitychange",()=>{el.classList.toggle("is-paused",document.hidden);if(!document.hidden){schedule();resetIdle()}else clearInterval(moveTimer)});
   window.addEventListener("resize",()=>{el.style.left=clamp(el.offsetLeft,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(el.offsetTop,65,innerHeight-el.offsetHeight-70)+"px"});
