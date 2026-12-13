@@ -154,4 +154,4 @@ No production Worker, Supabase function, migration, or database was changed.
 - Search evidence is passed to Verification only as `untrusted_external_data`.
 - Missing modules, invalid envelopes, and thrown module errors are converted into bounded safe statuses; unrelated selected modules continue.
 - Added regression tests for selection, trust propagation, failure isolation, and invalid module registry.
-- CI run #22 is pending verification at the time of this document update.
+- CI run #22 completed successfully: 28 tests passed, 0 failed (17 Companion Core + 11 Worker).
