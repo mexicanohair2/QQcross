@@ -148,7 +148,8 @@ const EXECUTION_ORDER = Object.freeze(["search", "verification", "education", "v
 export async function executeCompanionModules(context, modules = {}) {
   if (!isPlainObject(context)
     || !Array.isArray(context.capabilities)
-    || !context.capabilities.includes("dialogue")) {
+    || !context.capabilities.includes("dialogue")
+    || !isPlainObject(modules)) {
     return failure(400, "INVALID_ROUTING_CONTEXT", "Некорректный контекст маршрутизации.");
   }
 
