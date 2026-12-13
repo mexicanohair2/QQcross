@@ -130,3 +130,11 @@ These are repository CI results for the baseline commit. They are **not** eviden
 - The browser's 90-second timeout may be shorter than a worst-case sequence of two model calls plus auth/quota/search calls; end-to-end timeout alignment remains open.
 
 No production Worker, Supabase function, migration, or database was changed.
+
+## Worker entry-point security tests (2026-12-13)
+
+- Added tests for rejection of unapproved browser origins, missing bearer authorization, and unconfirmed Supabase accounts.
+- The worker test file now contains 11 test cases.
+- GitHub Actions run #8 completed successfully; `worker-tests` job conclusion: `success`.
+- This verifies the mocked Worker entry-point gates and unit suite only; it is not a live Supabase or deployed Worker test.
+- The existing hourly limiter was traced to `qqcross-ai-turn`, where it accounts for in-game AI turns and the in-game ask mode. Cloudlet should not silently share this counter because that would couple companion traffic to the game's quota. The security review now recommends a separate Cloudlet rate-limit policy.
