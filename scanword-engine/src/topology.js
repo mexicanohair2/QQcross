@@ -179,10 +179,10 @@ export function deriveWordSlots(grid, options = {}) {
         continue;
       }
 
-      if (length > CONFIG.MAX_ORDINARY_WORD_LENGTH) {
+      if (length > CONFIG.MAX_WORD_LENGTH) {
         errors.push({
           type: 'SLOT_TOO_LONG',
-          message: 'Обычный слот превышает предел в пять букв.',
+          message: 'Длина слота превышает максимальную длину словаря.',
           axis,
           first,
           last,
