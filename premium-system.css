@@ -452,3 +452,6 @@ html[data-qq-theme] #app .register-card .auth-message{min-height:18px;line-heigh
 @media(max-width:370px){
   html[data-qq-theme] #app .register-card .avatar-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
+
+/* Keep decorative edge effects from widening the mobile document. */
+html[data-qq-theme] body{overflow-x:clip}
