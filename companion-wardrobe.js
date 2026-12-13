@@ -3,7 +3,7 @@
  "use strict";
  const $=s=>document.querySelector(s);
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const SPRITE="./assets/companion-wardrobe.svg?v=20261214-v1";
+ const SPRITE="./assets/companion-wardrobe.svg?v=20261214-v2";
  const basePath="M37 105C20 101 13 88 17 73c3-12 13-20 27-21 1-19 17-33 37-31 13-18 40-18 53-1 18-1 32 13 31 30 14 5 21 17 18 31-3 15-15 24-31 24H43c-2 0-4 0-6 0Z";
  let generation=0,mascotObserver=null,activeUserId="";
  let live={equipped:[],preview:null,previewBundleId:"",catalog:[],owned:new Set(),bundleItems:new Map(),bundleTitles:new Map()};
