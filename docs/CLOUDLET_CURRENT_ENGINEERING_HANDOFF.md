@@ -352,3 +352,12 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - A preceding intermediate commit triggered a run against the older test expectation and failed; the follow-up commit updated the test to match the stricter sanitizer, and run #37 passed against the final code/test pair.
 - Non-blocking runner warnings remain for the punycode dependency and GitHub actions that still target Node.js 20. They did not fail the test job.
 - The test suite uses mocked inputs and does not verify a live search provider, provider pricing/terms, browser navigation, or deployed Worker behavior.
+
+
+## Built-in site registry module (2026-12-13)
+
+- Added cloudflare/quantum-ai-chat-api/site-registry.mjs with seven curated initial entries: Russian Wikipedia, Russian Wiktionary, Khan Academy, PhET, OpenStax, MDN, and GitHub Docs.
+- Registry IDs, labels, categories, canonical domains, and HTTPS home URLs are server-owned. Client input can select IDs only; arbitrary domains and raw URLs are rejected.
+- resolveSiteScopes returns only allowlisted domain/category metadata for the future provider adapter. An empty selection means global search.
+- Added site-registry.test.mjs with eight tests for registry contents, HTTPS hosts, defensive copies, global search, domain resolution, de-duplication, unknown IDs, and malformed/oversized selections.
+- The registry is not yet connected to a search endpoint or frontend chips. No external site search templates are assumed.
