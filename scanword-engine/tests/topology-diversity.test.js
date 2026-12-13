@@ -42,6 +42,7 @@ test('seeded topology generation produces broad geometric variety while preservi
     generatedDiagnostics.push({ seed, scaffoldIndex: result.scaffoldIndex, mutationCount: result.mutationCount, mutationTries: result.mutationTries, questionCells: result.topology.validation.metrics.questionCells });
   }
 
+  console.log('VALIDATED_TOPOLOGY_PATTERNS=' + JSON.stringify([...patterns]));
   assert.ok(
     patterns.size >= 12,
     '64 seeds should generate at least 12 distinct topologies; got ' + patterns.size + ': ' + JSON.stringify({ patterns: [...patterns], generatedDiagnostics })
@@ -115,13 +116,15 @@ test('low-short scaffold is accepted only with its mandatory 11-letter crossing 
   assert.ok(result.topology.slots.length >= 20);
 });
 
-test('invalid seeded scaffold advances to the next independently validated candidate', () => {
-  // Seed 3 previously retried scaffold 3 unchanged 192 times. Its disconnected
-  // clue islands must be rejected, then the deterministic bank must advance.
+test('known-invalid seeded scaffold is repaired only through independent validation', () => {
+  // Seed 3 previously retried scaffold 3 unchanged 192 times. The repaired
+  // result must differ from that invalid mask and pass the full validator.
+  const original = getTopologyScaffolds()[3];
   const result = generateTopology({ seed: 3, includeSpecialEleven: false, maxAttempts: 96 });
   assert.equal(result.ok, true, JSON.stringify(result));
-  assert.ok(result.attempts > 1, 'the known-invalid first scaffold must not be retried');
-  assert.notEqual(result.scaffoldIndex, 3);
+  assert.equal(result.scaffoldIndex, 3);
+  assert.ok(result.mutationCount > 0, 'the known-invalid mask must be changed before acceptance');
+  assert.notDeepEqual(result.topology.pattern, original);
   assert.equal(result.topology.validation.valid, true);
   assert.equal(result.topology.metrics.totalCells, 96);
 });
