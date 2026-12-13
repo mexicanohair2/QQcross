@@ -83,7 +83,7 @@ const SCAFFOLD_VARIANTS = Object.freeze([
  * question column.
  */
 const LOW_SHORT_SCAFFOLD = Object.freeze([
-  '.##..###',
+  '.#...###',
   '#...#...',
   '#...#...',
   '#...#...',
@@ -105,9 +105,9 @@ function createScaffold(extraRows) {
 }
 
 function createSpecialScaffold(extraRows) {
-  // The special layout is a separately validated scaffold: (0,1) starts the
-  // 11-letter boundary answer, while (0,2) starts the top-row horizontal slot.
-  // This prevents the special clue cell from also starting a horizontal answer.
+  // The special layout preserves the historical top-row anchor geometry.
+  // Its shared-direction clue cell is surfaced by the independent validator
+  // until the shared-question data contract is implemented.
   return LOW_SHORT_SCAFFOLD.map(row => row);
 }
 
@@ -137,7 +137,7 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
   if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
   if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
   const topQuestionCount = countTopQuestions(matrix);
-  if (includeSpecialEleven ? topQuestionCount !== 5 : topQuestionCount < 3) return null;
+  if (includeSpecialEleven ? topQuestionCount !== 4 : topQuestionCount < 3) return null;
   const interiorQuestionCells = countInteriorQuestions(matrix);
   const centerQuestionCells = countCenterQuestions(matrix);
   if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < 5) return null;
