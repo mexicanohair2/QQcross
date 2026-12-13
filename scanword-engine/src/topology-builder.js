@@ -232,7 +232,11 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
 
     const previous = matrix[row][col];
     matrix[row][col] = previous === '#' ? '.' : '#';
-    const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, 3);
+    // Before five center clues exist, allow a candidate to grow from the
+    // validated scaffold baseline. Once the minimum is reached, preserve it:
+    // subsequent mutations may add clues but may not remove one of the five.
+    const minimumCenterForNext = candidate.metrics.centerQuestionCells >= 5 ? 5 : 3;
+    const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, minimumCenterForNext);
 
     if (next) {
       candidate = next;
