@@ -35,6 +35,8 @@ declare
   v_word_keys text[] := array[]::text[];
   v_question_uses text[] := array[]::text[];
   v_question_keys text[] := array[]::text[];
+  v_word_ids text[] := array[]::text[];
+  v_answer_keys text[] := array[]::text[];
   v_row_index integer;
   v_distinct_word_cells integer;
   v_expected_count integer;
@@ -97,18 +99,31 @@ begin
     end if;
   end loop;
 
+  if jsonb_array_length(v_words) > 96 then
+    raise exception 'Слишком много ответов для сетки 8×12';
+  end if;
+
   for v_word in select value from jsonb_array_elements(v_words)
   loop
+    if jsonb_typeof(v_word) <> 'object' then
+      raise exception 'Некорректная запись ответа';
+    end if;
     v_answer := v_word->>'answer';
     v_direction := v_word->>'dir';
     v_special := v_word->>'special';
     if coalesce(v_word->>'id','') = ''
-       or coalesce(v_word->>'clue','') = ''
+       or btrim(coalesce(v_word->>'clue','')) = ''
        or v_answer is null
        or v_answer !~ '^[А-ЯЁ]{2,11}$'
        or jsonb_typeof(v_word->'cells') <> 'array' then
       raise exception 'У ответа отсутствуют ID, вопрос, русское слово или координаты';
     end if;
+    if (v_word->>'id') = any(v_word_ids)
+       or translate(v_answer, 'Ё', 'Е') = any(v_answer_keys) then
+      raise exception 'ID и ответы в одном сканворде должны быть уникальными';
+    end if;
+    v_word_ids := array_append(v_word_ids, v_word->>'id');
+    v_answer_keys := array_append(v_answer_keys, translate(v_answer, 'Ё', 'Е'));
 
     if v_direction = 'right' then
       v_dr := 0; v_dc := 1;
