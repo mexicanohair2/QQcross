@@ -24,12 +24,13 @@ async function mountWardrobe(page, ownedIds) {
       title: id, category: "extra", layer_order: index % 4
     }));
     let equipped = [];
+    let savedLooks = [];
     const rows = table => ({
       companion_bundles: bundles,
       companion_catalog_items: catalog,
       companion_inventory: ownedIds.map(item_id => ({ item_id })),
       companion_profiles: { equipped_items: equipped },
-      companion_looks: []
+      companion_looks: savedLooks
     })[table];
     const supabase = {
       from(table) {
@@ -43,6 +44,16 @@ async function mountWardrobe(page, ownedIds) {
       async rpc(name, args) {
         calls.push({ name, args });
         if (name === "equip_companion_items") equipped = [...args.p_item_ids];
+        if (name === "save_companion_look") {
+          savedLooks.push({ id: "look-1", name: args.p_name, item_ids: [...args.p_item_ids], created_at: "2026-12-14T00:00:00Z" });
+          return { data: "look-1", error: null };
+        }
+        if (name === "activate_companion_look") {
+          const look = savedLooks.find(item => item.id === args.p_look_id);
+          if (!look) return { data: null, error: { message: "look_not_found" } };
+          equipped = [...look.item_ids];
+          return { data: equipped, error: null };
+        }
         return { data: name === "equip_companion_items" ? args.p_item_ids : { ok: true, balance: 9000 }, error: null };
       }
     };
@@ -120,4 +131,10 @@ test("wardrobe saves a named look only after an owned outfit is equipped", async
     name: "save_companion_look",
     args: { p_name: "Мой образ", p_item_ids: ["cat-ears", "cat-whiskers", "cat-bib", "cat-bow"] }
   });
+  await expect(page.locator("#wardrobe-test-host").locator('[data-wardrobe-activate="look-1"]')).toBeVisible();
+  await page.locator("#wardrobe-test-host").locator('[data-wardrobe-activate="look-1"]').click();
+  await expect.poll(() => page.evaluate(() => window.__wardrobeRpcCalls.length)).toBe(3);
+  const updatedCalls = await page.evaluate(() => window.__wardrobeRpcCalls);
+  expect(updatedCalls[2]).toEqual({ name: "activate_companion_look", args: { p_look_id: "look-1" } });
+  await expect(page.locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(4);
 });
