@@ -92,6 +92,10 @@ export function auditScanwordIndependent(scanword, dictionary = []) {
       } else if (cell.type === 'question') {
         result.metrics.questionCells++;
         if (cell.letter != null) add('QUESTION_HAS_LETTER', 'Вопросительная ячейка содержит букву.', { row, col });
+        if (row >= 2 && row <= 9 && col >= 2 && col <= 5) result.metrics.centralQuestionCells++;
+        if (row > 0 && col === WIDTH - 1) {
+          add('RIGHT_COLUMN_QUESTION_CELL', 'В правом столбце не допускаются вопросительные клетки ниже верхней строки.', { row, col });
+        }
       } else {
         result.metrics.letterCells++;
         if (typeof cell.letter !== 'string' || !/^[А-ЯЁ]$/u.test(cell.letter)) {
@@ -168,10 +172,6 @@ export function auditScanwordIndependent(scanword, dictionary = []) {
         wordId: id, row: clue.row, col: clue.col
       });
     }
-    if (clue.row >= 2 && clue.row <= 9 && clue.col >= 2 && clue.col <= 5) {
-      result.metrics.centralQuestionCells++;
-    }
-
     if (!Array.isArray(word.coordinates) || word.coordinates.length !== answer.length) {
       add('COORDINATE_COUNT_MISMATCH', 'Число координат не совпадает с длиной ответа.', {
         wordId: id, expected: answer.length, actual: word.coordinates?.length ?? null
@@ -278,13 +278,14 @@ export function auditScanwordIndependent(scanword, dictionary = []) {
       assigned: result.metrics.assignedCells, expected: TOTAL
     });
   }
-  const centralCells = words.filter(word => {
-    const clue = word?.clue;
-    return inBounds(clue?.row, clue?.col)
-      && clue.row >= 2 && clue.row <= 9 && clue.col >= 2 && clue.col <= 5;
-  });
-  const centralRows = new Set(centralCells.map(word => word.clue.row));
-  const centralColumns = new Set(centralCells.map(word => word.clue.col));
+  const centralCoordinates = [];
+  for (let row = 2; row <= 9; row++) {
+    for (let col = 2; col <= 5; col++) {
+      if (grid[row][col]?.type === 'question') centralCoordinates.push({ row, col });
+    }
+  }
+  const centralRows = new Set(centralCoordinates.map(point => point.row));
+  const centralColumns = new Set(centralCoordinates.map(point => point.col));
   if (result.metrics.centralQuestionCells < 5 || centralRows.size < 3 || centralColumns.size < 2) {
     add('TOO_FEW_CENTRAL_QUESTIONS', 'В центральной области нужны минимум пять вопросительных клеток, распределённых по трём строкам и двум столбцам.', {
       actual: result.metrics.centralQuestionCells, rows: centralRows.size, columns: centralColumns.size,
