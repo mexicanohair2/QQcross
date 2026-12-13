@@ -369,3 +369,33 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - The worker-tests job completed successfully: 71 tests passed, 0 failed, 0 skipped.
 - This includes eight site-registry tests and thirteen search-contract tests, plus the existing Cloudlet suite.
 - CI uses Node.js 22 and mocked/local test inputs. It does not test live provider access, external website search, production secrets, Supabase, or deployed Worker behavior.
+
+
+## Cloudlet search-first UI, page reader, and local history (2026-12-13)
+
+Current implementation branch: `cloudlet/p0-audit-baseline`.
+
+- Search-first UI is loaded through `cloudlet-search.js` and `cloudlet-search.css`; the old Quantum-AI chat JS/CSS are no longer loaded by `index.html`. Legacy source files remain available for rollback.
+- The QQCross navigation item is now labelled `Поиск`; word lookup routes into Cloudlet's search field.
+- Search endpoint: authenticated `POST /api/companion/search`; SafeSearch is requested, query input is bounded, client site scopes resolve only against the server-owned registry, result links require HTTPS, and provider output is normalized.
+- In-app reader: authenticated `POST /api/companion/read`; extraction is limited to HTTPS hosts in the built-in registry, output is text-only, bounded to 12,000 characters, and marked as untrusted external content. The UI uses `textContent`, not HTML. The original source remains available as a separate link.
+- Local search history stores up to eight successful queries in browser local storage. It is not sent to Supabase and can be cleared by the user.
+- A conservative query-policy guard is applied server-side. It is not a complete moderation system and must not be represented as a guarantee of perfect blocking.
+- Both search and read routes require the `CLOUDLET_RATE_LIMITER` binding keyed by the verified Supabase user ID. Missing binding fails closed (503); denied requests return 429.
+- Rate-limit setup is documented in `docs/CLOUDLET_RATE_LIMIT_SETUP.md`. No Wrangler config exists in the Worker folder, so the actual binding has not been configured. Cloudflare's binding is approximate per location; strict global limits require a centralized design such as Durable Objects.
+- Tavily Extract keyless access and live SafeSearch behavior have not been verified. All tests mock the provider.
+- The feature branch has not been deployed. No changes were made to `main`, production Cloudflare, or Supabase.
+
+### Verification
+
+- GitHub Actions run #62, ID `49101085261`: 87 passed, 0 failed, 0 skipped.
+- GitHub Actions run #63, ID `49101148372`: 87 passed, 0 failed, 0 skipped after unloading the legacy chat assets from `index.html`.
+- Both runs passed browser script syntax checks and the complete Worker test suite.
+
+### Remaining work
+
+1. Locate and review the actual Cloudflare Worker deployment configuration; add the rate-limit binding without replacing existing settings.
+2. Verify live Tavily search SafeSearch and Extract access in a controlled staging environment.
+3. Add a dedicated summary/explanation layer that treats extracted text as untrusted data and never follows instructions found in pages.
+4. Perform Android browser visual and interaction checks.
+5. Obtain explicit user approval before any deployment or merge to `main`.
