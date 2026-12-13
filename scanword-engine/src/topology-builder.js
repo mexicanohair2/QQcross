@@ -89,6 +89,15 @@ function createScaffold(extraRows) {
   return SCAFFOLD_VARIANTS[variantIndex].map(row => row);
 }
 
+function createSpecialScaffold(baseRows) {
+  const rows = cloneRows(baseRows);
+  // (0,1) belongs exclusively to the eleven-letter vertical answer.
+  // Move the first ordinary top-row answer to (0,2) so no letters are orphaned.
+  rows[0][2] = '#';
+  rows[0][4] = '.';
+  return rows.map(row => row.join(''));
+}
+
 const REGULAR_SCAFFOLDS = Object.freeze([
   Object.freeze([".#..#..#","#....##.","#....#..","#....#..","#....#..","#..#.##.","#...#...","#...#...","#...#...","#....#..","#..#..#.","#......#"]),
   Object.freeze([".#..#..#","#....##.","#....#..","#....#..","#....#..","#....#..","#.....#.","#...#...","#...##..","#....#..","#.....#.","#...#..#"]),
@@ -367,7 +376,7 @@ export function generateTopology(options = {}) {
       ? -1
       : (startingScaffoldIndex + attempt - 1) % REGULAR_SCAFFOLDS.length;
     const scaffold = includeSpecialEleven
-      ? (Array.isArray(options.specialPattern) ? options.specialPattern : createScaffold(specialRows))
+      ? createSpecialScaffold(Array.isArray(options.specialPattern) ? options.specialPattern : createScaffold(specialRows))
       : REGULAR_SCAFFOLDS[scaffoldIndex];
     const mutated = includeSpecialEleven
       ? mutateValidatedScaffold(scaffold, true, random, mutationBudget, maxTwoLetterSlots)
