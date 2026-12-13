@@ -1,4 +1,4 @@
-const DIRECTION_INDEX = Object.freeze({ right: 0, down: 1, left: 2, up: 3 });
+const DIRECTION_INDEX = Object.freeze({ right: 0, down: 1 });
 
 function compactClue(value) {
   const text = String(value ?? '').trim().replace(/\s+/gu, ' ');
@@ -68,7 +68,7 @@ export function toLegacyPuzzle(scanword, options = {}) {
       throw new Error('Вопрос ответа ' + word.id + ' ошибочно расположен на правом или нижнем краю сетки.');
     }
     const delta = {
-      right: [0, 1], down: [1, 0], left: [0, -1], up: [-1, 0]
+      right: [0, 1], down: [1, 0]
     }[word.direction];
     word.coordinates.forEach((point, index) => {
       const row = clueRow + delta[0] * (index + 1);
