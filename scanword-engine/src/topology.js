@@ -305,8 +305,10 @@ export function deriveWordSlots(grid, options = {}) {
     }
   }
 
-  const resolvedSlots = resolveOutgoingSlotConflicts(slots);
-  return { slots: resolvedSlots, errors, warnings };
+  // Preserve all geometric candidates. Selecting one direction here can
+  // conceal a second outgoing answer and orphan the suppressed slot's letters.
+  // Let validateTopology reject duplicate starts as a hard geometry error.
+  return { slots, errors, warnings };
 }
 
 function collectSlotCoverage(slots) {
