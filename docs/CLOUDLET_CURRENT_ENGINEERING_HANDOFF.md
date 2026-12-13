@@ -250,3 +250,14 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - Source rechecked: worker.mjs timeout and quota call paths; quota Edge Function; original reserve/settle migration; stale-reservation cleanup migration. No live provider contract/status lookup was verified.
 - No runtime code, SQL, database, Worker route, frontend, CI, deployment, or main branch changed. Supabase remains previously observed INACTIVE; no recovery or activation attempted.
 - Next: decide whether the selected Cloudflare model provider exposes operation IDs, cancellation acknowledgement, or status lookup. If not, design a conservative unknown-outcome policy and response UX before any retry implementation. Then perform a final state-machine and lock-order review of the updated proposal.
+
+## Unknown provider outcome incorporated into quota state machine (2026-12-13)
+
+- Refined `CLOUDLET_QUOTA_ADDITIVE_MIGRATION_SPEC.md` after source review: added provider_outcome_unknown to lifecycle states and the API response contract.
+- Recovery may not release the reservation, mark failed_retryable, advance attempt, or invoke the model again while provider completion/termination is uncertain.
+- Added explicit tests for local timeout with provider still running, late provider result reconciliation, unknown usage, stale Worker fencing, and settlement replay.
+- Cloudlet stale cleanup must protect provider_outcome_unknown as well as settlement_pending and completed.
+- The quota Edge Function's existing Worker fetch timeout is independent of its server execution; the current legacy reserve path remains non-idempotent. The model execution timeout is a Promise.race without cancellation acknowledgement.
+- Updated the preflight migration-history example to select only version/name metadata.
+- No runtime code, SQL, database, CI, deployment, or main branch changed. The new timeout review is documentation-only; no live provider capability or cancellation semantics were verified.
+- Next: verify the exact Cloudflare Workers AI binding contract for operation IDs/cancellation/status lookup. If there is no reliable operation reconciliation mechanism, Cloudlet must keep uncertain outcomes in a non-retryable unknown state until an operator or bounded provider-specific policy resolves them. Then review lock ordering and the full lifecycle matrix one final time.
