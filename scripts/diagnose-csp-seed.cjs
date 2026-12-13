@@ -7,10 +7,10 @@ async function main() {
   const result = generateScanword(dictionary, {
     seed,
     sequenceIndex: 1,
-    maxTopologyAttempts: 2,
+    maxTopologyAttempts: 16,
     maxNodes: 120000,
     maxCspTimeMs: 1200,
-    maxGenerationTimeMs: 1800,
+    maxGenerationTimeMs: 5000,
     topologyMutationAttempts: 96,
     maxTwoLetterSlots: 5,
     minimumLogicClueCells: 3,
