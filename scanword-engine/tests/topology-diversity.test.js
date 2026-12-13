@@ -75,6 +75,20 @@ test('topology generation is deterministic for a fixed seed', () => {
 });
 
 
+test('every production scaffold can produce a five-center valid topology', () => {
+  for (let scaffoldIndex = 0; scaffoldIndex < 9; scaffoldIndex++) {
+    const result = generateTopology({
+      seed: 481500 + scaffoldIndex,
+      scaffoldIndex,
+      includeSpecialEleven: false,
+      maxAttempts: 1
+    });
+    assert.equal(result.ok, true, 'scaffoldIndex=' + scaffoldIndex + ' ' + JSON.stringify(result));
+    assert.ok(result.topology.metrics.centerQuestionCells >= 5);
+    assert.equal(result.topology.validation.valid, true);
+  }
+});
+
 test('low-short scaffold is accepted only with its mandatory 11-letter crossing chain', () => {
   const scaffolds = getTopologyScaffolds();
   assert.equal(scaffolds.length, 4);
