@@ -150,7 +150,7 @@ test('supports dynamic top-row clue omissions while covering all 96 cells', () =
     }
   }
 
-  const result = validateTopology(grid, { requireConnected: true });
+  const result = validateTopology(grid, { requireConnected: true, allowSpecialElevenBoundary: false });
   assert.equal(result.valid, true, JSON.stringify(result.errors));
   assert.equal(result.metrics.totalCells, 96);
   assert.equal(result.metrics.questionCells, 34);
@@ -264,7 +264,7 @@ test('rejects topology with fewer than five central question cells', () => {
 test('special eleven-letter clue cannot also start a horizontal top-row answer', () => {
   const grid = makeGrid();
   setQuestion(grid, 0, 1);
-  setQuestion(grid, 0, 4);
+  setQuestion(grid, 0, 2);
   setQuestion(grid, 0, 7);
 
   const result = deriveWordSlots(grid);
@@ -278,11 +278,11 @@ test('special eleven-letter clue cannot also start a horizontal top-row answer',
   const topRowAnswer = result.slots.find(item =>
     item.axis === 'horizontal'
     && item.endpoints[0].row === 0
-    && item.endpoints[0].col === 4
+    && item.endpoints[0].col === 2
     && item.endpoints[1].col === 7
   );
   assert.ok(topRowAnswer);
-  assert.equal(topRowAnswer.length, 2);
+  assert.equal(topRowAnswer.length, 4);
 });
 
 test('ordinary top-left clue keeps its horizontal slot when the 11-letter exception is disabled', () => {
