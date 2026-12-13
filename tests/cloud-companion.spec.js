@@ -250,3 +250,17 @@ test("Cloud has seven extra motion poses and eighteen additional replies", async
   expect(result.animations.every(name => name !== "none")).toBe(true);
   expect(result.replyCount).toBe(18);
 });
+
+
+test("Cloudlet search is compact and offers fifteen curated source sites beside the companion", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#guestPlay").click();
+  await page.locator('[data-tab="Облачко"]').click();
+  await expect(page.locator(".qq-cloud-entry")).toBeVisible();
+  await expect(page.locator(".qq-cloudlet")).toBeVisible();
+  await expect(page.locator("#qqCloudletQuery")).toBeVisible();
+  await expect(page.locator(".qq-cloudlet-chip")).toHaveCount(15);
+  await expect(page.locator("#qq-cloud-companion")).toBeVisible();
+  expect(await page.locator(".qq-cloudlet").evaluate(node => getComputedStyle(node).minHeight)).toBe("0px");
+  expect(await page.locator(".qq-cloud-entry").evaluate(node => getComputedStyle(node).display)).toBe("grid");
+});
