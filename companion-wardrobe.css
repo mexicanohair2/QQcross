@@ -1,0 +1,13 @@
+.qq-wardrobe{margin:0 0 14px;padding:18px;border:1px solid rgba(201,165,226,.2);border-radius:24px;background:linear-gradient(145deg,rgba(49,32,61,.96),rgba(27,18,37,.98));color:#f8f0fb}
+.qq-wardrobe-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.qq-wardrobe-head h2{margin:5px 0;font-size:23px;color:#fff}.qq-wardrobe-head p{margin:0 0 12px;font-size:12px;line-height:1.45;color:#cbbbd5}
+.qq-wardrobe-mark{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#71528a,#3b294d);color:#f0d7ac;font-size:23px}
+.qq-wardrobe-status{min-height:20px;margin:6px 0 12px;color:#cdbbd8;font-size:12px}
+.qq-wardrobe-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.qq-wardrobe-item{min-width:0;overflow:hidden;border:1px solid rgba(205,177,225,.16);border-radius:17px;background:linear-gradient(145deg,rgba(76,53,91,.62),rgba(39,26,50,.78))}
+.qq-wardrobe-item__art{height:82px;position:relative;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 80%,rgba(196,158,222,.2),transparent 65%),linear-gradient(145deg,#463153,#2c2038)}
+.qq-wardrobe-item__art span{font-size:42px;filter:drop-shadow(0 6px 8px #120a1a88)}
+.qq-wardrobe-item__art small{position:absolute;right:8px;bottom:7px;color:#cbb8d7;font-size:10px}
+.qq-wardrobe-item__copy{padding:10px}.qq-wardrobe-item__copy h3{margin:0 0 7px;font-size:14px;color:#fff}
+.qq-wardrobe-item__copy ul{min-height:72px;margin:0 0 10px;padding-left:16px;color:#d4c6dc;font-size:11px;line-height:1.55}
+.qq-wardrobe-item__foot{display:flex;align-items:center;justify-content:space-between;gap:6px}.qq-wardrobe-item__foot b{font-size:12px;white-space:nowrap}.qq-wardrobe-item__foot .btn{min-height:34px;padding:0 10px;font-size:11px;border-radius:10px}
+@media(max-width:390px){.qq-wardrobe-grid{grid-template-columns:1fr}.qq-wardrobe-item{display:grid;grid-template-columns:88px minmax(0,1fr)}.qq-wardrobe-item__art{height:100%;min-height:125px}.qq-wardrobe-item__copy ul{min-height:0}}
