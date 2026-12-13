@@ -238,115 +238,6 @@ function getStrictStandardScaffolds() {
     }
   }
 
-  // Reordering interior rows keeps the mandatory top/left anchors intact
-  // while exploring different vertical crossing patterns.
-  const rowSwapSources = [...valid];
-  for (const scaffold of rowSwapSources) {
-    if (valid.length >= 24) break;
-    const matrix = cloneRows(scaffold);
-    for (let firstRow = 1; firstRow < CONFIG.HEIGHT - 1 && valid.length < 24; firstRow++) {
-      for (let secondRow = firstRow + 1; secondRow < CONFIG.HEIGHT - 1 && valid.length < 24; secondRow++) {
-        const first = matrix[firstRow];
-        matrix[firstRow] = matrix[secondRow];
-        matrix[secondRow] = first;
-        addIfValid(matrix);
-        const restore = matrix[firstRow];
-        matrix[firstRow] = matrix[secondRow];
-        matrix[secondRow] = restore;
-      }
-    }
-  }
-
-  // Single flips yield only a small number of valid masks. Bounded pair swaps
-  // preserve clue density and expose substantially more connected layouts.
-  const pairSwapSources = [...valid];
-  for (const scaffold of pairSwapSources) {
-    if (valid.length >= 24) break;
-    const matrix = cloneRows(scaffold);
-    const questionCells = [];
-    const letterCells = [];
-    for (let row = 1; row < CONFIG.HEIGHT; row++) {
-      for (let col = 3; col < CONFIG.WIDTH - 1; col++) {
-        (matrix[row][col] === '#' ? questionCells : letterCells).push({ row, col });
-      }
-    }
-    for (const source of questionCells) {
-      if (valid.length >= 24) break;
-      for (const destination of letterCells) {
-        matrix[source.row][source.col] = '.';
-        matrix[destination.row][destination.col] = '#';
-        addIfValid(matrix);
-        matrix[source.row][source.col] = '#';
-        matrix[destination.row][destination.col] = '.';
-        if (valid.length >= 24) break;
-      }
-    }
-  }
-
-  // If one-for-one swaps cannot reach the target pool size, try bounded
-  // two-for-two swaps. These preserve clue density while changing a larger
-  // local pattern, which is often necessary to retain connectedness.
-  if (valid.length < 24) {
-    const pairSources = [...valid];
-    for (let sourceIndex = 0; sourceIndex < pairSources.length && valid.length < 24; sourceIndex++) {
-      const matrix = cloneRows(pairSources[sourceIndex]);
-      const questions = [];
-      const letters = [];
-      for (let row = 1; row < CONFIG.HEIGHT; row++) {
-        for (let col = 3; col < CONFIG.WIDTH - 1; col++) {
-          (matrix[row][col] === '#' ? questions : letters).push({ row, col });
-        }
-      }
-      const random = createRng(73001 + sourceIndex * 7919);
-      for (let attempt = 0; attempt < 512 && valid.length < 24; attempt++) {
-        const q1Index = Math.floor(random() * questions.length);
-        let q2Index = Math.floor(random() * questions.length);
-        if (q1Index === q2Index) continue;
-        const l1Index = Math.floor(random() * letters.length);
-        let l2Index = Math.floor(random() * letters.length);
-        if (l1Index === l2Index) continue;
-
-        const q1 = questions[q1Index];
-        const q2 = questions[q2Index];
-        const l1 = letters[l1Index];
-        const l2 = letters[l2Index];
-        matrix[q1.row][q1.col] = '.';
-        matrix[q2.row][q2.col] = '.';
-        matrix[l1.row][l1.col] = '#';
-        matrix[l2.row][l2.col] = '#';
-        addIfValid(matrix);
-        matrix[q1.row][q1.col] = '#';
-        matrix[q2.row][q2.col] = '#';
-        matrix[l1.row][l1.col] = '.';
-        matrix[l2.row][l2.col] = '.';
-      }
-    }
-  }
-
-  // If one- and two-cell neighborhoods are too constrained by slot
-  // geometry, explore short validator-gated mutation walks from every known
-  // valid seed. This avoids treating the first seven masks as the entire
-  // production topology space. The search is deterministic and bounded.
-  const mutationSources = [...valid];
-  let probeSeed = 730201;
-  for (const scaffold of mutationSources) {
-    if (valid.length >= 24) break;
-    for (let probe = 0; probe < 48 && valid.length < 24; probe++) {
-      const mutated = mutateValidatedScaffold(
-        scaffold,
-        false,
-        createRng(probeSeed++),
-        48,
-        5
-      );
-      if (!mutated.candidate || mutated.candidate.metrics.centerQuestionCells < 5) continue;
-      const key = mutated.candidate.pattern.join('/');
-      if (unique.has(key)) continue;
-      unique.add(key);
-      valid.push(mutated.candidate.pattern);
-    }
-  }
-
   strictStandardScaffoldCache = valid;
   return strictStandardScaffoldCache;
 }
@@ -371,52 +262,6 @@ function countCenterQuestions(matrix) {
     (total, row) => total + row.slice(3, 6).filter(value => value === '#').length,
     0
   );
-}
-
-function tryPairedMutation(matrix, includeSpecialEleven, random, maxTwoLetterSlots, minimumCenterQuestionCells, touched, requireCenterGain = false) {
-  const minimumColumn = includeSpecialEleven ? 4 : 3;
-  const questionCells = [];
-  const letterCells = [];
-  const isCenter = (row, col) => row >= 3 && row <= 8 && col >= 3 && col <= 5;
-  for (let row = 1; row < CONFIG.HEIGHT; row++) {
-    for (let col = minimumColumn; col < CONFIG.WIDTH - 1; col++) {
-      const key = row + ',' + col;
-      if (touched.has(key)) continue;
-      const point = { row, col, key };
-      if (matrix[row][col] === '#') {
-        if (!requireCenterGain || !isCenter(row, col)) questionCells.push(point);
-      } else if (!requireCenterGain || isCenter(row, col)) {
-        letterCells.push(point);
-      }
-    }
-  }
-  if (!questionCells.length || !letterCells.length) return null;
-
-  const attempts = Math.min(8, questionCells.length * letterCells.length);
-  for (let attempt = 0; attempt < attempts; attempt++) {
-    const source = questionCells[Math.floor(random() * questionCells.length)];
-    const destination = letterCells[Math.floor(random() * letterCells.length)];
-    if (source.key === destination.key) continue;
-
-    matrix[source.row][source.col] = '.';
-    matrix[destination.row][destination.col] = '#';
-    const candidate = inspectCandidate(
-      matrix,
-      includeSpecialEleven,
-      maxTwoLetterSlots,
-      6,
-      minimumCenterQuestionCells
-    );
-    matrix[source.row][source.col] = '#';
-    matrix[destination.row][destination.col] = '.';
-
-    if (candidate) {
-      touched.add(source.key);
-      touched.add(destination.key);
-      return candidate;
-    }
-  }
-  return null;
 }
 
 /**
@@ -516,25 +361,6 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
       accepted++;
     } else {
       matrix[row][col] = previous;
-
-      // A single-cell flip often breaks a connected topology. If it does,
-      // try a bounded question/letter swap: this preserves question density
-      // while exploring more valid masks than one-way additions alone.
-      if ((candidate?.metrics.centerQuestionCells ?? 0) >= 5 && attempt % 4 === 0) {
-        const paired = tryPairedMutation(
-          matrix,
-          includeSpecialEleven,
-          random,
-          maxTwoLetterSlots,
-          5,
-          touched
-        );
-        if (paired) {
-          candidate = paired;
-          accepted++;
-          tried++;
-        }
-      }
     }
   }
 
