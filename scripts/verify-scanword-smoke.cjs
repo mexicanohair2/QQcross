@@ -70,6 +70,8 @@ async function main() {
       productionValidatorValid: validation.valid,
       independentAuditValid: independentAudit.valid,
       independentAuditErrors: independentAudit.errors.slice(0, 12),
+      independentAuditMetrics: independentAudit.metrics,
+      independentAuditWarnings: independentAudit.warnings.slice(0, 12),
       elapsedMs,
       answerCount: words.length,
       questionCells: validation.metrics.questionCells,
