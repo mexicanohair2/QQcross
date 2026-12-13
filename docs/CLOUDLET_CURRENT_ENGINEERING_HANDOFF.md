@@ -147,3 +147,13 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - CI lookup for the test commit returned no workflow run. Therefore these new tests are committed but **not yet CI-verified**. The previously verified 30/30 result applies to the earlier code baseline only.
 - These tests mock Supabase Auth responses; they verify the Worker boundary and delegation contract, not Supabase's real cryptographic JWT validation, expiry handling, issuer/audience policy, or live project behavior.
 - Companion Core is still not wired into the Worker route. The next implementation step is a narrow server-only adapter that takes the identity returned by `authenticatePlayer`, maps it into the Core's internal authenticated context, and never reads identity/capability flags from request JSON. It must remain isolated from the existing legacy chat path until regression tests pass.
+
+
+## Companion server adapter follow-up (2026-12-13)
+
+- Added `cloudflare/quantum-ai-chat-api/companion-server-adapter.mjs`.
+- The adapter accepts a server-verified Supabase user object and a request body, re-checks UUID/non-anonymous/confirmed-account properties, and constructs the internal Core auth context from the server identity only.
+- It copies only the Core's allowed request fields. Client `auth`, `userId`, `capabilities`, model, tools, and system-prompt override fields are ignored.
+- Added `companion-server-adapter.test.mjs` with four tests covering valid mapping, identity/capability spoofing, invalid server identity, and unknown-field stripping.
+- The adapter is a pure server-side mapping helper. It does **not** itself validate a JWT, and it is not yet called by the Worker route. The required call chain is: Worker request -> `authenticatePlayer` -> Supabase Auth `/auth/v1/user` success -> adapter -> Companion Core. Integration remains gated until regression tests pass.
+- CI lookup for the latest adapter test commit `26212082da666db9645335bb2120f794d4b4ba75` returned no workflow run. The new adapter and auth-boundary tests remain unverified by CI; the earlier 30/30 result is still the last confirmed automated test result.
