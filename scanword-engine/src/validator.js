@@ -132,6 +132,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
   const wordById = new Map();
   const answerOwners = new Map();
   const clueDirectionUse = new Map();
+  const clueOutgoingUse = new Map();
   const expectedWordIds = new Map();
   const expectedLetters = new Map();
   const questionRecordsByWord = new Map();
@@ -230,6 +231,15 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       });
     } else {
       clueDirectionUse.set(directionKey, word.id);
+    }
+
+    const clueKey = pointKey(clue);
+    if (clueOutgoingUse.has(clueKey)) {
+      add('MULTIPLE_OUTGOING_ANSWERS', 'Одна вопросная клетка может запускать не более одного ответа независимо от направления.', {
+        wordId: word.id, otherWordId: clueOutgoingUse.get(clueKey), row: clue.row, col: clue.col
+      });
+    } else {
+      clueOutgoingUse.set(clueKey, word.id);
     }
 
     if (!Array.isArray(word.coordinates) || word.coordinates.length !== answer.length) {
