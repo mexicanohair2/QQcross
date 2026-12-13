@@ -917,7 +917,7 @@ function placeAtCell(k,letterIndex,root,rackSlot){
   if(expected[k]===undefined||state.filled[k]||state.pendingMoves.some(m=>m.k===k)){toast("Клетка уже занята");return}
   const letter=state.letters[letterIndex];if(!letter)return;
   const slot=Number.isInteger(rackSlot)?rackSlot:availableRackSlots()[letterIndex];
-  state.pendingMoves.push({k,l:letter,rackSlot:slot});
+  state.pendingMoves.push({k,l:letter,rackSlot:slot});window.dispatchEvent(new CustomEvent("qqcross:cloud-event",{detail:{type:"game-interaction"}}));
   state.feedback[k]=String(letter).toUpperCase().replace(/Ё/g,"Е")===String(expected[k]).toUpperCase().replace(/Ё/g,"Е")?"correct":"wrong";
   window.QQAudio?.play("letter");
   state.letters.splice(letterIndex,1);state.playerRacks[state.turn]=state.letters;renderGame(root);
@@ -954,7 +954,7 @@ async function finishTurn(root,timeout=false){
   emptySlots.forEach((slot,index)=>{if(refilled[index]!==undefined){rackPositions[slot]=refilled[index];refilledSlots.push(slot)}});
   state.letters=rackPositions.filter(letter=>letter!==null&&letter!==undefined);
   state.pendingMoves=[];state.playerRacks[state.turn]=state.letters;
-  if(correct)window.QQAudio?.play("correct");if(incorrect)window.QQAudio?.play("wrong");const newlyCompleted=correct?checkWords():[];
+  if(correct||incorrect)window.dispatchEvent(new CustomEvent("qqcross:cloud-event",{detail:{type:correct?"correct":"wrong",count:correct||incorrect}}));if(correct)window.QQAudio?.play("correct");if(incorrect)window.QQAudio?.play("wrong");const newlyCompleted=correct?checkWords():[];
   state.rackNewIndices=state.partySize===1?refilledSlots:[];
   if(state.rackNewIndices.length){clearTimeout(state.rackAnimationTimer);state.rackAnimationTimer=setTimeout(()=>{state.rackNewIndices=[];if(state.screen==="game")renderGame(root)},520);}
   const completedWordKeys=newlyCompleted.flatMap(w=>w.cells.map(cell=>cell.join(",")));
@@ -1032,10 +1032,10 @@ function checkWords(){
   const newlyCompleted=[];
   puzzle.words.forEach(w=>{
     if(!state.completed.has(w.id)&&w.cells.every(c=>state.filled[c.join(",")]===expected[c.join(",")])){
-      state.completed.add(w.id);newlyCompleted.push(w);window.QQProgression?.recordWord?.(w.answer);window.QQAudio?.play("word");state.playerScores[state.turn]+=5;state.scores+=5;toast("Слово собрано! +5");
+      state.completed.add(w.id);newlyCompleted.push(w);window.dispatchEvent(new CustomEvent("qqcross:cloud-event",{detail:{type:"word-completed",wordLength:w.answer.length}}));window.QQProgression?.recordWord?.(w.answer);window.QQAudio?.play("word");state.playerScores[state.turn]+=5;state.scores+=5;toast("Слово собрано! +5");
     }
   });
-  if(state.completed.size===puzzle.words.length&&!state.progressRecorded){state.progressRecorded=true;if(!state.onlineMatchId)awardGameLevel("scanword",Number(state.matchId)||Math.floor(Date.now()/1000));window.QQProgression?.record("scanwords");if(state.dailyMode){window.QQProgression?.completeDaily("scanword",state.dailyScanwordDate||window.QQProgression.today());state.dailyMode=false;state.dailyScanwordDate=null}applyProgressRewards()}
+  if(state.completed.size===puzzle.words.length)window.dispatchEvent(new CustomEvent("qqcross:cloud-event",{detail:{type:"scanword-completed"}}));if(state.completed.size===puzzle.words.length&&!state.progressRecorded){state.progressRecorded=true;if(!state.onlineMatchId)awardGameLevel("scanword",Number(state.matchId)||Math.floor(Date.now()/1000));window.QQProgression?.record("scanwords");if(state.dailyMode){window.QQProgression?.completeDaily("scanword",state.dailyScanwordDate||window.QQProgression.today());state.dailyMode=false;state.dailyScanwordDate=null}applyProgressRewards()}
   if(state.completed.size===puzzle.words.length&&state.onlineMatchId){state.onlineFinished=true;}
   else if(state.completed.size===puzzle.words.length&&!state.rewardSubmitted){
     state.rewardSubmitted=true;
