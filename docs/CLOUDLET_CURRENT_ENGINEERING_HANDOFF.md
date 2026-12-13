@@ -159,10 +159,12 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - CI lookup for the latest adapter test commit `26212082da666db9645335bb2120f794d4b4ba75` returned no workflow run. The new adapter and auth-boundary tests remain unverified by CI; the earlier 30/30 result is still the last confirmed automated test result.
 
 
-## CI trigger investigation (2026-12-13)
+## CI verification update (2026-12-13)
 
-- Investigated why no GitHub Actions run appeared for the latest auth/adapter commits.
-- The workflow file `.github/workflows/cloudlet-worker-tests.yml` exists on `cloudlet/p0-audit-baseline`, but fetching the same path from `main` returned GitHub 404. The workflow definition is therefore branch-only at this point.
-- The branch commit lookup returned no workflow run. A local clone/test attempt was blocked because the execution environment could not resolve `github.com`.
-- Result: do not treat the latest 37-test suite as executed. The last confirmed CI remains 30/30 on the earlier baseline.
-- Safe resolution options are to obtain explicit approval to add the workflow to the default branch (without merging application code), or run the suite in an environment with repository checkout and Node.js 22. No changes were made to `main`.
+- The earlier conclusion that the workflow had to exist on `main` was incorrect. GitHub Actions successfully ran the workflow defined on the pushed `cloudlet/**` branch; adding the workflow to `main` is not required for branch push testing.
+- Run #28, ID `49054289592`, checked out exact commit `26212082da666db9645335bb2120f794d4b4ba75` from `cloudlet/p0-audit-baseline`.
+- Job `worker-tests`, ID `150890421768`, completed successfully on Node.js `22.23.5`.
+- The log confirms **37 tests passed, 0 failed, 0 skipped**: 17 Companion Core, 4 Companion server adapter, and 16 Worker tests.
+- This verifies the code at commit `26212082...` with mocked external services. It does not verify live Supabase JWT behavior, database concurrency/RLS, Cloudflare deployment, production configuration, or real model/search integrations.
+- The later branch tip `e4e4b58bb8412bdc24b73ab1449645d03533ff4d` is documentation-only relative to the tested code paths; the workflow path filters therefore did not create a new run for that docs-only update.
+- The workflow remains branch-scoped and is intentionally not added to `main`. No production, main-branch, or Supabase changes were made.
