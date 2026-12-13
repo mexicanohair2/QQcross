@@ -14,13 +14,13 @@
    '<g class="qq-cloud-arms" fill="none" stroke="#d8c6e8" stroke-width="4" stroke-linecap="round"><path class="qq-cloud-arm-left" d="M35 91q-13 3-13 15q1 5 6 4"/><path class="qq-cloud-arm-right" d="M147 91q13 3 13 15q-1 5-6 4"/></g><g class="qq-cloud-feet"><path d="M62 112q-3 10 4 11 7 0 8-8M108 114q0 9 7 9 7-1 5-10" fill="#d9c6eb" stroke="#c6afd9" stroke-width="1.5"/></g>'+
    '<g class="qq-cloud-sparkles" fill="#f5d5a5"><path d="M20 34l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M155 17l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><circle cx="151" cy="104" r="2.5"/><path d="M132 37c-5-7-13-1 0 9 13-10 5-16 0-9Z" fill="#e9a9c8"/><path d="M44 28l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#f3d9a8"/></g></svg>'+
    '<g class="qq-cloud-extra-details" pointer-events="none"><path d="M47 48c7-13 18-18 29-17" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".72"/><path d="M108 28c10-4 21 0 27 8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle cx="57" cy="90" r="1.7" fill="#d78eae" opacity=".8"/><circle cx="64" cy="94" r="1.2" fill="#d78eae" opacity=".7"/><circle cx="120" cy="94" r="1.7" fill="#d78eae" opacity=".8"/><circle cx="127" cy="90" r="1.2" fill="#d78eae" opacity=".7"/><path d="M88 18c-2-5 1-8 5-9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/><circle class="qq-cloud-orbit-dot" cx="15" cy="64" r="3" fill="#e9c9f5"/><circle class="qq-cloud-orbit-dot qq-cloud-orbit-dot-two" cx="164" cy="62" r="2.3" fill="#f3d9a8"/></g></svg>'+
-   '<span class="qq-cloud-caption" aria-hidden="true"></span>';
+   '<span class="qq-cloud-pen-mark" aria-hidden="true">✒</span><span class="qq-cloud-caption" aria-hidden="true"></span>';
   document.body.appendChild(el);
   let context=window.__QQCloudContext||{supabase:null,userId:""};
   let affection=0;
   const affectionKey=()=> "qqcross.cloud.affection.v1."+(context.userId||"guest");
   const presenceKey=()=> "qqcross.cloud.presence.v1."+(context.userId||"guest");
-  let awayGreeting="",moodState="awake",lastGameEvent="",gameEventCount=0;
+  let awayGreeting="",moodState="awake",lastGameEvent="",gameEventCount=0,anger=0,penModeUntil=0,petCount=0,stormTimer=0,stormPulse=0,angerDecayTimer=0;
   const loadPresence=()=>{
    try{
     const key=presenceKey(),previous=Number(localStorage.getItem(key))||0,away=previous?Date.now()-previous:0;
@@ -58,7 +58,7 @@
   panel.addEventListener("keydown",resetIdle);
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)closePanel();});
   el.addEventListener("click",event=>{if(event.detail===0&&panel.hidden)openPanel();});
-  window.QQCloudCompanion={open:openPanel,close:closePanel,getBond(){return{score:affection,level:affection>=80?"best":affection>=55?"close":affection>=25?"familiar":"new"}},getState(){return{mood:moodState,lastGameEvent,gameEventCount,awayGreeting}},setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed){loadAffection();loadPresence();if(!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}}};
+  window.QQCloudCompanion={open:openPanel,close:closePanel,getBond(){return{score:affection,level:affection>=80?"best":affection>=55?"close":affection>=25?"familiar":"new"}},getState(){return{mood:moodState,lastGameEvent,gameEventCount,awayGreeting,anger,penModeUntil,petCount}},setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed){loadAffection();loadPresence();if(!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}}};
   let idleTimer=0,moveTimer=0,captionTimer=0,poseTimer=0,drag=null,suppressClick=false,raf=0,lastFrame=0,velocityX=0,velocityY=0,targetX=0,targetY=0,wallCooldown=0,emotionTimer=0,ambientTimer=0;
   const paused=()=>document.hidden||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const say=s=>{const c=el.querySelector(".qq-cloud-caption");c.textContent=s;c.classList.add("show");clearTimeout(captionTimer);captionTimer=setTimeout(()=>c.classList.remove("show"),1900)};
@@ -96,10 +96,9 @@
   function findSafeSpot(){const w=el.offsetWidth||88,h=el.offsetHeight||76;for(let y=Math.max(72,innerHeight-h-82);y>=72;y-=18){for(let x=Math.max(12,innerWidth-w-12);x>=12;x-=18){if(safeSpot(x,y,w,h))return{x,y}}}return null}
   function relocateSafely(){const spot=findSafeSpot();if(!spot)return;el.style.left=spot.x+"px";el.style.top=spot.y+"px"}
   function chooseDestination(){
-   if(paused()||drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy"))return;
+   if(paused()||drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy")||Date.now()<penModeUntil)return;
    const w=el.offsetWidth||88,h=el.offsetHeight||76,pad=14,maxX=Math.max(pad,innerWidth-w-pad),maxY=Math.max(72,innerHeight-h-84);
-   const x=clamp(parseFloat(el.style.left)||maxX,pad,maxX),y=clamp(parseFloat(el.style.top)||maxY,72,maxY);
-   for(let i=0;i<24;i++){let nx=clamp(x+(Math.random()-.5)*Math.min(260,innerWidth*.55),pad,maxX),ny=clamp(y+(Math.random()-.5)*Math.min(170,innerHeight*.34),72,maxY);const edge=Math.random();if(edge<.13)nx=pad+2;else if(edge<.26)nx=maxX-2;else if(edge<.34)ny=74;else if(edge<.42)ny=maxY-2;if(safeSpot(nx,ny,w,h)){targetX=nx;targetY=ny;el.classList.add("is-gliding");return}}
+   for(let i=0;i<42;i++){let nx=pad+Math.random()*(maxX-pad),ny=72+Math.random()*(maxY-72);const edge=Math.random();if(edge<.12)nx=pad+2;else if(edge<.24)nx=maxX-2;else if(edge<.32)ny=74;else if(edge<.40)ny=maxY-2;if(safeSpot(nx,ny,w,h)){targetX=nx;targetY=ny;el.classList.add("is-gliding");return}}
   }
   function hitWall(side){
    if(performance.now()-wallCooldown<320)return;wallCooldown=performance.now();
