@@ -1,6 +1,6 @@
 import { CONFIG, DIRECTIONS } from './config.js';
 
-export const CELL_ROLES = Object.freeze(['corner', 'question', 'terminal', 'letter']);
+export const CELL_ROLES = Object.freeze(['corner', 'question', 'letter']);
 export const MIN_ANSWER_LENGTH = 2;
 
 /**
@@ -128,7 +128,7 @@ export function deriveWordSlots(grid, options = {}) {
     for (let offset = 0; offset < lineLength; offset++) {
       const row = horizontal ? fixedIndex : offset;
       const col = horizontal ? offset : fixedIndex;
-      if (grid[row][col].type === 'question' || grid[row][col].type === 'terminal') questionPositions.push(offset);
+      if (grid[row][col].type === 'question') questionPositions.push(offset);
     }
 
     for (let index = 0; index < questionPositions.length - 1; index++) {
@@ -139,10 +139,6 @@ export function deriveWordSlots(grid, options = {}) {
 
       const first = horizontal ? point(fixedIndex, from) : point(from, fixedIndex);
       const last = horizontal ? point(fixedIndex, to) : point(to, fixedIndex);
-      const firstCell = horizontal ? grid[fixedIndex][from] : grid[from][fixedIndex];
-      const lastCell = horizontal ? grid[fixedIndex][to] : grid[to][fixedIndex];
-      if (firstCell.type !== 'question') continue;
-      if (!['question', 'terminal'].includes(lastCell.type)) continue;
       const coordinates = [];
       let malformed = false;
 
@@ -345,7 +341,6 @@ export function validateTopology(grid, options = {}) {
   }
 
   let questionCells = 0;
-  let terminalCells = 0;
   let letterCells = 0;
 
   for (let row = 0; row < CONFIG.HEIGHT; row++) {
@@ -380,13 +375,6 @@ export function validateTopology(grid, options = {}) {
             row,
             col
           });
-        }
-      }
-
-      if (cell.type === 'terminal') {
-        terminalCells++;
-        if (cell.letter != null || (cell.questionIds?.length ?? 0) > 0) {
-          errors.push({ type: 'TERMINAL_HAS_CLUE_CONTENT', message: 'Терминальная клетка не содержит вопроса или буквы.', row, col });
         }
       }
 
@@ -450,10 +438,10 @@ export function validateTopology(grid, options = {}) {
         });
       }
 
-      if ((cell.type === 'question' || cell.type === 'terminal') && !coverage.clueCoverage.has(key)) {
+      if (cell.type === 'question' && !coverage.clueCoverage.has(key)) {
         errors.push({
-          type: cell.type === 'terminal' ? 'TERMINAL_WITHOUT_SLOT' : 'QUESTION_WITHOUT_SLOT',
-          message: 'Клетка-граница не ограничивает ни один допустимый ответ.',
+          type: 'QUESTION_WITHOUT_SLOT',
+          message: 'Вопросная клетка не ограничивает ни один допустимый ответ.',
           row,
           col
         });
@@ -535,7 +523,6 @@ export function validateTopology(grid, options = {}) {
     metrics: {
       totalCells: CONFIG.TOTAL_CELLS,
       questionCells,
-      terminalCells,
       letterCells,
       coveredLetters: coverage.letterCoverage.size,
       horizontalSlots: slots.filter(slot => slot.axis === 'horizontal').length,
