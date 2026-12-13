@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { analyzeRequiredBorderFeasibility, deriveWordSlots, getAnswerCoordinates, validateTopology } from '../src/topology.js';
-import { generateTopology } from '../src/topology-builder.js';
+import { generateTopology, getTopologyScaffolds } from '../src/topology-builder.js';
 
 function makeGrid(defaultType = 'letter') {
   return Array.from({ length: 12 }, (_, row) => Array.from({ length: 8 }, (_, col) => ({
@@ -24,6 +24,29 @@ function setQuestion(grid, row, col) {
     wordIds: []
   };
 }
+
+test('diagnostic: low-short special scaffold validation', () => {
+  const pattern = getTopologyScaffolds()[4];
+  const grid = makeGrid();
+  for (let row = 0; row < 12; row++) {
+    for (let col = 0; col < 8; col++) {
+      if (row === 0 && col === 0) continue;
+      grid[row][col].type = pattern[row][col] === '#' ? 'question' : 'letter';
+      grid[row][col].letter = pattern[row][col] === '#' ? null : 'А';
+    }
+  }
+  const validation = validateTopology(grid, { requireConnected: true, allowSpecialElevenBoundary: true });
+  const derived = deriveWordSlots(grid, { allowSpecialElevenBoundary: true });
+  console.log('LOW_SPECIAL_DIAG', JSON.stringify({
+    validationValid: validation.valid,
+    validationErrors: validation.errors,
+    metrics: validation.metrics,
+    derivedErrors: derived.errors,
+    slots: derived.slots.length,
+    shortSlots: derived.slots.filter(slot => slot.length === 2).length,
+    longSlots: derived.slots.filter(slot => slot.length >= 3).length
+  }));
+});
 
 test('derives horizontal slots and both horizontal orientations', () => {
   const grid = makeGrid();
