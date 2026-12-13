@@ -29,7 +29,7 @@
     {
       "path": "data/scanword-curated-batch-005.json",
       "records": 14,
-      "commit": "9b9da28aaa031e23191ff4410bcf7ed92940e038"
+      "commit": "70cd1867af6f57e82abbfffe1f5e75918d8d9174"
     }
   ],
   "status": "in_progress_not_integrated_into_live_dictionary",
