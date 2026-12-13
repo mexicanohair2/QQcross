@@ -349,6 +349,38 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     }
   }
 
+  // Multi-cell toggles permit valid topologies whose intermediate
+  // one-cell states are disconnected or contain temporary orphan clues.
+  const targetBatches = 1 + Math.floor(random() * 3);
+  let acceptedBatches = 0;
+  for (let attempt = 0; attempt < budget && acceptedBatches < targetBatches; attempt++) {
+    const available = [];
+    for (let row = 1; row < CONFIG.HEIGHT; row++) {
+      for (let col = 1; col < CONFIG.WIDTH - 1; col++) {
+        const key = row + ',' + col;
+        if (!touched.has(key)) available.push({ row, col, key, previous: matrix[row][col] });
+      }
+    }
+    const batchSize = 2 + Math.floor(random() * 3);
+    if (available.length < batchSize) break;
+    const chosen = [];
+    while (chosen.length < batchSize) {
+      const point = available[Math.floor(random() * available.length)];
+      if (!chosen.some(item => item.key === point.key)) chosen.push(point);
+    }
+    for (const point of chosen) matrix[point.row][point.col] = point.previous === '#' ? '.' : '#';
+    tried += batchSize;
+    const next = inspectCandidate(matrix, false, maxTwoLetterSlots, 6, 5);
+    if (next) {
+      candidate = next;
+      for (const point of chosen) touched.add(point.key);
+      acceptedBatches++;
+      accepted += batchSize;
+    } else {
+      for (const point of chosen) matrix[point.row][point.col] = point.previous;
+    }
+  }
+
   const requiredInterior = 6;
   if ((candidate?.metrics.interiorQuestionCells ?? 0) < requiredInterior
     || (candidate?.metrics.centerQuestionCells ?? 0) < 5) {
