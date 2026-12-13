@@ -522,3 +522,20 @@ test("Cloudlet search returns 429 when the per-user limiter denies a request", a
   assert.equal(response.status, 429);
   assert.equal(providerCalls, 0);
 });
+
+test("Cloudlet page reader rejects oversized provider responses", async () => {
+  const validId = "123e4567-e89b-42d3-a456-426614174000";
+  const fetchMock = async input => {
+    if (String(input).endsWith("/auth/v1/user")) return new Response(JSON.stringify({ id: validId, is_anonymous: false, email_confirmed_at: "2026-01-01T00:00:00Z" }), { status: 200, headers: { "Content-Type": "application/json" } });
+    if (String(input) === "https://api.tavily.com/extract") {
+      const oversized = JSON.stringify({ results: [{ url: "https://ru.wikipedia.org/", raw_content: "x".repeat(2_100_000) }] });
+      return new Response(oversized, { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    throw new Error("Unexpected outbound request: " + input);
+  };
+  const response = await withFetch(fetchMock, () => Worker.fetch(cloudletReadRequest({ url: "https://ru.wikipedia.org/" }), {
+    SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key",
+    CLOUDLET_RATE_LIMITER: { limit: async () => ({ success: true }) }
+  }));
+  assert.equal(response.status, 502);
+});
