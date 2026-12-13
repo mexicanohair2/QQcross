@@ -1,0 +1,33 @@
+name: QQCross Companion Core
+
+on:
+  push:
+    branches:
+      - "companion/**"
+    paths:
+      - "supabase/functions/_shared/companion-core.mjs"
+      - "tests/companion-core.test.mjs"
+      - "package.json"
+      - ".github/workflows/companion-core.yml"
+  pull_request:
+    paths:
+      - "supabase/functions/_shared/companion-core.mjs"
+      - "tests/companion-core.test.mjs"
+      - "package.json"
+      - ".github/workflows/companion-core.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  companion-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check core syntax
+        run: node --check supabase/functions/_shared/companion-core.mjs
+      - name: Run Companion core tests
+        run: npm run test:companion
