@@ -48,6 +48,7 @@ test('rejects a question whose answer direction points outside the grid', () => 
   const scanword = makeScanword();
   const right = scanword.words.find(word => word.id === 'right');
   right.clue = { row: 4, col: 7 };
+  scanword.grid[4][7].type = 'question';
   right.coordinates = [{ row: 4, col: 8 }, { row: 4, col: 9 }];
   assert.throws(() => toLegacyPuzzle(scanword), /правом или нижнем краю/u);
 });
