@@ -392,7 +392,7 @@ function tryPairedMutation(matrix, includeSpecialEleven, random, maxTwoLetterSlo
   }
   if (!questionCells.length || !letterCells.length) return null;
 
-  const attempts = Math.min(48, questionCells.length * letterCells.length);
+  const attempts = Math.min(8, questionCells.length * letterCells.length);
   for (let attempt = 0; attempt < attempts; attempt++) {
     const source = questionCells[Math.floor(random() * questionCells.length)];
     const destination = letterCells[Math.floor(random() * letterCells.length)];
@@ -520,7 +520,7 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
       // A single-cell flip often breaks a connected topology. If it does,
       // try a bounded question/letter swap: this preserves question density
       // while exploring more valid masks than one-way additions alone.
-      if ((candidate?.metrics.centerQuestionCells ?? 0) >= 5) {
+      if ((candidate?.metrics.centerQuestionCells ?? 0) >= 5 && attempt % 4 === 0) {
         const paired = tryPairedMutation(
           matrix,
           includeSpecialEleven,
