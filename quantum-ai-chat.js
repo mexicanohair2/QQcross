@@ -64,7 +64,6 @@
 
   function setStatus(text, kind = "") {
     const node = byId("qqQuantumStatus");
-    if (!node) return;
     if (node) { node.textContent = text; node.dataset.state = kind; }
     window.QQCloudCompanion?.setMood?.(kind === "loading" ? "thinking" : kind === "ready" ? "happy" : kind === "warning" ? "worried" : "awake");
   }
