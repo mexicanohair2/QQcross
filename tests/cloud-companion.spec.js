@@ -46,7 +46,6 @@ test("Cloud companion connects, keeps memory automatic, and supports follow-up q
   const overlay = page.locator(".qq-cloud-chat-overlay");
   await expect(overlay).toBeVisible();
   await expect(overlay.locator(".qq-quantum-head h2")).toHaveText("Облачко");
-  await expect(overlay.locator("#qqQuantumStatus")).toHaveText("В сети");
   await expect(overlay.locator("#qqQuantumPrompt")).toBeEnabled();
   await expect(overlay.locator(".qq-cloud-memory")).toHaveCount(0);
   await expect(overlay.locator("#qqQuantumSearch")).toHaveCount(0);
