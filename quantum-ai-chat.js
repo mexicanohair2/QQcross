@@ -38,9 +38,8 @@
             <h2>Облачко</h2>
             <p>Я помогу с вопросами, идеями и учёбой.</p>
           </div>
-          <span class="qq-quantum-status" id="qqQuantumStatus" role="status">Проверяем подключение…</span>
+          
         </header>
-        <details class="qq-cloud-memory"><summary>Память Облачка</summary><p>Сохраняй предпочтения и заметки, которые помогут мне лучше отвечать. Не записывай пароли и секретные данные.</p><label class="qq-cloud-memory-sync"><input type="checkbox" id="qqQuantumMemorySync" disabled> Сохранять память в аккаунте</label><textarea id="qqQuantumMemory" rows="2" maxlength="1200" placeholder="Например: предпочитаю короткие объяснения…" disabled></textarea><div><button type="button" class="qq-cloud-memory-save" id="qqQuantumSaveMemory" disabled>Сохранить</button><button type="button" class="qq-cloud-memory-clear" id="qqQuantumClearMemory" disabled>Очистить</button></div><small id="qqQuantumMemoryStatus">Память доступна после входа в аккаунт.</small></details>
         <div class="qq-quantum-messages" id="qqQuantumMessages" aria-live="polite">
           <div class="qq-quantum-welcome">
             <div class="qq-quantum-mark">☁</div>
@@ -53,7 +52,7 @@
           <div class="qq-quantum-attachment" id="qqQuantumAttachment" hidden></div>
           <textarea id="qqQuantumPrompt" rows="2" maxlength="1800" placeholder="Спроси меня о чём угодно…" aria-label="Вопрос Облачку" disabled></textarea>
           <div class="qq-quantum-composer-actions">
-            <button type="button" class="qq-cloud-tool" id="qqQuantumSearch">Поиск</button><button type="button" class="qq-cloud-tool" id="qqQuantumWiki">Википедия</button><button type="button" class="qq-cloud-tool" id="qqQuantumVoice">🎙 Голос</button>
+            <button type="button" class="qq-cloud-tool" id="qqQuantumVoice">🎙 Голос</button>
             <label class="qq-quantum-photo" for="qqQuantumFile">＋ Фото</label>
             <input id="qqQuantumFile" type="file" accept="image/jpeg,image/png,image/webp" hidden disabled>
             <span class="qq-quantum-hint">Enter — отправить · Shift + Enter — новая строка</span>
@@ -66,8 +65,7 @@
   function setStatus(text, kind = "") {
     const node = byId("qqQuantumStatus");
     if (!node) return;
-    node.textContent = text;
-    node.dataset.state = kind;
+    if (node) { node.textContent = text; node.dataset.state = kind; }
     window.QQCloudCompanion?.setMood?.(kind === "loading" ? "thinking" : kind === "ready" ? "happy" : kind === "warning" ? "worried" : "awake");
   }
 
@@ -155,7 +153,7 @@
   async function loadMemory() {
     try { state.memory = state.userId ? String(localStorage.getItem(memoryKey()) || "").slice(0, 1200) : ""; }
     catch { state.memory = ""; }
-    state.memoryCloudSync = false;
+    state.memoryCloudSync = !!(state.supabase && state.userId && state.token);
     state.cloudPreferences = [];
     if (!state.supabase || !state.userId || !state.token) return;
     try {
@@ -163,12 +161,12 @@
         .select("memory_enabled,learned_preferences").eq("user_id", state.userId).maybeSingle();
       if (error) throw error;
       state.cloudPreferences = Array.isArray(data?.learned_preferences) ? data.learned_preferences : [];
-      if (data?.memory_enabled) {
-        const note = state.cloudPreferences.find(item => item && typeof item === "object" && item.type === "qqcross_companion_note");
-        state.memory = typeof note?.text === "string" ? note.text.slice(0, 1200) : "";
-        state.memoryCloudSync = true;
+      const note = state.cloudPreferences.find(item => item && typeof item === "object" && item.type === "qqcross_companion_note");
+      if (typeof note?.text === "string") {
+        state.memory = note.text.slice(0, 1200);
         try { if (state.memory) localStorage.setItem(memoryKey(), state.memory); else localStorage.removeItem(memoryKey()); } catch {}
       }
+      state.memoryCloudSync = true;
     } catch (error) {
       console.warn("Cloud memory could not be loaded:", error);
     }
@@ -361,6 +359,7 @@
     state.token = session.access_token;
     loadMessages();
     await loadMemory();
+    if (state.memoryCloudSync) { try { await persistCloudMemory(true, state.memory); } catch (error) { console.warn("Automatic Cloud memory sync is temporarily unavailable:", error); } }
     renderMemory();
     renderMessages();
     setError("");
@@ -518,47 +517,7 @@
     const memorySave = byId("qqQuantumSaveMemory");
     const memoryClear = byId("qqQuantumClearMemory");
     const memorySync = byId("qqQuantumMemorySync");
-    const searchButton = byId("qqQuantumSearch");
-    const wikiButton = byId("qqQuantumWiki");
     const voiceButton = byId("qqQuantumVoice");
-    if (memorySave) memorySave.onclick = saveMemory;
-    if (memoryClear) memoryClear.onclick = async () => {
-      state.memory = "";
-      try { localStorage.removeItem(memoryKey()); } catch {}
-      const hasCloudNote = state.cloudPreferences.some(item => item && typeof item === "object" && item.type === "qqcross_companion_note");
-      if (state.supabase && state.token && (state.memoryCloudSync || hasCloudNote)) {
-        try {
-          await persistCloudMemory(state.memoryCloudSync, "");
-        } catch { setError("Не удалось очистить облачную копию памяти."); }
-      }
-      renderMemory();
-      const status = byId("qqQuantumMemoryStatus");
-      if (status) status.textContent = "Память очищена.";
-    };
-    if (memoryField) memoryField.oninput = () => { if (memorySave) memorySave.disabled = !state.userId || !memoryField.value.trim(); };
-    if (memorySync) memorySync.onchange = async () => {
-      const previous = state.memoryCloudSync;
-      state.memoryCloudSync = memorySync.checked;
-      memorySync.disabled = true;
-      try {
-        if (state.memoryCloudSync && !state.memory) {
-          const previousNote = state.cloudPreferences.find(item => item && typeof item === "object" && item.type === "qqcross_companion_note");
-          if (typeof previousNote?.text === "string") {
-            state.memory = previousNote.text.slice(0, 1200);
-            try { localStorage.setItem(memoryKey(), state.memory); } catch {}
-          }
-        }
-        await persistCloudMemory(state.memoryCloudSync, state.memory);
-        const status = byId("qqQuantumMemoryStatus");
-        if (status) status.textContent = state.memoryCloudSync ? "Память синхронизируется с аккаунтом." : "Синхронизация выключена; запись в аккаунте сохранена.";
-      } catch {
-        state.memoryCloudSync = previous;
-        memorySync.checked = previous;
-        setError("Не удалось изменить настройку синхронизации памяти.");
-      } finally { renderMemory(); }
-    };
-    if (searchButton) searchButton.onclick = () => prefill("Найди актуальную информацию в интернете, сопоставь надёжные источники и приложи ссылки: ");
-    if (wikiButton) wikiButton.onclick = () => prefill("Найди информацию именно в Википедии: используй поиск по сайту ru.wikipedia.org, кратко объясни найденное и приложи ссылку на статью: ");
     if (voiceButton) {
       const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!Recognition) { voiceButton.disabled = true; voiceButton.title = "Голосовой ввод не поддерживается этим браузером."; }
