@@ -269,8 +269,14 @@ function diagnoseRejectedScaffold(rows, includeSpecialEleven) {
   };
   const topology = validateTopology(grid, options);
   const slots = deriveWordSlots(grid, { allowSpecialElevenBoundary: includeSpecialEleven });
+  const duplicateStartDetails = topology.errors
+    .filter(error => error.type === 'MULTIPLE_OUTGOING_SLOTS_FROM_CLUE_CELL')
+    .map(error => 'MULTIPLE_OUTGOING_SLOTS_FROM_CLUE_CELL@' + error.row + ',' + error.col);
   const codes = [
-    ...topology.errors.map(error => error.type),
+    ...duplicateStartDetails,
+    ...topology.errors
+      .filter(error => error.type !== 'MULTIPLE_OUTGOING_SLOTS_FROM_CLUE_CELL')
+      .map(error => error.type),
     ...slots.errors.map(error => error.type)
   ];
   if (countTopQuestions(matrix) < 3) codes.push('TOP_ROW_ANCHORS_BELOW_MINIMUM');
