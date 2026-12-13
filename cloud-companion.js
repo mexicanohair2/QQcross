@@ -62,7 +62,7 @@
    const content=panel.querySelector(".qq-cloud-chat-content");
    if(content&&content.dataset.ready!=="true"){content.innerHTML=window.QQQuantumAI?.markup?.()||'<p class="qq-cloud-chat-unavailable">Не удалось загрузить чат. Обнови игру.</p>';content.dataset.ready="true";}
    panel.hidden=false;panel.setAttribute("aria-hidden","false");
-   if(window.QQQuantumAI){window.QQQuantumAI.bind(context);if(prefillText)setTimeout(()=>window.QQQuantumAI.prefill(prefillText),0);}
+   if(window.QQQuantumAI){window.QQQuantumAI.bind(context);setTimeout(()=>window.QQQuantumAI.focus?.(),0);if(prefillText)setTimeout(()=>window.QQQuantumAI.prefill(prefillText),0);}
    else{const host=panel.querySelector(".qq-cloud-chat-unavailable");if(host)host.textContent="Не удалось загрузить чат. Обнови игру.";}
    resetIdle();
   };
