@@ -256,6 +256,43 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     }
   }
 
+  // Balanced two-cell swaps preserve clue density while creating more
+  // distinct topologies than one-cell toggles alone. Every swap is accepted
+  // only after the full geometric/slot validator succeeds.
+  const targetSwaps = 2 + Math.floor(random() * 4);
+  let acceptedSwaps = 0;
+  for (let attempt = 0; attempt < budget && acceptedSwaps < targetSwaps; attempt++) {
+    const questions = [];
+    const letters = [];
+    for (let row = 1; row < CONFIG.HEIGHT; row++) {
+      for (let col = 3; col < CONFIG.WIDTH - 1; col++) {
+        if (touched.has(row + ',' + col)) continue;
+        if (matrix[row][col] === '#') questions.push({ row, col });
+        else letters.push({ row, col });
+      }
+    }
+    if (!questions.length || !letters.length) break;
+    const question = questions[Math.floor(random() * questions.length)];
+    const letter = letters[Math.floor(random() * letters.length)];
+    const questionKey = question.row + ',' + question.col;
+    const letterKey = letter.row + ',' + letter.col;
+    if (questionKey === letterKey || touched.has(questionKey) || touched.has(letterKey)) continue;
+    touched.add(questionKey);
+    touched.add(letterKey);
+    tried++;
+    matrix[question.row][question.col] = '.';
+    matrix[letter.row][letter.col] = '#';
+    const next = inspectCandidate(matrix, false, maxTwoLetterSlots, 6, 5);
+    if (next) {
+      candidate = next;
+      acceptedSwaps++;
+      accepted++;
+    } else {
+      matrix[question.row][question.col] = '#';
+      matrix[letter.row][letter.col] = '.';
+    }
+  }
+
   const requiredInterior = 6;
   if ((candidate?.metrics.interiorQuestionCells ?? 0) < requiredInterior
     || (candidate?.metrics.centerQuestionCells ?? 0) < 5) {
