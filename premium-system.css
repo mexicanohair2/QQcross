@@ -459,7 +459,7 @@ html[data-qq-theme] #app .register-card .auth-message{min-height:18px;line-heigh
 }
 
 /* Keep decorative edge effects from widening the mobile document. */
-html[data-qq-theme] body{overflow-x:clip}
+html[data-qq-theme] #app{overflow-x:clip}
 
 
 /* Keep interactive game controls reachable when the floating companion drifts over the play area.
