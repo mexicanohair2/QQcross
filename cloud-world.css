@@ -124,3 +124,9 @@ html[data-qq-theme] a{color:#dec5f8}
 .qq-cloud-mascot.is-love .qq-cloud-body{filter:drop-shadow(0 0 11px rgba(235,163,203,.7))}
 .qq-cloud-mascot.is-blink .qq-cloud-eyes{transform:scaleY(.08);animation:none}
 @keyframes qq-cloud-playful{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-13px) rotate(-8deg) scale(1.06,.94)}55%{transform:translateY(-3px) rotate(8deg) scale(.96,1.05)}80%{transform:translateY(-8px) rotate(-3deg)}}
+
+.qq-cloud-extra-details{transform-origin:50% 50%;animation:qq-cloud-detail-drift 5.5s ease-in-out infinite}
+.qq-cloud-orbit-dot{animation:qq-cloud-orbit 4.2s ease-in-out infinite;transform-origin:50% 50%}
+.qq-cloud-orbit-dot-two{animation-delay:-2.1s}
+@keyframes qq-cloud-detail-drift{0%,100%{opacity:.7;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+@keyframes qq-cloud-orbit{0%,100%{transform:translate(0,0) scale(.8);opacity:.3}50%{transform:translate(2px,-7px) scale(1.2);opacity:1}}
