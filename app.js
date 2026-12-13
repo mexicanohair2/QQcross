@@ -1066,8 +1066,11 @@ function checkWords(){
   return newlyCompleted;
 }
 async function loadCloudProfile(userId,generation=null){
-  const {data,error}=await supabaseClient.from("profiles").select("id,username,avatar,avatar_url,active_frame,active_title,coins,wins,games,points").eq("id",userId).single();
-  if(error)throw error;
+  // Read protected profile fields through the SECURITY DEFINER RPC. Direct
+  // SELECT on profiles is intentionally column-restricted by the base migration.
+  const {data:identity,error:identityError}=await supabaseClient.rpc("get_qqcross_player_profile",{target_user_id:userId});
+  if(identityError)throw identityError;
+  if(!identity?.id)throw new Error("Профиль QQCross не найден. Проверь доступ к данным аккаунта.");
   const {data:inventory,error:inventoryError}=await supabaseClient.from("inventory").select("item_type,quantity").eq("user_id",userId);
   let saved=null;try{saved=JSON.parse(localStorage.getItem(STORE_KEY)||"null")}catch{}
   const items=defaultItems();items.bulb=0;
@@ -1080,18 +1083,16 @@ async function loadCloudProfile(userId,generation=null){
     (inventory||[]).forEach(row=>{if(Object.prototype.hasOwnProperty.call(items,row.item_type))items[row.item_type]=row.quantity});
   }
   if(generation!==null&&generation!==authGeneration)return;
-  state.profile={id:data.id,username:data.username,avatar:data.avatar||0,avatar_url:data.avatar_url||"",active_frame:data.active_frame||"standard",active_title:data.active_title||"Новичок",owned_frames:Array.isArray(data.owned_frames)?data.owned_frames:["standard"],coins:data.coins||0,wins:data.wins||0,games:data.games||0,points:data.points||0,items,friends:saved&&saved.id===data.id&&Array.isArray(saved.friends)?saved.friends:[]};
+  state.profile={id:identity.id,username:identity.username,avatar:identity.avatar||0,avatar_url:identity.avatar_url||"",active_frame:identity.active_frame||"standard",active_title:identity.active_title||"Новичок",owned_frames:Array.isArray(identity.owned_frames)?identity.owned_frames:["standard"],coins:identity.coins||0,wins:identity.wins||0,games:identity.games||0,points:identity.points||0,items,friends:saved&&saved.id===identity.id&&Array.isArray(saved.friends)?saved.friends:[]};
   authRestoreError="";
   await window.QQProgression?.setCloud?.(supabaseClient,userId);
-  const {data:identity,error:identityError}=await supabaseClient.rpc("get_qqcross_player_profile",{target_user_id:userId});
-  if(identityError)throw identityError;
   state.profile.avatar_url=getAvatarImage()||identity.avatar_url||state.profile.avatar_url||"";
-  state.profile.active_frame=identity.active_frame||"standard";
-  state.profile.owned_frames=Array.isArray(identity.owned_frames)?identity.owned_frames:["standard"];
   const progressionTitle=window.QQProgression?.get?.().activeTitle||identity.active_title||"Новичок";
   state.profile.active_title=progressionTitle;
   if(progressionTitle!==identity.active_title){
-    supabaseClient.from("profiles").update({active_title:progressionTitle}).eq("id",userId).then(({error})=>{if(error)console.warn("QQCross active title:",error)});
+    // active_title is protected from direct client updates; the RPC remains the
+    // authoritative source, so do not issue a forbidden table UPDATE here.
+    console.info("QQCross active title differs from cloud profile; keeping the server value.");
   }
   playerProfileCache.set(String(userId),{...state.profile});playerProfileCacheAt.set(String(userId),Date.now());
   await applyProgressRewards();
@@ -1099,7 +1100,9 @@ async function loadCloudProfile(userId,generation=null){
 }
 
 function renderAuthRestore(root){
-  root.innerHTML='<div class="screen register-screen"><div class="splash register-splash"><div class="logo">QQ</div><h1>QQCross</h1><p class="muted">Не удалось загрузить данные аккаунта</p></div><div class="card register-card"><h2>Аккаунт не потерян</h2><p class="small muted">Сохранённая сессия найдена, но QQCross пока не смог получить профиль с сервера. Не создавай новый аккаунт и не очищай данные сайта — попробуй загрузить профиль ещё раз.</p><p class="small muted" id="authRestoreMessage">${esc(authRestoreError)}</p><button class="btn primary full" id="retryAuthRestore">Повторить загрузку</button></div></div>';
+  root.innerHTML='<div class="screen register-screen"><div class="splash register-splash"><div class="logo">QQ</div><h1>QQCross</h1><p class="muted">Не удалось загрузить данные аккаунта</p></div><div class="card register-card"><h2>Аккаунт не потерян</h2><p class="small muted">Сохранённая сессия найдена, но QQCross пока не смог получить профиль с сервера. Не создавай новый аккаунт и не очищай данные сайта — попробуй загрузить профиль ещё раз.</p><p class="small muted" id="authRestoreMessage"></p><button class="btn primary full" id="retryAuthRestore">Повторить загрузку</button></div></div>';
+  const message=$("#authRestoreMessage");
+  if(message)message.textContent=authRestoreError||"Неизвестная ошибка восстановления профиля.";
   const button=$("#retryAuthRestore");
   if(button)button.onclick=()=>{button.disabled=true;button.textContent="Проверяем…";authRestoreError="";initAuth()};
 }
@@ -1176,7 +1179,8 @@ async function initAuth(){
   }catch(e){
     if(generation===authGeneration){
       console.error("QQCross auth:",e);
-      authRestoreError="Не удалось получить профиль с сервера. Сессия не удалена. Проверь соединение и нажми «Повторить загрузку».";
+      state.profile=null;
+      authRestoreError="Не удалось получить профиль: "+(e?.message||"ошибка сервера")+". Сессия сохранена. Проверь соединение и нажми «Повторить загрузку».";
     }
   }finally{
     clearTimeout(timer);
@@ -1190,6 +1194,7 @@ async function initAuth(){
   }).catch(e=>{
     if(generation===authGeneration){
       console.error("QQCross auth:",e);
+      state.profile=null;
       authRestoreError="Не удалось восстановить профиль: "+(e?.message||"ошибка сервера")+". Сессия сохранена — попробуй ещё раз.";
       render();
     }
