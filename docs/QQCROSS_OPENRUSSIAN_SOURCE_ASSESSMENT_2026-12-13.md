@@ -66,3 +66,16 @@ Suggested attribution line:
 License: https://creativecommons.org/licenses/by-sa/4.0/
 
 This is an operational source assessment, not legal advice. Before distributing a substantial adapted database, verify the precise ShareAlike scope and attribution presentation for QQCross's distribution model.
+
+
+## 6. Quarantined intake adapter
+
+Implemented:
+- `scripts/import_openrussian_candidates.py`
+- `tests/test_import_openrussian_candidates.py`
+
+The adapter accepts dated noun, verb and adjective TSV exports; computes SHA-256 for each input file; records table and row locators; preserves repeated headword rows rather than silently deduplicating them; filters non-Cyrillic, one-letter and overlength records; and writes a candidate-only JSONL plus a manifest.
+
+It intentionally does not copy English/German translations, create Russian definitions, generate clues, certify meanings, or write to production. All output is explicitly marked `quarantined_candidate_intake`.
+
+CI run #9 passed after the duplicate-row preservation correction. The test suite contains 16 tests in total. No real OpenRussian export was imported in this stage, so no dataset size or candidate count is claimed.
