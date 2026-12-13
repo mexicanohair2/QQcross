@@ -1,8 +1,7 @@
-const { createRequire } = require("node:module");
-const require = createRequire(import.meta.url);
-const { createEmptyGrid } = require("../scanword-engine/src/grid.js");
-const { deriveWordSlots, validateTopology } = require("../scanword-engine/src/topology.js");
-const { generateTopology, getStandardTopologyScaffolds } = require("../scanword-engine/src/topology-builder.js");
+async function main() {
+const { createEmptyGrid } = await import("../scanword-engine/src/grid.js");
+const { deriveWordSlots, validateTopology } = await import("../scanword-engine/src/topology.js");
+const { generateTopology, getStandardTopologyScaffolds } = await import("../scanword-engine/src/topology-builder.js");
 
 function inspect(rows, special = false) {
   const grid = createEmptyGrid();
@@ -61,3 +60,5 @@ console.log(JSON.stringify({
   standardGeneration: { ok: standardResult.ok, reason: standardResult.reason, metrics: standardResult.topology?.metrics },
   specialGeneration: { ok: specialResult.ok, reason: specialResult.reason, metrics: specialResult.topology?.metrics }
 }, null, 2));
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });
