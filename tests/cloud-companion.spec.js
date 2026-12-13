@@ -1,10 +1,15 @@
 const { test, expect } = require("@playwright/test");
 
 test("Cloud mascot opens a connected companion with memory and search shortcuts", async ({ page }) => {
+  let capturedChatBody = null;
   await page.route("https://quantum-ai-chat-api.qq-ai-cloud.workers.dev/**", async route => {
     const url = new URL(route.request().url());
     if (url.pathname === "/health") {
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+    }
+    if (url.pathname === "/api/chat" && route.request().method() === "POST") {
+      capturedChatBody = route.request().postDataJSON();
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ reply: "Помню твои предпочтения.", sources: [], quota: { used: 1, reserved: 0, remaining: 9999, limit: 10000 } }) });
     }
     if (url.pathname === "/api/balance") {
       return route.fulfill({
@@ -36,8 +41,16 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   const saved = await page.evaluate(() => localStorage.getItem("qqcross.cloud.memory.v1.8b90b6c7-1e36-4fd5-8a6c-123456789012"));
   expect(saved).toBe("Предпочитаю короткие объяснения.");
 
+  await expect(overlay.locator("#qqQuantumVoice")).toBeVisible();
   await overlay.locator("#qqQuantumWiki").click();
-  await expect(overlay.locator("#qqQuantumPrompt")).toHaveValue(/Википедии/);
+  await expect(overlay.locator("#qqQuantumPrompt")).toHaveValue(/ru\\.wikipedia\\.org/);
+  await overlay.locator("#qqQuantumPrompt").fill("Что ты помнишь?");
+  await overlay.locator("#qqQuantumSend").click();
+  await expect(overlay.locator(".qq-quantum-message.is-assistant").last()).toContainText("Помню твои предпочтения.");
+  expect(capturedChatBody.messages[0].content).toContain("Предпочитаю короткие объяснения.");
+  await overlay.locator("#qqQuantumClearMemory").click();
+  const cleared = await page.evaluate(() => localStorage.getItem("qqcross.cloud.memory.v1.8b90b6c7-1e36-4fd5-8a6c-123456789012"));
+  expect(cleared).toBeNull();
   await overlay.locator(".qq-cloud-chat-close").click();
   await expect(overlay).toBeHidden();
 });
