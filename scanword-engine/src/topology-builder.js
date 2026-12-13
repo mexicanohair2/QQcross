@@ -249,6 +249,40 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     }
   }
 
+  // Some valid layouts require two coordinated role changes: either single
+  // toggle can temporarily break a slot, while the pair restores connectivity.
+  // Search a seeded bounded sample of distinct two-cell combinations.
+  if (accepted < targetMutations) {
+    const pairs = [];
+    for (let first = 0; first < positions.length; first++) {
+      for (let second = first + 1; second < positions.length; second++) {
+        pairs.push([positions[first], positions[second]]);
+      }
+    }
+    for (let index = pairs.length - 1; index > 0; index--) {
+      const swapIndex = Math.floor(random() * (index + 1));
+      [pairs[index], pairs[swapIndex]] = [pairs[swapIndex], pairs[index]];
+    }
+
+    for (const [first, second] of pairs.slice(0, budget)) {
+      if (accepted >= targetMutations) break;
+      tried++;
+      const firstValue = matrix[first.row][first.col];
+      const secondValue = matrix[second.row][second.col];
+      matrix[first.row][first.col] = firstValue === '#' ? '.' : '#';
+      matrix[second.row][second.col] = secondValue === '#' ? '.' : '#';
+      const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6);
+
+      if (next) {
+        candidate = next;
+        accepted++;
+      } else {
+        matrix[first.row][first.col] = firstValue;
+        matrix[second.row][second.col] = secondValue;
+      }
+    }
+  }
+
   const requiredInterior = 6;
   if ((candidate?.metrics.interiorQuestionCells ?? 0) < requiredInterior) {
     return { candidate: null, accepted, tried };
