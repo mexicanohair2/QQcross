@@ -13,49 +13,34 @@ import { deriveWordSlots, validateTopology } from './topology.js';
 const STANDARD_SCAFFOLD = Object.freeze([
   '.#..#..#',
   '#.....#.',
-  '#....##.',
   '#....#..',
-  '#...#...',
-  '#...#...',
   '#....#..',
   '#....#..',
   '#.....#.',
+  '#.....#.',
+  '#...#...',
   '#...#...',
   '#....#..',
-  '#.....##'
+  '#.....#.',
+  '#......#'
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_2 = Object.freeze([
   '.#..#..#',
   '#.....#.',
+  '#....#..',
+  '#....#..',
+  '#...#...',
   '#.....#.',
-  '#....##.',
+  '#.....#.',
+  '#...#.#.',
   '#...#...',
-  '#...#...',
-  '#....#..',
   '#....#..',
   '#.....#.',
-  '#...#...',
-  '#....#..',
-  '#.....##'
+  '#......#'
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_3 = Object.freeze([
-  '.#..#..#',
-  '#.....#.',
-  '#.....#.',
-  '#....#..',
-  '#...#...',
-  '#...#...',
-  '#....#..',
-  '#....##.',
-  '#.....#.',
-  '#...#...',
-  '#....#..',
-  '#.....##'
-]);
-
-const STANDARD_SCAFFOLD_VARIANT_4 = Object.freeze([
   '.#..#..#',
   '#.....#.',
   '#.....#.',
@@ -73,8 +58,7 @@ const STANDARD_SCAFFOLD_VARIANT_4 = Object.freeze([
 const SCAFFOLD_VARIANTS = Object.freeze([
   STANDARD_SCAFFOLD,
   STANDARD_SCAFFOLD_VARIANT_2,
-  STANDARD_SCAFFOLD_VARIANT_3,
-  STANDARD_SCAFFOLD_VARIANT_4
+  STANDARD_SCAFFOLD_VARIANT_3
 ]);
 
 /*
@@ -91,7 +75,7 @@ const LOW_SHORT_SCAFFOLD = Object.freeze([
   '#....##.',
   '#...#...',
   '#...#...',
-  '#...#..#',
+  '#......#',
   '#....##.',
   '#.....#.',
   '#......#'
@@ -102,13 +86,6 @@ function createScaffold(extraRows) {
     ? extraRows.reduce((sum, row) => sum + Number(row || 0), 0) % SCAFFOLD_VARIANTS.length
     : 0;
   return SCAFFOLD_VARIANTS[variantIndex].map(row => row);
-}
-
-function createSpecialScaffold(extraRows) {
-  // The special layout preserves the historical top-row anchor geometry.
-  // Its shared-direction clue cell is surfaced by the independent validator
-  // until the shared-question data contract is implemented.
-  return LOW_SHORT_SCAFFOLD.map(row => row);
 }
 
 const SCAFFOLDS = Object.freeze([
@@ -136,8 +113,7 @@ function toRoleGrid(matrix) {
 function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6) {
   if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
   if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
-  const topQuestionCount = countTopQuestions(matrix);
-  if (includeSpecialEleven ? topQuestionCount !== 4 : topQuestionCount < 3) return null;
+  if (countTopQuestions(matrix) < 3) return null;
   const interiorQuestionCells = countInteriorQuestions(matrix);
   const centerQuestionCells = countCenterQuestions(matrix);
   if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < 5) return null;
@@ -200,7 +176,7 @@ function countInteriorQuestions(matrix) {
 
 function countCenterQuestions(matrix) {
   return matrix.slice(3, 9).reduce(
-    (total, row) => total + row.slice(3, 6).filter(value => value === '#').length,
+    (total, row) => total + row.slice(2, 7).filter(value => value === '#').length,
     0
   );
 }
@@ -283,7 +259,7 @@ export function generateTopology(options = {}) {
       ? -1
       : requestedScaffoldIndex ?? Math.floor(random() * SCAFFOLD_VARIANTS.length);
     const scaffold = includeSpecialEleven
-      ? (Array.isArray(options.specialPattern) ? options.specialPattern : createSpecialScaffold(specialRows))
+      ? (Array.isArray(options.specialPattern) ? options.specialPattern : createScaffold(specialRows))
       : SCAFFOLDS[scaffoldIndex];
     const mutated = mutateValidatedScaffold(
       scaffold,
