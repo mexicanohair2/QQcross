@@ -3,6 +3,35 @@ import assert from 'node:assert/strict';
 import { generateTopology, getTopologyScaffolds } from '../src/topology-builder.js';
 import { deriveWordSlots, validateTopology } from '../src/topology.js';
 
+test('diagnostic one-cell neighbors of the valid regular scaffold', () => {
+  const rows = getTopologyScaffolds()[2].map(row => [...row]);
+  const valid = [];
+  for (let row = 1; row < 12; row++) {
+    for (let col = 3; col <= 6; col++) {
+      const previous = rows[row][col];
+      rows[row][col] = previous === '#' ? '.' : '#';
+      const grid = rows.map((line, r) => line.map((cell, c) => ({
+        row: r, col: c, type: r === 0 && c === 0 ? 'corner' : cell === '#' ? 'question' : 'letter',
+        letter: cell === '#' || (r === 0 && c === 0) ? null : 'А', questionIds: [], wordIds: []
+      })));
+      const v = validateTopology(grid, { requireConnected: true });
+      const d = deriveWordSlots(grid);
+      const shorts = d.slots.filter(slot => slot.length === 2).length;
+      const longs = d.slots.filter(slot => slot.length >= 3).length;
+      const center = v.metrics.centerQuestionCells;
+      const interior = v.metrics.interiorQuestionCells;
+      if (v.valid && v.metrics.questionCells >= 20 && v.metrics.letterCells >= 30
+        && d.slots.length >= 19 && shorts >= 2 && shorts <= 5 && longs >= 12
+        && center >= 5 && interior >= 6
+        && rows.slice(1, 11).every(line => line[7] === '.') && rows[11][7] === '#') {
+        valid.push({ row, col, from: previous, to: rows[row][col], shorts, longs, center, interior, pattern: rows.map(line => line.join('')) });
+      }
+      rows[row][col] = previous;
+    }
+  }
+  console.log('VALID_ONE_CELL_NEIGHBORS=' + JSON.stringify(valid));
+});
+
 test('diagnostic scaffold acceptance metrics', () => {
   const report = getTopologyScaffolds().map((rows, index) => {
     const grid = rows.map((line, row) => [...line].map((cell, col) => ({
