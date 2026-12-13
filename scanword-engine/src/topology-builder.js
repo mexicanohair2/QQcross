@@ -96,13 +96,15 @@ const REGULAR_VARIATION_MASKS = Object.freeze([
   0, 1, 2, 4, 5, 6, 8, 12, 16, 17, 18, 20, 21, 22, 24, 28,
   32, 33, 34, 36, 37, 38, 40, 44, 48, 49, 50, 52, 53, 54, 56, 60
 ]);
-const REGULAR_SCAFFOLDS = Object.freeze(REGULAR_VARIATION_MASKS.map(mask => {
-  const rows = STANDARD_SCAFFOLD_VARIANT_3.map(row => [...row]);
-  REGULAR_VARIATION_POINTS.forEach(([row, col], bit) => {
-    if (mask & (1 << bit)) rows[row][col] = '#';
-  });
-  return rows.map(row => row.join(''));
-}));
+const REGULAR_SCAFFOLDS = Object.freeze(SCAFFOLD_VARIANTS.flatMap(baseRows =>
+  REGULAR_VARIATION_MASKS.map(mask => {
+    const rows = baseRows.map(row => [...row]);
+    REGULAR_VARIATION_POINTS.forEach(([row, col], bit) => {
+      if (mask & (1 << bit)) rows[row][col] = rows[row][col] === '#' ? '.' : '#';
+    });
+    return rows.map(row => row.join(''));
+  })
+));
 const SCAFFOLDS = Object.freeze([
   ...REGULAR_SCAFFOLDS,
   LOW_SHORT_SCAFFOLD
