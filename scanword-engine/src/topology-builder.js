@@ -214,7 +214,10 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
       const j = Math.floor(random() * (i + 1));
       [centralCandidates[i], centralCandidates[j]] = [centralCandidates[j], centralCandidates[i]];
     }
-    const originalShortSlots = candidate.metrics.twoLetterSlots;
+    const originalShortSlots = 2;
+    if (candidate.metrics.twoLetterSlots !== originalShortSlots) {
+      return { candidate: null, accepted: 0, tried: 0, reason: 'SPECIAL_SCAFFOLD_MUST_START_WITH_TWO_SHORT_SLOTS' };
+    }
     for (const point of centralCandidates) {
       tried++;
       const previous = matrix[point.row][point.col];
@@ -241,7 +244,6 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     const col = minMutationColumn + Math.floor(random() * mutationColumnCount);
     const key = row + ',' + col;
     if (touched.has(key)) continue;
-    touched.add(key);
     tried++;
 
     const previous = matrix[row][col];
@@ -250,6 +252,7 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
 
     if (next) {
       candidate = next;
+      touched.add(key);
       accepted++;
     } else {
       matrix[row][col] = previous;
@@ -277,14 +280,14 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     const questionKey = question.row + ',' + question.col;
     const letterKey = letter.row + ',' + letter.col;
     if (questionKey === letterKey || touched.has(questionKey) || touched.has(letterKey)) continue;
-    touched.add(questionKey);
-    touched.add(letterKey);
     tried++;
     matrix[question.row][question.col] = '.';
     matrix[letter.row][letter.col] = '#';
     const next = inspectCandidate(matrix, false, maxTwoLetterSlots, 6, 5);
     if (next) {
       candidate = next;
+      touched.add(questionKey);
+      touched.add(letterKey);
       acceptedSwaps++;
       accepted++;
     } else {
