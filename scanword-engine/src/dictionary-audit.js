@@ -103,6 +103,7 @@ export function classifyDictionaryBatch(input, options = {}) {
 
   return {
     batchId: options.batchId ?? 'qqcross-scanword-dictionary',
+    sourceHash: options.sourceHash ?? null,
     inputRecords: records.length,
     uniqueNormalizedAnswers: new Set(classified.map(item => item.answer).filter(Boolean)).size,
     counts,
