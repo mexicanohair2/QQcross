@@ -15,10 +15,14 @@ This registry separates sources suitable for research from sources cleared for p
 ## Verified public statements and links
 
 1. OpenRussian dictionary data: https://en.openrussian.org/dictionary-data
-   - States that the database is available for application developers.
-   - States CC BY-SA, commercial use, attribution, and same-license publication of modifications.
+   - Current official page says the dump is refreshed nightly and combines publicly available data with user contributions.
+   - States CC BY-SA, commercial use, attribution, and same-license publication of modifications, but does not state the version on that page.
    - Lists upstream data sources including Tatoeba, Wiktionary, Dicipedia, Starling, and Shtooka.
    - Explicitly excludes audio samples from the open database.
+2. OpenRussian maintained GitHub backup: https://github.com/Badestrand/russian-dictionary
+   - Repository LICENSE is CC BY-SA 4.0.
+   - README says its CSV files are outdated and only retained as a public backup.
+   - The latest commit in the inspected repository history is 50e210c4803237779cb562bc1abcea529066031c (2021-08-09); therefore this backup is not a suitable current bulk-import snapshot.
 2. RuWordNet: https://www.ruwordnet.ru/en
    - Describes its thesaurus and size.
    - Contains both a non-commercial distribution statement and a CC BY-SA 4.0 statement; this inconsistency is deliberately unresolved.
@@ -46,5 +50,5 @@ Until then, lexical candidates from that source remain separate and cannot recei
 
 - Do not use the two unlicensed A01 source repositories for production ingestion.
 - Do not treat RuWordNet as commercially cleared while its own page contains conflicting terms.
-- OpenRussian is the strongest next candidate-acquisition source found in this review, but it remains `REVIEW_REQUIRED` until the exact dump license/version, per-record provenance, and ShareAlike compatibility are recorded.
+- OpenRussian is the strongest next research source found, but not cleared for bulk import. Its old GitHub CSV backup is stale; the current live dump has a generic CC BY-SA statement while the maintained backup specifies 4.0. Current-dump version, row-level upstream provenance, upstream permissions, and ShareAlike compatibility must be established first.
 - Keep candidate shards and production dictionary physically/logically separate until the licensing gate is satisfied.
