@@ -129,3 +129,10 @@ Every endpoint must validate JWT, enforce ownership, bound payload size, rate-li
 - Expired/inactive memories are never returned to the model.
 - User identity comes from a verified JWT, not request JSON.
 - Existing Worker chat continues to function while the new history path is behind a feature flag.
+
+## 9. Environment verification and blocker
+
+- The connected Supabase organization lists the QQCross project as `INACTIVE` at the time of this audit.
+- Database introspection and migration validation were therefore not attempted; the project was not restored or otherwise modified.
+- Supabase RLS guidance was checked against current documentation. The implementation must use explicit `TO authenticated` policies with owner predicates, and UPDATE must include both `USING` and `WITH CHECK`.
+- Before creating a migration, confirm the project is intentionally available for development, inspect the live table/migration inventory, and reconcile names and grants. Do not apply this design directly to production.
