@@ -1,0 +1,198 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  normalizeMessages,
+  estimateReservation,
+  handleChat
+} from "./worker.mjs";
+
+const SUPABASE_URL = "https://example.supabase.co";
+
+function quotaFetchMock({ searchResults = [] } = {}) {
+  const calls = [];
+  const fetchMock = async (input, init = {}) => {
+    const url = String(input);
+    if (url.endsWith("/functions/v1/qqcross-ai-neuron-quota")) {
+      const body = JSON.parse(init.body || "{}");
+      calls.push({ type: "quota", body });
+      if (body.action === "reserve") {
+        return new Response(JSON.stringify({
+          allowed: true,
+          reservationId: "123e4567-e89b-42d3-a456-426614174000",
+          quota: { used: 0, reserved: Number(body.neurons), remaining: 10000 - Number(body.neurons), limit: 10000 }
+        }), { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+      if (body.action === "settle") {
+        return new Response(JSON.stringify({
+          settled: true,
+          chargedNeurons: Number(body.actualNeurons),
+          quota: { used: Number(body.actualNeurons), reserved: 0, remaining: 10000 - Number(body.actualNeurons), limit: 10000 }
+        }), { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+      throw new Error("Unexpected quota action: " + body.action);
+    }
+    if (url === "https://api.tavily.com/search") {
+      calls.push({ type: "search", body: JSON.parse(init.body || "{}") });
+      return new Response(JSON.stringify({ results: searchResults }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" }
+      });
+    }
+    throw new Error("Unexpected outbound request: " + url);
+  };
+  return { fetchMock, calls };
+}
+
+async function withFetch(fetchMock, callback) {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = fetchMock;
+  try {
+    return await callback();
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+}
+
+function chatRequest(body) {
+  return new Request("https://worker.test/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+}
+
+function testEnv(run) {
+  return {
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY: "test-publishable-key",
+    AI: { run }
+  };
+}
+
+test("normalizeMessages keeps at most eight user/assistant messages", () => {
+  const input = Array.from({ length: 10 }, (_, index) => ({
+    role: index % 2 === 0 ? "user" : "assistant",
+    content: "message-" + index
+  }));
+  input[input.length - 1].role = "user";
+  const result = normalizeMessages(input);
+  assert.equal(result.length, 8);
+  assert.equal(result.at(-1).role, "user");
+  assert.equal(result.at(-1).content, "message-9");
+});
+
+test("normalizeMessages rejects an empty conversation and a non-user final turn", () => {
+  assert.throws(() => normalizeMessages([]), error => error.status === 400);
+  assert.throws(() => normalizeMessages([
+    { role: "user", content: "hello" },
+    { role: "assistant", content: "hello" }
+  ]), error => error.status === 400);
+});
+
+test("normalizeMessages enforces the aggregate character budget", () => {
+  const input = Array.from({ length: 8 }, (_, index) => ({
+    role: index % 2 === 0 ? "user" : "assistant",
+    content: "x".repeat(1800)
+  }));
+  input[input.length - 1].role = "user";
+  const result = normalizeMessages(input);
+  assert.equal(result.reduce((sum, item) => sum + item.content.length, 0), 9000);
+  assert.equal(result.at(-1).role, "user");
+});
+
+test("estimateReservation returns a bounded positive integer", () => {
+  const amount = estimateReservation([{ role: "user", content: "Привет" }], false);
+  assert.equal(Number.isInteger(amount), true);
+  assert.ok(amount >= 1);
+  assert.ok(amount <= 10000);
+});
+
+test("handleChat returns a model reply and settles the reserved quota", async () => {
+  const mock = quotaFetchMock();
+  const result = await withFetch(mock.fetchMock, () => handleChat(
+    chatRequest({ messages: [{ role: "user", content: "Привет" }] }),
+    testEnv(async () => ({
+      response: "Привет! Чем могу помочь?",
+      usage: { prompt_tokens: 100, completion_tokens: 20 }
+    })),
+    { id: "test-user" }
+  ));
+
+  assert.equal(result.reply, "Привет! Чем могу помочь?");
+  assert.deepEqual(result.sources, []);
+  assert.equal(mock.calls.filter(call => call.type === "quota").length, 2);
+  const settlement = mock.calls.find(call => call.type === "quota" && call.body.action === "settle");
+  assert.ok(Number(settlement.body.actualNeurons) > 0);
+});
+
+test("handleChat performs web search and returns source metadata", async () => {
+  const mock = quotaFetchMock({
+    searchResults: [{
+      title: "Официальная документация",
+      url: "https://example.com/docs",
+      content: "Краткий проверяемый фрагмент.",
+      published_date: "2026-12-01"
+    }]
+  });
+  let modelCalls = 0;
+  const result = await withFetch(mock.fetchMock, () => handleChat(
+    chatRequest({ messages: [{ role: "user", content: "Найди свежую документацию" }] }),
+    testEnv(async () => {
+      modelCalls += 1;
+      if (modelCalls === 1) {
+        return {
+          tool_calls: [{
+            name: "web_search",
+            arguments: { query: "официальная документация", topic: "general" }
+          }]
+        };
+      }
+      return { response: "Нашёл документацию.", usage: { prompt_tokens: 200, completion_tokens: 40 } };
+    }),
+    { id: "test-user" }
+  ));
+
+  assert.equal(modelCalls, 2);
+  assert.equal(mock.calls.filter(call => call.type === "search").length, 1);
+  assert.equal(result.reply, "Нашёл документацию.");
+  assert.deepEqual(result.sources, [{
+    title: "Официальная документация",
+    url: "https://example.com/docs",
+    publishedDate: "2026-12-01"
+  }]);
+});
+
+test("handleChat refunds a failed model turn with zero charged neurons", async () => {
+  const mock = quotaFetchMock();
+  await withFetch(mock.fetchMock, async () => {
+    await assert.rejects(
+      handleChat(
+        chatRequest({ messages: [{ role: "user", content: "Проверь запрос" }] }),
+        testEnv(async () => { throw new Error("simulated model failure"); }),
+        { id: "test-user" }
+      ),
+      error => error.status === 502
+    );
+  });
+
+  const settlement = mock.calls.find(call => call.type === "quota" && call.body.action === "settle");
+  assert.equal(settlement.body.actualNeurons, 0);
+});
+
+test("handleChat rejects malformed image data before reserving quota", async () => {
+  const mock = quotaFetchMock();
+  await withFetch(mock.fetchMock, async () => {
+    await assert.rejects(
+      handleChat(
+        chatRequest({
+          messages: [{ role: "user", content: "Проверь изображение" }],
+          imageDataUrl: "data:image/png;base64,invalid!"
+        }),
+        testEnv(async () => ({ response: "unexpected" })),
+        { id: "test-user" }
+      ),
+      error => error.status === 400
+    );
+  });
+  assert.equal(mock.calls.length, 0);
+});
