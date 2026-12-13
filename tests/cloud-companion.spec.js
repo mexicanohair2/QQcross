@@ -36,6 +36,7 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   await expect(overlay.locator("#qqQuantumStatus")).toHaveText("В сети");
   await expect(overlay.locator("#qqQuantumPrompt")).toBeEnabled();
 
+  await overlay.locator(".qq-cloud-memory summary").click();
   await overlay.locator("#qqQuantumMemory").fill("Предпочитаю короткие объяснения.");
   await overlay.locator("#qqQuantumSaveMemory").click();
   const saved = await page.evaluate(() => localStorage.getItem("qqcross.cloud.memory.v1.8b90b6c7-1e36-4fd5-8a6c-123456789012"));
