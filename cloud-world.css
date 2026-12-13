@@ -85,7 +85,7 @@ html[data-qq-theme] a{color:#dec5f8}
 
 
 /* Living Cloud v2: soft-body reactions, expressive face and autonomous motion */
-.qq-cloud-mascot{transition:filter .35s ease,opacity .8s ease;will-change:left,top;touch-action:none}
+.qq-cloud-mascot{transition:left 0s linear,top 0s linear,filter .35s ease,opacity .8s ease;will-change:left,top;touch-action:none}
 .qq-cloud-mascot .qq-cloud-svg{transform-origin:50% 70%;filter:drop-shadow(0 5px 4px rgba(255,255,255,.16))}
 .qq-cloud-mascot .qq-cloud-body{transform-origin:50% 78%;transition:filter .25s ease}
 .qq-cloud-mascot.is-gliding .qq-cloud-svg{animation:qq-cloud-float-fast 2.2s ease-in-out infinite}
@@ -114,3 +114,13 @@ html[data-qq-theme] a{color:#dec5f8}
 @keyframes qq-cloud-happy-eyes{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.16)}}
 @keyframes qq-cloud-worry{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(2px) rotate(1deg)}}
 @media(prefers-reduced-motion:reduce){.qq-cloud-mascot.is-gliding .qq-cloud-svg,.qq-cloud-mascot.is-touched .qq-cloud-body,.qq-cloud-mascot.is-squished .qq-cloud-body,.qq-cloud-mascot.is-release .qq-cloud-body,.qq-cloud-mascot.wall-hit-left .qq-cloud-body,.qq-cloud-mascot.wall-hit-right .qq-cloud-body,.qq-cloud-mascot.wall-hit-top .qq-cloud-body,.qq-cloud-mascot.wall-hit-bottom .qq-cloud-body{animation:none!important}}
+
+.qq-cloud-mascot .qq-cloud-cheeks{opacity:.78;transition:opacity .2s ease}
+.qq-cloud-mascot.is-curious .qq-cloud-mouth{d:path("M82 88q8 4 16 0")}
+.qq-cloud-mascot.is-curious .qq-cloud-brows{transform:translateY(-3px)}
+.qq-cloud-mascot.is-surprised .qq-cloud-brows{transform:translateY(-5px) scale(1.12)}
+.qq-cloud-mascot.is-playful .qq-cloud-svg{animation:qq-cloud-playful .72s cubic-bezier(.2,.8,.2,1) 2}
+.qq-cloud-mascot.is-playful .qq-cloud-mouth{d:path("M80 86q10 13 20 -1")}
+.qq-cloud-mascot.is-love .qq-cloud-body{filter:drop-shadow(0 0 11px rgba(235,163,203,.7))}
+.qq-cloud-mascot.is-blink .qq-cloud-eyes{transform:scaleY(.08);animation:none}
+@keyframes qq-cloud-playful{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-13px) rotate(-8deg) scale(1.06,.94)}55%{transform:translateY(-3px) rotate(8deg) scale(.96,1.05)}80%{transform:translateY(-8px) rotate(-3deg)}}
