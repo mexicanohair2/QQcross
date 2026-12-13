@@ -208,6 +208,11 @@ test('accepts curated batch 003 as generator-compatible dictionary content', () 
   assert.equal(curatedBatch.record_count, 14);
   assert.equal(prepared.entries.length, 14);
   assert.equal(prepared.stats.rejected, 0);
+  assert.equal(prepared.stats.duplicateAnswerRecords, 0);
+  assert.equal(prepared.stats.duplicateQuestionWarnings, 0);
+  assert.equal(prepared.stats.shortQuestionWarnings, 0);
   assert.equal(new Set(prepared.entries.map(item => item.answer)).size, 14);
   assert.ok(prepared.entries.every(item => item.answer.length >= 2 && item.answer.length <= 11));
+  assert.ok(curatedBatch.records.every(item => ['лёгкая', 'средняя', 'сложная'].includes(item.difficulty)));
+  assert.ok(curatedBatch.records.every(item => item.category && item.validation?.status === 'editorial_reviewed'));
 });
