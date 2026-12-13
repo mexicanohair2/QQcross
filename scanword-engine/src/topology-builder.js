@@ -206,6 +206,45 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
   };
 }
 
+let strictStandardScaffoldCache = null;
+
+function getStrictStandardScaffolds() {
+  if (strictStandardScaffoldCache) return strictStandardScaffoldCache;
+
+  const unique = new Set();
+  const valid = [];
+  const addIfValid = matrix => {
+    const candidate = inspectCandidate(matrix, false, 5, 6, 5);
+    if (!candidate) return;
+    const key = candidate.pattern.join('/');
+    if (unique.has(key)) return;
+    unique.add(key);
+    valid.push(candidate.pattern);
+  };
+
+  // Keep only masks that already satisfy the five-center production contract.
+  // Then enumerate single-cell role changes and retain only independently
+  // validated variants. This produces a deterministic, bounded seed pool.
+  for (const scaffold of [...SCAFFOLD_VARIANTS, ...ADDITIONAL_SCAFFOLD_VARIANTS]) {
+    const matrix = cloneRows(scaffold);
+    addIfValid(matrix);
+    for (let row = 1; row < CONFIG.HEIGHT; row++) {
+      for (let col = 3; col < CONFIG.WIDTH - 1; col++) {
+        matrix[row][col] = matrix[row][col] === '#' ? '.' : '#';
+        addIfValid(matrix);
+        matrix[row][col] = matrix[row][col] === '#' ? '.' : '#';
+      }
+    }
+  }
+
+  strictStandardScaffoldCache = valid;
+  return strictStandardScaffoldCache;
+}
+
+export function getStandardTopologyScaffolds() {
+  return getStrictStandardScaffolds().map(rows => [...rows]);
+}
+
 function countTopQuestions(matrix) {
   return matrix[0].slice(1).filter(value => value === '#').length;
 }
@@ -387,9 +426,10 @@ export function generateTopology(options = {}) {
   const maxAttempts = Math.max(1, Math.min(512, options.maxAttempts ?? 96));
   const mutationBudget = Math.max(1, Math.min(512, options.mutationBudget ?? 96));
   const maxTwoLetterSlots = Math.max(2, Math.min(5, options.maxTwoLetterSlots ?? 5));
+  const standardScaffolds = getStrictStandardScaffolds();
   const requestedScaffoldIndex = Number.isInteger(options.scaffoldIndex)
     && options.scaffoldIndex >= 0
-    && options.scaffoldIndex < ALL_STANDARD_SCAFFOLD_VARIANTS.length
+    && options.scaffoldIndex < standardScaffolds.length
     ? options.scaffoldIndex
     : null;
   const history = [];
@@ -404,10 +444,10 @@ export function generateTopology(options = {}) {
       : [3, 7, 10];
     const scaffoldIndex = includeSpecialEleven
       ? -1
-      : requestedScaffoldIndex ?? Math.floor(random() * ALL_STANDARD_SCAFFOLD_VARIANTS.length);
+      : requestedScaffoldIndex ?? Math.floor(random() * standardScaffolds.length);
     const scaffold = includeSpecialEleven
       ? (Array.isArray(options.specialPattern) ? options.specialPattern : createScaffold(specialRows))
-      : ALL_STANDARD_SCAFFOLD_VARIANTS[scaffoldIndex];
+      : standardScaffolds[scaffoldIndex];
     const mutated = mutateValidatedScaffold(
       scaffold,
       includeSpecialEleven,
