@@ -97,3 +97,15 @@ Each state must explain what happened and preserve the query where practical.
 - No false verification labels.
 - No horizontal overflow; returning from a source preserves search state.
 - Existing QQCross game navigation remains usable.
+
+
+## 11. Competitor-informed interaction patterns (2026-12-13)
+
+Research-informed patterns, adapted rather than copied:
+- Brave Search: keep regular web results and source links visible; optional answer synthesis supplements rather than replaces them.
+- Kagi Lenses: offer understandable site/topic scopes so users can focus results on selected domains without writing search operators.
+- Arc Search: keep the mobile search entry fast and the reading surface visually quiet. Arc is used only as a historical design reference; its 2026 AI/mobile sunset means Cloudlet must not depend on Arc.
+- Material Design chips: distinguish site shortcuts, active filters, and dynamic suggestions; use concise labels and wrapping pill groups.
+- Apple search guidance: make the search field obvious, offer useful suggestions, allow scope refinement, and prioritize concise results.
+
+The full source comparison, registry proposal, provider interface, provider evaluation, and security rules are in docs/CLOUDLET_SEARCH_PROVIDER_AND_SITE_REGISTRY.md.
