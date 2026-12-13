@@ -73,8 +73,8 @@ test('topology generation is deterministic for a fixed seed', () => {
 
 test('low-short scaffold is accepted only with its mandatory 11-letter crossing chain', () => {
   const scaffolds = getTopologyScaffolds();
-  assert.equal(scaffolds.length, 4);
-  const specialPattern = scaffolds[3];
+  assert.equal(scaffolds.length, 5);
+  const specialPattern = scaffolds[4];
   assert.deepEqual(specialPattern, [
     '.#...###',
     '#...#...',
