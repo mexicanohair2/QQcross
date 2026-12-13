@@ -75,6 +75,30 @@ test('rejects invalid answer lengths and duplicate IDs', () => {
   assert.ok(result.errors.includes('records[1]:DUPLICATE_ID'));
 });
 
+
+test('allows production approval only after every gate and audit field is complete', () => {
+  const item = validCandidate();
+  item.status = 'lexically_verified';
+  item.source.licenseStatus = 'APPROVED_FOR_INGESTION';
+  item.review = {
+    lexical: 'verified',
+    clue: 'approved',
+    reviewer: 'editor-1',
+    reviewedAt: '2026-12-13T11:00:00Z'
+  };
+  item.productionEligibility = 'approved';
+  const result = validateCandidateRecords([item]);
+  assert.equal(result.valid, true);
+  assert.deepEqual(result.errors, []);
+});
+
+test('rejects unknown fields instead of silently accepting schema drift', () => {
+  const item = validCandidate();
+  item.untrackedField = true;
+  const result = validateCandidateRecords([item]);
+  assert.ok(result.errors.includes('records[0]:UNKNOWN_FIELD_untrackedField'));
+});
+
 test('rejects non-array candidate files', () => {
   assert.deepEqual(validateCandidateRecords({}), {
     valid: false, errors: ['ROOT_NOT_ARRAY'], warnings: [], recordCount: 0
