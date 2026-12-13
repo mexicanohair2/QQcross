@@ -63,3 +63,40 @@ For each ordered pair of distinct unique 11-letter answers A and B:
 3. Every pair (C,D) gives a four-answer crossing-compatible combination.
 
 All counts above refer only to the dictionary snapshot and normalization rules stated in this document. No production code was changed and no runtime test suite was run for this check.
+
+
+## Stronger check: all seven top clues and both first answer rows
+
+The four-answer check above is necessary but not sufficient. The five remaining top questions at (0,3)..(0,7) also have to start DOWN answers. Because rows 1 and 2, columns 1..7 are forced letters, the two horizontal 7-letter boundary answers jointly determine the first two letters of all seven vertical answers.
+
+A second exhaustive prefix check was run over the same normalized dictionary snapshot:
+
+- Horizontal candidates: 275 unique 7-letter answers with Russian-text clues.
+- Vertical candidates for columns 1–2: 63 unique 11-letter answers with Russian-text clues.
+- Vertical candidates for columns 3–7: 1,497 unique 3–10-letter answers with Russian-text clues.
+- Compatible ordered pairs of distinct horizontal 7-letter answers for which all seven column-prefix pairs have at least one valid vertical candidate: **49**.
+
+This proves that the stronger seven-column/two-row lexical strip is also satisfiable in the dictionary snapshot.
+
+### Concrete seven-column witness
+
+| Column | Top clue | DOWN answer | Length | Terminal |
+|---:|---|---|---:|---|
+| 1 | (0,1) | ПРИКЛЮЧЕНИЕ | 11 | bottom boundary |
+| 2 | (0,2) | РАЗВЛЕЧЕНИЕ | 11 | bottom boundary |
+| 3 | (0,3) | ОДЕЯЛО | 6 | (7,3) |
+| 4 | (0,4) | ПУХ | 3 | (4,4) |
+| 5 | (0,5) | УЖИН | 4 | (5,5) |
+| 6 | (0,6) | СКЕЛЕТ | 6 | (7,6) |
+| 7 | (0,7) | КАНАТ | 5 | (6,7) |
+
+The two left-border horizontal answers are:
+
+| Clue | RIGHT answer | First two letters |
+|---|---|---|
+| (1,0) | ПРОПУСК | ПР |
+| (2,0) | РАДУЖКА | РА |
+
+Every vertical answer starts with the corresponding two letters from ПРОПУСК and РАДУЖКА. All nine answer records have non-empty Russian-text clue records in the source dictionary. The two 11-letter words terminate at the bottom boundary; the other five terminate inside the board at the coordinates shown.
+
+**Important boundary:** this witness proves the top seven DOWN starts and both mandatory horizontal border answers can be assigned consistently through rows 1 and 2. It still does not fill or validate the remaining lower-right area. The five internal terminal question cells must be integrated into a complete connected topology, and every remaining letter must receive valid word ownership.
