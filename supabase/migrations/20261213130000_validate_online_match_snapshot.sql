@@ -188,7 +188,9 @@ begin
     v_col := split_part(v_expected_key, ',', 2)::integer;
     v_letter := v_expected->>v_expected_key;
     if v_row < 0 or v_row > 11 or v_col < 0 or v_col > 7
-       or v_expected_key = '0,0' or v_letter !~ '^[А-ЯЁ]
+       or v_expected_key = '0,0' or char_length(v_letter) <> 1
+       or v_letter !~ '^[А-ЯЁ]' then
+      raise exception 'Некорректная буква в карте сканворда';
     end if;
   end loop;
 
