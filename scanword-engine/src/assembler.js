@@ -36,12 +36,6 @@ export function assembleScanword(assignments, options = {}) {
       });
       return;
     }
-    if (questionId && cell.questionIds.length > 0 && !cell.questionIds.includes(questionId)) {
-      fail('MULTIPLE_QUESTIONS_IN_CELL', 'Одна вопросная клетка может содержать только один вопрос.', {
-        point, existingQuestionIds: cell.questionIds, questionId
-      });
-      return;
-    }
     cell.type = 'question';
     if (questionId && !cell.questionIds.includes(questionId)) cell.questionIds.push(questionId);
   }
