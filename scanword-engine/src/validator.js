@@ -183,9 +183,9 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
           wordId: word.id, length: answer.length
         });
       }
-    } else if (answer.length > 5) {
+    } else if (answer.length > CONFIG.MAX_ORDINARY_WORD_LENGTH) {
       add('ORDINARY_ANSWER_TOO_LONG', 'Обычные ответы должны содержать от двух до пяти букв; длинный ответ разрешён только по специальному правилу из 11 букв.', {
-        wordId: word.id, length: answer.length, maximum: 5
+        wordId: word.id, length: answer.length, maximum: CONFIG.MAX_ORDINARY_WORD_LENGTH
       });
     }
     const allowedShortAnswers = new Set((options.allowedShortAnswers ?? [
