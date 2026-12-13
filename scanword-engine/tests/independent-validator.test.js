@@ -228,7 +228,7 @@ test('independent audit treats only the lower-right word endpoint as a terminal,
 test('independent audit enforces at least six interior question cells', () => {
   const scanword = fixture('right');
   const points = [
-    [3, 3], [3, 4], [4, 3], [4, 4], [5, 3], [5, 4]
+    [3, 3], [3, 4], [4, 3], [4, 4], [5, 3]
   ];
   for (const [row, col] of points) {
     scanword.grid[row][col] = {
