@@ -15,6 +15,23 @@
    '<g class="qq-cloud-sparkles" fill="#f5d5a5"><path d="M20 34l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M155 17l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><circle cx="151" cy="104" r="2.5"/></g></svg>'+
    '<span class="qq-cloud-caption" aria-hidden="true"></span>';
   document.body.appendChild(el);
+  let context={supabase:null,userId:""};
+  const panel=document.createElement("div");
+  panel.className="qq-cloud-chat-overlay";
+  panel.hidden=true;
+  panel.setAttribute("aria-hidden","true");
+  panel.innerHTML='<div class="qq-cloud-chat-backdrop" data-cloud-close></div><section class="qq-cloud-chat-panel" role="dialog" aria-modal="true" aria-label="Чат с Облачком"><header class="qq-cloud-chat-top"><span>☁ Облачко</span><button type="button" class="qq-cloud-chat-close" aria-label="Закрыть чат" data-cloud-close>×</button></header><div class="qq-cloud-chat-content">'+(window.QQQuantumAI?.markup?.()||'<p class="qq-cloud-chat-unavailable">Чат пока загружается. Попробуй открыть его ещё раз.</p>')+'</div></section>';
+  document.body.appendChild(panel);
+  const closePanel=()=>{panel.hidden=true;panel.setAttribute("aria-hidden","true");};
+  const openPanel=(prefillText="")=>{
+   panel.hidden=false;panel.setAttribute("aria-hidden","false");
+   if(window.QQQuantumAI){window.QQQuantumAI.bind(context);if(prefillText)setTimeout(()=>window.QQQuantumAI.prefill(prefillText),0);}
+   else{const host=panel.querySelector(".qq-cloud-chat-unavailable");if(host)host.textContent="Не удалось загрузить чат. Обнови игру.";}
+   resetIdle();
+  };
+  panel.querySelectorAll("[data-cloud-close]").forEach(node=>node.addEventListener("click",closePanel));
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)closePanel();});
+  window.QQCloudCompanion={open:openPanel,close:closePanel,setContext(next){context={supabase:next?.supabase||null,userId:String(next?.userId||"")};if(!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}};
   let idleTimer=0,moveTimer=0,captionTimer=0,drag=null;
   const paused=()=>document.hidden||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const say=s=>{const c=el.querySelector(".qq-cloud-caption");c.textContent=s;c.classList.add("show");clearTimeout(captionTimer);captionTimer=setTimeout(()=>c.classList.remove("show"),1900)};
@@ -34,7 +51,7 @@
   function schedule(){clearInterval(moveTimer);moveTimer=setInterval(wander,11000)}
   el.addEventListener("pointerdown",e=>{if(e.button!==0&&e.pointerType==="mouse")return;drag={x:e.clientX,y:e.clientY,left:el.offsetLeft,top:el.offsetTop,moved:false};el.setPointerCapture?.(e.pointerId);wake(false)});
   el.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>7)drag.moved=true;if(drag.moved){el.style.left=clamp(drag.left+dx,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(drag.top+dy,65,innerHeight-el.offsetHeight-70)+"px"}});
-  el.addEventListener("pointerup",()=>{if(!drag)return;const moved=drag.moved;drag=null;if(!moved){el.classList.add("is-happy");say(["Ура!","Приветик!","Пух! ☁","Хи-хи!"][Math.floor(Math.random()*4)]);setTimeout(()=>el.classList.remove("is-happy"),1200)}resetIdle()});
+  el.addEventListener("pointerup",()=>{if(!drag)return;const moved=drag.moved;drag=null;if(!moved){el.classList.add("is-happy");say(["Ура!","Приветик!","Пух! ☁","Хи-хи!"][Math.floor(Math.random()*4)]);setTimeout(()=>el.classList.remove("is-happy"),1200);openPanel()}resetIdle()});
   el.addEventListener("pointercancel",()=>{drag=null;resetIdle()});
   document.addEventListener("visibilitychange",()=>{el.classList.toggle("is-paused",document.hidden);if(!document.hidden){schedule();resetIdle()}else clearInterval(moveTimer)});
   window.addEventListener("resize",()=>{el.style.left=clamp(el.offsetLeft,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(el.offsetTop,65,innerHeight-el.offsetHeight-70)+"px"});
