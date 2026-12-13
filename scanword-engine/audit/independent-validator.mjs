@@ -52,6 +52,7 @@ export function auditScanwordIndependently(scanword, dictionary) {
     crossings: 0,
     centerQuestionCells: 0,
     rightColumnQuestionCells: 0,
+    interiorQuestionCells: 0,
     imageCount: 0,
     specialElevenLetterWords: 0
   };
@@ -355,6 +356,7 @@ export function auditScanwordIndependently(scanword, dictionary) {
         metrics.questionCells++;
         if (CENTER_ROWS.has(row) && CENTER_COLS.has(col)) metrics.centerQuestionCells++;
         if (col === WIDTH - 1) metrics.rightColumnQuestionCells++;
+        if (row > 0 && col > 0 && col < WIDTH - 1) metrics.interiorQuestionCells++;
         const outgoing = wordsByClue.get(cellKey) ?? [];
         if (outgoing.length !== 1) {
           issue(errors, 'QUESTION_CELL_MUST_HAVE_ONE_ANSWER', 'Каждая вопросительная клетка должна содержать ровно один вопрос с одним ответом.', {
@@ -397,6 +399,13 @@ export function auditScanwordIndependently(scanword, dictionary) {
     }
   }
 
+  for (const col of [1, 4, 7]) {
+    if (grid[0][col]?.type !== 'question') {
+      issue(errors, 'TOP_ANCHOR_MISSING', 'Три верхних якоря должны находиться в столбцах 1, 4 и 7.', {
+        row: 0, col
+      });
+    }
+  }
   if (grid[0][0]?.type === 'corner' && grid[0][1]?.type !== 'question') {
     issue(errors, 'TOP_ANCHOR_MISSING', 'Верхняя вопросительная граница должна начинаться в (0,1).', {
       row: 0, col: 1
@@ -409,15 +418,26 @@ export function auditScanwordIndependently(scanword, dictionary) {
       });
     }
   }
+  if (metrics.interiorQuestionCells < 6) {
+    issue(errors, 'INSUFFICIENT_INTERIOR_QUESTIONS', 'Во внутренней области должно быть не менее шести вопросительных клеток.', {
+      expected: 6, actual: metrics.interiorQuestionCells
+    });
+  }
   if (metrics.centerQuestionCells < 5) {
     issue(errors, 'INSUFFICIENT_CENTER_QUESTIONS', 'В центральной области должно быть не менее пяти вопросительных клеток.', {
       expected: 5, actual: metrics.centerQuestionCells,
       region: { rows: [3, 8], cols: [3, 5] }
     });
   }
-  if (metrics.rightColumnQuestionCells > 0) {
-    issue(errors, 'RIGHT_COLUMN_QUESTION_FORBIDDEN', 'Правая колонка должна оставаться без вопросительных клеток.', {
-      col: WIDTH - 1, actual: metrics.rightColumnQuestionCells
+  if (grid[0][WIDTH - 1]?.type !== 'question' || grid[HEIGHT - 1][WIDTH - 1]?.type !== 'question') {
+    issue(errors, 'RIGHT_EDGE_TERMINALS_MISSING', 'Правая граница должна сохранять верхний якорь и нижнюю правую терминальную клетку.', {
+      topRight: grid[0][WIDTH - 1]?.type ?? null,
+      bottomRight: grid[HEIGHT - 1][WIDTH - 1]?.type ?? null
+    });
+  }
+  if (metrics.rightColumnQuestionCells > 4) {
+    issue(errors, 'RIGHT_COLUMN_TOO_DENSE', 'Правая колонка должна оставаться разреженной: не более четырёх вопросительных клеток.', {
+      expectedMaximum: 4, actual: metrics.rightColumnQuestionCells
     });
   }
 
