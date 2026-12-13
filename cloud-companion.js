@@ -10,7 +10,7 @@
    '<svg class="qq-cloud-svg" viewBox="0 0 180 142" aria-hidden="true">'+
    '<defs><linearGradient id="qqCloudBody" x1="0" y1="0" x2=".82" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".48" stop-color="#f8f2ff"/><stop offset="1" stop-color="#d9c9ed"/></linearGradient><linearGradient id="qqCloudShade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#b99bd5" stop-opacity=".4"/></linearGradient><radialGradient id="qqCloudCheek"><stop stop-color="#ef9dbd" stop-opacity=".85"/><stop offset="1" stop-color="#ef9dbd" stop-opacity="0"/></radialGradient><filter id="qqCloudShadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="5"/></filter></defs>'+
    '<ellipse cx="91" cy="126" rx="54" ry="8" fill="#100817" opacity=".22" filter="url(#qqCloudShadow)"/>'+
-   '<g class="qq-cloud-body"><path d="M37 105C20 101 13 88 17 73c3-12 13-20 27-21 1-19 17-33 37-31 13-18 40-18 53-1 18-1 32 13 31 30 14 5 21 17 18 31-3 15-15 24-31 24H43c-2 0-4 0-6 0Z" fill="url(#qqCloudBody)" stroke="#d8c6e8" stroke-width="2.4"/><path d="M25 79c2-10 10-17 22-18m38-37c10-7 24-7 34 1m40 29c7 4 11 11 10 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/><path d="M32 95c13 14 33 17 58 16 26 0 47-5 60-18-8 19-28 27-58 27-28 0-49-7-60-25Z" fill="url(#qqCloudShade)" opacity=".55"/><ellipse cx="54" cy="87" rx="17" ry="10" fill="url(#qqCloudCheek)"/><ellipse cx="126" cy="87" rx="17" ry="10" fill="url(#qqCloudCheek)"/><g class="qq-cloud-face"><path class="qq-cloud-brows" d="M62 64q7-5 14 0m26 0q7-5 14 0" fill="none" stroke="#9c7aa9" stroke-width="2.2" stroke-linecap="round"/><g class="qq-cloud-eyes"><ellipse cx="69" cy="76" rx="5.7" ry="8.2" fill="#49344f"/><ellipse cx="111" cy="76" rx="5.7" ry="8.2" fill="#49344f"/><circle cx="71" cy="73" r="2" fill="#fff"/><circle cx="113" cy="73" r="2" fill="#fff"/></g><path class="qq-cloud-mouth" d="M83 88q7 8 14 0" fill="none" stroke="#9b607e" stroke-width="2.8" stroke-linecap="round"/></g><path d="M90 10c3-5 8-5 11-1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/></g>'+
+   '<g class="qq-cloud-body"><path d="M37 105C20 101 13 88 17 73c3-12 13-20 27-21 1-19 17-33 37-31 13-18 40-18 53-1 18-1 32 13 31 30 14 5 21 17 18 31-3 15-15 24-31 24H43c-2 0-4 0-6 0Z" fill="url(#qqCloudBody)" stroke="#d8c6e8" stroke-width="2.4"/><path d="M25 79c2-10 10-17 22-18m38-37c10-7 24-7 34 1m40 29c7 4 11 11 10 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/><path d="M32 95c13 14 33 17 58 16 26 0 47-5 60-18-8 19-28 27-58 27-28 0-49-7-60-25Z" fill="url(#qqCloudShade)" opacity=".55"/><ellipse cx="54" cy="87" rx="17" ry="10" fill="url(#qqCloudCheek)"/><ellipse cx="126" cy="87" rx="17" ry="10" fill="url(#qqCloudCheek)"/><g class="qq-cloud-face"><path class="qq-cloud-brows" d="M62 64q7-5 14 0m26 0q7-5 14 0" fill="none" stroke="#9c7aa9" stroke-width="2.2" stroke-linecap="round"/><g class="qq-cloud-eyes"><ellipse cx="69" cy="76" rx="5.7" ry="8.2" fill="#49344f"/><ellipse cx="111" cy="76" rx="5.7" ry="8.2" fill="#49344f"/><circle cx="71" cy="73" r="2" fill="#fff"/><circle cx="113" cy="73" r="2" fill="#fff"/></g><path class="qq-cloud-mouth" d="M83 88q7 8 14 0" fill="none" stroke="#9b607e" stroke-width="2.8" stroke-linecap="round"/><path class="qq-cloud-love-mark" d="M90 84c-2-2-10-7-10-12 0-7 9-9 10-2 2-7 10-5 10 2 0 5-8 10-10 12Z" fill="#df83ad" stroke="#fff0f8" stroke-width="1.2" stroke-linejoin="round"/></g><path d="M90 10c3-5 8-5 11-1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/></g>'+
    '<g class="qq-cloud-arms" fill="none" stroke="#d8c6e8" stroke-width="4" stroke-linecap="round"><path class="qq-cloud-arm-left" d="M35 91q-13 3-13 15q1 5 6 4"/><path class="qq-cloud-arm-right" d="M147 91q13 3 13 15q-1 5-6 4"/></g><g class="qq-cloud-feet"><path d="M62 112q-3 10 4 11 7 0 8-8M108 114q0 9 7 9 7-1 5-10" fill="#d9c6eb" stroke="#c6afd9" stroke-width="1.5"/></g>'+
    '<g class="qq-cloud-sparkles" fill="#f5d5a5"><path d="M20 34l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M155 17l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><circle cx="151" cy="104" r="2.5"/><path d="M132 37c-5-7-13-1 0 9 13-10 5-16 0-9Z" fill="#e9a9c8"/><path d="M44 28l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#f3d9a8"/></g></svg>'+
    '<g class="qq-cloud-extra-details" pointer-events="none"><path d="M47 48c7-13 18-18 29-17" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".72"/><path d="M108 28c10-4 21 0 27 8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle cx="57" cy="90" r="1.7" fill="#d78eae" opacity=".8"/><circle cx="64" cy="94" r="1.2" fill="#d78eae" opacity=".7"/><circle cx="120" cy="94" r="1.7" fill="#d78eae" opacity=".8"/><circle cx="127" cy="90" r="1.2" fill="#d78eae" opacity=".7"/><path d="M88 18c-2-5 1-8 5-9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/><circle class="qq-cloud-orbit-dot" cx="15" cy="64" r="3" fill="#e9c9f5"/><circle class="qq-cloud-orbit-dot qq-cloud-orbit-dot-two" cx="164" cy="62" r="2.3" fill="#f3d9a8"/></g></svg>'+
@@ -60,7 +60,8 @@
   el.addEventListener("click",event=>{if(event.detail===0&&panel.hidden)openPanel();});
   window.QQCloudCompanion={open:openPanel,close:closePanel,getBond(){return{score:affection,level:affection>=80?"best":affection>=55?"close":affection>=25?"familiar":"new"}},getState(){return{mood:moodState,lastGameEvent,gameEventCount,awayGreeting,anger,stormCloudUntil,petCount}},setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed){loadAffection();loadPresence();if(!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}}};
   let idleTimer=0,moveTimer=0,captionTimer=0,poseTimer=0,drag=null,suppressClick=false,raf=0,lastFrame=0,velocityX=0,velocityY=0,targetX=0,targetY=0,wallCooldown=0,emotionTimer=0,ambientTimer=0;
-  const paused=()=>document.hidden||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const motionQuery=window.matchMedia?.("(prefers-reduced-motion: reduce)")||null;
+  const paused=()=>document.hidden||Boolean(motionQuery?.matches);
   const say=s=>{const c=el.querySelector(".qq-cloud-caption");c.textContent=s;c.classList.add("show");clearTimeout(captionTimer);captionTimer=setTimeout(()=>c.classList.remove("show"),1900)};
   let moodTimer=0;
   const setMood=mood=>{
@@ -108,8 +109,8 @@
    setTimeout(()=>el.classList.remove("wall-hit-left","wall-hit-right","wall-hit-top","wall-hit-bottom"),520);
   }
   function animate(now){
-   raf=requestAnimationFrame(animate);if(!lastFrame)lastFrame=now;const dt=Math.min(.034,(now-lastFrame)/1000);lastFrame=now;
-   if(paused()||drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy"))return;
+   raf=0;if(paused()){lastFrame=0;return;}raf=requestAnimationFrame(animate);if(!lastFrame)lastFrame=now;const dt=Math.min(.034,(now-lastFrame)/1000);lastFrame=now;
+   if(drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy"))return;
    const x=parseFloat(el.style.left)||targetX,y=parseFloat(el.style.top)||targetY;
    const dx=targetX-x,dy=targetY-y;
    velocityX+=(dx*2.15-velocityX*2.05)*dt;velocityY+=(dy*2.15-velocityY*2.05)*dt;
@@ -128,6 +129,10 @@
    el.style.setProperty("--flight-squash",String(clamp(1-Math.abs(velocityY)*.0007,.91,1.02)));
    if(Math.abs(dx)+Math.abs(dy)<5){el.classList.remove("is-gliding");}
   }
+  function startAnimation(){if(!paused()&&!raf){lastFrame=0;raf=requestAnimationFrame(animate)}}
+  function stopAnimation(){if(raf){cancelAnimationFrame(raf);raf=0}lastFrame=0}
+  const onMotionPreferenceChange=()=>{if(paused())stopAnimation();else startAnimation()};
+  if(motionQuery?.addEventListener)motionQuery.addEventListener("change",onMotionPreferenceChange);else motionQuery?.addListener?.(onMotionPreferenceChange);
   let previousAmbientExpression="",previousAmbientPose="";
   const chooseVaried=(items,previous)=>{const choices=items.filter(item=>item!==previous);return choices[Math.floor(Math.random()*choices.length)]||items[0]};
   function ambientExpression(){
@@ -235,10 +240,10 @@
    resetIdle();
   });
   el.addEventListener("pointercancel",()=>{drag=null;el.classList.remove("is-touched","is-squished");el.style.setProperty("--drag-x","0deg");el.style.setProperty("--drag-y","0deg");resetIdle()});
-  document.addEventListener("visibilitychange",()=>{el.classList.toggle("is-paused",document.hidden);if(!document.hidden){schedule();resetIdle()}else clearInterval(moveTimer)});
+  document.addEventListener("visibilitychange",()=>{el.classList.toggle("is-paused",document.hidden);if(!document.hidden){startAnimation();schedule();resetIdle()}else{stopAnimation();clearInterval(moveTimer)}});
   window.addEventListener("resize",()=>{el.style.left=clamp(el.offsetLeft,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(el.offsetTop,65,innerHeight-el.offsetHeight-70)+"px"});
   el.style.left=Math.max(10,innerWidth-(el.offsetWidth||90)-22)+"px";el.style.top=Math.max(76,innerHeight-(el.offsetHeight||76)-120)+"px";
-  targetX=parseFloat(el.style.left);targetY=parseFloat(el.style.top);relocateSafely();targetX=parseFloat(el.style.left);targetY=parseFloat(el.style.top);requestAnimationFrame(animate);
+  targetX=parseFloat(el.style.left);targetY=parseFloat(el.style.top);relocateSafely();targetX=parseFloat(el.style.left);targetY=parseFloat(el.style.top);startAnimation();
   const appRoot=document.getElementById("app");
   if(appRoot&&window.MutationObserver){let layoutTimer=0;const layoutObserver=new MutationObserver(()=>{clearTimeout(layoutTimer);layoutTimer=setTimeout(relocateSafely,180)});layoutObserver.observe(appRoot,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden","aria-hidden"]})}
   resetIdle();schedule();
