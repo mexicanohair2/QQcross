@@ -54,6 +54,22 @@ test('seeded topology generation produces broad geometric variety while preservi
   );
 });
 
+test('special eleven-letter topologies always satisfy the five-center minimum', () => {
+  for (let seed = 1; seed <= 12; seed++) {
+    const result = generateTopology({
+      seed,
+      includeSpecialEleven: true,
+      maxAttempts: 128
+    });
+    assert.equal(result.ok, true, 'special seed=' + seed + ' ' + JSON.stringify(result));
+    assert.ok(result.topology.metrics.centerQuestionCells >= 5, 'special seed=' + seed);
+    assert.equal(
+      result.topology.slots.filter(slot => slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY').length,
+      1
+    );
+  }
+});
+
 test('topology generation is deterministic for a fixed seed', () => {
   const options = { seed: 90317, includeSpecialEleven: true, maxAttempts: 192 };
   const first = generateTopology(options);
