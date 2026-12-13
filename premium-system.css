@@ -253,7 +253,15 @@ html[data-qq-theme] #app .game-screen .clue-popup{
 }
 /* Keep playable controls above the floating companion hit target.
    The companion itself is untouched; only game surfaces win hit-testing where they overlap. */
-html[data-qq-theme] #app .game-screen{position:relative;z-index:91;background:transparent!important}
+/* #app is its own stacking context; raise it only during gameplay.
+   Empty game-screen space stays pointer-transparent so the unchanged Cloud remains usable there. */
+html[data-qq-theme] body:has(.game-screen) #app{
+  position:relative!important;z-index:91!important;pointer-events:none!important;background:transparent!important;
+}
+html[data-qq-theme] body:has(.game-screen) #app .game-screen{
+  position:relative;z-index:91;background:transparent!important;pointer-events:none!important;
+}
+html[data-qq-theme] body:has(.game-screen) #app .game-screen > *{pointer-events:auto}
 html[data-qq-theme] #app .game-screen :is(.game-head,.game-tools,.score-strip,.board-wrap,.letter-area,.items,.timer){
   position:relative;z-index:91;
 }
