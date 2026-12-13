@@ -57,6 +57,7 @@ test("scanword retains its exact 8-by-12 board while receiving presentation-only
   await page.setViewportSize({ width: 390, height: 844 });
   await enterHome(page);
   await page.locator("#play-toggle").click();
+  await expect(page.locator("#practice")).toBeEnabled({ timeout: 60000 });
   await page.locator("#practice").click();
   await expect(page.locator(".scanword-board")).toBeVisible({ timeout: 60000 });
   const board = await page.locator(".scanword-board").evaluate(node => {
