@@ -42,7 +42,7 @@
   const ticket=++generation;
   if(activeUserId!==userId){activeUserId=userId;live.equipped=[];live.preview=null;live.previewBundleId="";live.previewLookId="";paintMascot();}
   const cancelPreview=()=>{live.preview=null;live.previewBundleId="";live.previewLookId="";actions.hidden=true;paintMascot();};
-  $("#qqWardrobeCancelPreview")?.addEventListener("click",cancelPreview);
+  $("#qqWardrobeCancelPreview")&&( $("#qqWardrobeCancelPreview").onclick=cancelPreview );
   if(!isCloud){live.equipped=[];live.preview=null;live.previewBundleId="";live.previewLookId="";actions.hidden=true;paintMascot();status.textContent="Гардероб и облачное сохранение доступны после входа в аккаунт.";looksList.textContent="Войди в аккаунт, чтобы сохранять образы.";return}
   const refresh=async()=>{
    status.textContent="Загружаем наборы…";grid.replaceChildren();
@@ -93,9 +93,10 @@
      const id=button.dataset.wardrobeBuy;button.disabled=true;button.textContent="Покупаем…";
      try{
       const {data,error}=await supabase.rpc("purchase_companion_bundle",{p_bundle_id:id});if(error)throw error;
+      if(ticket!==generation||!root.isConnected)return;
       if(data?.balance!==undefined&&typeof context.onBalance==="function")context.onBalance(data.balance);
       status.textContent=data?.already_owned?"Этот комплект уже есть в коллекции.":"Комплект добавлен в коллекцию.";await refresh();
-     }catch(error){status.textContent=/function|schema cache|does not exist|could not find/i.test(String(error?.message||""))?"Каталог готов, но серверная миграция гардероба ещё не применена.":String(error?.message||"Не удалось купить комплект.");button.disabled=false;button.textContent="Повторить"}
+     }catch(error){if(ticket!==generation||!root.isConnected)return;status.textContent=/function|schema cache|does not exist|could not find/i.test(String(error?.message||""))?"Каталог готов, но серверная миграция гардероба ещё не применена.":String(error?.message||"Не удалось купить комплект.");button.disabled=false;button.textContent="Повторить"}
     }));
     looksList.querySelectorAll("[data-wardrobe-activate]").forEach(button=>button.addEventListener("click",()=>{
      const look=(looks.data||[]).find(x=>x.id===button.dataset.wardrobeActivate);if(!look)return;
@@ -120,18 +121,19 @@
       ?await supabase.rpc("activate_companion_look",{p_look_id:live.previewLookId})
       :await supabase.rpc("equip_companion_items",{p_item_ids:ids});
     if(error)throw error;
+    if(ticket!==generation||!root.isConnected)return;
     live.equipped=Array.isArray(data)?data:ids;live.preview=null;live.previewBundleId="";live.previewLookId="";actions.hidden=true;paintMascot();status.textContent="Образ сохранён и надет.";await refresh();
-   }catch(error){status.textContent=error?.message||"Не удалось сохранить образ.";confirm.disabled=false}
-   finally{confirm.textContent="Подтвердить образ"}
+   }catch(error){if(ticket!==generation||!root.isConnected)return;status.textContent=error?.message||"Не удалось сохранить образ.";confirm.disabled=false}
+   finally{if(ticket===generation&&root.isConnected)confirm.textContent="Подтвердить образ"}
   };
   if(saveForm)saveForm.onsubmit=async event=>{
    event.preventDefault();const name=String(saveInput?.value||"").trim();
    if(!name){status.textContent="Укажи название образа.";return}
    if(!live.equipped.length){status.textContent="Сначала подтверди и надень хотя бы один предмет.";return}
    const button=saveForm.querySelector("button");button.disabled=true;button.textContent="Сохраняем…";
-   try{const {error}=await supabase.rpc("save_companion_look",{p_name:name,p_item_ids:live.equipped});if(error)throw error;saveInput.value="";status.textContent="Образ сохранён.";await refresh()}
-   catch(error){status.textContent=error?.message||"Не удалось сохранить образ."}
-   finally{button.disabled=false;button.textContent="Сохранить текущий образ"}
+   try{const {error}=await supabase.rpc("save_companion_look",{p_name:name,p_item_ids:live.equipped});if(error)throw error;if(ticket!==generation||!root.isConnected)return;saveInput.value="";status.textContent="Образ сохранён.";await refresh()}
+   catch(error){if(ticket!==generation||!root.isConnected)return;status.textContent=error?.message||"Не удалось сохранить образ."}
+   finally{if(ticket===generation&&root.isConnected){button.disabled=false;button.textContent="Сохранить текущий образ"}}
   };
   refresh();
  }
