@@ -63,7 +63,7 @@
    if(paused()||drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy"))return;
    const w=el.offsetWidth||88,h=el.offsetHeight||76,pad=14,maxX=Math.max(pad,innerWidth-w-pad),maxY=Math.max(72,innerHeight-h-84);
    const x=clamp(parseFloat(el.style.left)||maxX,pad,maxX),y=clamp(parseFloat(el.style.top)||maxY,72,maxY);
-   for(let i=0;i<24;i++){const nx=clamp(x+(Math.random()-.5)*Math.min(260,innerWidth*.55),pad,maxX),ny=clamp(y+(Math.random()-.5)*Math.min(170,innerHeight*.34),72,maxY);if(safeSpot(nx,ny,w,h)){targetX=nx;targetY=ny;el.classList.add("is-gliding");return}}
+   for(let i=0;i<24;i++){let nx=clamp(x+(Math.random()-.5)*Math.min(260,innerWidth*.55),pad,maxX),ny=clamp(y+(Math.random()-.5)*Math.min(170,innerHeight*.34),72,maxY);const edge=Math.random();if(edge<.13)nx=pad+2;else if(edge<.26)nx=maxX-2;else if(edge<.34)ny=74;else if(edge<.42)ny=maxY-2;if(safeSpot(nx,ny,w,h)){targetX=nx;targetY=ny;el.classList.add("is-gliding");return}}
   }
   function hitWall(side){
    if(performance.now()-wallCooldown<320)return;wallCooldown=performance.now();
@@ -81,9 +81,13 @@
    let nx=x+velocityX*dt*60,ny=y+velocityY*dt*60;
    const maxX=Math.max(8,innerWidth-el.offsetWidth-8),maxY=Math.max(65,innerHeight-el.offsetHeight-70);
    if(nx<8){nx=8;velocityX=Math.abs(velocityX)*.58;hitWall("left")}
+   else if(nx<=16&&velocityX<-.45){velocityX=Math.abs(velocityX)*.56;targetX=Math.max(34,targetX+24);hitWall("left")}
    if(nx>maxX){nx=maxX;velocityX=-Math.abs(velocityX)*.58;hitWall("right")}
+   else if(nx>=maxX-8&&velocityX>.45){velocityX=-Math.abs(velocityX)*.56;targetX=Math.min(maxX-34,targetX-24);hitWall("right")}
    if(ny<65){ny=65;velocityY=Math.abs(velocityY)*.58;hitWall("top")}
+   else if(ny<=73&&velocityY<-.45){velocityY=Math.abs(velocityY)*.56;targetY=Math.max(88,targetY+24);hitWall("top")}
    if(ny>maxY){ny=maxY;velocityY=-Math.abs(velocityY)*.58;hitWall("bottom")}
+   else if(ny>=maxY-8&&velocityY>.45){velocityY=-Math.abs(velocityY)*.56;targetY=Math.min(maxY-34,targetY-24);hitWall("bottom")}
    el.style.left=nx+"px";el.style.top=ny+"px";
    el.style.setProperty("--flight-lean",clamp(velocityX*.11,-13,13)+"deg");
    el.style.setProperty("--flight-squash",String(clamp(1-Math.abs(velocityY)*.0007,.91,1.02)));
