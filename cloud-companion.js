@@ -204,7 +204,7 @@
   const petCloud=()=>{
    petCount++;moodState="happy";ambientMood="is-love";activePose="";changeAffection(1);el.classList.remove("is-purring","is-love","is-shy");void el.offsetWidth;el.classList.add("is-purring","is-love","is-shy");
    moodState="happy";say(["Мр-р-р…","Как приятно! ☁","Ещё немного…","*довольно жмурится*","Мне щекотно!"][Math.floor(Math.random()*5)]);
-   setTimeout(()=>el.classList.remove("is-purring","is-love","is-shy"),1800);
+   setTimeout(()=>{el.classList.remove("is-purring","is-love","is-shy");if(ambientMood==="is-love"){ambientMood="";moodState="awake"}},1800);
   };
   const refreshAnger=()=>{
    el.dataset.rage=String(anger);el.classList.toggle("is-irritated",anger>=18);el.classList.toggle("is-angry",anger>=55);
