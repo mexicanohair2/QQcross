@@ -74,6 +74,8 @@ async function main() {
       productionValidatorValid: validation.valid,
       independentAuditValid: independentAudit.valid,
       independentAuditErrors: independentAudit.errors.slice(0, 12),
+      independentAuditMetrics: independentAudit.metrics,
+      independentAuditWarnings: independentAudit.warnings.slice(0, 12),
       elapsedMs,
       specialElevenRequested: result.stats.specialElevenRequested,
       specialElevenGenerated: result.scanword.metadata.specialElevenLetterQuestion,
