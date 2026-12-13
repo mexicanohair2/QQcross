@@ -130,3 +130,8 @@ html[data-qq-theme] a{color:#dec5f8}
 .qq-cloud-orbit-dot-two{animation-delay:-2.1s}
 @keyframes qq-cloud-detail-drift{0%,100%{opacity:.7;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
 @keyframes qq-cloud-orbit{0%,100%{transform:translate(0,0) scale(.8);opacity:.3}50%{transform:translate(2px,-7px) scale(1.2);opacity:1}}
+
+/* Bond levels subtly change the Cloud's ambient presence. */
+.qq-cloud-mascot.bond-familiar .qq-cloud-aura{opacity:.9;filter:blur(9px)}
+.qq-cloud-mascot.bond-close .qq-cloud-aura{opacity:1;filter:blur(10px);background:radial-gradient(ellipse,rgba(226,190,244,.32),transparent 70%)}
+.qq-cloud-mascot.bond-best .qq-cloud-aura{opacity:1;filter:blur(11px);background:radial-gradient(ellipse,rgba(241,195,220,.38),transparent 70%)}
