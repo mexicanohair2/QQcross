@@ -1,4 +1,4 @@
-# QQCross scanword topology model — Stage 2
+# QQCross scanword topology model — strict seven-clue top row
 
 ## Fixed coordinate contract
 
@@ -6,47 +6,63 @@
 - Height: 12 rows; row indices 0 through 11.
 - Total: 96 cells.
 - Grid access: grid[row][col].
-- The only empty corner is (0,0).
+- (0,0) is the only reserved blank corner.
+- Exactly seven top-row question cells: (0,1)..(0,7).
+- Exactly eleven left-border question cells: (1,0)..(11,0).
 - Every cell has exactly one role: corner, question or letter.
-- The whole top edge except (0,0) and the whole left edge except (0,0) are question cells.
+- Answer directions are RIGHT and DOWN only.
 
-## Geometric answer slots
+## Forced structural boundary answers
 
-A normal candidate answer is a continuous run of at least two letter cells between two consecutive question cells in one row or one column.
+The complete left question border forces (r,1) and (r,2) to be letters for every r=1..11, because each left-border clue must start a RIGHT answer of at least two letters.
 
-Each horizontal slot retains two possible orientations:
-- right, starting from its left question cell;
-- left, starting from its right question cell.
+Since (0,1) and (0,2) are both top questions and cannot start RIGHT answers, they must start DOWN answers. Their full columns below are forced letters, so both answers reach the bottom boundary and contain exactly 11 letters:
 
-Each vertical slot retains two possible orientations:
-- down, starting from its upper question cell;
-- up, starting from its lower question cell.
+- (0,1) DOWN through (1,1)..(11,1).
+- (0,2) DOWN through (1,2)..(11,2).
 
-The topology stage records candidate geometry. The later CSP stage must choose one orientation and one real dictionary entry for every selected answer slot. A geometric slot is not yet a solved word.
+The other five top questions (0,3)..(0,7) also start DOWN answers. Each must have at least two letters before a valid terminal question.
 
-A one-letter gap is never promoted to an answer. Its letter still has to belong to a valid crossing answer, or the topology is rejected as containing an orphan.
+Because all five top-down answers require letters in rows 1 and 2, the left-border questions at (1,0) and (2,0) cannot terminate inside the board. They each require a seven-letter RIGHT answer to the right boundary:
 
-## Cell coverage and connectedness
+- (1,0) RIGHT through (1,1)..(1,7).
+- (2,0) RIGHT through (2,1)..(2,7).
 
-Every question cell must bound at least one candidate answer slot. Every letter cell must be contained in at least one candidate slot. A horizontal and vertical slot may cross at a letter cell.
+These four edge-ending answers are structural requirements on every board, not optional special features.
 
-When connectedness is requested, the validator builds a graph of question cells. Slot endpoints create graph edges, and crossing slots connect their clue endpoints. All question cells must be reachable from one another.
+## Ordinary geometric slots
 
-## Special 11-letter boundary rule
+A normal answer is a continuous run of at least two letter cells between valid question endpoints on one row or column. Its clue endpoint must be the start of the answer in the permitted direction; reverse orientations are not legal.
 
-The only answer allowed to terminate at the edge without a second in-board question cell is the special answer:
-- clue: (0,1);
-- direction: down;
-- answer cells: (1,1) through (11,1);
-- length: exactly 11.
+The topology stage records candidate geometry. CSP must assign a real dictionary entry and matching question to every required answer slot. A geometric slot is not a solved word.
 
-All eleven cells must be letters and the path must be uninterrupted. No other answer receives an edge-terminal exception.
+One-letter gaps are never promoted to answers. Every letter must belong to at least one registered word, and every question must own exactly one clue.
 
-## Implemented files
+## Edge exception contract
 
-- scanword-engine/src/topology.js: coordinate helper, candidate-slot extraction, orientation options, special-boundary recognition and role/coverage validator.
-- scanword-engine/tests/topology.test.js: unit tests for horizontal/vertical slots, four directions, one-letter gaps, the special exception and invalid cell coverage.
+Only these four boundary-ending structures are allowed:
+
+| Clue | Direction | Length | Letter coordinates |
+|---|---|---:|---|
+| (0,1) | DOWN | 11 | (1,1)..(11,1) |
+| (0,2) | DOWN | 11 | (1,2)..(11,2) |
+| (1,0) | RIGHT | 7 | (1,1)..(1,7) |
+| (2,0) | RIGHT | 7 | (2,1)..(2,7) |
+
+No other answer may terminate outside the board unless a later, separately approved geometry amendment explicitly adds that exception.
+
+## Validation requirements
+
+- Verify exact top and left question coordinates.
+- Verify exactly two structural 11-letter DOWN boundary answers and two structural 7-letter RIGHT boundary answers.
+- Verify all four exact coordinate sequences and no duplicate/extra edge exceptions.
+- Reject LEFT and UP in topology, CSP, assembler and validator.
+- Verify the remaining five top questions each own a valid DOWN answer.
+- Verify at least five central question cells.
+- Reconstruct answer slots independently.
+- Verify spelling, dictionary provenance, clue uniqueness, crossings, connectedness and complete 96-cell ownership.
+- Do not weaken orphan, coverage or connectivity checks to make the geometry pass.
 
 ## Stage boundary
 
-This is the geometric model, not a production generator. It does not yet select answer words, solve the complete 96-cell topology, guarantee that every slot has a matching dictionary entry, or alter live QQCross gameplay. Those remain later CSP and integration tasks.
+This is a geometry contract, not proof of a solved puzzle. It does not prove dictionary availability, CSP satisfiability, or complete 96-cell fill. Those require executable tests and independent validation.
