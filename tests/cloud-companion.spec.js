@@ -25,7 +25,19 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   await page.evaluate(() => {
     const user = { id: "8b90b6c7-1e36-4fd5-8a6c-123456789012", email: "cloud-test@example.com", email_confirmed_at: "2026-12-13T00:00:00Z" };
     const session = { access_token: "test-session-token", user };
-    const supabase = { auth: { async getSession() { return { data: { session }, error: null }; } } };
+    const preferenceRow = { memory_enabled: false, learned_preferences: [] };
+    window.__cloudMemoryWrites = [];
+    window.__cloudPreferences = preferenceRow;
+    const query = {
+      select() { return this; },
+      eq() { return this; },
+      async maybeSingle() { return { data: preferenceRow, error: null }; },
+      async upsert(payload) { Object.assign(preferenceRow, payload); window.__cloudMemoryWrites.push(payload); return { data: preferenceRow, error: null }; }
+    };
+    const supabase = {
+      auth: { async getSession() { return { data: { session }, error: null }; } },
+      from(table) { if (table !== "qq_ai_preferences") throw new Error("Unexpected table"); return query; }
+    };
     window.QQCloudCompanion.setContext({ supabase, userId: user.id });
   });
 
@@ -37,8 +49,15 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   await expect(overlay.locator("#qqQuantumPrompt")).toBeEnabled();
 
   await overlay.locator(".qq-cloud-memory summary").click();
+  await expect(overlay.locator("#qqQuantumMemorySync")).not.toBeChecked();
+  await overlay.locator("#qqQuantumMemorySync").check();
+  await expect(overlay.locator("#qqQuantumMemorySync")).toBeChecked();
   await overlay.locator("#qqQuantumMemory").fill("Предпочитаю короткие объяснения.");
   await overlay.locator("#qqQuantumSaveMemory").click();
+  await expect(overlay.locator("#qqQuantumMemoryStatus")).toContainText("синхронизирована");
+  const cloudWrite = await page.evaluate(() => window.__cloudMemoryWrites.at(-1));
+  expect(cloudWrite.memory_enabled).toBe(true);
+  expect(cloudWrite.learned_preferences[0].text).toBe("Предпочитаю короткие объяснения.");
   const saved = await page.evaluate(() => localStorage.getItem("qqcross.cloud.memory.v1.8b90b6c7-1e36-4fd5-8a6c-123456789012"));
   expect(saved).toBe("Предпочитаю короткие объяснения.");
 
@@ -52,6 +71,8 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   await overlay.locator("#qqQuantumClearMemory").click();
   const cleared = await page.evaluate(() => localStorage.getItem("qqcross.cloud.memory.v1.8b90b6c7-1e36-4fd5-8a6c-123456789012"));
   expect(cleared).toBeNull();
+  const cloudCleared = await page.evaluate(() => window.__cloudPreferences.learned_preferences);
+  expect(cloudCleared).toEqual([]);
   await overlay.locator(".qq-cloud-chat-close").click();
   await expect(overlay).toBeHidden();
 });
