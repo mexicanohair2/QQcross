@@ -461,7 +461,7 @@ export function generateScanword(inputDictionary, options = {}) {
       break;
     }
     const useSpecial = wantsEleven && attempt < specialAttempts;
-    const attemptTimeBudgetMs = Math.max(25, Math.min(
+    const attemptTimeBudgetMs = Math.max(1, Math.min(
       useSpecial ? specialMaxCspTimeMs : maxCspTimeMs,
       remainingBudgetMs
     ));
