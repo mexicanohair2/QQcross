@@ -140,7 +140,7 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
   // The independently audited two-short-slot layout is valid only when its
   // eleven-letter boundary answer is present. Keep it as a dedicated CSP
   // candidate instead of trying to use it for ordinary disconnected boards.
-  const lowShortPattern = getTopologyScaffolds()[3];
+  const lowShortPattern = getTopologyScaffolds()[4];
   const lowShortTopology = generateTopology({
     seed: 1,
     includeSpecialEleven: true,
