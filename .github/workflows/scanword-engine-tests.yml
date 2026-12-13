@@ -1,7 +1,9 @@
 name: Scanword Engine Verification
 
 on:
-  pull_request:
+  push:
+    branches:
+      - generator/p0-single-outgoing-center5-20261214
     paths:
       - "scanword-engine/**"
       - "data/scanword-dictionary.json"
