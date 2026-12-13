@@ -124,3 +124,14 @@ test('independent audit reconstructs an answer slot from the grid itself', () =>
   const result = auditScanwordIndependently(scanword, dictionary);
   assert.ok(result.errors.some(error => error.code === 'UNREGISTERED_GEOMETRIC_SLOT'));
 });
+
+
+test('independent audit rejects question cells in the rightmost column', () => {
+  const scanword = fixture('right');
+  scanword.grid[4][7] = {
+    row: 4, col: 7, type: 'question', letter: null,
+    questionIds: [], wordIds: []
+  };
+  const result = auditScanwordIndependently(scanword, dictionary);
+  assert.ok(result.errors.some(error => error.code === 'RIGHT_COLUMN_QUESTION_FORBIDDEN'));
+});
