@@ -521,6 +521,17 @@ export async function handleChat(request, env, user) {
   return { ...responseBody, quota };
 }
 
+async function enforceCloudletRateLimit(env, userId) {
+  const limiter = env.CLOUDLET_RATE_LIMITER;
+  if (!limiter || typeof limiter.limit !== "function") {
+    throw new HttpError(503, "Поиск временно не настроен: отсутствует серверный ограничитель запросов.");
+  }
+  let outcome;
+  try { outcome = await limiter.limit({ key: String(userId) }); }
+  catch { throw new HttpError(503, "Не удалось проверить частоту запросов."); }
+  if (!outcome?.success) throw new HttpError(429, "Слишком много запросов. Подожди немного и попробуй снова.");
+}
+
 async function handleCloudletSearch(request) {
   let rawBody;
   try { rawBody = await request.text(); } catch { throw new HttpError(400, "Некорректный поисковый запрос."); }
@@ -603,12 +614,14 @@ export default {
       }
 
       if (request.method === "POST" && url.pathname === "/api/companion/search") {
-        await authenticatePlayer(request, env);
+        const user = await authenticatePlayer(request, env);
+        await enforceCloudletRateLimit(env, user.id);
         return json(await handleCloudletSearch(request));
       }
 
       if (request.method === "POST" && url.pathname === "/api/companion/read") {
-        await authenticatePlayer(request, env);
+        const user = await authenticatePlayer(request, env);
+        await enforceCloudletRateLimit(env, user.id);
         return json(await handleCloudletRead(request));
       }
 
