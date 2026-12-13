@@ -23,3 +23,15 @@
 .qq-cloudlet-result p{margin:6px 0 0;color:var(--text);font-size:12px;line-height:1.5;opacity:.86}
 .qq-cloudlet-foot{margin-top:auto;padding-top:8px;color:var(--muted);font-size:10px;line-height:1.4}
 @media(prefers-reduced-motion:reduce){.qq-cloudlet *{scroll-behavior:auto!important;transition:none!important}}
+
+.qq-cloudlet-read{display:inline-flex;width:auto;min-height:32px;margin-top:8px;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text);font:inherit;font-size:11px}
+.qq-cloudlet-read:disabled{opacity:.55}
+.qq-cloudlet-reader{margin-top:8px;padding:13px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.qq-cloudlet-reader-head,.qq-cloudlet-history-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--text);font-size:12px}
+.qq-cloudlet-close,.qq-cloudlet-history-head button{width:auto;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11px}
+.qq-cloudlet-reader-content{max-height:52vh;overflow:auto;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text);font:inherit;font-size:12px;line-height:1.6}
+.qq-cloudlet-reader-note{color:var(--muted);font-size:10px;line-height:1.45}
+.qq-cloudlet-reader>a{color:#c6a3db;font-size:11px;text-decoration:none}
+.qq-cloudlet-history{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.qq-cloudlet-history-head{width:100%;margin-bottom:1px}
+.qq-cloudlet-history-item{width:auto;max-width:100%;min-height:30px;padding:6px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font:inherit;font-size:10px}
