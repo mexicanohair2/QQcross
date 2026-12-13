@@ -211,8 +211,8 @@ export function auditScanwordIndependent(scanword, dictionary = []) {
         result.metrics.questionCells++;
         if (cell.letter != null) add('QUESTION_HAS_LETTER', 'Вопросительная ячейка содержит букву.', { row, col });
         if (row >= 2 && row <= 9 && col >= 2 && col <= 5) result.metrics.centralQuestionCells++;
-        if (row > 0 && col === WIDTH - 1) {
-          add('RIGHT_COLUMN_QUESTION_CELL', 'В правом столбце не допускаются вопросительные клетки ниже верхней строки.', { row, col });
+        if (row > 0 && col === WIDTH - 1 && Array.isArray(cell.questionIds) && cell.questionIds.length > 0) {
+          add('RIGHT_COLUMN_QUESTION_CELL', 'В правом столбце не допускаются вопросительные клетки, начинающие ответы, ниже верхней строки.', { row, col });
         }
       } else {
         result.metrics.letterCells++;
