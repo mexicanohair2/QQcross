@@ -59,7 +59,7 @@ test("strips markup and control characters from visible text", () => {
     }]
   });
   assert.equal(result.results[0].title, "Useful page");
-  assert.equal(result.results[0].snippet, "bad() Safe snippet");
+  assert.equal(result.results[0].snippet, "Safe snippet");
 });
 
 test("deduplicates identical normalized URLs", () => {
