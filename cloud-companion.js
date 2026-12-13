@@ -24,8 +24,8 @@
    const level=affection>=80?"best":affection>=55?"close":affection>=25?"familiar":"new";
    el.classList.add("bond-"+level);el.dataset.affection=String(affection);
   };
-  const loadAffection=()=>{try{affection=clamp(Number(localStorage.getItem(affectionKey()))||0,0,100)}catch{affection=0}syncBond()};
-  const changeAffection=delta=>{affection=clamp(affection+delta,0,100);try{localStorage.setItem(affectionKey(),String(affection))}catch{}syncBond()};
+  const loadAffection=()=>{try{affection=Math.max(0,Math.min(100,Number(localStorage.getItem(affectionKey()))||0))}catch{affection=0}syncBond()};
+  const changeAffection=delta=>{affection=Math.max(0,Math.min(100,affection+delta));try{localStorage.setItem(affectionKey(),String(affection))}catch{}syncBond()};
 
   const panel=document.createElement("div");
   panel.className="qq-cloud-chat-overlay";
