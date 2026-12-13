@@ -52,6 +52,7 @@
    const typeNext=()=>{
     if(index>=chars.length){finish();return}
     body.textContent+=chars[index++];
+    replyBubble.scrollTop=replyBubble.scrollHeight;
     replyTimer=setTimeout(typeNext,18);
    };
    typeNext();
