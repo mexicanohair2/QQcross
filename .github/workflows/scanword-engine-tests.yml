@@ -7,6 +7,7 @@ on:
       - "data/scanword-dictionary.json"
       - "scripts/verify-scanword.cjs"
       - "scripts/verify-scanword-smoke.cjs"
+      - "scripts/diagnose-scanword-seed.cjs"
       - "scripts/validate-scanwords.js"
       - ".github/workflows/scanword-engine-tests.yml"
   push:
@@ -42,6 +43,9 @@ jobs:
 
       - name: Run scanword engine unit tests
         run: npm --prefix scanword-engine test
+
+      - name: Capture CSP dead ends for deterministic ordinary and special seeds
+        run: node scripts/diagnose-scanword-seed.cjs
 
       - name: Validate dictionary and generate 100 independently checked boards
         run: npm run test:scanword
