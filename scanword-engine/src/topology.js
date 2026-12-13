@@ -218,20 +218,20 @@ export function deriveWordSlots(grid, options = {}) {
   if (specialElevenEligible) {
     const coordinates = Array.from({ length: 11 }, (_, index) => point(index + 1, 1));
     slots.push({
-        id: 'special-eleven:0,1>bottom-boundary',
-        axis: 'vertical',
-        length: 11,
-        endpoints: [
-          point(0, 1),
-          { row: CONFIG.HEIGHT, col: 1, boundary: true }
-        ],
-        coordinates,
-        directionOptions: [{
-          clueCell: point(0, 1),
-          terminalCell: { row: CONFIG.HEIGHT, col: 1, boundary: true },
-          direction: 'down',
-          coordinates: coordinates.map(item => ({ ...item }))
-        }],
+      id: 'special-eleven:0,1>bottom-boundary',
+      axis: 'vertical',
+      length: 11,
+      endpoints: [
+        point(0, 1),
+        { row: CONFIG.HEIGHT, col: 1, boundary: true }
+      ],
+      coordinates,
+      directionOptions: [{
+        clueCell: point(0, 1),
+        terminalCell: { row: CONFIG.HEIGHT, col: 1, boundary: true },
+        direction: 'down',
+        coordinates: coordinates.map(item => ({ ...item }))
+      }],
       special: 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
     });
   }
