@@ -33,6 +33,7 @@ test('seeded topology generation produces broad geometric variety while preservi
     assert.ok(result.topology.validation.metrics.questionCells >= 20);
     assert.ok(result.topology.metrics.interiorQuestionCells >= 6, 'boards need at least six interior question cells; seed=' + seed);
     assert.ok(result.topology.metrics.centerQuestionCells >= 5, 'boards need at least five central question cells; seed=' + seed);
+    assert.equal(result.topology.metrics.uniqueClueStartMatching, true, 'seed=' + seed);
     assert.ok(rows[0].slice(1).split('').filter(cell => cell === '#').length >= 3, 'top row must retain at least three clue anchors');
     for (let row = 1; row < 11; row++) {
       assert.equal(rows[row][7], '.', 'the right edge must not remain a full clue column; row=' + row + ', seed=' + seed);
@@ -63,6 +64,7 @@ test('special eleven-letter topologies always satisfy the five-center minimum', 
     });
     assert.equal(result.ok, true, 'special seed=' + seed + ' ' + JSON.stringify(result));
     assert.ok(result.topology.metrics.centerQuestionCells >= 5, 'special seed=' + seed);
+    assert.equal(result.topology.metrics.uniqueClueStartMatching, true, 'special seed=' + seed);
     assert.equal(
       result.topology.slots.filter(slot => slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY').length,
       1
