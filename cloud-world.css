@@ -178,7 +178,7 @@ html[data-qq-theme] a{color:#dec5f8}
 .qq-cloud-mascot.is-angry .qq-cloud-body{filter:drop-shadow(0 0 12px rgba(255,87,95,.82)) saturate(1.35)}
 .qq-cloud-mascot.is-shaken .qq-cloud-svg{animation:qq-cloud-annoyed-shake .16s linear 4}
 .qq-cloud-mascot.is-storm-cloud .qq-cloud-storm-svg{display:block;animation:qq-cloud-storm-wobble .3s ease-in-out infinite;transform-origin:50% 70%}
-.qq-cloud-mascot.is-storm-cloud .qq-cloud-svg{opacity:.035;transform:scale(.94,.88)}
+.qq-cloud-mascot.is-storm-cloud .qq-cloud-svg{opacity:.035;transform:scale(.94,.88);animation:none!important}
 .qq-cloud-mascot.is-storm-cloud .qq-cloud-arms,.qq-cloud-mascot.is-storm-cloud .qq-cloud-feet,.qq-cloud-mascot.is-storm-cloud .qq-cloud-extra-details{opacity:0}
 .qq-cloud-mascot.is-storm-cloud .qq-cloud-storm-svg .qq-storm-cloud-body{filter:drop-shadow(0 0 13px rgba(117,111,157,.62))}
 .qq-cloud-mascot.is-storm-cloud .qq-storm-bolt{filter:drop-shadow(0 0 7px rgba(255,220,88,.95));animation:qq-cloud-bolt-flash .5s steps(2,end) infinite}
