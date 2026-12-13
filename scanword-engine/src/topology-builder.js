@@ -3,6 +3,8 @@ import { createEmptyGrid } from './grid.js';
 import { createRng } from './rng.js';
 import { deriveWordSlots, validateTopology } from './topology.js';
 
+const pointKey = point => point.row + ',' + point.col;
+
 /*
  * Production layout: clue starts run across the top and left borders, with
  * several interior clue cells. The former full right-hand clue boundary is
