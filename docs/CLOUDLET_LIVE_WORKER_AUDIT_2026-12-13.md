@@ -57,3 +57,13 @@ This report records configuration and source state observed through read-only Cl
 - A read-only Cloudflare query of the live Worker secret-binding list returned no entries. No Tavily API secret is currently configured on the live Worker.
 - Result: Tavily Extract keyless access is not established by the available documentation or account configuration. Treat the reader provider call as a release blocker until an authorized staging credential/provider path is available and tested. Do not place an API key in GitHub source or browser code.
 - References: Tavily Search API: https://docs.tavily.com/documentation/api-reference/endpoint/search ; Tavily Extract API: https://docs.tavily.com/documentation/api-reference/endpoint/extract .
+
+
+## Exact-host reader allowlist hardening (2026-12-13)
+
+- A follow-up code review found that the reader accepted any subdomain of a registry domain. This was broader than the intended built-in source boundary.
+- Replaced wildcard subdomain acceptance with per-site exact reader-host allowlists. Only explicitly listed hosts are now accepted; the initial aliases include `www.khanacademy.org` and `www.openstax.org` where needed.
+- The browser now offers the in-app reader only for those same exact hosts, matching the server-side policy.
+- Added regression tests rejecting `attacker.khanacademy.org` and `usercontent.openstax.org`, and tests that the returned allowlist is defensively copied.
+- GitHub Actions run 49110502029 passed: 90 tests, 0 failures, 0 skipped. Browser JavaScript syntax checks also passed.
+- This is source-level hardening on the feature branch only; no Worker deployment or Pages publication occurred.
