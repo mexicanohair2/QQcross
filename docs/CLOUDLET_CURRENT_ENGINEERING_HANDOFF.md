@@ -415,3 +415,10 @@ Current implementation branch: `cloudlet/p0-audit-baseline`.
 - Updated the source-filter heading to clarify that the chips scope searches.
 - Bumped Cloudlet JS/CSS cache versions in `index.html`.
 - GitHub Actions run #69 (ID `49101375770`) passed: 88 tests, 0 failures, 0 skipped; browser syntax checks passed.
+
+
+## Cloudlet streaming request-body bounds (2026-12-13)
+
+- Both search and page-reading endpoints now enforce a 4 KB request-body limit while streaming, before JSON parsing.
+- Added route tests proving oversized requests are rejected without reaching Tavily.
+- GitHub Actions run #71 (ID `49101459332`) passed: 89 tests, 0 failures, 0 skipped.
