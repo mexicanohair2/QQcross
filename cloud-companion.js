@@ -252,7 +252,8 @@
    el.classList.add("is-storm-cloud","is-furious");el.classList.remove("is-irritated","is-angry","is-happy","is-love");
    moodState="furious";ambientMood="furious";activePose="";say("ГР-Р-Р! ГРОЗА! ⚡");document.body.classList.add("qq-cloud-storming");
    clearInterval(stormPulse);velocityX=velocityY=0;targetX=parseFloat(el.style.left)||targetX;targetY=parseFloat(el.style.top)||targetY;
-   stormPulse=setInterval(()=>{if(Date.now()>=stormCloudUntil){clearInterval(stormPulse);return}document.body.classList.add("qq-cloud-shake");setTimeout(()=>document.body.classList.remove("qq-cloud-shake"),130)},4200);\n   createStormStrike();clearInterval(stormStrikeTimer);stormStrikeTimer=setInterval(()=>{if(Date.now()>=stormCloudUntil){clearInterval(stormStrikeTimer);return}createStormStrike()},16000);
+   stormPulse=setInterval(()=>{if(Date.now()>=stormCloudUntil){clearInterval(stormPulse);return}document.body.classList.add("qq-cloud-shake");setTimeout(()=>document.body.classList.remove("qq-cloud-shake"),130)},4200);
+   createStormStrike();clearInterval(stormStrikeTimer);stormStrikeTimer=setInterval(()=>{if(Date.now()>=stormCloudUntil){clearInterval(stormStrikeTimer);return}createStormStrike()},16000);
    clearTimeout(stormTimer);
    stormTimer=setTimeout(()=>{
     el.classList.remove("is-storm-cloud","is-furious");document.body.classList.remove("qq-cloud-storming","qq-cloud-shake");
