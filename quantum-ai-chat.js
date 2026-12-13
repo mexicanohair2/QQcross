@@ -481,10 +481,10 @@
     const wikiButton = byId("qqQuantumWiki");
     const voiceButton = byId("qqQuantumVoice");
     if (memorySave) memorySave.onclick = saveMemory;
-    if (memoryClear) memoryClear.onclick = () => { state.memory = ""; try { localStorage.removeItem(memoryKey()); } catch {} renderMemory(); };
+    if (memoryClear) memoryClear.onclick = () => { state.memory = ""; try { localStorage.removeItem(memoryKey()); } catch {} renderMemory(); const status = byId("qqQuantumMemoryStatus"); if (status) status.textContent = "Память очищена."; };
     if (memoryField) memoryField.oninput = () => { if (memorySave) memorySave.disabled = !state.userId || !memoryField.value.trim(); };
     if (searchButton) searchButton.onclick = () => prefill("Найди актуальную информацию в интернете, сопоставь надёжные источники и приложи ссылки: ");
-    if (wikiButton) wikiButton.onclick = () => prefill("Найди и проверь информацию в Википедии по теме, затем кратко объясни и приложи ссылку на статью: ");
+    if (wikiButton) wikiButton.onclick = () => prefill("Найди информацию именно в Википедии: используй поиск по сайту ru.wikipedia.org, кратко объясни найденное и приложи ссылку на статью: ");
     if (voiceButton) {
       const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!Recognition) { voiceButton.disabled = true; voiceButton.title = "Голосовой ввод не поддерживается этим браузером."; }
