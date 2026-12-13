@@ -52,7 +52,7 @@ def import_table(path: Path, table: str, export_date: str) -> tuple[list[dict], 
         "rejected_invalid_answer": 0,
         "rejected_one_letter": 0,
         "rejected_too_long": 0,
-        "rejected_duplicate_same_table": 0,
+        "duplicate_normalized_answers_preserved": 0,
     }
     seen: set[str] = set()
     with path.open("r", encoding="utf-8-sig", newline="") as stream:
