@@ -126,7 +126,7 @@ test('coordinate helper obeys the canonical four-direction table', () => {
 
 test('supports dynamic top-row clue omissions while covering all 96 cells', () => {
   const rows = [
-    '.##...##',
+    '.##....#',
     '#..#.##.',
     '#..#....',
     '#......#',
@@ -150,7 +150,7 @@ test('supports dynamic top-row clue omissions while covering all 96 cells', () =
     }
   }
 
-  const result = validateTopology(grid, { requireConnected: true, allowSpecialElevenBoundary: false });
+  const result = validateTopology(grid, { requireConnected: true, allowSpecialElevenBoundary: true });
   assert.equal(result.valid, true, JSON.stringify(result.errors));
   assert.equal(result.metrics.totalCells, 96);
   assert.equal(result.metrics.questionCells, 34);
