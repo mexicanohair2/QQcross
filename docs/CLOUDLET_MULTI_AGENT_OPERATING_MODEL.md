@@ -93,3 +93,8 @@ For every non-trivial task:
 - Source snapshot and documentation were fetched back from the working branch after commit.
 - Unit-test workflow was added. A successful run for that workflow has not yet been confirmed.
 - No production deployment, Supabase migration, or Cloudflare setting was changed.
+
+
+### Role coverage update (2026-12-13)
+
+All 15 specialist roles have now contributed at least one scoped review or design artifact in this workstream. This is role-based orchestration within the current assistant/tool session, not 15 independent model instances. Code implementation remains limited to the Worker reliability/security changes and tests; Memory, Personality, Education, and UI remain design-stage deliverables.
