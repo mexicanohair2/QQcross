@@ -435,3 +435,5 @@ Current implementation branch: `cloudlet/p0-audit-baseline`.
 - This confirms a release gap between the feature branch and the deployed Worker. Do not upload the branch over the live Worker without a staging target, binding/config reconciliation, regression tests for existing chat/quota behavior, and explicit deployment approval.
 - No production settings, Worker code, secrets, routes, Supabase resources, or `main` branch were changed.
 - Next: identify a separate staging Worker/configuration that can safely receive the feature branch; if none exists, prepare a non-destructive staging/deployment checklist and continue source-level security/integration review.
+
+- Follow-up read-only account inventory found only two Workers: `qq-ai-cloud-api` and `quantum-ai-chat-api`. No dedicated staging Worker exists in the account inventory. The other Worker was not assumed to be safe staging and was not changed. This is recorded in the live audit document.
