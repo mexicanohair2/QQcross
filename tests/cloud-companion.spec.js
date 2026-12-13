@@ -243,7 +243,7 @@ test("Cloud has seven extra motion poses and eighteen additional ambient replies
     const poses = ["is-spinning", "is-sneezing", "is-bouncy", "is-wobbling", "is-zooming", "is-curled", "is-orbiting", "is-long-stretch", "is-side-stretch", "is-puffing"];
     const animations = poses.map(name => {
       cloud.classList.add(name);
-      const target = name === "is-curled" ? cloud.querySelector(".qq-cloud-body") : cloud.querySelector(".qq-cloud-svg");
+      const target = ["is-curled", "is-long-stretch", "is-side-stretch", "is-puffing"].includes(name) ? cloud.querySelector(".qq-cloud-body") : cloud.querySelector(".qq-cloud-svg");
       const animation = getComputedStyle(target).animationName;
       cloud.classList.remove(name);
       return animation;
