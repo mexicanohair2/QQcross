@@ -199,3 +199,14 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - Durable candidate response must be saved before quota settlement; retries in settlement-pending state must resume settlement with the same reservation and must never invoke the model again.
 - This is documentation/design only. No Worker/Core runtime, tests, frontend, database, Supabase, Cloudflare deployment, or `main` branch changed. No new CI run was triggered or claimed.
 - Next: independently audit the existing quota Edge Function and migration for whether request-key idempotent reservation can be added safely, and prepare a DB-side design/test specification. This remains blocked from implementation until the intended Supabase development project is active and authorized for inspection.
+
+## Quota request-idempotency source audit (2026-12-13)
+
+- Added `docs/CLOUDLET_QUOTA_REQUEST_IDEMPOTENCY_DESIGN.md` after reviewing the quota Edge Function and the three relevant quota migrations.
+- New finding Q-02: `reserve_qqcross_ai_neurons(p_user_id, p_neurons)` creates a fresh UUID reservation on every successful call and has no request key. The daily usage row lock prevents over-allocation but does not deduplicate retries for the same logical request.
+- Confirmed crash window: reserve can commit before the Worker persists its reservation ID; retry then creates another reservation. This is a safe-retry blocker, not proof of duplicate neuron charges.
+- Additional cleanup risk: the existing stale-reservation RPC releases all pending reservations older than three minutes without checking an active Cloudlet request lease or settlement-pending response. Cloudlet needs lifecycle-aware cleanup/recovery; legacy cleanup behavior must remain compatible.
+- Existing settlement by reservation ID is designed to be idempotent through row locking/status checks; the repeated-settlement capped-charge response correction is present in the source migration. Neither property has been exercised against a live database in this workstream.
+- The quota Edge Function currently forwards only the neuron amount to reserve; it does not accept or pass requestId. RLS denies direct client access to the ledger tables; privileged operations use the service-role RPC path.
+- Source review only: no live schema introspection, no SQL execution, no migration, no Edge Function deployment, no tests against Postgres, no Worker/UI change, and no main/production change.
+- Next: write a precise additive migration/RPC design that preserves legacy reservation calls, introduces atomic request-key reservation and lifecycle-aware stale recovery, and specifies concurrency/UTC rollover tests. Keep it proposal-only until the intended Supabase development project is active and authorized for inspection.
