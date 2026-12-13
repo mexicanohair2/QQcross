@@ -489,7 +489,9 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
   for (const [key, ids] of questionIdsByCell) {
     if (ids.size > 1) {
       const [row, col] = key.split(',').map(Number);
-      add('MULTIPLE_QUESTIONS_IN_CELL', 'Одна вопросная клетка может содержать только один вопрос.', {
+      warnings.push({
+        type: 'MULTIPLE_QUESTIONS_IN_CELL_REVIEW',
+        message: 'В этой клетке зарегистрировано несколько вопросов для разных направлений; требуется согласовать единый вопросный контракт.',
         row, col, questionIds: [...ids].sort()
       });
     }
