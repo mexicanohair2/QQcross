@@ -272,3 +272,15 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - Updated the quota migration design so stale cleanup protects provider_outcome_unknown and its response contract includes that state.
 - Public documentation review only; no live Cloudflare account call, Worker deployment, or inference cancellation test was performed.
 - Next: final consistency review of state transitions and cleanup matrix, then prepare a small pure orchestration state-machine model and tests only if its contracts can be specified without inventing provider cancellation behavior.
+
+## Provider-dispatch state machine finalized at design level (2026-12-13)
+
+- Expanded the request lifecycle proposal with a durable provider-dispatch boundary: persist provider_dispatched_at under the active fencing token before calling the external model.
+- Added optional provider_operation_id and provider terminal-state metadata for a future provider that exposes an authoritative operation/status contract.
+- Added a request lifecycle decision matrix covering not-dispatched, dispatched-but-unknown, provider_outcome_unknown, settlement_pending, completed, failed_retryable, failed_final, and quota_denied.
+- Conservative crash rule: a crash after the dispatch marker but before the provider call may be a false-positive unknown outcome. Do not retry inference or release the reservation until provider non-execution/terminal state is proven.
+- Expanded database test matrix with dispatch-marker failure and crash-between-marker-and-provider cases.
+- Cloudflare docs review: standard env.AI.run docs expose AI Gateway log IDs/getLog for observability, but do not document a general synchronous inference operation ID or terminal status polling. The separate Batch API does return request_id and supports polling, but the reviewed example is batch embeddings and does not prove suitability for the current interactive Qwen chat. No migration to Batch API is approved.
+- Updated source-backed review document with official Cloudflare documentation URLs and limitations.
+- No runtime implementation, SQL, database mutation, tests, CI, deployment, or main-branch change. All current-turn changes remain documentation-only.
+- Next: final consistency pass across the additive quota spec, timeout review, and handoff; ensure every unknown-outcome state is protected from cleanup and every retry requires provider terminal proof. Only after that, determine whether a provider adapter with a real operation-status contract can be designed without changing the existing chat path.
