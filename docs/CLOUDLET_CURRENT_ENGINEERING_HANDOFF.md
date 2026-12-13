@@ -189,3 +189,13 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - This verifies the code at commit `26212082...` with mocked external services. It does not verify live Supabase JWT behavior, database concurrency/RLS, Cloudflare deployment, production configuration, or real model/search integrations.
 - The later branch tip `e4e4b58bb8412bdc24b73ab1449645d03533ff4d` is documentation-only relative to the tested code paths; the workflow path filters therefore did not create a new run for that docs-only update.
 - The workflow remains branch-scoped and is intentionally not added to `main`. No production, main-branch, or Supabase changes were made.
+
+## Worker orchestration design update (2026-12-13)
+
+- Expanded `docs/CLOUDLET_WORKER_CORE_INTEGRATION_CONTRACT.md` with a reviewed dependency contract, ordered lifecycle, crash-recovery semantics, dialogue synthesis boundary, response/failure behavior, and a 17-case adapter test matrix.
+- Design keeps authentication in the Worker, Core preparation in the server adapter, and persistence/idempotency/quota/provider operations behind trusted injected dependencies.
+- Important newly explicit blocker: current quota reservation does not accept a request idempotency key. A crash after reserve succeeds but before the reservation ID is saved can otherwise create a second reservation on retry. Gate B must make reserve idempotent by `(user_id, request_id)` or make reservation and lifecycle claim atomic.
+- Another hard boundary: Companion Core currently routes/executes specialist modules but does not generate a final assistant reply. A separate trusted `dialogue.generate` provider contract is required; specialist module results must not be presented as the chat response.
+- Durable candidate response must be saved before quota settlement; retries in settlement-pending state must resume settlement with the same reservation and must never invoke the model again.
+- This is documentation/design only. No Worker/Core runtime, tests, frontend, database, Supabase, Cloudflare deployment, or `main` branch changed. No new CI run was triggered or claimed.
+- Next: independently audit the existing quota Edge Function and migration for whether request-key idempotent reservation can be added safely, and prepare a DB-side design/test specification. This remains blocked from implementation until the intended Supabase development project is active and authorized for inspection.
