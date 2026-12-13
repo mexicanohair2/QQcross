@@ -188,18 +188,37 @@ test('independent audit permits the maximum of four image clues', () => {
 });
 
 
-test('independent audit treats the lower-right closing marker as a terminal, not a clue', () => {
+test('independent audit treats only the lower-right word endpoint as a terminal, not a clue', () => {
   const scanword = fixture('right');
-  scanword.grid[5][6] = {
-    row: 5, col: 6, type: 'question', letter: null,
-    questionIds: [], wordIds: []
+  const clue = { row: 11, col: 3 };
+  scanword.grid[clue.row][clue.col] = {
+    ...clue, type: 'question', letter: null, questionIds: ['q2'], wordIds: []
   };
-  const result = auditScanwordIndependently(scanword, dictionary);
+  const coordinates = [{ row: 11, col: 4 }, { row: 11, col: 5 }, { row: 11, col: 6 }];
+  coordinates.forEach((point, index) => {
+    scanword.grid[point.row][point.col] = {
+      ...point, type: 'letter', letter: 'ЛЕС'[index],
+      questionIds: [], wordIds: ['w2']
+    };
+  });
+  scanword.words.push({
+    id: 'w2', entryId: 'entry2', answer: 'ЛЕС', question: 'Место, покрытое деревьями.',
+    clue, direction: 'right', length: 3, coordinates
+  });
+  scanword.questions.push({
+    id: 'q2', wordId: 'w2', text: 'Место, покрытое деревьями.',
+    clue, direction: 'right', length: 3
+  });
+  const result = auditScanwordIndependently(scanword, [
+    ...dictionary,
+    { id: 'entry2', answer: 'ЛЕС', question: 'Место, покрытое деревьями.' }
+  ]);
   assert.ok(!result.errors.some(error =>
     error.code === 'QUESTION_CELL_MUST_HAVE_ONE_ANSWER'
-    && error.row === 5 && error.col === 6
+    && error.row === 11 && error.col === 7
   ));
   assert.equal(result.metrics.terminalQuestionCells, 1);
+  assert.ok(!result.errors.some(error => error.code === 'BOTTOM_RIGHT_NOT_WORD_TERMINAL'));
 });
 
 test('independent audit enforces at least six interior question cells', () => {
