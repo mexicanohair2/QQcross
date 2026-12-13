@@ -11,6 +11,8 @@ on:
       - "app.js"
       - "index.html"
       - "sw.js"
+      - "cloud-companion-enhanced.js"
+      - "cloud-companion-enhanced.css"
       - ".github/workflows/cloudlet-worker-tests.yml"
   pull_request:
     paths:
@@ -32,7 +34,7 @@ jobs:
         with:
           node-version: 22
       - name: Check Cloudlet browser scripts
-        run: node --check cloudlet-search.js && node --check app.js
+        run: node --check cloudlet-search.js && node --check app.js && node --check cloud-companion-enhanced.js
       - name: Run Cloudlet Worker unit tests
         working-directory: cloudflare/quantum-ai-chat-api
         run: node --test *.test.mjs
