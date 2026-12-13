@@ -129,9 +129,23 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     }
   }
 
+  const interiorQuestionCells = grid.reduce((total, row, rowIndex) => total + row.filter((cell, colIndex) =>
+    rowIndex >= 1 && rowIndex <= 10 && colIndex >= 1 && colIndex <= 6 && cell?.type === 'question'
+  ).length, 0);
+  const centralQuestionCells = grid.reduce((total, row, rowIndex) => total + row.filter((cell, colIndex) =>
+    rowIndex >= 3 && rowIndex <= 8 && colIndex >= 3 && colIndex <= 5 && cell?.type === 'question'
+  ).length, 0);
+  if (interiorQuestionCells < 6) {
+    add('INSUFFICIENT_INTERIOR_QUESTION_CELLS', 'Внутри поля должно быть не менее шести вопросных клеток.', { expected: 6, actual: interiorQuestionCells });
+  }
+  if (centralQuestionCells < 5) {
+    add('INSUFFICIENT_CENTRAL_QUESTION_CELLS', 'В центральной зоне должно быть не менее пяти вопросных клеток.', { expected: 5, actual: centralQuestionCells });
+  }
+
   const wordById = new Map();
   const answerOwners = new Map();
   const clueDirectionUse = new Map();
+  const clueOutgoingUse = new Map();
   const expectedWordIds = new Map();
   const expectedLetters = new Map();
   const questionRecordsByWord = new Map();
@@ -221,6 +235,15 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       add('WORD_START_NOT_QUESTION', 'Ответ должен начинаться из вопросной клетки.', {
         wordId: word.id, row: clue.row, col: clue.col
       });
+    }
+
+    const outgoingClueKey = pointKey(clue);
+    if (clueOutgoingUse.has(outgoingClueKey)) {
+      add('MULTIPLE_OUTGOING_ANSWERS_FROM_CLUE', 'Одна вопросная клетка может запускать не более одного ответа независимо от направления.', {
+        wordId: word.id, otherWordId: clueOutgoingUse.get(outgoingClueKey), row: clue.row, col: clue.col, direction: word.direction
+      });
+    } else {
+      clueOutgoingUse.set(outgoingClueKey, word.id);
     }
 
     const directionKey = pointKey(clue) + '|' + word.direction;
@@ -741,6 +764,9 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       words: words.length,
       questions: questions.length,
       questionCells,
+      interiorQuestionCells,
+      centralQuestionCells,
+      outgoingClueCells: clueOutgoingUse.size,
       letters: letterCells,
       crossings,
       imageCount: imageWords.length,
