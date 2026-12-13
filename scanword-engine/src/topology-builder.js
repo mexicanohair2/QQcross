@@ -1,4 +1,7 @@
+import { CONFIG } from './config.js';
+import { createEmptyGrid } from './grid.js';
 import { createRng } from './rng.js';
+import { deriveWordSlots, validateTopology } from './topology.js';
 
 /*
  * Each standard seed is independently valid under the single-outgoing-clue
