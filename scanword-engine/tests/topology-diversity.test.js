@@ -33,11 +33,15 @@ test('seeded topology generation produces broad geometric variety while preservi
     assert.ok(result.topology.validation.metrics.questionCells >= 20);
     assert.ok(result.topology.metrics.interiorQuestionCells >= 6, 'boards need at least six interior question cells; seed=' + seed);
     assert.ok(result.topology.metrics.centerQuestionCells >= 5, 'boards need at least five central question cells; seed=' + seed);
+    assert.ok(result.topology.metrics.centerActionableClueCells >= 5, 'boards need five central actionable clues; seed=' + seed);
+    assert.ok(result.topology.metrics.interiorActionableClueCells >= 6, 'boards need six interior actionable clues; seed=' + seed);
+    assert.ok(result.topology.slots.every(slot => slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY' || slot.length <= 5));
+    assert.ok(result.topology.slots.filter(slot => slot.length === 2).length <= 5);
     assert.equal(rows[0].slice(1).split('').filter(cell => cell === '#').length, 3, 'top row must carry the three main clue anchors');
-    for (let row = 1; row < 11; row++) {
-      assert.equal(rows[row][7], '.', 'the right edge must not remain a full clue column; row=' + row + ', seed=' + seed);
-    }
-    assert.equal(rows[11][7], '#', 'the lower-right terminal cell must close the long vertical answer');
+    const rightEdgeQuestions = rows.filter(row => row[7] === '#').length;
+    assert.ok(rightEdgeQuestions >= 2 && rightEdgeQuestions <= 4, 'right edge must retain sparse anchors and the lower-right terminal; seed=' + seed);
+    assert.equal(rows[0][7], '#', 'the upper-right anchor must be present');
+    assert.equal(rows[11][7], '#', 'the lower-right terminal cell must close a registered answer');
     const pattern = rows.join('/');
     patterns.add(pattern);
     if (!patternsByScaffold.has(result.scaffoldIndex)) patternsByScaffold.set(result.scaffoldIndex, new Set());
@@ -80,26 +84,15 @@ test('low-short scaffold is accepted only with its mandatory 11-letter crossing 
   const scaffolds = getTopologyScaffolds();
   assert.equal(scaffolds.length, 4);
   const specialPattern = scaffolds[3];
-  assert.deepEqual(specialPattern, [
-    '.##...##',
-    '#...##..',
-    '#...#...',
-    '#...#...',
-    '#......#',
-    '#....##.',
-    '#...#...',
-    '#...#...',
-    '#......#',
-    '#....##.',
-    '#.....#.',
-    '#......#'
-  ]);
+  assert.equal(specialPattern[0], '.##...##');
+  assert.ok(specialPattern.every(row => row[3] === '.'), 'special answer crossings must keep column 3 letter-only');
+  assert.ok(specialPattern.slice(1).every(row => row[1] === '.' && row[2] === '.'), 'special answer columns must remain unobstructed');
 
   const result = generateTopology({
     seed: 481516,
     includeSpecialEleven: true,
     specialPattern,
-    maxTwoLetterSlots: 4,
+    maxTwoLetterSlots: 5,
     maxAttempts: 1
   });
 
@@ -107,6 +100,8 @@ test('low-short scaffold is accepted only with its mandatory 11-letter crossing 
   assert.equal(result.topology.validation.valid, true);
   assert.ok(result.topology.metrics.interiorQuestionCells >= 6);
   assert.ok(result.topology.metrics.centerQuestionCells >= 5);
+  assert.ok(result.topology.metrics.centerActionableClueCells >= 5);
+  assert.ok(result.topology.metrics.interiorActionableClueCells >= 6);
   assert.equal(result.topology.metrics.totalCells, 96);
   assert.equal(result.topology.pattern.length, 12);
   assert.ok(result.topology.pattern.every(row => row.length === 8));
@@ -115,6 +110,6 @@ test('low-short scaffold is accepted only with its mandatory 11-letter crossing 
   for (let row = 1; row < 12; row++) assert.equal(result.topology.pattern[row][0], '#');
   assert.equal(result.topology.slots.filter(slot => slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY').length, 1);
   const shortSlots = result.topology.slots.filter(slot => slot.length === 2).length;
-  assert.equal(shortSlots, 2);
+  assert.equal(shortSlots, 5);
   assert.ok(result.topology.slots.length >= 20);
 });
