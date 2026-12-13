@@ -190,4 +190,23 @@ test("game controls stay above the floating companion without changing its layer
   }));
   expect(layers.controlsPosition).toBe("relative");
   expect(Number(layers.controls)).toBeGreaterThan(Number(layers.companion));
+
+  const overlap = await page.evaluate(() => {
+    const control = document.querySelector("#endturn");
+    const companion = document.querySelector("#qq-cloud-companion");
+    const target = control.getBoundingClientRect();
+    const current = companion.getBoundingClientRect();
+    const x = target.left + target.width / 2;
+    const y = target.top + target.height / 2;
+    companion.style.transition = "none";
+    companion.style.left = (x - current.width / 2) + "px";
+    companion.style.top = (y - current.height / 2) + "px";
+    const hit = document.elementFromPoint(x, y);
+    return {
+      controlReceivesHit: hit === control || control.contains(hit),
+      hitTag: hit?.tagName || null,
+      hitClass: hit?.getAttribute("class") || ""
+    };
+  });
+  expect(overlap.controlReceivesHit, JSON.stringify(overlap)).toBe(true);
 });
