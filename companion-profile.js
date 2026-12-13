@@ -47,7 +47,7 @@
     const cloudName=String(data?.companion_name||"").trim();
     if(cloudName){current=cloudName;writeLocal(userId,cloudName);paint(cloudName,"cloud")}
     else if(current)paint(current,"local");
-   }).catch(()=>{if(ticket===request&&root.isConnected)status.textContent="Не удалось загрузить имя из аккаунта. Можно сохранить его локально."});
+   }).catch(()=>{if(ticket!==bindGeneration||!root.isConnected)return;status.textContent="Не удалось загрузить имя из аккаунта. Можно сохранить его локально."});
   }else if(!isCloud&&current){paint(current,"local")}
   form.onsubmit=async event=>{
    event.preventDefault();
