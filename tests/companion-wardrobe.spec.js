@@ -181,3 +181,20 @@ test("wardrobe sprite is valid SVG and defines every catalog item exactly once",
   expect(new Set(sprite.ids).size).toBe(40);
   expect([...sprite.ids].sort()).toEqual([...itemIds].sort());
 });
+
+test("editing a saved-look preview confirms the edited item selection, not the original look", async ({ page }) => {
+  await page.goto("/");
+  await mountWardrobe(page, itemIds, [{
+    id: "look-1", name: "Мой образ", item_ids: ["cat-ears", "cat-whiskers"], created_at: "2026-12-14T00:00:00Z"
+  }]);
+  await page.locator("#wardrobe-test-host").locator('[data-wardrobe-activate="look-1"]').click();
+  await page.locator("#wardrobe-test-host").locator('[data-wardrobe-item="cat-bib"]').click();
+  await expect(page.locator("#qq-cloud-companion .qq-cloud-svg > .qq-cloud-wardrobe-svg use")).toHaveCount(3);
+  await page.locator("#wardrobe-test-host").locator("#qqWardrobeConfirmPreview").click();
+  await expect.poll(() => page.evaluate(() => window.__wardrobeRpcCalls.length)).toBe(1);
+  const calls = await page.evaluate(() => window.__wardrobeRpcCalls);
+  expect(calls[0]).toEqual({
+    name: "equip_companion_items",
+    args: { p_item_ids: ["cat-ears", "cat-whiskers", "cat-bib"] }
+  });
+});
