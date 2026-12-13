@@ -189,6 +189,35 @@ test('independent validator rejects duplicate normalized clue text for different
   assert.ok(result.errors.some(item => item.type === 'DUPLICATE_QUESTION_TEXT'));
 });
 
+test('independent validator rejects two outgoing answers from one clue cell in different directions', () => {
+  const grid = createEmptyGrid().map(row => row.map(cell => ({ ...cell, questionIds: [], wordIds: [] })));
+  grid[0][0].type = 'corner';
+  const clue = { row: 1, col: 0 };
+  const words = [
+    { id: 'w1', entryId: 'e1', answer: 'КОТ', question: 'Домашнее животное.', clue, direction: 'right', length: 3, coordinates: [{ row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }] },
+    { id: 'w2', entryId: 'e2', answer: 'ЛЕС', question: 'Большая территория с деревьями.', clue, direction: 'down', length: 3, coordinates: [{ row: 2, col: 0 }, { row: 3, col: 0 }, { row: 4, col: 0 }] }
+  ];
+  const questions = words.map((word, index) => ({
+    id: 'q' + (index + 1), wordId: word.id, text: word.question,
+    clue, direction: word.direction, length: word.length
+  }));
+  grid[1][0].type = 'question';
+  grid[1][0].questionIds = ['q1', 'q2'];
+  words.forEach(word => word.coordinates.forEach((point, letterIndex) => {
+    grid[point.row][point.col] = {
+      ...grid[point.row][point.col], type: 'letter',
+      letter: word.answer[letterIndex], wordIds: [word.id]
+    };
+  }));
+  const result = validateScanword({
+    width: 8, height: 12, grid, words, questions
+  }, [
+    { id: 'e1', answer: 'КОТ', question: words[0].question },
+    { id: 'e2', answer: 'ЛЕС', question: words[1].question }
+  ], { requireBorderClues: false, requireConnected: false, minimumLogicClueCells: 0 });
+  assert.ok(result.errors.some(item => item.type === 'MULTIPLE_OUTGOING_ANSWERS'));
+});
+
 test('generation history tracks combinations, structures, and normalized clue reuse', () => {
   const history = new GenerationHistory(2);
   const first = {
