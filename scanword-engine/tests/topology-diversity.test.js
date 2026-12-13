@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateTopology, getTopologyScaffolds, getStandardTopologyScaffolds } from '../src/topology-builder.js';
+import { createEmptyGrid } from '../src/grid.js';
+import { deriveWordSlots, validateTopology } from '../src/topology.js';
 
 test('seeded topology generation produces broad geometric variety while preserving the playable border contract', () => {
   const patterns = new Set();
@@ -151,4 +153,59 @@ test('low-short scaffold is accepted only with its mandatory 11-letter crossing 
   const shortSlots = result.topology.slots.filter(slot => slot.length === 2).length;
   assert.equal(shortSlots, 2);
   assert.ok(result.topology.slots.length >= 20);
+});
+
+test('diagnostic: report why strict ordinary and special masks are rejected', () => {
+  const inspect = (rows, special = false) => {
+    const grid = createEmptyGrid();
+    for (let row = 0; row < 12; row++) {
+      for (let col = 0; col < 8; col++) {
+        if (row === 0 && col === 0) continue;
+        grid[row][col].type = rows[row][col] === '#' ? 'question' : 'letter';
+        grid[row][col].letter = rows[row][col] === '#' ? null : 'А';
+      }
+    }
+    const topology = validateTopology(grid, { requireConnected: true, allowSpecialElevenBoundary: special });
+    const derived = deriveWordSlots(grid, { allowSpecialElevenBoundary: special });
+    const counts = new Map();
+    for (const slot of derived.slots) {
+      for (const key of new Set(slot.directionOptions
+        .filter(option => option.direction === 'right' || option.direction === 'down')
+        .map(option => option.clueCell.row + ',' + option.clueCell.col))) {
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+    }
+    return {
+      topologyValid: topology.valid,
+      topologyErrors: topology.errors,
+      slotErrors: derived.errors,
+      slots: derived.slots.length,
+      twoLetterSlots: derived.slots.filter(slot => slot.length === 2).length,
+      centerQuestionCells: rows.slice(3, 9).reduce((sum, row) => sum + row.slice(3, 6).filter(cell => cell === '#').length, 0),
+      duplicateOutgoingStarts: [...counts].filter(([, count]) => count > 1),
+      outgoingStartCounts: Object.fromEntries(counts)
+    };
+  };
+
+  const standard = [
+    '.#..####', '#.......', '#.......', '#....#..', '#....#..',
+    '#...###.', '#.....#.', '#...#...', '#...#...', '#....#..',
+    '#.....#.', '#......#'
+  ];
+  const specialSplit = [
+    '.##...##', '#.......', '#.......', '#....#..', '#....#..',
+    '#....##.', '#.....#.', '#...#...', '#...#...', '#....#..',
+    '#.....#.', '#......#'
+  ];
+  const specialLowShort = [
+    '.##...##', '#...#...', '#...#...', '#...#...', '#....#.#',
+    '#....##.', '#...#...', '#...#...', '#......#', '#....##.',
+    '#.....#.', '#......#'
+  ];
+  console.log('TOPOLOGY_DIAGNOSTICS ' + JSON.stringify({
+    strictStandardPool: getStandardTopologyScaffolds().length,
+    standard: inspect(standard, false),
+    specialSplit: inspect(specialSplit, true),
+    specialLowShort: inspect(specialLowShort, true)
+  }));
 });
