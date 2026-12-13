@@ -107,7 +107,7 @@ insert into public.companion_catalog_items
 
   ('claw-hero-mask', 'claw-hero', 'eyewear', 'Маска героя', 'claw-hero/mask', 30),
   ('claw-hero-suit', 'claw-hero', 'clothing', 'Героический костюм', 'claw-hero/suit', 10),
-  ('claw-hero-claws', 'claw-hero', 'extra', 'Перчатки героя', 'claw-hero/gloves', 40),
+  ('claw-hero-gloves', 'claw-hero', 'extra', 'Перчатки героя', 'claw-hero/gloves', 40),
   ('claw-hero-cape', 'claw-hero', 'neck', 'Короткий плащ', 'claw-hero/cape', 20),
 
   ('cat-ears', 'cat', 'headwear', 'Кошачьи ушки', 'cat/ears', 30),
