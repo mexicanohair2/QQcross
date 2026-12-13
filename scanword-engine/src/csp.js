@@ -151,6 +151,10 @@ function calculateSlotDegrees(slots) {
   });
 }
 
+function placementKey(candidate) {
+  return String(candidate.entry.id) + '|' + pointKey(candidate.clueCell) + '|' + candidate.direction;
+}
+
 function candidateCrossingSignature(candidate, sharedKeys) {
   const letters = new Map(candidate.coordinates.map((point, index) => [
     pointKey(point),
@@ -491,6 +495,7 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
   let deepestDeadEnd = null;
   let deepestDeadEndAt = -1;
   const searchTrace = [];
+  let rootAllowedPlacements = null;
 
   function recordDeadEnd(info) {
     const depth = state.assignments.size;
@@ -790,16 +795,34 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
         candidateDomains.set(slot.id, candidates);
       }
 
-      // AC-3 style propagation: remove any candidate that has no compatible
-      // crossing letter in a neighbouring slot before branching.
-      const arcResult = enforceSlotArcConsistency(unassigned, candidateDomains);
-      if (!arcResult.ok) {
-        recordDeadEnd({
-          reason: 'CROSSING_ARC_CONSISTENCY_EMPTY_DOMAIN',
-          slotId: arcResult.slotId,
-          otherSlotId: arcResult.otherSlotId
-        });
-        return false;
+      if (rootAllowedPlacements === null) {
+        // Run AC-3 once on the current root domains. Every later assignment
+        // only removes candidates, so these unsupported placements can never
+        // become viable again and need not be recomputed at every depth.
+        const arcResult = enforceSlotArcConsistency(unassigned, candidateDomains);
+        if (!arcResult.ok) {
+          recordDeadEnd({
+            reason: 'CROSSING_ARC_CONSISTENCY_EMPTY_DOMAIN',
+            slotId: arcResult.slotId,
+            otherSlotId: arcResult.otherSlotId
+          });
+          return false;
+        }
+        rootAllowedPlacements = new Map([...candidateDomains].map(([slotId, candidates]) =>
+          [slotId, new Set(candidates.map(placementKey))]
+        ));
+      } else {
+        for (const slot of unassigned) {
+          const allowed = rootAllowedPlacements.get(slot.id);
+          if (!allowed) continue;
+          candidateDomains.set(slot.id, (candidateDomains.get(slot.id) ?? []).filter(candidate =>
+            allowed.has(placementKey(candidate))
+          ));
+          if (!candidateDomains.get(slot.id).length) {
+            recordDeadEnd({ reason: 'ROOT_ARC_DOMAIN_EXHAUSTED', slotId: slot.id });
+            return false;
+          }
+        }
       }
       if (!canAssignDistinctAnswers(candidateDomains)) {
         recordDeadEnd({
