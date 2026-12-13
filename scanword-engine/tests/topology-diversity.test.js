@@ -55,6 +55,22 @@ test('seeded topology generation produces broad geometric variety while preservi
   );
 });
 
+test('all standard scaffolds pass the production five-short-answer cap', () => {
+  for (let scaffoldIndex = 0; scaffoldIndex < 9; scaffoldIndex++) {
+    const result = generateTopology({
+      seed: 12000 + scaffoldIndex,
+      scaffoldIndex,
+      includeSpecialEleven: false,
+      maxTwoLetterSlots: 5,
+      maxAttempts: 1
+    });
+    assert.equal(result.ok, true, 'scaffold=' + scaffoldIndex + ' ' + JSON.stringify(result));
+    assert.equal(result.topology.validation.valid, true, 'scaffold=' + scaffoldIndex);
+    assert.ok(result.topology.metrics.centerQuestionCells >= 5, 'scaffold=' + scaffoldIndex);
+    assert.ok(result.topology.slots.filter(slot => slot.length === 2).length <= 5, 'scaffold=' + scaffoldIndex);
+  }
+});
+
 test('topology generation is deterministic for a fixed seed', () => {
   const options = { seed: 90317, includeSpecialEleven: true, maxAttempts: 192 };
   const first = generateTopology(options);
