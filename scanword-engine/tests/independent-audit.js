@@ -325,11 +325,27 @@ export function auditScanwordIndependent(scanword, dictionary = []) {
     if (!questionIdsExpected.has(clueKey)) questionIdsExpected.set(clueKey, []);
     questionIdsExpected.get(clueKey).push(String(question.id));
     const normalized = normalizeQuestion(question.text);
-    if (normalizedQuestionOwners.has(normalized)) {
-      add('DUPLICATE_QUESTION_TEXT', 'Повторяется формулировка вопроса.', {
-        questionId: question.id, otherQuestionId: normalizedQuestionOwners.get(normalized)
+    const previous = normalizedQuestionOwners.get(normalized);
+    const currentWord = wordById.get(String(question.wordId));
+    if (previous && previous.wordId !== String(question.wordId)) {
+      const previousWord = wordById.get(previous.wordId);
+      const sharedPicturePrompt = Boolean(
+        previousWord?.imageKey
+        && currentWord?.imageKey
+        && previousWord.imageKey !== currentWord.imageKey
+        && /изображено на картинке|показано на картинке/u.test(normalized)
+      );
+      if (!sharedPicturePrompt) {
+        add('DUPLICATE_QUESTION_TEXT', 'Повторяется формулировка вопроса.', {
+          questionId: question.id, otherQuestionId: previous.questionId
+        });
+      }
+    } else if (!previous) {
+      normalizedQuestionOwners.set(normalized, {
+        questionId: question.id,
+        wordId: String(question.wordId)
       });
-    } else normalizedQuestionOwners.set(normalized, question.id);
+    }
   }
 
   for (const word of words) {
