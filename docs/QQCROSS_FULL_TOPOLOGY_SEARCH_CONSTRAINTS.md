@@ -63,14 +63,14 @@ A candidate role mask must satisfy all of the following before dictionary CSP is
 1. Exact 12×8 dimensions and exactly one corner.
 2. Seven top clues, eleven left-border clues, and the forced 14-letter band in rows 1–2.
 3. The four registered boundary slots above, and no other edge-terminating answers.
-4. Every ordinary question cell must start at least one RIGHT or DOWN answer.
+4. Every question cell must own exactly one answer and start exactly one RIGHT or DOWN slot. A cell that starts both a horizontal and vertical answer violates the one-clue-cell/one-question rule.
 5. Every ordinary answer must end at the next question cell on its row/column; no intervening question cell is allowed.
 6. Every letter cell must be covered by at least one horizontal or vertical answer.
 7. Every answer length must be 2–11.
 8. The question-cell graph induced by answer slots must be connected.
 9. At least five central question cells.
 10. No right-edge question strip and no accidental question-only border.
-11. One clue record per clue cell; each word has exactly one clue record.
+11. Exactly one outgoing answer and one clue record per clue cell; each word has exactly one clue record. A terminal question cell must then start its own single answer.
 12. The resulting slots must have at least one dictionary candidate before the full CSP is considered feasible.
 
 A useful search state is the binary role mask, not answer text. Search should begin with the fixed top/left borders and the forced two-row band, then branch on internal question/letter roles. Reject partial states as soon as they make a clue unable to start RIGHT/DOWN, leave an uncovered letter run, create a forbidden edge terminal, or disconnect a required clue component.
@@ -89,4 +89,4 @@ A useful search state is the binary role mask, not answer text. Search should be
 
 The prior lexical witness establishes that the forced first two rows can be supplied with dictionary words. It does **not** establish a complete role mask. The source audit confirms that the current production topology path still encodes the previous dynamic-top-row/four-direction model, so running its existing generator cannot certify the new contract.
 
-No production source file was changed and no runtime test was run during this audit. The next implementation unit is a deterministic role-mask search/fixture plus tests for the four mandatory boundary slots, seven top clues, outgoing RIGHT/DOWN ownership, full letter coverage, and connectedness. Production changes should wait until that fixture exists.
+No production source file was changed and no runtime test was run during this audit. The next implementation unit is a deterministic role-mask search/fixture plus tests for the four mandatory boundary slots, seven top clues, exactly-one RIGHT/DOWN ownership, full letter coverage, and connectedness. Production changes should wait until that fixture exists.
