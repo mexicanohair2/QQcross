@@ -93,3 +93,7 @@ html[data-qq-theme] a{color:#dec5f8}
 .qq-cloud-reply-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.55}
 .qq-cloud-reply-sources{display:flex;flex-direction:column;gap:4px;margin-top:8px}
 .qq-cloud-reply-sources a{color:#dec5f8;font-size:11px;overflow-wrap:anywhere}
+
+/* A deliberate drag gives the Cloud a small playful spin. */
+.qq-cloud-mascot.is-spun .qq-cloud-svg{animation:qq-cloud-spin .58s ease-in-out 1}
+@keyframes qq-cloud-spin{0%,100%{transform:rotate(0) scale(1)}38%{transform:rotate(17deg) scale(1.045)}72%{transform:rotate(-12deg) scale(1.02)}}
