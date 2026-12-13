@@ -28,16 +28,16 @@ Centralize:
 - HEIGHT = 12
 - TOTAL_CELLS = 96
 
-Rows are 0..11, columns are 0..7. grid.length must be 12 and every row must have 8 cells. (0,0) is the empty corner. (0,1)..(0,7) are question cells. (1,0)..(11,0) are question cells. All other cells must be assigned as meaningful question or letter cells. No unassigned cells, random letters, filler, dark blocks used to fake 100% fill, orphan letters, or unlinked clues.
+Rows are 0..11, columns are 0..7. grid.length must be 12 and every row must have 8 cells. (0,0) is the empty corner. The top row contains valid question anchors according to the feasible topology; the left border (1,0)..(11,0) contains question cells. All other cells must be assigned as meaningful question or letter cells. No unassigned cells, random letters, filler, dark blocks used to fake 100% fill, orphan letters, or unlinked clues.
 
 Cell types:
 - corner: only (0,0), empty and non-interactive;
-- question: one or more explicitly linked clue records;
+- question: exactly one explicitly linked clue record;
 - letter: exactly one normalized letter and complete references to every word crossing the cell.
 
-Every clue has a stable id, clue text, answer/word id, clue coordinate, direction, answer length and exact answer coordinates. A clue cell may host multiple questions in different directions up to a configured safe limit. Never allow two answers to leave one clue cell in the same direction.
+Every clue has a stable id, clue text, answer/word id, clue coordinate, direction, answer length and exact answer coordinates. A clue cell contains exactly one question and starts at most one answer. Never assign two answers or two question records to the same clue cell.
 
-Supported directions: right, left, down, up. Use one canonical direction-vector table for placement, validation, rendering arrows and traversal.
+Supported production answer directions: RIGHT and DOWN only. UP and LEFT must be rejected by CSP production settings, assembler and independent validator.
 
 Question cells are part of the grid, not a separate detached list. Additional question cells must be distributed across the center and vary between boards; do not use a single rigid template.
 
@@ -160,10 +160,10 @@ Fixtures: broad valid Russian dictionary, duplicates, invalid characters, empty/
 
 Test:
 1. exact 8×12 and all 96 cells;
-2. all top/left clues and empty corner;
+2. valid top-row question anchors, complete left-column clues and empty corner;
 3. central clues in multiple quadrants;
-4. all four directions;
-5. multiple questions in one clue cell in distinct directions;
+4. RIGHT/DOWN only; reject UP/LEFT;
+5. exactly one question per clue cell; reject multiple outgoing answers from one clue cell;
 6. no same-direction conflict;
 7. exact intersections and complete word references;
 8. no orphan/unassigned cells;
