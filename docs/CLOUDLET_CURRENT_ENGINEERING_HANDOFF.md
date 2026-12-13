@@ -308,3 +308,15 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - Scope: unit/reference-model tests only. No live Supabase, provider cancellation, concurrent DB, Worker deployment, frontend, or production behavior is verified. The helper is deliberately not integrated into `/api/chat` or `/api/companion/chat`.
 - Latest runtime commit: `b752044bffdb5704c5d07844e2d3ec4728d20306`. The current handoff update is documentation-only.
 - Next: review the helper and database proposal side-by-side for missing transitions; then specify the narrow Worker orchestration adapter contract and its dependency interfaces. Do not connect a route until durable DB idempotency, recovery RPCs, and response synthesis are implemented and tested against an authorized active development database.
+
+
+## Product direction correction — search-first Cloudlet UI (2026-12-13)
+
+- Clarified product positioning: Cloudlet is QQCross's built-in search engine and source browser, not a standalone AI-chat-first product.
+- Search, built-in sites/categories, and source results are the primary interface. Intelligent query handling, summarization, and follow-up explanations are supporting capabilities.
+- Updated docs/CLOUDLET_MOBILE_UI_SPEC.md with a search-first mobile layout and compact component rules.
+- Site/category/status chips must be content-width, pill-shaped (border-radius: 999px), compact, and naturally wrap. They must not stretch across the screen. Compact visual styling must still preserve accessible touch targets.
+- Search results show title, domain, excerpt, and open action; verification labels require actual verification evidence.
+- The existing quantum-ai-chat.js / quantum-ai-chat.css files are legacy chat UI, not the Cloudlet search-first implementation. They were inspected but intentionally not repurposed in this change: the current backend contract is still a chat endpoint and does not provide a verified search-engine UI/data flow.
+- No frontend runtime, Worker route, database, Supabase, Cloudflare deployment, production, or main branch changed. Documentation-only change; CI was not rerun.
+- Next: define the built-in site registry and search provider contract, then implement the search-first UI on the isolated branch only after the backend returns structured source results. Keep legacy /api/chat unchanged.
