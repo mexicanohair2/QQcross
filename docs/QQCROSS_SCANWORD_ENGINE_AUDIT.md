@@ -10,7 +10,7 @@ Existing browser regression tests are in tests/qqcross.spec.js; scanword verific
 
 1. The current app.js builder declares W=6, H=12, TOTAL=W*H. This conflicts with the latest immutable requirement: 8 columns × 12 rows = 96 cells.
 2. The test suite contained contradictory assertions from obsolete revisions. All generator, adapter and browser checks must enforce exactly 8 columns × 12 rows; any transposed layout is invalid.
-3. The current production builder's direction list contains only right and down. The requested engine must support right, left, down and up, without breaking rendering, arrows, answer traversal or hints.
+3. The production contract permits only RIGHT and DOWN. Generic geometric slot extraction may expose reverse orientations, but the production CSP allowlist, assembler and independent validator must reject LEFT and UP.
 4. The current builder requires a terminal clue cell after every answer. An 11-letter answer from top-row clue (0,1) cannot fit in 12 rows if a separate terminal clue cell is mandatory. The special mechanic needs an explicit boundary exception: clue at (0,1), letters at (1,1)..(11,1), no terminal cell outside the board. Do not relax ordinary word rules.
 5. The former builder/tests expected five distinct picture clues. The active specification permits zero to four; keep four as the production default and update diagnostics and tests accordingly.
 6. The standalone prototype under scanword-engine/src is not production complete. It places only fixed edge anchors and does not solve the full 96-cell topology or required central clue-cell distribution. Its validator correctly rejects unassigned cells. Do not wire it into live gameplay yet.
