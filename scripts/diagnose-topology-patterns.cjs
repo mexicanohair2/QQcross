@@ -29,7 +29,7 @@ function inspect(rows, special = false) {
     twoLetterSlots: derived.slots.filter(s => s.length === 2).length,
     longSlots: derived.slots.filter(s => s.length >= 3).length,
     questionCells: topology.metrics.questionCells,
-    centerQuestionCells: rows.slice(3, 9).reduce((n, r) => n + r.slice(3, 6).filter(x => x === "#").length, 0),
+    centerQuestionCells: rows.slice(3, 9).reduce((n, r) => n + [...r.slice(3, 6)].filter(x => x === "#").length, 0),
     duplicateOutgoingStarts: [...counts].filter(([, count]) => count > 1),
     outgoingStartCounts: Object.fromEntries(counts)
   };
