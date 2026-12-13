@@ -5,12 +5,15 @@ import { validatePageReadRequest, normalizePageExtraction } from "./page-reader.
 test("page reader accepts HTTPS pages only from the built-in site registry", () => {
   assert.equal(validatePageReadRequest({ url: "https://ru.wikipedia.org/wiki/Test" }).url, "https://ru.wikipedia.org/wiki/Test");
   assert.equal(validatePageReadRequest({ url: "https://www.khanacademy.org/math" }).url, "https://www.khanacademy.org/math");
+  assert.equal(validatePageReadRequest({ url: "https://www.openstax.org/books" }).url, "https://www.openstax.org/books");
 });
 
 test("page reader rejects arbitrary hosts, local hosts, IP literals, credentials, and non-HTTPS URLs", () => {
   for (const url of [
     "http://ru.wikipedia.org/wiki/Test",
     "https://example.com/",
+    "https://attacker.khanacademy.org/",
+    "https://usercontent.openstax.org/",
     "https://localhost/",
     "https://127.0.0.1/",
     "https://[::1]/",
