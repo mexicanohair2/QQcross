@@ -449,14 +449,14 @@ export function auditScanwordIndependently(scanword, dictionary) {
     const [row, col] = key.split(',').map(Number);
     return row > 0 && col > 0 && col < WIDTH - 1;
   }).length;
-  if (metrics.interiorActionableClueCells < 6) {
-    issue(errors, 'INSUFFICIENT_INTERIOR_QUESTIONS', 'Во внутренней области должно быть не менее шести actionable question cells; терминальные клетки не учитываются.', {
-      expected: 6, actual: metrics.interiorActionableClueCells
+  if (metrics.interiorQuestionCells < 6) {
+    issue(errors, 'INSUFFICIENT_INTERIOR_QUESTIONS', 'Во внутренней области должно быть не менее шести вопросительных клеток.', {
+      expected: 6, actual: metrics.interiorQuestionCells
     });
   }
-  if (metrics.centerActionableClueCells < 5) {
-    issue(errors, 'INSUFFICIENT_CENTER_QUESTIONS', 'В центральной области должно быть не менее пяти actionable question cells; терминальные клетки не учитываются.', {
-      expected: 5, actual: metrics.centerActionableClueCells,
+  if (metrics.centerQuestionCells < 5) {
+    issue(errors, 'INSUFFICIENT_CENTER_QUESTIONS', 'В центральной области должно быть не менее пяти вопросительных клеток.', {
+      expected: 5, actual: metrics.centerQuestionCells,
       region: { rows: [3, 8], cols: [3, 5] }
     });
   }
