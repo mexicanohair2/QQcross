@@ -637,7 +637,7 @@ test('assembler retains multi-direction clue links for independent review', () =
     ]
   });
   assert.equal(assembled.ok, true, JSON.stringify(assembled.errors));
-  assert.equal(assembled.grid[1][0].questionIds.length, 2);
+  assert.equal(assembled.scanword.grid[1][0].questionIds.length, 2);
 });
 
 test('assembler rejects using the lower-right terminal cell as a clue', () => {
