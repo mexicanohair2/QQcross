@@ -102,4 +102,4 @@ Supabase stores authenticated conversation history and durable memory with owner
 
 - Added `executeCompanionModules` with allowlisted capability execution, fixed ordering, safe partial failures, and explicit untrusted Search evidence passed to Verification.
 - Added tests for selected-module execution, search-to-verification trust boundary, skipped verification when search is unavailable, isolated module failures, missing modules, and malformed module registry.
-- Latest CI run #22 is checking this update; final result must be refreshed before reporting it.
+- GitHub Actions run #22 completed successfully: **28 tests passed, 0 failed** (17 Companion Core tests + 11 Worker tests).
