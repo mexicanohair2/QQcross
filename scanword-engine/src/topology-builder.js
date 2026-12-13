@@ -282,13 +282,13 @@ export function generateTopology(options = {}) {
     const scaffold = includeSpecialEleven
       ? (Array.isArray(options.specialPattern) ? options.specialPattern : createScaffold(specialRows))
       : REGULAR_SCAFFOLDS[scaffoldIndex];
-    const mutated = includeSpecialEleven
-      ? mutateValidatedScaffold(scaffold, true, random, mutationBudget, maxTwoLetterSlots)
-      : {
-          candidate: inspectCandidate(cloneRows(scaffold), false, maxTwoLetterSlots, 6, rejectionDetails),
-          accepted: REGULAR_VARIATION_MASKS[scaffoldIndex].toString(2).replace(/0/g, '').length,
-          tried: 1
-        };
+    const mutated = mutateValidatedScaffold(
+      scaffold,
+      includeSpecialEleven,
+      random,
+      mutationBudget,
+      maxTwoLetterSlots
+    );
     if (!mutated.candidate) {
       history.push('TOPOLOGY_REJECTED');
       continue;
