@@ -316,7 +316,8 @@ export function auditScanwordIndependent(scanword, dictionary = []) {
     }
     if (question.text !== word.question || question.direction !== word.direction
       || question.length !== word.length || !question.clue
-      || question.clue.row !== word.clue?.row || question.clue.col !== word.clue?.col) {
+      || question.clue.row !== word.clue?.row || question.clue.col !== word.clue?.col
+      || (question.imageKey ?? null) !== (word.imageKey ?? null)) {
       add('QUESTION_WORD_METADATA_MISMATCH', 'Вопрос не совпадает с метаданными ответа.', {
         questionId: question.id, wordId: word.id
       });
