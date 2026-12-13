@@ -333,7 +333,7 @@ function renderShell(root){
  root.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;render()});
  wireContent();
 }
-function content(){if(state.tab==="ИИ")return quantumAI();if(state.tab==="История")return matchHistory();if(state.tab==="Друзья")return friends();if(state.tab==="Магазин")return shop();if(state.tab==="Профиль")return profile();if(state.tab==="Настройки")return settings();return home()}
+function content(){if(state.tab==="Облачко")return quantumAI();if(state.tab==="История")return matchHistory();if(state.tab==="Друзья")return friends();if(state.tab==="Магазин")return shop();if(state.tab==="Профиль")return profile();if(state.tab==="Настройки")return settings();return home()}
 function collapsiblePanel(id,title,body,initialOpen=false){
  let open=initialOpen;
  try{const saved=localStorage.getItem("qqcross_settings_section_"+id);if(saved==="collapsed")open=false;else if(saved==="expanded")open=true}catch{}
@@ -506,7 +506,7 @@ function shop(){
 function quantumAI(){
  return '<section class="card qq-cloud-entry"><div class="qq-cloud-entry-mark" aria-hidden="true">☁</div><h2>Облачко</h2><p class="muted">Твой игровой компаньон: вопросы, объяснения, идеи и поиск информации с источниками.</p><button class="btn primary" type="button" data-cloud-open>Поговорить с Облачком</button></section>';
 }
-function openWordInfo(word){state.screen="";state.tab="ИИ";render();setTimeout(()=>window.QQCloudCompanion?.open?.("Расскажи о слове «"+String(word||"").trim()+"»."),0)}
+function openWordInfo(word){state.screen="";state.tab="Облачко";render();setTimeout(()=>window.QQCloudCompanion?.open?.("Расскажи о слове «"+String(word||"").trim()+"»."),0)}
 let qqWordInfoBound=false;
 function bindWordInfo(){
  if(qqWordInfoBound)return;
