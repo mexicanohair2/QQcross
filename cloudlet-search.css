@@ -1,4 +1,4 @@
-.qq-cloudlet{display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - 220px);padding-bottom:8px;color:var(--text)}
+.qq-cloudlet{display:flex;flex-direction:column;gap:8px;min-height:0;padding-bottom:8px;color:var(--text)}
 .qq-cloudlet-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .qq-cloudlet-head h2{margin:0 0 3px;font-size:23px;letter-spacing:-.03em}
 .qq-cloudlet-head p{margin:0;color:var(--muted);font-size:12px}
@@ -35,3 +35,10 @@
 .qq-cloudlet-history{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
 .qq-cloudlet-history-head{width:100%;margin-bottom:1px}
 .qq-cloudlet-history-item{width:auto;max-width:100%;min-height:36px;padding:7px 11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font:inherit;font-size:10px}
+
+/* Compact mobile-first source browser */
+.qq-cloudlet-head h2{font-size:19px}
+.qq-cloudlet-head p{font-size:11px}
+.qq-cloudlet-form{min-height:48px}
+.qq-cloudlet-label{font-size:10px}
+.qq-cloudlet-chip{min-height:40px;padding:7px 11px;font-size:10px}
