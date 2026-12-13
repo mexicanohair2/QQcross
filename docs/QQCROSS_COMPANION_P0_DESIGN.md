@@ -299,3 +299,48 @@ The connected Supabase project API currently reports project status `INACTIVE`. 
 Do not apply migrations, deploy functions, or attempt to resume the production project as part of this design-only step. Resuming the project may restore compute/billing. First obtain explicit user authorization to resume it, then re-run schema/migration introspection before any database changes.
 
 Until that blocker is resolved, safe work can continue on repository documentation, static code review, adapter contracts, and tests that do not require production secrets or a live database.
+
+
+## 11. Implementation progress — 2026-12-13
+
+The first isolated, testable code foundation has been committed to the draft PR branch.
+
+### Implemented
+- `supabase/functions/_shared/companion-core.mjs`
+  - Versioned request validation and allowlisted fields.
+  - 24 KiB body limit and 2,000-character message limit.
+  - Server-side context allowlist; answer keys, email, and arbitrary instruction fields are dropped.
+  - Russian Companion system policy, hint-level guidance, and read-only game-state rule.
+  - Provider-neutral adapter interface in executable form.
+  - OpenAI Chat Completions adapter.
+  - Cloudflare Workers AI REST adapter.
+  - Bounded provider timeout and normalized safe provider errors.
+  - Model output length validation and inert suggestion allowlist.
+- `supabase/functions/_shared/companion-memory-policy.mjs`
+  - Memory disabled by default.
+  - Explicit opt-in required before upserting a preference.
+  - Strict allowlist of preference categories, keys, and values.
+  - Only `user_explicit` facts are eligible for prompt context.
+  - Delete and delete-all commands remain possible when memory is disabled.
+  - No conversation-driven automatic memory extraction.
+- `tests/companion-core.test.mjs` and `tests/companion-memory-policy.test.mjs`.
+- `npm run test:companion` script.
+- Dedicated GitHub Actions workflow `.github/workflows/companion-core.yml`.
+
+### Verification
+- GitHub Actions run: `49045700253`.
+- Result: **success**.
+- Node syntax checks: passed.
+- Automated tests: **15 passed, 0 failed**.
+
+### Not yet implemented
+- Supabase Edge Function HTTP handler and production auth wiring.
+- Database migrations, RLS policies, and durable persistence.
+- Memory settings/read/edit/delete API and UI.
+- Trusted server-side game-context resolver.
+- Conversation history persistence.
+- Quota reservation/settlement wiring for Companion turns.
+- Mobile Companion interface and game-event integration.
+- Live provider request and production deployment verification.
+
+The passing suite validates pure policy and adapter behavior with mocked HTTP responses. It does not establish live model quality, database security, production availability, or end-to-end Companion readiness.
