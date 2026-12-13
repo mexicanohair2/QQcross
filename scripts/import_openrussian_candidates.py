@@ -56,7 +56,7 @@ def import_table(path: Path, table: str, export_date: str) -> tuple[list[dict], 
     }
     seen: set[str] = set()
     with path.open("r", encoding="utf-8-sig", newline="") as stream:
-        reader = csv.DictReader(stream, delimiter="\\t")
+        reader = csv.DictReader(stream, delimiter="\t")
         if not reader.fieldnames or "bare" not in reader.fieldnames:
             raise ValueError(f"{path}: missing required TSV column 'bare'")
         for row_number, row in enumerate(reader, start=2):
@@ -130,9 +130,9 @@ def main() -> int:
             all_rows.extend(rows)
             reports.append(stats)
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        with args.out.open("w", encoding="utf-8", newline="\\n") as stream:
+        with args.out.open("w", encoding="utf-8", newline="\n") as stream:
             for record in all_rows:
-                stream.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\\n")
+                stream.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
         manifest = {
             "source_id": SOURCE_ID,
             "source_url": SOURCE_URL,
@@ -147,7 +147,7 @@ def main() -> int:
             "semantic_certification": False,
         }
         manifest_path = args.out.with_suffix(args.out.suffix + ".manifest.json")
-        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(manifest, ensure_ascii=False, indent=2))
         return 0
     except Exception as exc:
