@@ -96,15 +96,18 @@ test("OpenAI adapter uses server key and returns validated text", async () => {
       }), { status: 200, headers: { "Content-Type": "application/json" } });
     },
   });
+  const prompt = buildCompanionMessages({ message: "Привет" });
   const result = await adapter.generate({
-    systemPolicy: "policy",
-    messages: [{ role: "user", content: "Привет" }],
+    ...prompt,
     maxOutputTokens: 200,
     timeoutMs: 2000,
   });
   assert.equal(result.text, "Ответ");
   assert.equal(captured.url, "https://api.openai.com/v1/chat/completions");
   assert.equal(captured.options.headers.Authorization, "Bearer server-only-test-key");
+  const payload = JSON.parse(captured.options.body);
+  assert.equal(payload.messages.filter((item) => item.role === "system").length, 1);
+  assert.equal(payload.messages.at(-1).content, "Привет");
 });
 
 test("Cloudflare Workers AI adapter builds the account-scoped endpoint", async () => {
