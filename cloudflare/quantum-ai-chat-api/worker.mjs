@@ -521,6 +521,37 @@ export async function handleChat(request, env, user) {
   return { ...responseBody, quota };
 }
 
+async function readJsonLimited(response, maxBytes) {
+  const declaredLength = Number(response.headers.get("Content-Length") || 0);
+  if (declaredLength > maxBytes) {
+    try { await response.body?.cancel(); } catch {}
+    throw new HttpError(502, "Поисковый сервис вернул слишком большой ответ.");
+  }
+  const reader = response.body?.getReader();
+  if (!reader) {
+    const text = await response.text();
+    if (text.length > maxBytes) throw new HttpError(502, "Поисковый сервис вернул слишком большой ответ.");
+    try { return JSON.parse(text); } catch { throw new HttpError(502, "Поисковый сервис вернул некорректный ответ."); }
+  }
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const part = await reader.read();
+    if (part.done) break;
+    total += part.value.byteLength;
+    if (total > maxBytes) {
+      try { await reader.cancel(); } catch {}
+      throw new HttpError(502, "Поисковый сервис вернул слишком большой ответ.");
+    }
+    chunks.push(part.value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try { return JSON.parse(new TextDecoder().decode(bytes)); }
+  catch { throw new HttpError(502, "Поисковый сервис вернул некорректный ответ."); }
+}
+
 async function enforceCloudletRateLimit(env, userId) {
   const limiter = env.CLOUDLET_RATE_LIMITER;
   if (!limiter || typeof limiter.limit !== "function") {
@@ -549,7 +580,7 @@ async function handleCloudletSearch(request) {
   try { response = await fetchWithTimeout("https://api.tavily.com/search", { method: "POST", headers: { "Content-Type": "application/json", "X-Tavily-Access-Mode": "keyless" }, body: JSON.stringify(payload) }, 12000); }
   catch (error) { if (error?.name === "AbortError") throw new HttpError(503, "Поиск не успел ответить. Попробуй ещё раз."); throw new HttpError(503, "Не удалось связаться с поисковым сервисом."); }
   if (!response.ok) { if (response.status === 429) throw new HttpError(503, "Поиск временно ограничен. Попробуй позже."); throw new HttpError(503, "Поисковый сервис временно недоступен."); }
-  let raw; try { raw = await response.json(); } catch { throw new HttpError(502, "Поисковый сервис вернул некорректный ответ."); }
+  const raw = await readJsonLimited(response, 1_000_000);
   const normalized = normalizeSearchResponse({ query, results: (Array.isArray(raw.results) ? raw.results : []).map((item) => ({ title: item.title, url: item.url, snippet: item.content, publishedDate: item.published_date })) }, { query, providerId: "tavily", maxResults: 10 });
   return { ...normalized, safeSearch: true, scopes: scopes.map((site) => site.id) };
 }
@@ -586,8 +617,7 @@ async function handleCloudletRead(request) {
     if (response.status === 429) throw new HttpError(503, "Чтение страниц временно ограничено.");
     throw new HttpError(503, "Сервис чтения страниц временно недоступен.");
   }
-  let raw;
-  try { raw = await response.json(); } catch { throw new HttpError(502, "Сервис чтения вернул некорректный ответ."); }
+  const raw = await readJsonLimited(response, 2_000_000);
   const page = normalizePageExtraction(raw, input.url);
   if (!page.available) throw new HttpError(502, "Не удалось извлечь текст этой страницы.");
   return { ...page, query: input.query, trustLevel: "untrusted_external_data" };
