@@ -119,7 +119,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
         }
       } else if (cell.type === 'question') {
         questionCells++;
-        if (row >= 3 && row <= 8 && col >= 3 && col <= 5) centerQuestionCells++;
+        if (row >= 3 && row <= 8 && col >= 2 && col <= 6) centerQuestionCells++;
         if (cell.letter != null) add('QUESTION_HAS_LETTER', 'Вопросная клетка не может одновременно быть буквенной.', { row, col });
       } else if (cell.type === 'letter') {
         letterCells++;
