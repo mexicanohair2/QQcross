@@ -343,7 +343,6 @@
       renderMessages();
       setStatus("Нужен аккаунт", "warning");
       setError("Чтобы поговорить с Облачком, войди в аккаунт QQCross.");
-      window.QQCloudCompanion?.showReply?.("Чтобы поговорить со мной, сначала войди в аккаунт QQCross.");
       renderQuota();
       setComposerEnabled(false);
       return;
@@ -361,7 +360,6 @@
       renderMessages();
       setStatus("Нет авторизации", "warning");
       setError("Не удалось проверить вход. Войди в аккаунт и попробуй снова.");
-      window.QQCloudCompanion?.showReply?.("Не получилось проверить вход. Попробуй войти в QQCross ещё раз.");
       setComposerEnabled(false);
       return;
     }
@@ -374,7 +372,6 @@
       renderMessages();
       setStatus("Подтверди почту", "warning");
       setError("Для общения с Облачком нужен аккаунт QQCross с подтверждённой почтой.");
-      window.QQCloudCompanion?.showReply?.("Для общения со мной нужен аккаунт QQCross с подтверждённой почтой.");
       setComposerEnabled(false);
       return;
     }
@@ -403,7 +400,6 @@
       state.ready = false;
       setStatus("Облачко отдыхает", "warning");
       setError("Облачко пока не может ответить. Попробуй немного позже.");
-      window.QQCloudCompanion?.showReply?.("Я пока не могу ответить. Попробуй немного позже.");
       setComposerEnabled(false);
     }
   }
