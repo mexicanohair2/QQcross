@@ -77,7 +77,7 @@ test('independent audit requires a dictionary for lexical verification', () => {
 
 test('independent audit enforces at least five central question cells', () => {
   const result = auditScanwordIndependently(fixture('right'), dictionary);
-  assert.ok(result.errors.some(error => error.code === 'INSUFFICIENT_CENTER_QUESTIONS'));
+  assert.ok(result.errors.some(error => error.code === 'INSUFFICIENT_CENTER_ACTIONABLE_CLUES'));
 });
 
 test('independent audit rejects more than one answer from a clue cell', () => {
@@ -291,7 +291,8 @@ test('terminal markers are counted separately from actionable interior clues', (
   const result = auditScanwordIndependently(scanword, dictionary);
   assert.equal(result.metrics.interiorQuestionCells, 6);
   assert.equal(result.metrics.interiorActionableClueCells, 1);
-  assert.ok(!result.errors.some(error => error.code === 'INSUFFICIENT_INTERIOR_QUESTIONS'));
+  assert.ok(result.errors.some(error => error.code === 'INSUFFICIENT_INTERIOR_ACTIONABLE_CLUES'));
+  assert.ok(result.errors.some(error => error.code === 'INSUFFICIENT_CENTER_ACTIONABLE_CLUES'));
 });
 
 
