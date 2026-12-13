@@ -38,7 +38,7 @@
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)closePanel();});
   el.addEventListener("click",event=>{if(event.detail===0)openPanel();});
   window.QQCloudCompanion={open:openPanel,close:closePanel,setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed&&!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}};
-  let idleTimer=0,moveTimer=0,captionTimer=0,drag=null,raf=0,lastFrame=0,velocityX=0,velocityY=0,targetX=0,targetY=0,wallCooldown=0,emotionTimer=0;
+  let idleTimer=0,moveTimer=0,captionTimer=0,drag=null,raf=0,lastFrame=0,velocityX=0,velocityY=0,targetX=0,targetY=0,wallCooldown=0,emotionTimer=0,ambientTimer=0;
   const paused=()=>document.hidden||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const say=s=>{const c=el.querySelector(".qq-cloud-caption");c.textContent=s;c.classList.add("show");clearTimeout(captionTimer);captionTimer=setTimeout(()=>c.classList.remove("show"),1900)};
   let moodTimer=0;
@@ -88,7 +88,17 @@
    el.style.setProperty("--flight-squash",String(clamp(1-Math.abs(velocityY)*.0007,.91,1.02)));
    if(Math.abs(dx)+Math.abs(dy)<5){el.classList.remove("is-gliding");}
   }
-  function schedule(){clearInterval(moveTimer);moveTimer=setInterval(chooseDestination,7200);setTimeout(chooseDestination,900)}
+  function ambientExpression(){
+   clearTimeout(ambientTimer);
+   if(!panel.hidden||drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy")){ambientTimer=setTimeout(ambientExpression,4500);return}
+   const moods=["is-curious","is-surprised","is-playful","is-love","is-blink"];
+   const mood=moods[Math.floor(Math.random()*moods.length)];
+   el.classList.add(mood);
+   if(mood==="is-curious")say(["Ой, что это?","Интересно…","Я тут!"][Math.floor(Math.random()*3)]);
+   setTimeout(()=>el.classList.remove(mood),mood==="is-playful"?1500:1050);
+   ambientTimer=setTimeout(ambientExpression,5200+Math.random()*5200);
+  }
+  function schedule(){clearInterval(moveTimer);moveTimer=setInterval(chooseDestination,7200);setTimeout(chooseDestination,900);clearTimeout(ambientTimer);ambientTimer=setTimeout(ambientExpression,2800)}
 
   el.addEventListener("pointerdown",e=>{if(e.button!==0&&e.pointerType==="mouse")return;drag={x:e.clientX,y:e.clientY,left:el.offsetLeft,top:el.offsetTop,moved:false};velocityX=velocityY=0;el.setPointerCapture?.(e.pointerId);wake(false);el.classList.add("is-squished","is-touched");setMood("happy")});
   el.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>7)drag.moved=true;if(drag.moved){el.style.left=clamp(drag.left+dx,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(drag.top+dy,65,innerHeight-el.offsetHeight-70)+"px";targetX=el.offsetLeft;targetY=el.offsetTop;el.style.setProperty("--drag-x",clamp(dx*.16,-12,12)+"deg");el.style.setProperty("--drag-y",clamp(dy*.08,-7,7)+"deg")}});
