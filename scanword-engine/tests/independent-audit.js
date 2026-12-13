@@ -513,6 +513,7 @@ export function auditScanwordIndependent(scanword, dictionary = []) {
     const solving = solveScanwordFromClues(words, questions, dictionaryRecords);
     result.metrics.solverSolutionCount = solving.solutionCount;
     result.metrics.solverNodes = solving.nodes;
+    result.metrics.solverStatus = solving.status;
     if (solving.status === 'no-candidates') {
       add('UNSOLVABLE_QUESTION_CLUE', 'Для одного или нескольких вопросов не найден ответ в словаре.', {
         wordIds: solving.missingWordIds
