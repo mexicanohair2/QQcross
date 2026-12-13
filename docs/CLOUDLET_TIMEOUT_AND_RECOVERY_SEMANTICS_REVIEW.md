@@ -119,3 +119,22 @@ Reviewed repository source:
 - supabase/migrations/20261123003600_release_stale_qqcross_ai_neuron_reservations.sql: stale cleanup releases pending reservations based on age.
 
 This is source inspection only. No live provider behavior was queried, no Supabase schema was inspected, no SQL was run, and no runtime code or deployment was changed.
+
+## 9. Cloudflare provider-contract documentation check (2026-12-13)
+
+Reviewed current official Cloudflare documentation:
+
+- Workers AI / AI Gateway binding: https://developers.cloudflare.com/ai-gateway/usage/worker-binding-methods/
+- Workers AI asynchronous Batch API binding: https://developers.cloudflare.com/workers-ai/features/batch-api/workers-binding/
+- Workers service-binding cancellation lifecycle: https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/
+
+Findings:
+
+- The documented standard env.AI.run() binding supports synchronous inference and the AI Gateway options documented on that page. The page exposes aiGatewayLogId and gateway.getLog() for log retrieval, but does not document a general synchronous inference operation ID, cancellation acknowledgement, or a status-polling contract for the ordinary env.AI.run() call.
+- Cloudflare does document a separate asynchronous Batch API path. It returns a request_id when queueRequest is used and allows polling queued/running/completed status. The documented example is a batch embedding request; this does not establish that the current conversational Qwen call can be moved to that API without model/API compatibility testing.
+- Service-binding documentation describes cancellation propagation between Workers, but it does not establish that cancellation of an ordinary env.AI.run() inference means provider execution has been cancelled or that usage has stopped.
+- AI Gateway log IDs are observability identifiers in the cited binding documentation. Do not treat them as durable inference operation IDs or assume getLog() can replay a model result unless the actual response schema and behavior are verified.
+
+Conclusion: for the current ordinary env.AI.run() integration, this research did not establish a safe provider-side cancellation/status-reconciliation contract. The Cloudlet default must therefore remain conservative: if a request times out after dispatch and there is no authoritative terminal provider result, mark provider_outcome_unknown, retain the reservation, and prohibit a duplicate model invocation. A Batch API experiment may be evaluated separately, but it is not an approved replacement for interactive chat.
+
+These findings are based on public documentation, not a live Cloudflare account test or deployed Worker test.
