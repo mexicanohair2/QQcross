@@ -112,3 +112,14 @@ test('low-short scaffold is accepted only with its mandatory 11-letter crossing 
   assert.ok(shortSlots >= 2 && shortSlots <= 4, 'special scaffold must stay within the four short-answer cap');
   assert.ok(result.topology.slots.length >= 20);
 });
+
+test('invalid seeded scaffold advances to the next independently validated candidate', () => {
+  // Seed 3 previously retried scaffold 3 unchanged 192 times. Its disconnected
+  // clue islands must be rejected, then the deterministic bank must advance.
+  const result = generateTopology({ seed: 3, includeSpecialEleven: false, maxAttempts: 32 });
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.ok(result.attempts > 1, 'the known-invalid first scaffold must not be retried');
+  assert.notEqual(result.scaffoldIndex, 3);
+  assert.equal(result.topology.validation.valid, true);
+  assert.equal(result.topology.metrics.totalCells, 96);
+});
