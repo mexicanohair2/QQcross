@@ -260,6 +260,24 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 8, m
   };
 }
 
+function diagnoseRejectedScaffold(matrix, includeSpecialEleven) {
+  const grid = toRoleGrid(matrix);
+  const options = {
+    requireConnected: true,
+    allowSpecialElevenBoundary: includeSpecialEleven
+  };
+  const topology = validateTopology(grid, options);
+  const slots = deriveWordSlots(grid, { allowSpecialElevenBoundary: includeSpecialEleven });
+  const codes = [
+    ...topology.errors.map(error => error.type),
+    ...slots.errors.map(error => error.type)
+  ];
+  if (countTopQuestions(matrix) < 3) codes.push('TOP_ROW_ANCHORS_BELOW_MINIMUM');
+  if (countInteriorQuestions(matrix) < 6) codes.push('INTERIOR_CLUES_BELOW_MINIMUM');
+  if (countCenterQuestions(matrix) < (includeSpecialEleven ? 5 : 5)) codes.push('CENTER_CLUES_BELOW_MINIMUM');
+  return [...new Set(codes)].slice(0, 8);
+}
+
 function countTopQuestions(matrix) {
   return matrix[0].slice(1).filter(value => value === '#').length;
 }
@@ -526,7 +544,8 @@ export function generateTopology(options = {}) {
       maxTwoLetterSlots
     );
     if (!mutated.candidate) {
-      history.push('TOPOLOGY_REJECTED');
+      const rejectionCodes = diagnoseRejectedScaffold(scaffold, includeSpecialEleven);
+      history.push('TOPOLOGY_REJECTED:' + scaffoldIndex + ':' + (rejectionCodes.join(',') || mutated.reason || 'UNCLASSIFIED'));
       continue;
     }
 
