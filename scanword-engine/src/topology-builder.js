@@ -325,7 +325,7 @@ export function getStandardTopologyScaffolds() {
 
 function hasDistinctOutgoingClueMatching(slots) {
   const candidates = slots.map(slot => ({
-    clueKeys: [...new Set(slot.directionOptions.map(option => pointKey(option.clueCell)))]
+    clueKeys: [...new Set(slot.directionOptions.filter(option => option.direction === 'right' || option.direction === 'down').map(option => pointKey(option.clueCell)))]
   })).sort((left, right) => left.clueKeys.length - right.clueKeys.length);
   const matchedByClue = new Map();
 
