@@ -273,7 +273,8 @@ test("Cloud can be pulled long and springs back with elastic body physics", asyn
   expect(result.y).toBeLessThan(0.95);
 });
 
-test("Cloud mascot moves away when a live control appears underneath it", async ({ page }) => {
+test("Cloud mascot moves away from controls even when reduced motion pauses animation", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const cloud = page.locator("#qq-cloud-companion");
   await expect(cloud).toBeVisible();
