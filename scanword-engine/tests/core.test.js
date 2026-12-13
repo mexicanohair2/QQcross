@@ -627,3 +627,80 @@ test('assembler rejects using the lower-right terminal cell as a clue', () => {
   });
   assert.ok(validation.errors.some(error => error.type === 'INVALID_LOWER_RIGHT_TERMINAL_DIRECTION'));
 });
+
+test('independent validator gives the special eleven-letter clue exclusive ownership', () => {
+  const grid = createEmptyGrid();
+  grid[0][0].type = 'corner';
+  const setQuestionCell = (row, col, questionId, wordIds = []) => {
+    grid[row][col] = {
+      row, col, type: 'question', letter: null,
+      questionIds: questionId ? [questionId] : [],
+      wordIds
+    };
+  };
+  setQuestionCell(0, 1, 'q-special', ['special']);
+  setQuestionCell(0, 4, 'q-top', ['top']);
+  setQuestionCell(0, 7, null, ['top']);
+
+  const specialAnswer = 'ПРИСУТСТВИЕ';
+  const specialCoordinates = Array.from({ length: 11 }, (_, index) => ({
+    row: index + 1, col: 1
+  }));
+  specialCoordinates.forEach((coordinate, index) => {
+    grid[coordinate.row][coordinate.col] = {
+      ...coordinate, type: 'letter', letter: specialAnswer[index],
+      questionIds: [], wordIds: ['special']
+    };
+  });
+  const topCoordinates = [{ row: 0, col: 5 }, { row: 0, col: 6 }];
+  ['У', 'С'].forEach((letter, index) => {
+    const coordinate = topCoordinates[index];
+    grid[coordinate.row][coordinate.col] = {
+      ...coordinate, type: 'letter', letter, questionIds: [], wordIds: ['top']
+    };
+  });
+
+  const words = [
+    {
+      id: 'special', entryId: 'special', answer: specialAnswer,
+      question: 'Особый контрольный ответ из одиннадцати букв.',
+      clue: { row: 0, col: 1 }, direction: 'down', length: 11,
+      coordinates: specialCoordinates, special: 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
+    },
+    {
+      id: 'top', entryId: 'top', answer: 'УС',
+      question: 'Часть растения на голове.',
+      clue: { row: 0, col: 4 }, direction: 'right', length: 2,
+      coordinates: topCoordinates
+    }
+  ];
+  const questions = words.map(word => ({
+    id: 'q-' + word.id,
+    wordId: word.id,
+    text: word.question,
+    clue: word.clue,
+    direction: word.direction,
+    length: word.length
+  }));
+  const result = validateScanword({
+    width: 8, height: 12, grid, words, questions
+  }, [], {
+    requireBorderClues: false,
+    requireConnected: false,
+    requiredImageCount: 0,
+    minimumLogicClueCells: 0
+  });
+
+  assert.equal(result.errors.some(error =>
+    error.type === 'UNREGISTERED_ANSWER_SLOT'
+    && error.first?.row === 0
+    && error.first?.col === 1
+    && error.last?.row === 0
+    && error.last?.col === 4
+  ), false);
+  assert.equal(result.errors.some(error =>
+    error.type === 'MULTIPLE_OUTGOING_ANSWERS'
+    && error.row === 0
+    && error.col === 1
+  ), false);
+});
