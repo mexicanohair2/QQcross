@@ -128,7 +128,7 @@ const LOW_SHORT_SCAFFOLD = Object.freeze([
   '#...#...',
   '#...#...',
   '#...#...',
-  '#.....#.#',
+  '#....#.#',
   '#....##.',
   '#...#...',
   '#...#...',
@@ -155,7 +155,8 @@ function createScaffold(extraRows) {
 const SCAFFOLDS = Object.freeze([
   ...SCAFFOLD_VARIANTS,
   LOW_SHORT_SCAFFOLD,
-  ...ADDITIONAL_SCAFFOLD_VARIANTS
+  ...ADDITIONAL_SCAFFOLD_VARIANTS,
+  UNIQUE_OUTGOING_STANDARD_SCAFFOLD
 ]);
 
 function cloneRows(rows) {
@@ -249,7 +250,7 @@ function getStrictStandardScaffolds() {
   // Keep only masks that already satisfy the five-center production contract.
   // Then enumerate single-cell role changes and retain only independently
   // validated variants. This produces a deterministic, bounded seed pool.
-  const sourceScaffolds = [...SCAFFOLD_VARIANTS, ...ADDITIONAL_SCAFFOLD_VARIANTS];
+  const sourceScaffolds = [...ALL_STANDARD_SCAFFOLD_VARIANTS];
   for (const scaffold of sourceScaffolds) {
     const matrix = cloneRows(scaffold);
     addIfValid(matrix);
