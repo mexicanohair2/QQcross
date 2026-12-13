@@ -116,11 +116,14 @@
    el.style.setProperty("--flight-squash",String(clamp(1-Math.abs(velocityY)*.0007,.91,1.02)));
    if(Math.abs(dx)+Math.abs(dy)<5){el.classList.remove("is-gliding");}
   }
+  let previousAmbientExpression="",previousAmbientPose="";
+  const chooseVaried=(items,previous)=>{const choices=items.filter(item=>item!==previous);return choices[Math.floor(Math.random()*choices.length)]||items[0]};
   function ambientExpression(){
    clearTimeout(ambientTimer);
    if(!panel.hidden||drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy")){ambientTimer=setTimeout(ambientExpression,4500);return}
    const moods=["is-curious","is-surprised","is-playful","is-love","is-blink"];
-   const mood=moods[Math.floor(Math.random()*moods.length)];
+   const mood=chooseVaried(moods,previousAmbientExpression);previousAmbientExpression=mood;
+   moods.forEach(name=>el.classList.remove(name));
    el.classList.add(mood);
    if(mood==="is-curious")say(["Ой, что это?","Интересно…","Я тут!"][Math.floor(Math.random()*3)]);
    setTimeout(()=>el.classList.remove(mood),mood==="is-playful"?1500:1050);
@@ -130,7 +133,8 @@
    clearTimeout(poseTimer);
    if(panel.hidden&&!drag&&!paused()&&!el.classList.contains("is-sleeping")&&!el.classList.contains("is-sleepy")){
     const poses=["is-stretching","is-dancing","is-peeking","is-hovering"];
-    const pose=poses[Math.floor(Math.random()*poses.length)];
+    const pose=chooseVaried(poses,previousAmbientPose);previousAmbientPose=pose;
+    poses.forEach(name=>el.classList.remove(name));
     el.classList.add(pose);
     setTimeout(()=>el.classList.remove(pose),pose==="is-dancing"?1450:1150);
    }
