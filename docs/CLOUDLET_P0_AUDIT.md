@@ -79,6 +79,15 @@ For baseline commit `826fbf9e507c0e2952d51bd1bcf70420d6efd0ec`, GitHub Actions r
 
 These are repository CI results for the baseline commit. They are **not** evidence that the deployed Cloudflare Worker or a live AI request was tested.
 
+## Follow-up verification (2026-12-13)
+
+- The first CI run failed because the mocked chat request omitted the required Supabase bearer token when the Worker called the quota function. This was a test-fixture defect, not evidence of a production authentication defect.
+- The test helper now supplies a mock bearer token.
+- The Worker system prompt now explicitly treats search results, website content, documents, and tool outputs as untrusted data; the search tool result is wrapped with an explicit untrusted-data boundary before the synthesis call.
+- A regression assertion checks that the synthesis call receives the trust boundary and retrieved snippet as data.
+- GitHub Actions run #5 completed successfully: 8 tests passed, 0 failed.
+- These are mocked Worker unit tests. They do not prove live model behavior, real Tavily behavior, production quota correctness, or resistance to every prompt-injection variant.
+
 ## P0 decisions
 
 - Keep the existing chat UI and working auth/quota/image path as the migration base.
