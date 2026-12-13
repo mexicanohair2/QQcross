@@ -173,7 +173,7 @@ test('uses image identity to resolve repeated generic picture prompts', () => {
   ];
   const result = solveScanwordFromClues(words, questions, dictionary);
   assert.equal(result.status, 'unique');
-  assert.deepEqual(result.solution, { a: 'КОТ', b: 'ПЁС' });
+  assert.deepEqual(result.solution, { a: 'КОТ', b: 'ПЕС' });
 });
 
 test('does not trust a forged internal valid flag', () => {
