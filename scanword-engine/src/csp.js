@@ -179,6 +179,35 @@ function hasUnassignedOutgoingOption(questionKeys, unassignedSlots, directionUse
   return true;
 }
 
+function hasDistinctOutgoingClueMatching(unassignedSlots, directionUse, allowedDirections = null) {
+  const candidates = unassignedSlots.map(slot => ({
+    slotId: slot.id,
+    clueKeys: [...new Set(slot.directionOptions
+      .filter(option => !allowedDirections || allowedDirections.has(option.direction))
+      .map(option => pointKey(option.clueCell))
+      .filter(key => (directionUse.get(key)?.size ?? 0) === 0))]
+  })).sort((left, right) => left.clueKeys.length - right.clueKeys.length);
+
+  const matchedByClue = new Map();
+  function augment(candidate, visited) {
+    for (const clueKey of candidate.clueKeys) {
+      if (visited.has(clueKey)) continue;
+      visited.add(clueKey);
+      const previous = matchedByClue.get(clueKey);
+      if (!previous || augment(previous, visited)) {
+        matchedByClue.set(clueKey, candidate);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  for (const candidate of candidates) {
+    if (!candidate.clueKeys.length || !augment(candidate, new Set())) return false;
+  }
+  return true;
+}
+
 function hasEnoughContentCapacity(unassignedCount, usedImages, usedLogicClues, requiredImageCount, minimumLogicClueCells) {
   if (requiredImageCount - usedImages.size > unassignedCount) return false;
   if (minimumLogicClueCells - usedLogicClues.size > unassignedCount) return false;
@@ -525,6 +554,10 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
     deepest = Math.max(deepest, state.assignments.size);
 
     if (remainingShortSlots.length === 0) return search();
+    if (!hasDistinctOutgoingClueMatching(remainingShortSlots, state.directionUse, allowedDirections)) {
+      recordDeadEnd({ reason: 'SPECIAL_SHORT_CLUE_START_MATCHING_IMPOSSIBLE', openSlots: remainingShortSlots.length });
+      return false;
+    }
 
     let chosenSlot = null;
     let chosenCandidates = null;
@@ -621,6 +654,10 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
     }
 
     const unassigned = slots.filter(slot => !state.assignments.has(slot.id));
+    if (!hasDistinctOutgoingClueMatching(unassigned, state.directionUse, allowedDirections)) {
+      recordDeadEnd({ reason: 'CLUE_START_MATCHING_IMPOSSIBLE', openSlots: unassigned.length });
+      return false;
+    }
     if (!hasEnoughContentCapacity(
       unassigned.length,
       state.usedImages,
