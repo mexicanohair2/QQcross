@@ -173,6 +173,9 @@ test("Cloud enjoys gentle petting and turns into a storm cloud with brief, subtl
     if (i === 1) { expect(stage.anger).toBe(96); await expect(mascot).toHaveClass(/is-angry/); }
   }
   await expect(mascot).toHaveClass(/is-storm-cloud/);
+  await expect(page.locator(".qq-cloud-lightning-bolt")).toHaveCount(1);
+  await expect(page.locator(".qq-cloud-scorch")).toHaveCount(1);
+
   await expect(mascot.locator(".qq-cloud-storm-svg")).toBeVisible();
   const furious = await page.evaluate(() => window.QQCloudCompanion.getState());
   expect(furious.mood).toBe("furious");
@@ -227,4 +230,23 @@ test("Cloud cycles through distinct idle expressions and autonomous poses", asyn
   await page.waitForFunction(() => Boolean(window.QQCloudCompanion.getState().pose), { timeout: 14000 });
   const pose = await page.evaluate(() => window.QQCloudCompanion.getState().pose);
   expect(["is-stretching", "is-dancing", "is-peeking", "is-hovering"]).toContain(pose);
+});
+
+
+test("Cloud has seven extra motion poses and eighteen additional replies", async ({ page }) => {
+  await page.goto("/");
+  const result = await page.evaluate(() => {
+    const cloud = document.getElementById("qq-cloud-companion");
+    const poses = ["is-spinning", "is-sneezing", "is-bouncy", "is-wobbling", "is-zooming", "is-curled", "is-orbiting"];
+    const animations = poses.map(name => {
+      cloud.classList.add(name);
+      const target = name === "is-curled" ? cloud.querySelector(".qq-cloud-body") : cloud.querySelector(".qq-cloud-svg");
+      const animation = getComputedStyle(target).animationName;
+      cloud.classList.remove(name);
+      return animation;
+    });
+    return { animations, replyCount: window.QQCloudCompanion.getState().ambientReplyCount };
+  });
+  expect(result.animations.every(name => name !== "none")).toBe(true);
+  expect(result.replyCount).toBe(18);
 });
