@@ -77,7 +77,7 @@
      const id=button.dataset.wardrobeItem,item=live.catalog.find(x=>x.id===id);if(!item)return;
      const draft=live.preview===null?[...live.equipped]:[...live.preview];
      const existing=draft.indexOf(id);if(existing>=0)draft.splice(existing,1);else{if(item.category!=="extra"){for(let i=draft.length-1;i>=0;i--){const current=live.catalog.find(x=>x.id===draft[i]);if(current?.category===item.category)draft.splice(i,1)}}draft.push(id)}
-     live.preview=draft;live.previewBundleId="";actions.hidden=false;previewTitle.textContent="Собранный образ";
+     live.preview=draft;live.previewBundleId="";live.previewLookId="";actions.hidden=false;previewTitle.textContent="Собранный образ";
      const allOwned=draft.length>0&&draft.every(itemId=>live.owned.has(itemId));previewNote.textContent=!draft.length?"Добавь хотя бы одну деталь.":allOwned?"Выбранные детали есть в коллекции. Можно подтвердить образ.":"Это примерка. Чтобы сохранить образ, сначала собери выбранные предметы.";confirm.disabled=!allOwned;
      grid.querySelectorAll("[data-wardrobe-item]").forEach(node=>{const selected=draft.includes(node.dataset.wardrobeItem);node.setAttribute("aria-pressed",String(selected));node.querySelector("span").textContent=selected?"✓":"＋"});paintMascot();status.textContent="Детали можно смешивать между комплектами. Изменения ещё не сохранены.";
     }));
