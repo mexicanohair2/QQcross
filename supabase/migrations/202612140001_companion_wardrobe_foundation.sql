@@ -27,8 +27,7 @@ create table if not exists public.companion_catalog_items (
   category text not null check (category in ('headwear','eyewear','beard','clothing','neck','extra')),
   title text not null,
   visual_key text not null,
-  layer_order smallint not null default 10,
-  unique (bundle_id, category)
+  layer_order smallint not null default 10
 );
 
 create table if not exists public.companion_inventory (
