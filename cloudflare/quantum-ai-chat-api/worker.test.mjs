@@ -310,3 +310,96 @@ test("handleChat does not call the model or settle when reservation is denied", 
   assert.equal(modelCalls, 0);
   assert.equal(mock.calls.some(call => call.type === "quota" && call.body.action === "settle"), false);
 });
+
+
+test("Worker rejects an authenticated response with a malformed user ID before quota access", async () => {
+  let quotaCalls = 0;
+  const fetchMock = async input => {
+    if (String(input).endsWith("/auth/v1/user")) {
+      return new Response(JSON.stringify({
+        id: "client-controlled-or-malformed-id",
+        is_anonymous: false,
+        email_confirmed_at: "2026-01-01T00:00:00Z"
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    quotaCalls += 1;
+    throw new Error("Quota must not be called for an invalid identity");
+  };
+  const response = await withFetch(fetchMock, () => Worker.fetch(
+    new Request("https://worker.test/api/balance", {
+      headers: {
+        Origin: "https://mexicanohair2.github.io",
+        Authorization: "Bearer token-with-invalid-user"
+      }
+    }),
+    { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" }
+  ));
+  assert.equal(response.status, 403);
+  assert.equal(quotaCalls, 0);
+});
+
+test("Worker delegates expired, malformed, and wrong-audience token rejection to Supabase Auth", async () => {
+  for (const token of ["not-a-jwt", "expired.jwt.token", "wrong-audience.jwt.token"]) {
+    let authCalls = 0;
+    let quotaCalls = 0;
+    const fetchMock = async (input, init = {}) => {
+      if (String(input).endsWith("/auth/v1/user")) {
+        authCalls += 1;
+        assert.equal(init.headers.Authorization, "Bearer " + token);
+        return new Response(JSON.stringify({ message: "Invalid JWT" }), {
+          status: 401, headers: { "Content-Type": "application/json" }
+        });
+      }
+      quotaCalls += 1;
+      throw new Error("Quota must not be called for a rejected JWT");
+    };
+    const response = await withFetch(fetchMock, () => Worker.fetch(
+      new Request("https://worker.test/api/balance", {
+        headers: {
+          Origin: "https://mexicanohair2.github.io",
+          Authorization: "Bearer " + token
+        }
+      }),
+      { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" }
+    ));
+    assert.equal(response.status, 401);
+    assert.equal(authCalls, 1);
+    assert.equal(quotaCalls, 0);
+  }
+});
+
+test("Worker uses the UUID returned by Supabase Auth and does not accept a client user ID", async () => {
+  const verifiedUserId = "123e4567-e89b-42d3-a456-426614174000";
+  let quotaAuthorization = null;
+  const fetchMock = async (input, init = {}) => {
+    if (String(input).endsWith("/auth/v1/user")) {
+      return new Response(JSON.stringify({
+        id: verifiedUserId,
+        is_anonymous: false,
+        email_confirmed_at: "2026-01-01T00:00:00Z"
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    if (String(input).endsWith("/functions/v1/qqcross-ai-neuron-quota")) {
+      quotaAuthorization = init.headers.Authorization;
+      return new Response(JSON.stringify({
+        quota: { used: 0, reserved: 0, remaining: 10000, limit: 10000 }
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    throw new Error("Unexpected outbound request");
+  };
+  const response = await withFetch(fetchMock, () => Worker.fetch(
+    new Request("https://worker.test/api/balance", {
+      headers: {
+        Origin: "https://mexicanohair2.github.io",
+        Authorization: "Bearer verified-access-token",
+        "Content-Type": "application/json"
+      }
+    }),
+    { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" }
+  ));
+  assert.equal(response.status, 200);
+  assert.equal(quotaAuthorization, "Bearer verified-access-token");
+  assert.deepEqual((await response.json()).quota, {
+    used: 0, reserved: 0, remaining: 10000, limit: 10000, resetsAt: null
+  });
+});
