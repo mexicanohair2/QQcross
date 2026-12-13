@@ -7,6 +7,7 @@ on:
     paths:
       - "scanword-engine/**"
       - "scripts/verify-scanword-smoke.cjs"
+      - "scripts/diagnose-topology-patterns.cjs"
       - "data/scanword-dictionary.json"
       - ".github/workflows/scanword-independent-gate.yml"
 
@@ -29,6 +30,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Inspect standard and special topology candidates
+        run: node scripts/diagnose-topology-patterns.cjs
       - name: Run 20 independently validated production puzzles
         run: node scripts/verify-scanword-smoke.cjs
       - name: Preserve independent audit report
