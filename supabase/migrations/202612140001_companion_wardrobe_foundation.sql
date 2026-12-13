@@ -72,7 +72,7 @@ insert into public.companion_bundles (id, title, price_coins, sort_order) values
   ('prisoner', 'Заключённый', 1000, 2),
   ('thief', 'Вор', 1000, 3),
   ('samurai', 'Самурай', 1000, 4),
-  ('claw-hero', 'Супергерой с когтями', 1000, 5),
+  ('claw-hero', 'Супергерой', 1000, 5),
   ('cat', 'Кот', 1000, 6),
   ('old-man', 'Старичок', 1000, 7),
   ('chicken', 'Курочка', 1000, 8),
@@ -107,7 +107,7 @@ insert into public.companion_catalog_items
 
   ('claw-hero-mask', 'claw-hero', 'eyewear', 'Маска героя', 'claw-hero/mask', 30),
   ('claw-hero-suit', 'claw-hero', 'clothing', 'Героический костюм', 'claw-hero/suit', 10),
-  ('claw-hero-claws', 'claw-hero', 'extra', 'Выдвижные когти', 'claw-hero/claws', 40),
+  ('claw-hero-claws', 'claw-hero', 'extra', 'Перчатки героя', 'claw-hero/gloves', 40),
   ('claw-hero-cape', 'claw-hero', 'neck', 'Короткий плащ', 'claw-hero/cape', 20),
 
   ('cat-ears', 'cat', 'headwear', 'Кошачьи ушки', 'cat/ears', 30),
