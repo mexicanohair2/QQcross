@@ -220,25 +220,37 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
   let tried = 0;
 
   for (let attempt = 0; attempt < budget && accepted < targetMutations; attempt++) {
-    const row = 1 + Math.floor(random() * (CONFIG.HEIGHT - 1));
-    // Columns 1 and 2 stay letters. Special boards also keep column 3 clear.
+    // Move a clue rather than simply adding/removing one. Paired swaps preserve
+    // clue density while allowing the independent validator to reject any
+    // mutation that disconnects the clue graph or damages a real answer slot.
     const minMutationColumn = includeSpecialEleven ? 4 : 3;
     const mutationColumnCount = CONFIG.WIDTH - 1 - minMutationColumn;
-    const col = minMutationColumn + Math.floor(random() * mutationColumnCount);
-    const key = row + ',' + col;
-    if (touched.has(key)) continue;
-    touched.add(key);
+    const pickCell = () => ({
+      row: 1 + Math.floor(random() * (CONFIG.HEIGHT - 1)),
+      col: minMutationColumn + Math.floor(random() * mutationColumnCount)
+    });
+    const first = pickCell();
+    const second = pickCell();
+    const firstKey = first.row + ',' + first.col;
+    const secondKey = second.row + ',' + second.col;
+    if (firstKey === secondKey || touched.has(firstKey) || touched.has(secondKey)) continue;
+    if (matrix[first.row][first.col] === matrix[second.row][second.col]) continue;
+    touched.add(firstKey);
+    touched.add(secondKey);
     tried++;
 
-    const previous = matrix[row][col];
-    matrix[row][col] = previous === '#' ? '.' : '#';
+    const firstValue = matrix[first.row][first.col];
+    const secondValue = matrix[second.row][second.col];
+    matrix[first.row][first.col] = secondValue;
+    matrix[second.row][second.col] = firstValue;
     const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6);
 
     if (next) {
       candidate = next;
       accepted++;
     } else {
-      matrix[row][col] = previous;
+      matrix[first.row][first.col] = firstValue;
+      matrix[second.row][second.col] = secondValue;
     }
   }
 
