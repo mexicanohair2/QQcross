@@ -98,7 +98,7 @@
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)closePanel();});
   el.addEventListener("click",event=>{if(event.detail===0&&panel.hidden)openPanel();});
   window.QQCloudCompanion={open:openPanel,close:closePanel,hideInput,showReply,getBond(){return{score:affection,level:affection>=80?"best":affection>=55?"close":affection>=25?"familiar":"new"}},getState(){return{mood:moodState,lastGameEvent,gameEventCount,awayGreeting,anger,stormCloudUntil,petCount,animationActive:Boolean(raf),reducedMotion:Boolean(motionQuery?.matches)}},setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed){loadAffection();loadPresence();if(!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}}};
-  let idleTimer=0,moveTimer=0,captionTimer=0,poseTimer=0,drag=null,lastTap=null,suppressClick=false,raf=0,lastFrame=0,velocityX=0,velocityY=0,targetX=0,targetY=0,wallCooldown=0,emotionTimer=0,ambientTimer=0;
+  let idleTimer=0,moveTimer=0,captionTimer=0,poseTimer=0,drag=null,lastTap=null,spinTimer=0,suppressClick=false,raf=0,lastFrame=0,velocityX=0,velocityY=0,targetX=0,targetY=0,wallCooldown=0,emotionTimer=0,ambientTimer=0;
   const motionQuery=window.matchMedia?.("(prefers-reduced-motion: reduce)")||null;
   const paused=()=>document.hidden||Boolean(motionQuery?.matches);
   const say=s=>{const c=el.querySelector(".qq-cloud-caption");c.textContent=s;c.classList.add("show");clearTimeout(captionTimer);captionTimer=setTimeout(()=>c.classList.remove("show"),1900)};
@@ -285,10 +285,10 @@
     velocityX=(Math.random()-.5)*2;velocityY=-1.8;
     targetX=el.offsetLeft+(Math.random()-.5)*90;targetY=el.offsetTop-25;
    }
-   if(info.moved){suppressClick=true;setTimeout(()=>{suppressClick=false},0)}
+   if(info.moved){if(info.distance>=40){clearTimeout(spinTimer);el.classList.add("is-spun");spinTimer=setTimeout(()=>el.classList.remove("is-spun"),800)}suppressClick=true;setTimeout(()=>{suppressClick=false},0)}
    resetIdle();
   });
-  el.addEventListener("pointercancel",()=>{drag=null;lastTap=null;el.classList.remove("is-touched","is-squished");el.style.setProperty("--drag-x","0deg");el.style.setProperty("--drag-y","0deg");resetIdle()});
+  el.addEventListener("pointercancel",()=>{drag=null;lastTap=null;clearTimeout(spinTimer);el.classList.remove("is-spun","is-touched","is-squished");el.style.setProperty("--drag-x","0deg");el.style.setProperty("--drag-y","0deg");resetIdle()});
   document.addEventListener("visibilitychange",()=>{el.classList.toggle("is-paused",document.hidden);if(!document.hidden){startAnimation();schedule();resetIdle()}else{stopAnimation();clearInterval(moveTimer)}});
   window.addEventListener("resize",()=>{el.style.left=clamp(el.offsetLeft,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(el.offsetTop,65,innerHeight-el.offsetHeight-70)+"px"});
   el.style.left=Math.max(10,innerWidth-(el.offsetWidth||90)-22)+"px";el.style.top=Math.max(76,innerHeight-(el.offsetHeight||76)-120)+"px";
