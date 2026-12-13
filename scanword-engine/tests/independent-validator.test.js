@@ -126,14 +126,51 @@ test('independent audit reconstructs an answer slot from the grid itself', () =>
 });
 
 
-test('independent audit rejects question cells in the rightmost column', () => {
+test('independent audit allows the sparse right-edge anchors and terminal', () => {
   const scanword = fixture('right');
-  scanword.grid[4][7] = {
-    row: 4, col: 7, type: 'question', letter: null,
-    questionIds: [], wordIds: []
-  };
+  for (const row of [0, 4, 8, 11]) {
+    scanword.grid[row][7] = {
+      row, col: 7, type: 'question', letter: null,
+      questionIds: [], wordIds: []
+    };
+  }
+  for (const col of [1, 4]) {
+    scanword.grid[0][col] = {
+      row: 0, col, type: 'question', letter: null,
+      questionIds: [], wordIds: []
+    };
+  }
   const result = auditScanwordIndependently(scanword, dictionary);
-  assert.ok(result.errors.some(error => error.code === 'RIGHT_COLUMN_QUESTION_FORBIDDEN'));
+  assert.equal(result.metrics.rightColumnQuestionCells, 4);
+  assert.ok(!result.errors.some(error => error.code === 'RIGHT_COLUMN_TOO_DENSE'));
+  assert.ok(!result.errors.some(error => error.code === 'RIGHT_EDGE_TERMINALS_MISSING'));
+});
+
+test('independent audit rejects a dense rightmost clue column', () => {
+  const scanword = fixture('right');
+  for (const row of [0, 2, 4, 8, 11]) {
+    scanword.grid[row][7] = {
+      row, col: 7, type: 'question', letter: null,
+      questionIds: [], wordIds: []
+    };
+  }
+  for (const col of [1, 4]) {
+    scanword.grid[0][col] = {
+      row: 0, col, type: 'question', letter: null,
+      questionIds: [], wordIds: []
+    };
+  }
+  const result = auditScanwordIndependently(scanword, dictionary);
+  assert.ok(result.errors.some(error => error.code === 'RIGHT_COLUMN_TOO_DENSE'));
+});
+
+test('independent audit requires all three top-row anchors', () => {
+  const scanword = fixture('right');
+  scanword.grid[0][1] = { row: 0, col: 1, type: 'question', letter: null, questionIds: [], wordIds: [] };
+  scanword.grid[0][4] = { row: 0, col: 4, type: 'question', letter: null, questionIds: [], wordIds: [] };
+  scanword.grid[0][7] = { row: 0, col: 7, type: 'letter', letter: 'А', questionIds: [], wordIds: [] };
+  const result = auditScanwordIndependently(scanword, dictionary);
+  assert.ok(result.errors.some(error => error.code === 'TOP_ANCHOR_MISSING' && error.col === 7));
 });
 
 
