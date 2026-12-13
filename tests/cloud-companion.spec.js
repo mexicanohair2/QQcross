@@ -272,3 +272,27 @@ test("Cloud can be pulled long and springs back with elastic body physics", asyn
   expect(result.x).toBeGreaterThan(1.2);
   expect(result.y).toBeLessThan(0.95);
 });
+
+test("Cloud mascot moves away when a live control appears underneath it", async ({ page }) => {
+  await page.goto("/");
+  const cloud = page.locator("#qq-cloud-companion");
+  await expect(cloud).toBeVisible();
+  await page.evaluate(() => {
+    const mascot = document.querySelector("#qq-cloud-companion");
+    const control = document.createElement("button");
+    control.id = "cloud-overlap-test-control";
+    control.type = "button";
+    control.className = "btn";
+    control.textContent = "Тестовая кнопка";
+    control.style.cssText = "position:fixed;left:40px;top:110px;width:150px;height:64px;z-index:130";
+    document.body.append(control);
+    mascot.style.left = "40px";
+    mascot.style.top = "110px";
+  });
+  await expect.poll(() => page.evaluate(() => {
+    const mascot = document.querySelector("#qq-cloud-companion").getBoundingClientRect();
+    const control = document.querySelector("#cloud-overlap-test-control").getBoundingClientRect();
+    return !(mascot.left < control.right + 8 && mascot.right > control.left - 8 &&
+      mascot.top < control.bottom + 8 && mascot.bottom > control.top - 8);
+  }), { timeout: 5000 }).toBe(true);
+});
