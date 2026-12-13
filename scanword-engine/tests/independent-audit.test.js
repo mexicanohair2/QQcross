@@ -108,6 +108,17 @@ test('rejects repeated clue wording after independent normalization', () => {
   assert.ok(result.errors.some(error => error.code === 'DUPLICATE_QUESTION_TEXT'));
 });
 
+test('rejects a non-special answer longer than five letters', () => {
+  const puzzle = emptyPuzzle();
+  puzzle.words = [{
+    id: 'w1', answer: 'ФИЛЬМОТЕКА', question: 'Фонотека хранит аудиозаписи, ... — фильмы.',
+    length: 10, clue: { row: 1, col: 0 }, direction: 'right',
+    coordinates: Array.from({ length: 10 }, (_, i) => ({ row: 1, col: i + 1 }))
+  }];
+  const result = auditScanwordIndependent(puzzle, []);
+  assert.ok(result.errors.some(error => error.code === 'NON_SPECIAL_LONG_ANSWER'));
+});
+
 test('does not trust a forged internal valid flag', () => {
   const puzzle = emptyPuzzle();
   puzzle.metadata.valid = true;
