@@ -89,7 +89,7 @@ test("Cloud companion connects, keeps memory automatic, and supports follow-up q
     const cloudCenter = cloud.x + cloud.width / 2;
     const expectedCenter = Math.min(
       Math.max(cloudCenter, bubble.width / 2 + 10),
-      window.innerWidth - bubble.width / 2 - 10
+      page.viewportSize().width - bubble.width / 2 - 10
     );
     return Math.abs(bubbleCenter - expectedCenter) < 2;
   }).toBe(true);
