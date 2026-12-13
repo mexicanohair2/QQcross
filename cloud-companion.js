@@ -76,10 +76,11 @@
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)closePanel();});
   el.addEventListener("click",event=>{if(event.detail===0)openPanel();});
   window.QQCloudCompanion={open:openPanel,close:closePanel,hideInput,showReply,setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed&&!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}};
-  let idleTimer=0,moveTimer=0,captionTimer=0,drag=null,lastTap=null,petTimer=0;
+  let idleTimer=0,moveTimer=0,captionTimer=0,drag=null,lastTap=null,petTimer=0,spinTimer=0;
   const touchReactions=["Хи-хи! Щекотно!","Пух-пух! ☁","Ой, приятно!","Хорошее настроение!","Привет-привет!"];
-  function reactToPet(){
-   clearTimeout(petTimer);
+  function reactToPet(spun=false){
+   clearTimeout(petTimer);clearTimeout(spinTimer);
+   if(spun){el.classList.add("is-spun");spinTimer=setTimeout(()=>el.classList.remove("is-spun"),800)}else el.classList.remove("is-spun");
    el.classList.remove("is-sleeping","is-sleepy","is-thinking","is-worried");
    el.classList.add("is-awake","is-happy","is-petted");
    el.setAttribute("aria-label","Облачко — двойное нажатие, чтобы задать вопрос");
@@ -125,7 +126,7 @@
   function schedule(){clearInterval(moveTimer);moveTimer=setInterval(wander,11000)}
   el.addEventListener("pointerdown",e=>{if(e.button!==0&&e.pointerType==="mouse")return;drag={x:e.clientX,y:e.clientY,left:el.offsetLeft,top:el.offsetTop,moved:false,dragged:false};el.setPointerCapture?.(e.pointerId);wake(false)});
   el.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,distance=Math.hypot(dx,dy);if(distance>9)drag.moved=true;if(distance>42)drag.dragged=true;if(drag.dragged){el.style.left=clamp(drag.left+dx,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(drag.top+dy,65,innerHeight-el.offsetHeight-70)+"px"}});
-  el.addEventListener("pointerup",e=>{if(!drag)return;const gesture=drag;drag=null;if(gesture.dragged){reactToPet();resetIdle();return}if(gesture.moved){reactToPet();return}registerTap(e.clientX,e.clientY);resetIdle()});
+  el.addEventListener("pointerup",e=>{if(!drag)return;const gesture=drag;drag=null;if(gesture.dragged){reactToPet(true);resetIdle();return}if(gesture.moved){reactToPet();return}registerTap(e.clientX,e.clientY);resetIdle()});
   el.addEventListener("pointercancel",()=>{drag=null;lastTap=null;resetIdle()});
   document.addEventListener("visibilitychange",()=>{el.classList.toggle("is-paused",document.hidden);if(!document.hidden){schedule();resetIdle()}else clearInterval(moveTimer)});
   window.addEventListener("resize",()=>{el.style.left=clamp(el.offsetLeft,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(el.offsetTop,65,innerHeight-el.offsetHeight-70)+"px"});
