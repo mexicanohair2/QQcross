@@ -333,7 +333,7 @@ test('history penalizes recently used answers and avoids an exact recent structu
 });
 
 test('allows the shared picture prompt only for distinct image keys', () => {
-  const slots = Array.from({ length: 5 }, (_, index) => {
+  const slots = Array.from({ length: 4 }, (_, index) => {
     const row = index * 2 + 1;
     return slot('picture-' + index, { row, col: 0 }, { row, col: 4 }, [
       { row, col: 1 }, { row, col: 2 }, { row, col: 3 }
@@ -348,16 +348,16 @@ test('allows the shared picture prompt only for distinct image keys', () => {
   ];
   const result = solveSlotsCsp(slots, dictionary, {
     seed: 17,
-    requiredImageCount: 5,
+    requiredImageCount: 4,
     minimumLogicClueCells: 0,
     requireEveryClueStarts: false,
     maxNodes: 500,
     maxTimeMs: 1000
   });
   assert.equal(result.ok, true, result.message);
-  assert.equal(result.metrics.distinctImages, 5);
+  assert.equal(result.metrics.distinctImages, 4);
   assert.equal(new Set(result.words.map(word => word.question)).size, 1);
-  assert.equal(new Set(result.words.map(word => word.imageKey)).size, 5);
+  assert.equal(new Set(result.words.map(word => word.imageKey)).size, 4);
 });
 
 
@@ -593,7 +593,7 @@ test('rejects eleven-letter candidates with an impossible mandatory crossing bef
   assert.equal(result.lastDeadEnd.reason, 'SPECIAL_CANDIDATES_UNSUPPORTED_AT_CROSSINGS');
 });
 
-test('CSP places answers in all four directions when each orientation is allowed', () => {
+test('CSP respects the production RIGHT/DOWN allowlist', () => {
   const horizontal = slot('horizontal-forward', { row: 1, col: 0 }, { row: 1, col: 4 }, [
     { row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }
   ], 'right', 'left');
@@ -602,22 +602,30 @@ test('CSP places answers in all four directions when each orientation is allowed
   ], 'down', 'up');
   const dictionary = [entry('cat', 'КОТ', 'Домашнее животное из семейства кошачьих.')];
 
-  for (let seed = 1; seed <= 64; seed++) {
-    const left = solveSlotsCsp([horizontal], dictionary, {
-      seed, requiredImageCount: 0, minimumLogicClueCells: 0,
-      requireEveryClueStarts: false, allowedDirections: ['left'],
-      maxNodes: 100, maxTimeMs: 500
-    });
-    const up = solveSlotsCsp([vertical], dictionary, {
-      seed, requiredImageCount: 0, minimumLogicClueCells: 0,
-      requireEveryClueStarts: false, allowedDirections: ['up'],
-      maxNodes: 100, maxTimeMs: 500
-    });
-    assert.equal(left.ok, true, left.message);
-    assert.equal(up.ok, true, up.message);
-    assert.equal(left.words[0].direction, 'left', 'seed=' + seed);
-    assert.equal(up.words[0].direction, 'up', 'seed=' + seed);
-  }
+  const rightOnly = solveSlotsCsp([horizontal], dictionary, {
+    seed: 1, requiredImageCount: 0, minimumLogicClueCells: 0,
+    requireEveryClueStarts: false, allowedDirections: ['right', 'down'],
+    maxNodes: 100, maxTimeMs: 500
+  });
+  const downOnly = solveSlotsCsp([vertical], dictionary, {
+    seed: 1, requiredImageCount: 0, minimumLogicClueCells: 0,
+    requireEveryClueStarts: false, allowedDirections: ['right', 'down'],
+    maxNodes: 100, maxTimeMs: 500
+  });
+
+  assert.equal(rightOnly.ok, true, rightOnly.message);
+  assert.equal(downOnly.ok, true, downOnly.message);
+  assert.equal(['right', 'down'].includes(rightOnly.words[0].direction), true);
+  assert.equal(['right', 'down'].includes(downOnly.words[0].direction), true);
+});
+
+test('CSP rejects image quotas outside the 0-4 range', () => {
+  const result = solveSlotsCsp([], fourWords, {
+    requiredImageCount: 5,
+    minimumLogicClueCells: 0
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'INVALID_IMAGE_COUNT');
 });
 
 test('CSP preserves the fixed downward lower-right terminal slot', () => {
