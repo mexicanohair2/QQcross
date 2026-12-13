@@ -31,3 +31,11 @@ This branch does not modify production `data/scanword-dictionary.json`, the exis
 - Local JSON Schema behavior: candidate accepted; fully certified record accepted; verified record with failed meaning check rejected.
 - GitHub Actions run #2: passed (schema syntax and regression tests).
 - No production data was migrated or modified.
+
+
+## Follow-up audit artifacts
+- [Production and candidate reconciliation](QQCROSS_DICTIONARY_RECONCILIATION_2026-12-13.md)
+- [Candidate batch 001 editorial triage (14 net-new answers)](QQCANDIDATE_BATCH_001_EDITORIAL_TRIAGE_2026-12-13.md)
+- [Upstream source licensing audit](QQCROSS_SOURCE_LICENSING_AUDIT_001_2026-12-13.md)
+
+The editorial triage is not independent linguistic approval. The source licensing audit found no GitHub-detected license and no root LICENSE file for either upstream repository recorded in A01; those sources remain `unknown` and blocked from redistribution until permission is established.
