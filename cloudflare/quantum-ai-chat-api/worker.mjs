@@ -12,6 +12,7 @@ const DAILY_NEURON_LIMIT = 10000;
 const INPUT_NEURONS_PER_MILLION = 40909;
 const OUTPUT_NEURONS_PER_MILLION = 290909;
 const IMAGE_RESERVATION_TOKENS = 32000;
+const SUPABASE_USER_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const SYSTEM_PROMPT = [
   "Ты — Quantum-AI, встроенный помощник QQCross.",
@@ -122,7 +123,7 @@ async function authenticatePlayer(request, env) {
 
   if (!response.ok) throw new HttpError(401, "Сессия QQCross недействительна. Войди снова.");
   const user = await response.json();
-  if (!user?.id || user.is_anonymous === true || !(user.email_confirmed_at || user.confirmed_at)) {
+  if (typeof user?.id !== "string" || !SUPABASE_USER_ID_PATTERN.test(user.id) || user.is_anonymous === true || !(user.email_confirmed_at || user.confirmed_at)) {
     throw new HttpError(403, "Для Quantum-AI нужен подтверждённый аккаунт QQCross с почтой.");
   }
   return user;
