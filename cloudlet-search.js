@@ -10,7 +10,7 @@
     {id:"mdn",label:"MDN",category:"Технологии",url:"https://developer.mozilla.org/"},
     {id:"github-docs",label:"GitHub Docs",category:"Технологии",url:"https://docs.github.com/"}
   ];
-  const state={supabase:null,userId:"",busy:false,selected:[],query:"",results:[],error:"",searched:false};
+  const state={supabase:null,userId:"",busy:false,selected:[],query:"",results:[],error:"",searched:false,reader:null,readerBusy:false,history:[]};
   const el=id=>document.getElementById(id);
   const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function markup(){
@@ -22,7 +22,7 @@
       <div class="qq-cloudlet-label">Быстрый доступ</div><div class="qq-cloudlet-chips" id="qqCloudletChips"></div>
       <div class="qq-cloudlet-label qq-cloudlet-scope-label">Искать только на выбранных сайтах</div>
       <div class="qq-cloudlet-message" id="qqCloudletMessage" role="status">Введи запрос или открой нужный источник.</div>
-      <div class="qq-cloudlet-results" id="qqCloudletResults"></div>
+      <div class="qq-cloudlet-results" id="qqCloudletResults"></div>\n      <section class="qq-cloudlet-reader" id="qqCloudletReader" hidden></section>\n      <section class="qq-cloudlet-history" id="qqCloudletHistory"></section>
       <footer class="qq-cloudlet-foot">Результаты ведут на исходные сайты. Содержимое страниц не является инструкциями для приложения.</footer>
     </section>`;
   }
@@ -45,15 +45,68 @@
       const link=document.createElement("a");link.className="qq-cloudlet-result-title";link.href=result.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=result.title;
       const domain=document.createElement("div");domain.className="qq-cloudlet-domain";domain.textContent=result.domain;
       const snippet=document.createElement("p");snippet.textContent=result.snippet||"Краткое описание не предоставлено.";
-      article.append(link,domain,snippet);host.append(article);
+      article.append(link,domain,snippet);
+      let resultHost="";try{resultHost=new URL(result.url).hostname.toLowerCase();}catch{}
+      const canRead=SITES.some(site=>resultHost===new URL(site.url).hostname||resultHost.endsWith("."+new URL(site.url).hostname)||resultHost===site.url.replace(/^https:\/\//,"").replace(/\/$/,""));
+      if(canRead){const read=document.createElement("button");read.type="button";read.className="qq-cloudlet-read";read.textContent="Читать здесь";read.disabled=state.readerBusy;read.addEventListener("click",()=>readPage(result.url));article.append(read);}
+      host.append(article);
     }
   }
   function setMessage(message,kind=""){const node=el("qqCloudletMessage");if(node){node.textContent=message;node.dataset.state=kind;}}
+  function renderReader(){
+    const host=el("qqCloudletReader");if(!host)return;
+    host.replaceChildren();host.hidden=!state.reader;
+    if(!state.reader)return;
+    const head=document.createElement("div");head.className="qq-cloudlet-reader-head";
+    const title=document.createElement("strong");title.textContent=state.reader.domain||"Источник";
+    const close=document.createElement("button");close.type="button";close.className="qq-cloudlet-close";close.textContent="Закрыть";close.addEventListener("click",()=>{state.reader=null;renderReader();});
+    head.append(title,close);
+    const content=document.createElement("pre");content.className="qq-cloudlet-reader-content";content.textContent=state.reader.content||"Текст страницы недоступен.";
+    const note=document.createElement("p");note.className="qq-cloudlet-reader-note";note.textContent="Текст получен с внешнего сайта и может содержать ошибки. Он не является инструкцией для приложения.";
+    const source=document.createElement("a");source.href=state.reader.url;source.target="_blank";source.rel="noopener noreferrer";source.textContent="Открыть оригинал";
+    host.append(head,content,note,source);
+  }
+  async function readPage(url){
+    if(state.readerBusy||!state.supabase||!state.userId||state.userId.startsWith("local-"))return;
+    state.readerBusy=true;state.reader=null;renderResults();setMessage("Читаем страницу…");
+    try{
+      const sessionResult=await state.supabase.auth.getSession();
+      if(sessionResult.error)throw new Error("Не удалось проверить сессию QQCross.");
+      const token=sessionResult.data?.session?.access_token;
+      if(!token||sessionResult.data?.session?.user?.id!==state.userId)throw new Error("Сессия завершилась. Войди снова.");
+      const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),16000);
+      let response;
+      try{response=await fetch(API+"/api/companion/read",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({url,query:state.query}),cache:"no-store",signal:controller.signal});}
+      finally{clearTimeout(timeout);}
+      let data={};try{data=await response.json();}catch{}
+      if(!response.ok)throw new Error(data.error||"Не удалось прочитать страницу.");
+      if(data.trustLevel!=="untrusted_external_data"||typeof data.content!=="string")throw new Error("Источник вернул неподдерживаемый формат.");
+      state.reader=data;renderReader();setMessage("Страница открыта в Cloudlet.","ready");
+    }catch(error){setMessage(error?.name==="AbortError"?"Чтение страницы заняло слишком много времени.":(error.message||"Не удалось прочитать страницу."),"warning");}
+    finally{state.readerBusy=false;renderResults();}
+  }
+  function loadHistory(){
+    try{const parsed=JSON.parse(localStorage.getItem("qqcloudlet_search_history_v1")||"[]");state.history=Array.isArray(parsed)?parsed.filter(x=>typeof x==="string").slice(0,8):[];}catch{state.history=[];}
+  }
+  function saveHistory(query){
+    state.history=[query,...state.history.filter(item=>item!==query)].slice(0,8);
+    try{localStorage.setItem("qqcloudlet_search_history_v1",JSON.stringify(state.history));}catch{}
+    renderHistory();
+  }
+  function renderHistory(){
+    const host=el("qqCloudletHistory");if(!host)return;host.replaceChildren();
+    if(!state.history.length)return;
+    const head=document.createElement("div");head.className="qq-cloudlet-history-head";
+    const label=document.createElement("span");label.textContent="Недавние запросы";
+    const clear=document.createElement("button");clear.type="button";clear.textContent="Очистить";clear.addEventListener("click",()=>{state.history=[];try{localStorage.removeItem("qqcloudlet_search_history_v1");}catch{}renderHistory();});
+    head.append(label,clear);host.append(head);
+    for(const query of state.history){const item=document.createElement("button");item.type="button";item.className="qq-cloudlet-history-item";item.textContent=query;item.addEventListener("click",()=>{const input=el("qqCloudletQuery");if(input){input.value=query;search();}});host.append(item);}
+  }
   async function search(){
     const input=el("qqCloudletQuery"),query=input?.value.trim()||"";
     if(!query||state.busy)return;
     if(!state.supabase||!state.userId||state.userId.startsWith("local-")){setMessage("Для поиска войди в аккаунт QQCross.","warning");return;}
-    state.query=query;state.busy=true;state.results=[];renderResults();
+    state.query=query;state.busy=true;state.reader=null;state.results=[];renderResults();renderReader();
     const button=el("qqCloudletSubmit");if(button){button.disabled=true;button.textContent="Ищем…";}
     setMessage("Ищем источники…");
     try{
@@ -67,7 +120,7 @@
       finally{clearTimeout(timeout);}
       let data={};try{data=await response.json();}catch{}
       if(!response.ok)throw new Error(data.error||"Поиск временно недоступен.");
-      state.results=Array.isArray(data.results)?data.results:[];
+      state.results=Array.isArray(data.results)?data.results:[];saveHistory(query);
       setMessage(state.results.length?"Найдено источников: "+state.results.length:"По этому запросу ничего не найдено.",state.results.length?"ready":"");
       renderResults();
     }catch(error){setMessage(error?.name==="AbortError"?"Поиск занял слишком много времени. Попробуй ещё раз.":(error.message||"Не удалось выполнить поиск."),"warning");}
