@@ -67,3 +67,12 @@ html[data-qq-theme] .scanword-board{filter:drop-shadow(0 10px 24px rgba(8,3,14,.
 .qq-cloud-mascot.is-worried .qq-cloud-mouth{d:path("M83 94q7 -8 14 0")}
 .qq-cloud-mascot.is-worried .qq-cloud-eyes{transform:translateY(1px) scaleY(.92)}
 @keyframes qq-cloud-think-spin{0%,100%{transform:rotate(-8deg) scale(.96)}50%{transform:rotate(12deg) scale(1.08)}}
+
+/* Extra character details */
+.qq-cloud-arms{transform-origin:50% 50%;transition:transform .35s ease}
+.qq-cloud-arm-left{transform-origin:35px 92px}
+.qq-cloud-arm-right{transform-origin:145px 92px}
+.qq-cloud-mascot.is-happy .qq-cloud-arms{animation:qq-cloud-wave .55s ease-in-out 2}
+.qq-cloud-mascot.is-thinking .qq-cloud-brows{transform:translateY(-2px)}
+.qq-cloud-mascot.is-worried .qq-cloud-brows{transform:translateY(3px) scaleX(.95)}
+@keyframes qq-cloud-wave{0%,100%{transform:rotate(0)}30%{transform:rotate(-5deg)}65%{transform:rotate(5deg)}}
