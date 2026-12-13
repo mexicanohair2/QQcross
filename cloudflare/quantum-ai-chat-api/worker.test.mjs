@@ -227,8 +227,9 @@ test("Worker rejects balance requests without a bearer token before network acce
 });
 
 test("Worker rejects an unconfirmed Supabase account", async () => {
-  const fetchMock = async (input) => {
+  const fetchMock = async (input, init = {}) => {
     assert.match(String(input), /\/auth\/v1\/user$/);
+    assert.equal(init.signal instanceof AbortSignal, true);
     return new Response(JSON.stringify({
       id: "test-user",
       is_anonymous: false,
