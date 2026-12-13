@@ -1,6 +1,7 @@
 import { resolveSiteScopes } from "./site-registry.mjs";
 import { normalizeSearchResponse } from "./search-contract.mjs";
 import { validatePageReadRequest, normalizePageExtraction } from "./page-reader.mjs";
+import { isAllowedCloudletQuery } from "./search-policy.mjs";
 
 const MODEL = "@cf/qwen/qwen3.8-27b";
 const ALLOWED_ORIGIN = "https://mexicanohair2.github.io";
@@ -529,6 +530,7 @@ async function handleCloudletSearch(request) {
   if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some((key) => !["query", "siteIds"].includes(key))) throw new HttpError(400, "Некорректный поисковый запрос.");
   const query = typeof body.query === "string" ? body.query.trim() : "";
   if (!query || query.length > 240) throw new HttpError(400, "Запрос должен содержать от 1 до 240 символов.");
+  if (!isAllowedCloudletQuery(query)) throw new HttpError(400, "Этот поисковый запрос недоступен. Используй Cloudlet для безопасной учёбы и общих вопросов.");
   let scopes;
   try { scopes = resolveSiteScopes(body.siteIds); } catch { throw new HttpError(400, "Выбран неизвестный сайт."); }
   const payload = { query, topic: "general", search_depth: "basic", max_results: 10, include_answer: false, include_raw_content: false, safe_search: true, language: "ru", filter_by_language: false, ...(scopes.length ? { include_domains: scopes.map((site) => site.domain) } : {}) };
