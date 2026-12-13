@@ -24,5 +24,16 @@
     "generator_compatibility":{"type":"object","required":["reviewed"],"properties":{"reviewed":{"type":"boolean"},"scanword_eligible":{"type":"boolean"},"right_down_eligible":{"type":"boolean"},"notes":{"type":"string"}}},
     "created_at":{"type":"string","format":"date-time"},
     "verification_checks":{"type":"object","additionalProperties":false,"required":["word_exists","orthography","lemma","part_of_speech","meaning","length","category","difficulty","definition","clues","ambiguity","duplicates","license_and_provenance","generator_compatibility","independent_editorial_review"],"properties":{"word_exists":{"type":"boolean"},"orthography":{"type":"boolean"},"lemma":{"type":"boolean"},"part_of_speech":{"type":"boolean"},"meaning":{"type":"boolean"},"length":{"type":"boolean"},"category":{"type":"boolean"},"difficulty":{"type":"boolean"},"definition":{"type":"boolean"},"clues":{"type":"boolean"},"ambiguity":{"type":"boolean"},"duplicates":{"type":"boolean"},"license_and_provenance":{"type":"boolean"},"generator_compatibility":{"type":"boolean"},"independent_editorial_review":{"type":"boolean"}}}
-  }
+  },
+  "allOf":[{
+    "if":{"properties":{"verification_status":{"const":"verified"}},"required":["verification_status"]},
+    "then":{"properties":{
+      "reviewer_status":{"const":"independent_approved"},
+      "license_status":{"not":{"const":"unknown"}},
+      "difficulty":{"not":{"const":"unassigned"}},
+      "part_of_speech":{"not":{"const":"unassigned"}},
+      "generator_compatibility":{"properties":{"reviewed":{"const":true}},"required":["reviewed"]},
+      "verification_checks":{"properties":{"word_exists":{"const":true},"orthography":{"const":true},"lemma":{"const":true},"part_of_speech":{"const":true},"meaning":{"const":true},"length":{"const":true},"category":{"const":true},"difficulty":{"const":true},"definition":{"const":true},"clues":{"const":true},"ambiguity":{"const":true},"duplicates":{"const":true},"license_and_provenance":{"const":true},"generator_compatibility":{"const":true},"independent_editorial_review":{"const":true}},"required":["word_exists","orthography","lemma","part_of_speech","meaning","length","category","difficulty","definition","clues","ambiguity","duplicates","license_and_provenance","generator_compatibility","independent_editorial_review"]}
+    }}
+  }]
 }
