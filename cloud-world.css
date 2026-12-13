@@ -163,7 +163,7 @@ html[data-qq-theme] a{color:#dec5f8}
 .qq-cloud-mascot.is-shaken .qq-cloud-svg{animation:qq-cloud-annoyed-shake .16s linear 4}
 .qq-cloud-mascot.is-pen-form .qq-cloud-svg{animation:qq-cloud-pen-wobble .34s ease-in-out infinite;transform-origin:50% 50%}
 .qq-cloud-mascot.is-pen-form .qq-cloud-body{filter:drop-shadow(0 0 15px rgba(255,93,76,.9)) saturate(1.5)}
-.qq-cloud-mascot.is-pen-form .qq-cloud-pen-mark{display:block}
+.qq-cloud-mascot.is-pen-form .qq-cloud-pen-mark{display:block;font-size:82px;filter:drop-shadow(0 5px 12px rgba(255,215,95,.65))}.qq-cloud-mascot.is-pen-form .qq-cloud-svg{opacity:.08}
 .qq-cloud-mascot.is-pen-form .qq-cloud-arms,.qq-cloud-mascot.is-pen-form .qq-cloud-feet,.qq-cloud-mascot.is-pen-form .qq-cloud-extra-details{opacity:0}
 .qq-cloud-mascot.is-pen-form .qq-cloud-svg{transform:rotate(38deg) scale(.43,1.12)}
 .qq-cloud-mascot.is-pen-form::after{content:"⚡";position:absolute;right:-4%;top:-9%;font:900 34px/1 system-ui;color:#ffe36b;text-shadow:0 0 8px #ff9f43,0 0 18px #ffdf57;animation:qq-cloud-lightning .42s steps(2,end) infinite}
