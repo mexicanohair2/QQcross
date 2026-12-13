@@ -178,9 +178,8 @@ begin
     raise exception 'Карта букв содержит незадействованные или отсутствующие клетки';
   end if;
 
-  for v_pair in select key from jsonb_each(v_expected)
+  for v_expected_key in select key from jsonb_each(v_expected)
   loop
-    v_expected_key := v_pair->>'key';
     if v_expected_key !~ '^(0|[1-9][0-9]*),(0|[1-9][0-9]*)$'
        or not (v_expected_key = any(v_word_keys)) then
       raise exception 'Карта ожидаемых букв содержит лишнюю или некорректную клетку';
@@ -189,7 +188,89 @@ begin
     v_col := split_part(v_expected_key, ',', 2)::integer;
     v_letter := v_expected->>v_expected_key;
     if v_row < 0 or v_row > 11 or v_col < 0 or v_col > 7
-       or v_key = '0,0' or v_letter !~ '^[А-ЯЁ]$' then
+       or v_expected_key = '0,0' or v_letter !~ '^[А-ЯЁ]      raise exception 'Некорректная буква в карте сканворда';
+    end if;
+  end loop;
+
+  if exists(select 1 from unnest(v_word_keys) x where x = any(v_question_keys)) then
+    raise exception 'Клетка не может одновременно быть вопросом и буквой';
+  end if;
+
+  select count(*) into v_question_count from unnest(v_question_keys);
+  if v_question_count + v_expected_count + 1 <> 96 then
+    raise exception 'Все 96 клеток должны иметь роль: вопрос, буква или единственный угол';
+  end if;
+
+  if exists(select 1 from unnest(v_question_keys) x where not (x = any(v_question_uses))) then
+    raise exception 'Обнаружена вопросная клетка без связанного ответа';
+  end if;
+
+  for v_pair in select value from jsonb_array_elements(p_snapshot->'letterBag')
+  loop
+    if jsonb_typeof(v_pair) <> 'string' or (v_pair #>> '{}') !~ '^[А-ЯЁ]$' then
+      raise exception 'Набор букв содержит некорректный символ';
+    end if;
+  end loop;
+end;
+$function$;
+
+-- Re-define the existing creation RPC without changing its external signature.
+-- The validator rejects malformed, incomplete, non-RIGHT/DOWN snapshots before persistence.
+create or replace function public.create_qqcross_match(invited_user_ids uuid[], puzzle_data jsonb)
+returns uuid language plpgsql security definer set search_path = ''
+as $function$
+declare
+  v_user uuid := auth.uid();
+  v_match uuid;
+  v_friend uuid;
+  v_seat integer := 2;
+  v_count integer;
+begin
+  if v_user is null then raise exception 'Необходимо войти в аккаунт'; end if;
+  if puzzle_data is null or jsonb_typeof(puzzle_data) <> 'object'
+     or octet_length(puzzle_data::text) > 200000 then
+    raise exception 'Некорректные данные сканворда';
+  end if;
+
+  perform private.validate_qqcross_online_snapshot(puzzle_data);
+
+  if invited_user_ids is null or cardinality(invited_user_ids) < 1
+     or cardinality(invited_user_ids) > 3 then
+    raise exception 'Выбери от одного до трёх друзей';
+  end if;
+  select count(distinct x) into v_count from unnest(invited_user_ids) x;
+  if v_count <> cardinality(invited_user_ids) or v_user = any(invited_user_ids) then
+    raise exception 'В списке приглашений есть повтор или собственный аккаунт';
+  end if;
+  if exists(
+    select 1 from unnest(invited_user_ids) x
+    where not exists(
+      select 1 from public.friendships f
+      where (f.user_id=v_user and f.friend_id=x) or (f.user_id=x and f.friend_id=v_user)
+    )
+  ) then
+    raise exception 'Приглашать можно только друзей';
+  end if;
+
+  insert into public.matches(host_id,player_limit,status,puzzle_snapshot)
+    values(v_user,cardinality(invited_user_ids)+1,'waiting',puzzle_data)
+    returning id into v_match;
+  insert into public.match_players(match_id,user_id,seat,status)
+    values(v_match,v_user,1,'accepted');
+
+  foreach v_friend in array invited_user_ids loop
+    insert into public.match_players(match_id,user_id,seat,status)
+      values(v_match,v_friend,v_seat,'invited');
+    v_seat := v_seat + 1;
+  end loop;
+  return v_match;
+end;
+$function$;
+
+revoke all on function private.validate_qqcross_online_snapshot(jsonb) from public, anon, authenticated;
+revoke all on function public.create_qqcross_match(uuid[],jsonb) from public, anon;
+grant execute on function public.create_qqcross_match(uuid[],jsonb) to authenticated;
+ then
       raise exception 'Некорректная буква в карте сканворда';
     end if;
   end loop;
