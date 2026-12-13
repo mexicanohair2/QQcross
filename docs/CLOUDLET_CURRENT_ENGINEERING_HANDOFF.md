@@ -155,8 +155,17 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - The adapter accepts a server-verified Supabase user object and a request body, re-checks UUID/non-anonymous/confirmed-account properties, and constructs the internal Core auth context from the server identity only.
 - It copies only the Core's allowed request fields. Client `auth`, `userId`, `capabilities`, model, tools, and system-prompt override fields are ignored.
 - Added `companion-server-adapter.test.mjs` with four tests covering valid mapping, identity/capability spoofing, invalid server identity, and unknown-field stripping.
-- The adapter is a pure server-side mapping helper. It does **not** itself validate a JWT, and it is not yet called by the Worker route. The required call chain is: Worker request -> `authenticatePlayer` -> Supabase Auth `/auth/v1/user` success -> adapter -> Companion Core. Integration remains gated until regression tests pass.
-- CI lookup for the latest adapter test commit `26212082da666db9645335bb2120f794d4b4ba75` returned no workflow run. The new adapter and auth-boundary tests remain unverified by CI; the earlier 30/30 result is still the last confirmed automated test result.
+- The adapter is a pure server-side mapping helper. It does **not** itself validate a JWT, and it is not yet called by the Worker route. The required call chain is: Worker request -> `authenticatePlayer` -> Supabase Auth `/auth/v1/user` success -> adapter -> Companion Core. Integration remains gated until request-contract translation, persistence/quota behavior, and regression tests are designed and verified.
+- At the time this section was first written, CI lookup had not yet surfaced a run. This was superseded by the successful run #28 recorded in the later CI verification update below.
+
+
+## Worker-to-Core integration contract review (2026-12-13)
+
+- The pure Core/adapter contract and the legacy Worker request contract are not yet wire-compatible.
+- The adapter expects a single `message`, optional `conversationId`, `locale`, and attachment metadata objects containing `id`, `mimeType`, and `sizeBytes`.
+- The current Worker route accepts `messages` (a user/assistant history array) and optional inline `imageDataUrl`; it does not currently create attachment records or pass the adapter's expected request shape.
+- Do not pass raw Worker JSON directly to the adapter or bypass existing quota settlement. A dedicated Cloudlet endpoint or an explicit, tested translation layer is required, with clear history ownership, attachment storage/authorization, quota reservation/settlement, request idempotency, and response compatibility.
+- No integration code was changed. The legacy `/api/chat` route and UI remain untouched.
 
 
 ## CI verification update (2026-12-13)
