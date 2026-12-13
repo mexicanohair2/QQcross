@@ -221,3 +221,13 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - Added UTC rollover, concurrent retry, daily-cap, cross-user isolation, RLS/grant, stale-cleanup, and legacy regression scenarios.
 - Source-only design review. No live Supabase schema inspection, SQL execution, migration, Edge Function/Worker/frontend change, database test, CI run, deployment, or main-branch change. Supabase remains previously observed INACTIVE; no recovery was attempted.
 - Next: independently review the state machine and RPC transaction/lock ordering, then prepare a migration implementation checklist with explicit preflight queries. Actual implementation remains blocked on an active, authorized development database and schema reconciliation.
+
+## Quota transaction/lock-order review (2026-12-13)
+
+- Reviewed the additive quota state machine after introducing attempt-scoped reservation uniqueness.
+- Added a transaction lock-order section to `docs/CLOUDLET_QUOTA_ADDITIVE_MIGRATION_SPEC.md`: Cloudlet lifecycle -> reservation -> per-day quota row; legacy cleanup is restricted to unlinked reservations; avoid any path that locks quota rows and then waits for a Cloudlet lifecycle row.
+- Clarified that the atomic claim-and-reserve transaction must create lifecycle and reservation together; candidate response plus settlement_pending must be atomic; retry after settlement outage resumes from persisted candidate data.
+- Removed the unused accepted state from the proposed lifecycle status set: the initial atomic claim enters processing directly.
+- Documented unresolved decisions instead of guessing: request-hash canonicalization, response retention/deletion, timeout ambiguity and lease duration, retryable failure classification, usage estimation, quota-denied retry semantics, and whether settlement needs a shared internal helper.
+- This remains source/design review only. No Postgres execution, SQL, live schema inspection, tests, CI, deployment, Edge Function/Worker/frontend change, or main-branch change.
+- Next: prepare a preflight inspection checklist and an implementation review checklist that can be used once the intended development Supabase project is active and read-only inspection is authorized.
