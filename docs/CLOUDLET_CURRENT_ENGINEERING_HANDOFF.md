@@ -342,3 +342,13 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - Added cloudflare/quantum-ai-chat-api/search-contract.test.mjs with 13 unit tests for normalization, unsafe URLs, credentials, malformed entries, text cleanup, duplicates, limits, dates, thumbnails, cursors/warnings, provider IDs, and malformed payloads.
 - This module is not wired to a provider or Worker route. It does not fetch URLs, verify source content, select a provider, or implement rate limiting.
 - Next: run branch CI and review test logs. Then add registry validation/tests; provider selection remains pending approval and cost/quality evaluation.
+
+
+## Search contract validator CI verification (2026-12-13)
+
+- GitHub Actions run #37, ID 49099505748, checked the search-contract hardening commit a409d1f64b726eb7e4f29d891c9a1c15262aaa19 on cloudlet/p0-audit-baseline.
+- Job worker-tests completed successfully on Node.js 22: 63 tests passed, 0 failed, 0 skipped.
+- The 13 new search-contract tests include removal of script/style blocks from snippets. Search result content remains rendered as text; this validator itself does not fetch or verify pages.
+- A preceding intermediate commit triggered a run against the older test expectation and failed; the follow-up commit updated the test to match the stricter sanitizer, and run #37 passed against the final code/test pair.
+- Non-blocking runner warnings remain for the punycode dependency and GitHub actions that still target Node.js 20. They did not fail the test job.
+- The test suite uses mocked inputs and does not verify a live search provider, provider pricing/terms, browser navigation, or deployed Worker behavior.
