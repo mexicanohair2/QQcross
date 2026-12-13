@@ -13,7 +13,7 @@ import { deriveWordSlots, validateTopology } from './topology.js';
 const STANDARD_SCAFFOLD = Object.freeze([
   '.#..#..#',
   '#.....#.',
-  '#....#..',
+  '#...##..',
   '#....#..',
   '#....#..',
   '#.....#.',
@@ -33,8 +33,8 @@ const STANDARD_SCAFFOLD_VARIANT_2 = Object.freeze([
   '#...#...',
   '#.....#.',
   '#.....#.',
-  '#...#.#.',
-  '#...#...',
+  '#...###.',
+  '#...##...',
   '#....#..',
   '#.....#.',
   '#......#'
@@ -68,10 +68,10 @@ const SCAFFOLD_VARIANTS = Object.freeze([
  */
 const LOW_SHORT_SCAFFOLD = Object.freeze([
   '.#...###',
+  '#..##...',
   '#...#...',
   '#...#...',
-  '#...#...',
-  '#......#',
+  '#......#'
   '#....##.',
   '#...#...',
   '#...#...',
