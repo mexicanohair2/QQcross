@@ -98,6 +98,7 @@ export function auditScanwordIndependently(scanword, dictionary) {
   const imageKeys = new Set();
   const imageClueCells = new Set();
   const terminalQuestionCells = new Set();
+  const bottomRightTerminalKey = keyOf({ row: HEIGHT - 1, col: WIDTH - 1 });
 
   for (const word of words) {
     if (!word || typeof word !== 'object' || word.id == null || String(word.id) === '') {
@@ -447,7 +448,6 @@ export function auditScanwordIndependently(scanword, dictionary) {
       region: { rows: [3, 8], cols: [3, 5] }
     });
   }
-  const bottomRightTerminalKey = keyOf({ row: HEIGHT - 1, col: WIDTH - 1 });
   if (grid[0][WIDTH - 1]?.type !== 'question' || grid[HEIGHT - 1][WIDTH - 1]?.type !== 'question') {
     issue(errors, 'RIGHT_EDGE_TERMINALS_MISSING', 'Правая граница должна сохранять верхний якорь и нижнюю правую терминальную клетку.', {
       topRight: grid[0][WIDTH - 1]?.type ?? null,
