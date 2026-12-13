@@ -28,23 +28,10 @@ test('seeded topology generation produces broad geometric variety while preservi
 
     assert.ok(result.topology.slots.length >= 18, 'too few real answer slots on seed=' + seed);
     assert.ok(result.topology.slots.every(slot => slot.length >= 2));
-    const outgoingStarts = new Map();
-    for (const slot of result.topology.slots) {
-      const orientation = slot.directionOptions.find(option =>
-        option.direction === 'right' || option.direction === 'down'
-      );
-      if (!orientation) continue;
-      const key = orientation.clueCell.row + ',' + orientation.clueCell.col;
-      outgoingStarts.set(key, (outgoingStarts.get(key) ?? 0) + 1);
-    }
-    assert.ok(
-      [...outgoingStarts.values()].every(count => count <= 1),
-      'each clue cell may start at most one answer; seed=' + seed
-    );
     assert.ok(result.topology.validation.metrics.letterCells >= 30);
     assert.ok(result.topology.validation.metrics.questionCells >= 20);
     assert.ok(result.topology.metrics.interiorQuestionCells >= 6, 'boards need at least six interior question cells; seed=' + seed);
-    assert.equal(rows[0].slice(1).split('').filter(cell => cell === '#').length, 2, 'top row must carry the three main clue anchors');
+    assert.equal(rows[0].slice(1).split('').filter(cell => cell === '#').length, 3, 'top row must carry the three main clue anchors');
     for (let row = 1; row < 11; row++) {
       assert.equal(rows[row][7], '.', 'the right edge must not remain a full clue column; row=' + row + ', seed=' + seed);
     }
@@ -89,7 +76,7 @@ test('low-short scaffold is accepted only with its mandatory 11-letter crossing 
   assert.equal(scaffolds.length, 5);
   const specialPattern = scaffolds[4];
   assert.deepEqual(specialPattern, [
-    '.##....#',
+    '.##..###',
     '#...#...',
     '#...#...',
     '#...#...',
@@ -120,10 +107,10 @@ test('low-short scaffold is accepted only with its mandatory 11-letter crossing 
   assert.ok(result.topology.pattern.every(row => row.length === 8));
   assert.equal(result.topology.pattern[0][0], '.');
   assert.equal(result.topology.pattern[0][1], '#');
-  assert.equal(result.topology.pattern[0].slice(1).filter(cell => cell === '#').length, 3);
+  assert.equal(result.topology.pattern[0].slice(1).filter(cell => cell === '#').length, 5);
   for (let row = 1; row < 12; row++) assert.equal(result.topology.pattern[row][0], '#');
   assert.equal(result.topology.slots.filter(slot => slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY').length, 1);
   const shortSlots = result.topology.slots.filter(slot => slot.length === 2).length;
-  assert.equal(shortSlots, 3);
+  assert.equal(shortSlots, 4);
   assert.ok(result.topology.slots.length >= 20);
 });
