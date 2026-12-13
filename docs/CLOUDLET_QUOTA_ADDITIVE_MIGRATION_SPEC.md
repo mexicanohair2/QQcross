@@ -258,17 +258,19 @@ Run in a disposable, active, authorized development database only:
 13. Successful settlement followed by Worker crash before complete is recovered idempotently.
 14. Failure path releases the current attempt's original reservation once, but only after provider termination is confirmed.
 15. Confirmed retryable failure permits exactly one next attempt; duplicate retry deliveries share one reservation.
-16. Provider outcome unknown after local timeout retains reservation and prohibits second inference.
-17. Provider operation status reconciliation can recover a late result without rerunning inference.
-18. Active Cloudlet reservation is not released by legacy stale cleanup.
-19. provider_outcome_unknown and settlement_pending Cloudlet reservations are never released by stale cleanup.
-20. Expired abandoned Cloudlet request is recovered/released once only after provider termination is proven.
-21. Legacy reservation without Cloudlet link still settles and cleans up as before.
-22. UTC midnight retry reuses the original attempt reservation and usage_date; a genuinely new attempt uses the explicitly defined current-day policy.
-23. Cross-user request IDs/reservation IDs cannot be read or changed.
-24. RLS and function grants deny direct client access.
-25. Lock ordering and concurrent settlement/recovery do not deadlock or double-adjust balances.
-26. Daily cap remains enforced during concurrent mixed legacy and Cloudlet reservations.
+16. Provider dispatch marker is committed before inference; no provider call occurs if that write fails.
+17. Crash after dispatch marker but before the provider call is conservatively classified as provider_outcome_unknown.
+18. Provider outcome unknown after local timeout retains reservation and prohibits second inference.
+19. Provider operation status reconciliation can recover a late result without rerunning inference.
+20. Active Cloudlet reservation is not released by legacy stale cleanup.
+21. provider_outcome_unknown and settlement_pending Cloudlet reservations are never released by stale cleanup.
+22. Expired abandoned Cloudlet request is recovered/released once only after provider termination is proven.
+23. Legacy reservation without Cloudlet link still settles and cleans up as before.
+24. UTC midnight retry reuses the original attempt reservation and usage_date; a genuinely new attempt uses the explicitly defined current-day policy.
+25. Cross-user request IDs/reservation IDs cannot be read or changed.
+26. RLS and function grants deny direct client access.
+27. Lock ordering and concurrent settlement/recovery do not deadlock or double-adjust balances.
+28. Daily cap remains enforced during concurrent mixed legacy and Cloudlet reservations.
 
 ## 10. Rollout gates
 
