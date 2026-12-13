@@ -264,6 +264,46 @@ function getStrictStandardScaffolds() {
     }
   }
 
+  // If one-for-one swaps cannot reach the target pool size, try bounded
+  // two-for-two swaps. These preserve clue density while changing a larger
+  // local pattern, which is often necessary to retain connectedness.
+  if (valid.length < 24) {
+    const pairSources = [...valid];
+    for (let sourceIndex = 0; sourceIndex < pairSources.length && valid.length < 24; sourceIndex++) {
+      const matrix = cloneRows(pairSources[sourceIndex]);
+      const questions = [];
+      const letters = [];
+      for (let row = 1; row < CONFIG.HEIGHT; row++) {
+        for (let col = 3; col < CONFIG.WIDTH - 1; col++) {
+          (matrix[row][col] === '#' ? questions : letters).push({ row, col });
+        }
+      }
+      const random = createRng(73001 + sourceIndex * 7919);
+      for (let attempt = 0; attempt < 512 && valid.length < 24; attempt++) {
+        const q1Index = Math.floor(random() * questions.length);
+        let q2Index = Math.floor(random() * questions.length);
+        if (q1Index === q2Index) continue;
+        const l1Index = Math.floor(random() * letters.length);
+        let l2Index = Math.floor(random() * letters.length);
+        if (l1Index === l2Index) continue;
+
+        const q1 = questions[q1Index];
+        const q2 = questions[q2Index];
+        const l1 = letters[l1Index];
+        const l2 = letters[l2Index];
+        matrix[q1.row][q1.col] = '.';
+        matrix[q2.row][q2.col] = '.';
+        matrix[l1.row][l1.col] = '#';
+        matrix[l2.row][l2.col] = '#';
+        addIfValid(matrix);
+        matrix[q1.row][q1.col] = '#';
+        matrix[q2.row][q2.col] = '#';
+        matrix[l1.row][l1.col] = '.';
+        matrix[l2.row][l2.col] = '.';
+      }
+    }
+  }
+
   strictStandardScaffoldCache = valid;
   return strictStandardScaffoldCache;
 }
