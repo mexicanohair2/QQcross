@@ -619,6 +619,25 @@ test('CSP respects the production RIGHT/DOWN allowlist', () => {
   assert.equal(['right', 'down'].includes(downOnly.words[0].direction), true);
 });
 
+test('CSP allows at most one outgoing answer from a clue cell', () => {
+  const clue = { row: 1, col: 0 };
+  const horizontal = slot('shared-clue-right', clue, { row: 1, col: 4 }, [
+    { row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }
+  ], 'right', 'left');
+  const vertical = slot('shared-clue-down', clue, { row: 5, col: 0 }, [
+    { row: 2, col: 0 }, { row: 3, col: 0 }, { row: 4, col: 0 }
+  ], 'down', 'up');
+  const result = solveSlotsCsp([horizontal, vertical], [
+    entry('cat', 'КОТ', 'Домашнее животное из семейства кошачьих.'),
+    entry('dog', 'ПЁС', 'Домашнее животное, которое охраняет дом.')
+  ], {
+    seed: 3, requiredImageCount: 0, minimumLogicClueCells: 0,
+    requireEveryClueStarts: false, allowedDirections: ['right', 'down'],
+    maxNodes: 500, maxTimeMs: 500
+  });
+  assert.equal(result.ok, false, 'two answers must not leave the same clue cell');
+});
+
 test('CSP rejects image quotas outside the 0-4 range', () => {
   const result = solveSlotsCsp([], fourWords, {
     requiredImageCount: 5,
