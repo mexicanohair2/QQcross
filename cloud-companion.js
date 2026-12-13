@@ -22,12 +22,12 @@
   const wake=(talk=true)=>{el.classList.remove("is-sleeping","is-sleepy");el.classList.add("is-awake");el.setAttribute("aria-label","Облачко — коснись, чтобы поиграть");if(talk)say("Привет! ☁");resetIdle()};
   function resetIdle(){clearTimeout(idleTimer);clearTimeout(window.__qqCloudSleepTimer);idleTimer=setTimeout(sleepy,42000)}
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+  function safeSpot(x,y,w,h){const blockers=document.querySelectorAll(".scanword-board,.nav,.clue-popup,.keyboard,.modal,.modal-content");for(const node of blockers){const r=node.getBoundingClientRect();if(r.width&&r.height&&x<r.right+8&&x+w>r.left-8&&y<r.bottom+8&&y+h>r.top-8)return false}return true}
   function wander(){
    if(paused()||drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy"))return;
    const pad=14,w=el.offsetWidth||88,h=el.offsetHeight||76,maxX=Math.max(pad,innerWidth-w-pad),maxY=Math.max(72,innerHeight-h-84);
    const x=clamp(Number.parseFloat(el.style.left)||maxX,pad,maxX),y=clamp(Number.parseFloat(el.style.top)||maxY,72,maxY);
-   el.style.left=clamp(x+(Math.random()-.5)*Math.min(170,innerWidth*.3),pad,maxX)+"px";
-   el.style.top=clamp(y+(Math.random()-.5)*Math.min(110,innerHeight*.2),72,maxY)+"px";
+   for(let i=0;i<12;i++){const nx=clamp(x+(Math.random()-.5)*Math.min(170,innerWidth*.3),pad,maxX),ny=clamp(y+(Math.random()-.5)*Math.min(110,innerHeight*.2),72,maxY);if(safeSpot(nx,ny,w,h)){el.style.left=nx+"px";el.style.top=ny+"px";return}}
   }
   function schedule(){clearInterval(moveTimer);moveTimer=setInterval(wander,11000)}
   el.addEventListener("pointerdown",e=>{if(e.button!==0&&e.pointerType==="mouse")return;drag={x:e.clientX,y:e.clientY,left:el.offsetLeft,top:el.offsetTop,moved:false};el.setPointerCapture?.(e.pointerId);wake(false)});
