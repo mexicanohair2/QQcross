@@ -33,7 +33,7 @@ test("unified visual system styles the home screen and keeps six navigation targ
   }));
   expect(nav.buttons).toHaveLength(6);
   expect(nav.buttons.every(item => item.width > 0 && item.height >= 49)).toBeTruthy();
-  expect(nav.radius).toBe("20px");
+  expect(nav.radius).toBe("22px");
   await expectNoOverflow(page);
 });
 
