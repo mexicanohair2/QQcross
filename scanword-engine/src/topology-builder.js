@@ -100,7 +100,7 @@ const REGULAR_SCAFFOLDS = Object.freeze(SCAFFOLD_VARIANTS.flatMap(baseRows =>
   REGULAR_VARIATION_MASKS.map(mask => {
     const rows = baseRows.map(row => [...row]);
     REGULAR_VARIATION_POINTS.forEach(([row, col], bit) => {
-      if (mask & (1 << bit)) rows[row][col] = rows[row][col] === '#' ? '.' : '#';
+      if (mask & (1 << bit)) rows[row][col] = '#';
     });
     return rows.map(row => row.join(''));
   })
