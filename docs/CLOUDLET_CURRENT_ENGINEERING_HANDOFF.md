@@ -103,3 +103,10 @@ Supabase stores authenticated conversation history and durable memory with owner
 - Added `executeCompanionModules` with allowlisted capability execution, fixed ordering, safe partial failures, and explicit untrusted Search evidence passed to Verification.
 - Added tests for selected-module execution, search-to-verification trust boundary, skipped verification when search is unavailable, isolated module failures, missing modules, and malformed module registry.
 - GitHub Actions run #22 completed successfully: **28 tests passed, 0 failed** (17 Companion Core tests + 11 Worker tests).
+
+## Quota accounting follow-up (2026-12-13)
+
+- Added two Worker regression tests: transient settlement retry uses the same reservation ID and actual usage payload; denied reservation prevents model execution and settlement.
+- GitHub Actions run #24 passed **30 tests, 0 failed** (17 Companion Core + 13 Worker).
+- Source review found a repeated-settlement response inconsistency: the first settlement caps the ledger charge at the reserved amount but stores raw actual usage; the repeated-settlement branch may return raw usage as `charged_neurons`. A correction proposal and database regression cases are documented in `docs/CLOUDLET_QUOTA_SETTLEMENT_IDEMPOTENCY_REVIEW.md`.
+- No SQL or database change was applied. Concurrency and row-lock behavior remain unverified against a live database.
