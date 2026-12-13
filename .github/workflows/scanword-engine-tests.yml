@@ -10,16 +10,6 @@ on:
       - "scripts/diagnose-scanword-seed.cjs"
       - "scripts/validate-scanwords.js"
       - ".github/workflows/scanword-engine-tests.yml"
-  push:
-    branches:
-      - "generator/p0-single-outgoing-center5-20261214"
-    paths:
-      - "scanword-engine/**"
-      - "data/scanword-dictionary.json"
-      - "scripts/verify-scanword.cjs"
-      - "scripts/validate-scanwords.js"
-      - ".github/workflows/scanword-engine-tests.yml"
-
 permissions:
   contents: read
 
