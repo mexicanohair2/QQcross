@@ -271,7 +271,7 @@ export function generateTopology(options = {}) {
       : [3, 7, 10];
     const scaffoldIndex = includeSpecialEleven
       ? -1
-      : requestedScaffoldIndex ?? Math.floor(random() * REGULAR_SCAFFOLDS.length);
+      : requestedScaffoldIndex ?? ((seed >>> 0) % REGULAR_SCAFFOLDS.length);
     const scaffold = includeSpecialEleven
       ? (Array.isArray(options.specialPattern) ? options.specialPattern : createScaffold(specialRows))
       : REGULAR_SCAFFOLDS[scaffoldIndex];
