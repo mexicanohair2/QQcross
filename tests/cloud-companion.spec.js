@@ -1,3 +1,5 @@
+const { test, expect } = require("@playwright/test");
+
 test("Cloud mascot treats a stroke as play and opens the input only on a double tap", async ({ page }) => {
   await page.goto("/");
   const mascot = page.locator("#qq-cloud-companion .qq-cloud-svg");
@@ -18,7 +20,6 @@ test("Cloud mascot treats a stroke as play and opens the input only on a double 
   await expect(overlay).toBeVisible();
 });
  
-const { test, expect } = require("@playwright/test");
 
 test("Cloud mascot opens a connected companion with memory and search shortcuts", async ({ page }) => {
   let capturedChatBody = null;
