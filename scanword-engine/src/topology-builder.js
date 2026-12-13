@@ -239,6 +239,54 @@ function getStrictStandardScaffolds() {
     }
   }
 
+  // Expand the strict pool with a deterministic, validator-gated breadth-first
+  // search over density-preserving role swaps. Random mutation walks can revisit
+  // the same small neighborhood; this enumerates distinct two-cell exchanges
+  // from every accepted mask and then explores up to three mutation layers.
+  const queue = valid.map(pattern => ({ pattern, depth: 0 }));
+  const mutableCells = [];
+  for (let row = 0; row < CONFIG.HEIGHT; row++) {
+    const firstColumn = row === 0 ? 2 : 3;
+    for (let col = firstColumn; col < CONFIG.WIDTH - 1; col++) {
+      mutableCells.push({ row, col });
+    }
+  }
+
+  let queueIndex = 0;
+  let probes = 0;
+  const maxProbes = 16000;
+  const maxDepth = 3;
+  while (queueIndex < queue.length && valid.length < 24 && probes < maxProbes) {
+    const current = queue[queueIndex++];
+    if (current.depth >= maxDepth) continue;
+    const matrix = cloneRows(current.pattern);
+    const questionCells = [];
+    const letterCells = [];
+    for (const cell of mutableCells) {
+      if (matrix[cell.row][cell.col] === '#') questionCells.push(cell);
+      else letterCells.push(cell);
+    }
+
+    for (const question of questionCells) {
+      for (const letter of letterCells) {
+        if (probes++ >= maxProbes || valid.length >= 24) break;
+        matrix[question.row][question.col] = '.';
+        matrix[letter.row][letter.col] = '#';
+        const candidate = inspectCandidate(matrix, false, 5, 6, 5);
+        matrix[question.row][question.col] = '#';
+        matrix[letter.row][letter.col] = '.';
+        if (!candidate) continue;
+
+        const key = candidate.pattern.join('/');
+        if (unique.has(key)) continue;
+        unique.add(key);
+        valid.push(candidate.pattern);
+        queue.push({ pattern: candidate.pattern, depth: current.depth + 1 });
+      }
+      if (valid.length >= 24 || probes >= maxProbes) break;
+    }
+  }
+
   strictStandardScaffoldCache = valid;
   return strictStandardScaffoldCache;
 }
