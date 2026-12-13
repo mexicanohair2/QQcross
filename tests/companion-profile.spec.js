@@ -104,3 +104,31 @@ test("a failed cloud profile lookup reports a recoverable local state", async ({
   await expect(page.locator("#qqCompanionNameStatus"))
     .toHaveText("Не удалось загрузить имя из аккаунта. Можно сохранить его локально.");
 });
+
+test("a pending save from the previous account cannot lock the next account form", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(async () => {
+    const host = document.createElement("main");
+    host.id = "companion-profile-test-host";
+    host.innerHTML = window.QQCompanionProfile.markup();
+    document.body.appendChild(host);
+    let resolveSave;
+    const delayedSupabase = {
+      rpc() { return new Promise(resolve => { resolveSave = resolve; }); }
+    };
+    window.QQCompanionProfile.bind({ supabase: delayedSupabase, userId: "cloud-account-a" });
+    document.querySelector("#qqCompanionName").value = "Старое имя";
+    document.querySelector("#qqCompanionNameForm").requestSubmit();
+    await Promise.resolve();
+    window.QQCompanionProfile.bind({ supabase: null, userId: "local-account-b" });
+    if (document.querySelector("#qqCompanionNameSave").disabled) {
+      throw new Error("The new account form remained disabled");
+    }
+    resolveSave({ data: "Старое имя", error: null });
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+  await expect(page.locator("#qqCompanionGreeting")).toHaveText("Твоё Облачко");
+  await expect(page.locator("#qqCompanionNameSave")).toBeEnabled();
+  await expect(page.locator("#qqCompanionName")).toHaveValue("");
+});
