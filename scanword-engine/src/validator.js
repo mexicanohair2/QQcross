@@ -520,6 +520,13 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
   // Reconstruct every geometric run between consecutive question cells.
   // Each run with at least two letters must map to exactly one registered word.
   const discoveredSlots = new Set();
+  const hasSpecialElevenOwner = words.some(word =>
+    word?.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
+    && word.answer?.length === 11
+    && word.direction === 'down'
+    && word.clue?.row === 0
+    && word.clue?.col === 1
+  );
   function inspectLine(axis, fixedIndex) {
     const horizontal = axis === 'horizontal';
     const lineLength = horizontal ? CONFIG.WIDTH : CONFIG.HEIGHT;
@@ -528,6 +535,13 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       const row = horizontal ? fixedIndex : offset;
       const col = horizontal ? offset : fixedIndex;
       if (grid[row][col]?.type === 'question') positions.push(offset);
+    }
+
+    // The special 11-letter answer owns (0,1) exclusively. Reconstruct the
+    // top row from the next clue rather than inventing a second outgoing slot.
+    if (horizontal && fixedIndex === 0 && hasSpecialElevenOwner) {
+      const specialOwnerIndex = positions.indexOf(1);
+      if (specialOwnerIndex !== -1) positions.splice(specialOwnerIndex, 1);
     }
 
     for (let index = 0; index < positions.length - 1; index++) {
