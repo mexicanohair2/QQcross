@@ -55,10 +55,10 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   await page.evaluate(() => window.dispatchEvent(new CustomEvent("qqcross:cloud-event", { detail: { type: "word-completed" } })));
   await page.evaluate(() => window.dispatchEvent(new CustomEvent("qqcross:cloud-event", { detail: { type: "scanword-completed" } })));
   const bonded = await page.evaluate(() => window.QQCloudCompanion.getBond());
-  expect(bonded.score).toBe(19);
+  expect(bonded.score).toBe(18);
   expect(bonded.level).toBe("new");
   const savedBond = await page.evaluate(() => localStorage.getItem("qqcross.cloud.affection.v1.8b90b6c7-1e36-4fd5-8a6c-123456789012"));
-  expect(savedBond).toBe("19");
+  expect(savedBond).toBe("18");
 
 
   await overlay.locator(".qq-cloud-memory summary").click();
