@@ -49,8 +49,9 @@
   replyBubble.hidden=true;
   replyBubble.setAttribute("role","status");
   replyBubble.setAttribute("aria-live","polite");
-  replyBubble.innerHTML='<span class="qq-cloud-reply-label">☁ Облачко</span><p class="qq-cloud-reply-text"></p><div class="qq-cloud-reply-sources"></div>';
+  replyBubble.innerHTML='<span class="qq-cloud-reply-label">☁ Облачко</span><p class="qq-cloud-reply-text"></p><div class="qq-cloud-reply-sources"></div><button type="button" class="qq-cloud-reply-next">Задать ещё вопрос</button>';
   document.body.appendChild(replyBubble);
+  replyBubble.querySelector(".qq-cloud-reply-next").addEventListener("click",()=>openPanel());
   let replyTimer=0;
   const showReply=(message,sources=[])=>{
    clearTimeout(replyTimer);
@@ -152,7 +153,8 @@
    if(drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy"))return;
    const x=parseFloat(el.style.left)||targetX,y=parseFloat(el.style.top)||targetY;
    const dx=targetX-x,dy=targetY-y;
-   velocityX+=(dx*2.15-velocityX*2.05)*dt;velocityY+=(dy*2.15-velocityY*2.05)*dt;
+   if(Date.now()<stormCloudUntil){velocityX=velocityY=0;targetX=x;targetY=y;return;}
+   velocityX+=(dx*.24-velocityX*2.4)*dt;velocityY+=(dy*.24-velocityY*2.4)*dt;
    let nx=x+velocityX*dt*60,ny=y+velocityY*dt*60;
    const maxX=Math.max(8,innerWidth-el.offsetWidth-8),maxY=Math.max(65,innerHeight-el.offsetHeight-70);
    if(nx<8){nx=8;velocityX=Math.abs(velocityX)*.58;hitWall("left")}
@@ -198,7 +200,7 @@
    }
    poseTimer=setTimeout(ambientPose,11000+Math.random()*8000);
   }
-  function schedule(){clearInterval(moveTimer);clearTimeout(ambientTimer);clearTimeout(poseTimer);if(paused())return;moveTimer=setInterval(chooseDestination,7200);setTimeout(chooseDestination,900);ambientTimer=setTimeout(ambientExpression,2800);poseTimer=setTimeout(ambientPose,5600)}
+  function schedule(){clearInterval(moveTimer);clearTimeout(ambientTimer);clearTimeout(poseTimer);if(paused())return;moveTimer=setInterval(chooseDestination,15000);setTimeout(chooseDestination,1800);ambientTimer=setTimeout(ambientExpression,2800);poseTimer=setTimeout(ambientPose,5600)}
 
   const petCloud=()=>{
    petCount++;changeAffection(1);el.classList.remove("is-purring","is-love","is-shy");void el.offsetWidth;el.classList.add("is-purring","is-love","is-shy");
@@ -218,11 +220,7 @@
    anger=100;stormCloudUntil=Date.now()+120000;clearTimeout(angerDecayTimer);
    el.classList.add("is-storm-cloud","is-furious");el.classList.remove("is-irritated","is-angry","is-happy","is-love");
    moodState="furious";say("ГР-Р-Р! ГРОЗА! ⚡");document.body.classList.add("qq-cloud-storming");
-   clearInterval(stormPulse);
-   stormPulse=setInterval(()=>{
-    if(Date.now()>=stormCloudUntil){clearInterval(stormPulse);return}
-    document.body.classList.add("qq-cloud-shake");setTimeout(()=>document.body.classList.remove("qq-cloud-shake"),190);
-   },3100);
+   clearInterval(stormPulse);velocityX=velocityY=0;targetX=parseFloat(el.style.left)||targetX;targetY=parseFloat(el.style.top)||targetY;
    clearTimeout(stormTimer);
    stormTimer=setTimeout(()=>{
     el.classList.remove("is-storm-cloud","is-furious");document.body.classList.remove("qq-cloud-storming","qq-cloud-shake");
@@ -246,7 +244,7 @@
    wake(false);el.classList.add("is-squished","is-touched");
   });
   el.addEventListener("pointermove",e=>{
-   if(!drag)return;
+   if(!drag||Date.now()<stormCloudUntil)return;
    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
    if(Math.abs(dx)+Math.abs(dy)>7)drag.moved=true;
    if(drag.moved){
@@ -258,6 +256,10 @@
     el.style.left=clamp(drag.left+dx,8,innerWidth-el.offsetWidth-8)+"px";
     el.style.top=clamp(drag.top+dy,65,innerHeight-el.offsetHeight-70)+"px";
     targetX=el.offsetLeft;targetY=el.offsetTop;
+    el.classList.add("is-dragging");
+    const stretch=clamp((Math.abs(dx)+Math.abs(dy))*.00055,0,.14);
+    el.style.setProperty("--cloud-squash-x",String(clamp(1-stretch,.84,1)));
+    el.style.setProperty("--cloud-squash-y",String(clamp(1+stretch*.72,1,1.12)));
     el.style.setProperty("--drag-x",clamp(dx*.16,-12,12)+"deg");
     el.style.setProperty("--drag-y",clamp(dy*.08,-7,7)+"deg");
    }
@@ -265,7 +267,8 @@
   el.addEventListener("pointerup",e=>{
    if(!drag)return;
    const info={moved:drag.moved,distance:drag.distance,reversals:drag.reversals};drag=null;
-   el.classList.remove("is-touched");el.classList.add("is-release");
+   el.classList.remove("is-touched","is-dragging");el.classList.add("is-release");
+   el.style.setProperty("--cloud-squash-x","1");el.style.setProperty("--cloud-squash-y","1");
    setTimeout(()=>el.classList.remove("is-squished","is-release"),520);
    el.style.setProperty("--drag-x","0deg");el.style.setProperty("--drag-y","0deg");
    if(!info.moved){
@@ -288,7 +291,7 @@
    if(info.moved){if(info.distance>=40){clearTimeout(spinTimer);el.classList.add("is-spun");spinTimer=setTimeout(()=>el.classList.remove("is-spun"),800)}suppressClick=true;setTimeout(()=>{suppressClick=false},0)}
    resetIdle();
   });
-  el.addEventListener("pointercancel",()=>{drag=null;lastTap=null;clearTimeout(spinTimer);el.classList.remove("is-spun","is-touched","is-squished");el.style.setProperty("--drag-x","0deg");el.style.setProperty("--drag-y","0deg");resetIdle()});
+  el.addEventListener("pointercancel",()=>{drag=null;lastTap=null;clearTimeout(spinTimer);el.classList.remove("is-spun","is-touched","is-squished","is-dragging");el.style.setProperty("--cloud-squash-x","1");el.style.setProperty("--cloud-squash-y","1");el.style.setProperty("--drag-x","0deg");el.style.setProperty("--drag-y","0deg");resetIdle()});
   document.addEventListener("visibilitychange",()=>{el.classList.toggle("is-paused",document.hidden);if(!document.hidden){startAnimation();schedule();resetIdle()}else{stopAnimation();clearInterval(moveTimer)}});
   window.addEventListener("resize",()=>{el.style.left=clamp(el.offsetLeft,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(el.offsetTop,65,innerHeight-el.offsetHeight-70)+"px"});
   el.style.left=Math.max(10,innerWidth-(el.offsetWidth||90)-22)+"px";el.style.top=Math.max(76,innerHeight-(el.offsetHeight||76)-120)+"px";
