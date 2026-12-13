@@ -260,3 +260,42 @@ test('rejects topology with fewer than five central question cells', () => {
   assert.equal(result.metrics.centerQuestionCells, 4);
   assert.ok(result.errors.some(item => item.type === 'INSUFFICIENT_CENTER_QUESTION_CELLS'));
 });
+
+test('special eleven-letter clue cannot also start a horizontal top-row answer', () => {
+  const grid = makeGrid();
+  setQuestion(grid, 0, 1);
+  setQuestion(grid, 0, 4);
+  setQuestion(grid, 0, 7);
+
+  const result = deriveWordSlots(grid);
+  const special = result.slots.find(item => item.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY');
+  assert.ok(special);
+  assert.equal(result.slots.some(item =>
+    item.axis === 'horizontal'
+    && item.endpoints[0].row === 0
+    && item.endpoints[0].col === 1
+  ), false);
+  const topRowAnswer = result.slots.find(item =>
+    item.axis === 'horizontal'
+    && item.endpoints[0].row === 0
+    && item.endpoints[0].col === 4
+    && item.endpoints[1].col === 7
+  );
+  assert.ok(topRowAnswer);
+  assert.equal(topRowAnswer.length, 2);
+});
+
+test('ordinary top-left clue keeps its horizontal slot when the 11-letter exception is disabled', () => {
+  const grid = makeGrid();
+  setQuestion(grid, 0, 1);
+  setQuestion(grid, 0, 4);
+  setQuestion(grid, 0, 7);
+
+  const result = deriveWordSlots(grid, { allowSpecialElevenBoundary: false });
+  assert.ok(result.slots.some(item =>
+    item.axis === 'horizontal'
+    && item.endpoints[0].row === 0
+    && item.endpoints[0].col === 1
+    && item.endpoints[1].col === 4
+  ));
+});
