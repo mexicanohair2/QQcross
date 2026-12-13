@@ -113,3 +113,81 @@ test("registration screen has a contained mobile layout and usable avatar picker
   await expect(page.locator(".avatar-choice").first()).toBeVisible();
   await expectNoOverflow(page);
 });
+
+
+test("premium visual rules do not alter the floating companion or its chat surface", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const mascot = page.locator("#qq-cloud-companion");
+  await expect(mascot).toBeAttached({ timeout: 15000 });
+
+  const readMascotStyle = () => mascot.evaluate(node => {
+    const style = getComputedStyle(node);
+    return {
+      position: style.position,
+      width: style.width,
+      height: style.height,
+      zIndex: style.zIndex,
+      animationName: style.animationName,
+      transitionProperty: style.transitionProperty,
+      filter: style.filter,
+      opacity: style.opacity,
+      pointerEvents: style.pointerEvents,
+      backgroundColor: style.backgroundColor,
+      borderTopWidth: style.borderTopWidth,
+      boxShadow: style.boxShadow
+    };
+  });
+  const mascotBefore = await readMascotStyle();
+
+  await page.evaluate(() => window.QQCloudCompanion.open());
+  const panel = page.locator(".qq-cloud-chat-panel");
+  await expect(panel).toBeVisible();
+  const panelBefore = await panel.evaluate(node => {
+    const style = getComputedStyle(node);
+    return {
+      position: style.position,
+      width: style.width,
+      maxHeight: style.maxHeight,
+      borderRadius: style.borderRadius,
+      backgroundImage: style.backgroundImage,
+      boxShadow: style.boxShadow,
+      transform: style.transform
+    };
+  });
+
+  await page.locator('link[href*="premium-system.css"]').evaluate(link => { link.disabled = true; });
+  await expect.poll(readMascotStyle).toEqual(mascotBefore);
+  const panelAfter = await panel.evaluate(node => {
+    const style = getComputedStyle(node);
+    return {
+      position: style.position,
+      width: style.width,
+      maxHeight: style.maxHeight,
+      borderRadius: style.borderRadius,
+      backgroundImage: style.backgroundImage,
+      boxShadow: style.boxShadow,
+      transform: style.transform
+    };
+  });
+  expect(panelAfter).toEqual(panelBefore);
+});
+
+test("game controls stay above the floating companion without changing its layer", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await enterHome(page);
+  await page.locator("#play-toggle").click();
+  await expect(page.locator("#practice")).toBeEnabled({ timeout: 60000 });
+  await page.locator("#practice").click();
+  const tools = page.locator(".game-screen .game-tools");
+  const mascot = page.locator("#qq-cloud-companion");
+  await expect(tools).toBeVisible();
+  await expect(mascot).toBeAttached();
+  const layers = await page.evaluate(() => ({
+    controls: getComputedStyle(document.querySelector(".game-screen .game-tools")).zIndex,
+    companion: getComputedStyle(document.querySelector("#qq-cloud-companion")).zIndex,
+    controlsPosition: getComputedStyle(document.querySelector(".game-screen .game-tools")).position
+  }));
+  expect(layers.controlsPosition).toBe("relative");
+  expect(Number(layers.controls)).toBeGreaterThan(Number(layers.companion));
+});
