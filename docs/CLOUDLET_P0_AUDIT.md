@@ -155,3 +155,10 @@ No production Worker, Supabase function, migration, or database was changed.
 - Missing modules, invalid envelopes, and thrown module errors are converted into bounded safe statuses; unrelated selected modules continue.
 - Added regression tests for selection, trust propagation, failure isolation, and invalid module registry.
 - CI run #22 completed successfully: 28 tests passed, 0 failed (17 Companion Core + 11 Worker).
+
+## Quota reservation/settlement follow-up (2026-12-13)
+
+- Added tests for reservation denial and transient settlement retry; verified same reservation ID and same actual usage are sent on retry.
+- CI run #24: 30 tests passed, 0 failed (17 Companion Core, 13 Worker).
+- Reviewed the quota migration source and identified a repeated-settlement response mismatch when actual usage exceeds the reservation. A proposal is recorded in `docs/CLOUDLET_QUOTA_SETTLEMENT_IDEMPOTENCY_REVIEW.md`; no SQL was changed.
+- SQL row-lock/concurrency behavior has not been tested against a live database.
