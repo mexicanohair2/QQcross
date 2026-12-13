@@ -6,7 +6,7 @@
  const SPRITE="./assets/companion-wardrobe.svg?v=20261214-v2";
  const basePath="M37 105C20 101 13 88 17 73c3-12 13-20 27-21 1-19 17-33 37-31 13-18 40-18 53-1 18-1 32 13 31 30 14 5 21 17 18 31-3 15-15 24-31 24H43c-2 0-4 0-6 0Z";
  let generation=0,mascotObserver=null,activeUserId="";
- let live={equipped:[],preview:null,previewBundleId:"",catalog:[],owned:new Set(),bundleItems:new Map(),bundleTitles:new Map()};
+ let live={equipped:[],preview:null,previewBundleId:"",previewLookId:"",catalog:[],owned:new Set(),bundleItems:new Map(),bundleTitles:new Map()};
  function use(id){return '<use href="'+SPRITE+'#'+encodeURIComponent(id)+'" xlink:href="'+SPRITE+'#'+encodeURIComponent(id)+'"></use>'}
  function cloudArt(items=[]){
   const layers=[...items].sort((a,b)=>(a.layer_order||0)-(b.layer_order||0)).map(x=>use(x.id)).join("");
@@ -24,15 +24,12 @@
    }
    return;
   }
-  let layer=mascot.querySelector(".qq-cloud-wardrobe-layer");
-  if(!layer){
-   layer=document.createElement("span");layer.className="qq-cloud-wardrobe-layer";layer.setAttribute("aria-hidden","true");
-   const base=mascot.querySelector(".qq-cloud-svg");
-   if(base&&base.nextSibling)mascot.insertBefore(layer,base.nextSibling);else mascot.appendChild(layer);
-  }
+  const base=mascot.querySelector(".qq-cloud-svg");if(!base)return;
+  let layer=base.querySelector(".qq-cloud-wardrobe-svg");
+  if(!layer){layer=document.createElementNS("http://www.w3.org/2000/svg","svg");layer.setAttribute("class","qq-cloud-wardrobe-svg");layer.setAttribute("viewBox","0 0 180 142");layer.setAttribute("aria-hidden","true");base.appendChild(layer);}
   const ids=live.preview!==null?live.preview:live.equipped;
   const items=ids.map(id=>live.catalog.find(x=>x.id===id)).filter(Boolean);
-  layer.innerHTML=mascotLayerMarkup(items);
+  layer.innerHTML=items.sort((a,b)=>(a.layer_order||0)-(b.layer_order||0)).map(x=>use(x.id)).join("");
  }
  function markup(){
   return '<section class="qq-wardrobe card" aria-label="Гардероб Облачка"><div class="qq-wardrobe-head"><div><span class="qq-companion-eyebrow">КОЛЛЕКЦИЯ</span><h2>Гардероб</h2><p class="muted">Примеряй детали на живое Облачко. Изменения сохраняются только после подтверждения.</p></div><span class="qq-wardrobe-mark" aria-hidden="true">✦</span></div><div class="qq-wardrobe-status" id="qqWardrobeStatus" role="status" aria-live="polite">Загружаем коллекцию…</div><div class="qq-wardrobe-preview-actions" id="qqWardrobePreviewActions" hidden><div><b id="qqWardrobePreviewTitle">Примерка</b><small id="qqWardrobePreviewNote">Это временный образ — он ещё не сохранён.</small></div><div class="qq-wardrobe-preview-buttons"><button class="btn" type="button" id="qqWardrobeCancelPreview">Отменить</button><button class="btn primary" type="button" id="qqWardrobeConfirmPreview">Подтвердить образ</button></div></div><div class="qq-wardrobe-grid" id="qqWardrobeGrid"></div><div class="qq-wardrobe-looks"><h3>Сохранённые образы</h3><form id="qqWardrobeSaveForm"><input class="input" id="qqWardrobeLookName" maxlength="32" placeholder="Название образа" aria-label="Название образа"><button class="btn" type="submit">Сохранить текущий образ</button></form><div id="qqWardrobeLooksList" class="qq-wardrobe-looks-list"><span class="muted small">Загрузка…</span></div></div></section>';
@@ -43,10 +40,10 @@
   const status=$("#qqWardrobeStatus"),grid=$("#qqWardrobeGrid"),looksList=$("#qqWardrobeLooksList"),saveForm=$("#qqWardrobeSaveForm"),saveInput=$("#qqWardrobeLookName");
   const actions=$("#qqWardrobePreviewActions"),previewTitle=$("#qqWardrobePreviewTitle"),previewNote=$("#qqWardrobePreviewNote"),confirm=$("#qqWardrobeConfirmPreview");
   const ticket=++generation;
-  if(activeUserId!==userId){activeUserId=userId;live.equipped=[];live.preview=null;live.previewBundleId="";paintMascot();}
-  const cancelPreview=()=>{live.preview=null;live.previewBundleId="";actions.hidden=true;paintMascot();};
+  if(activeUserId!==userId){activeUserId=userId;live.equipped=[];live.preview=null;live.previewBundleId="";live.previewLookId="";paintMascot();}
+  const cancelPreview=()=>{live.preview=null;live.previewBundleId="";live.previewLookId="";actions.hidden=true;paintMascot();};
   $("#qqWardrobeCancelPreview")?.addEventListener("click",cancelPreview);
-  if(!isCloud){live.equipped=[];live.preview=null;live.previewBundleId="";actions.hidden=true;paintMascot();status.textContent="Гардероб и облачное сохранение доступны после входа в аккаунт.";looksList.textContent="Войди в аккаунт, чтобы сохранять образы.";return}
+  if(!isCloud){live.equipped=[];live.preview=null;live.previewBundleId="";live.previewLookId="";actions.hidden=true;paintMascot();status.textContent="Гардероб и облачное сохранение доступны после входа в аккаунт.";looksList.textContent="Войди в аккаунт, чтобы сохранять образы.";return}
   const refresh=async()=>{
    status.textContent="Загружаем наборы…";grid.replaceChildren();
    try{
@@ -85,7 +82,7 @@
      grid.querySelectorAll("[data-wardrobe-item]").forEach(node=>{const selected=draft.includes(node.dataset.wardrobeItem);node.setAttribute("aria-pressed",String(selected));node.querySelector("span").textContent=selected?"✓":"＋"});paintMascot();status.textContent="Детали можно смешивать между комплектами. Изменения ещё не сохранены.";
     }));
     grid.querySelectorAll("[data-wardrobe-preview]").forEach(button=>button.addEventListener("click",()=>{
-     const id=button.dataset.wardrobePreview;live.previewBundleId=id;live.preview=(live.bundleItems.get(id)||[]).map(x=>x.id);
+     const id=button.dataset.wardrobePreview;live.previewBundleId=id;live.previewLookId="";live.preview=(live.bundleItems.get(id)||[]).map(x=>x.id);
      actions.hidden=false;previewTitle.textContent="Примерка: "+(live.bundleTitles.get(id)||"Образ");
      const allOwned=live.preview.length>0&&live.preview.every(itemId=>live.owned.has(itemId));
      previewNote.textContent=allOwned?"Всё готово к сохранению. Пока не подтвердил — прежний образ не изменён.":"Можно рассмотреть комплект. Чтобы надеть его, сначала собери все детали.";
@@ -100,10 +97,13 @@
       status.textContent=data?.already_owned?"Этот комплект уже есть в коллекции.":"Комплект добавлен в коллекцию.";await refresh();
      }catch(error){status.textContent=/function|schema cache|does not exist|could not find/i.test(String(error?.message||""))?"Каталог готов, но серверная миграция гардероба ещё не применена.":String(error?.message||"Не удалось купить комплект.");button.disabled=false;button.textContent="Повторить"}
     }));
-    looksList.querySelectorAll("[data-wardrobe-activate]").forEach(button=>button.addEventListener("click",async()=>{
-     button.disabled=true;button.textContent="Применяем…";
-     try{const {data,error}=await supabase.rpc("activate_companion_look",{p_look_id:button.dataset.wardrobeActivate});if(error)throw error;live.equipped=Array.isArray(data)?data:live.equipped;cancelPreview();paintMascot();status.textContent="Сохранённый образ применён.";await refresh()}
-     catch(error){status.textContent=error?.message||"Не удалось применить образ.";button.disabled=false;button.textContent="Повторить"}
+    looksList.querySelectorAll("[data-wardrobe-activate]").forEach(button=>button.addEventListener("click",()=>{
+     const look=(looks.data||[]).find(x=>x.id===button.dataset.wardrobeActivate);if(!look)return;
+     live.preview=[...(look.item_ids||[])];live.previewLookId=look.id;live.previewBundleId="";
+     actions.hidden=false;previewTitle.textContent="Примерка: "+look.name;
+     const allOwned=live.preview.length>0&&live.preview.every(itemId=>live.owned.has(itemId));
+     previewNote.textContent=allOwned?"Сохранённый образ готов. Нажми «Подтвердить образ», чтобы надеть его.":"В коллекции не хватает некоторых предметов. Этот образ нельзя применить.";
+     confirm.disabled=!allOwned;paintMascot();status.textContent="Временная примерка сохранённого образа. Можно отменить или подтвердить.";
     }));
    }catch(error){
     if(ticket!==generation||!root.isConnected)return;
@@ -116,8 +116,11 @@
    if(!ids.every(id=>live.owned.has(id))){previewNote.textContent="Для этого образа нужно собрать весь комплект.";return}
    confirm.disabled=true;confirm.textContent="Сохраняем…";
    try{
-    const {data,error}=await supabase.rpc("equip_companion_items",{p_item_ids:ids});if(error)throw error;
-    live.equipped=Array.isArray(data)?data:ids;live.preview=null;live.previewBundleId="";actions.hidden=true;paintMascot();status.textContent="Образ сохранён и надет.";await refresh();
+    const {data,error}=live.previewLookId
+      ?await supabase.rpc("activate_companion_look",{p_look_id:live.previewLookId})
+      :await supabase.rpc("equip_companion_items",{p_item_ids:ids});
+    if(error)throw error;
+    live.equipped=Array.isArray(data)?data:ids;live.preview=null;live.previewBundleId="";live.previewLookId="";actions.hidden=true;paintMascot();status.textContent="Образ сохранён и надет.";await refresh();
    }catch(error){status.textContent=error?.message||"Не удалось сохранить образ.";confirm.disabled=false}
    finally{confirm.textContent="Подтвердить образ"}
   };
