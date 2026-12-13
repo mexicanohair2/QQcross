@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
+    "test:independent": "node --test tests/independent-validator.test.js",
     "audit": "node scripts/audit-production-dictionary.mjs"
   },
   "engines": {
