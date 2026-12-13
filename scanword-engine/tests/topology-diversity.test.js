@@ -1,6 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateTopology, getTopologyScaffolds } from '../src/topology-builder.js';
+import { deriveWordSlots, validateTopology } from '../src/topology.js';
+
+test('diagnostic scaffold acceptance metrics', () => {
+  const report = getTopologyScaffolds().map((rows, index) => {
+    const grid = rows.map((line, row) => [...line].map((cell, col) => ({
+      row, col, type: row === 0 && col === 0 ? 'corner' : cell === '#' ? 'question' : 'letter',
+      letter: cell === '#' || (row === 0 && col === 0) ? null : 'А',
+      questionIds: [], wordIds: []
+    })));
+    const validation = validateTopology(grid, { requireConnected: true, allowSpecialElevenBoundary: index === 3 });
+    const derived = deriveWordSlots(grid, { allowSpecialElevenBoundary: index === 3 });
+    return { index, valid: validation.valid, errors: validation.errors.map(x => x.type), center: validation.metrics.centerQuestionCells,
+      interior: validation.metrics.interiorQuestionCells, question: validation.metrics.questionCells,
+      slots: derived.slots.length, shorts: derived.slots.filter(x => x.length === 2).length,
+      longs: derived.slots.filter(x => x.length >= 3).length };
+  });
+  console.log('SCAFFOLD_DIAGNOSTICS=' + JSON.stringify(report));
+});
 
 test('seeded topology generation produces broad geometric variety while preserving the playable border contract', () => {
   const patterns = new Set();
