@@ -543,6 +543,17 @@ export function generateTopology(options = {}) {
   const mutationBudget = Math.max(1, Math.min(512, options.mutationBudget ?? 96));
   const maxTwoLetterSlots = Math.max(2, Math.min(5, options.maxTwoLetterSlots ?? 5));
   const standardScaffolds = getStrictStandardScaffolds();
+  if (!includeSpecialEleven && standardScaffolds.length === 0) {
+    return {
+      ok: false,
+      reason: 'NO_VALID_STANDARD_SCAFFOLDS',
+      seed,
+      attempts: 0,
+      rejectedAttempts: 0,
+      diagnostics: ['NO_VALID_STANDARD_SCAFFOLDS'],
+      message: 'Не найдено ни одной топологии с пятью центральными клетками и уникальными стартами ответов.'
+    };
+  }
   const requestedScaffoldIndex = Number.isInteger(options.scaffoldIndex)
     && options.scaffoldIndex >= 0
     && options.scaffoldIndex < standardScaffolds.length
