@@ -1,33 +1,34 @@
-const fs = require("node:fs");
-
 async function main() {
-  const { generateScanword } = await import("../scanword-engine/src/generator.js");
-  const dictionary = JSON.parse(fs.readFileSync("data/scanword-dictionary.json", "utf8"));
-  const seed = 187919;
-  const result = generateScanword(dictionary, {
-    seed,
-    sequenceIndex: 1,
-    maxTopologyAttempts: 16,
-    maxNodes: 120000,
-    maxCspTimeMs: 1200,
-    maxGenerationTimeMs: 5000,
-    topologyMutationAttempts: 96,
-    maxTwoLetterSlots: 5,
-    minimumLogicClueCells: 3,
-    captureTrace: true
+  const { getTopologyScaffolds } = await import("../scanword-engine/src/topology-builder.js");
+  const { createEmptyGrid } = await import("../scanword-engine/src/grid.js");
+  const { validateTopology } = await import("../scanword-engine/src/topology.js");
+  const scaffolds = getTopologyScaffolds();
+  const results = scaffolds.map((rows, index) => {
+    const grid = createEmptyGrid();
+    for (let row = 0; row < 12; row++) {
+      for (let col = 0; col < 8; col++) {
+        if (row === 0 && col === 0) continue;
+        grid[row][col].type = rows[row][col] === "#" ? "question" : "letter";
+        grid[row][col].letter = rows[row][col] === "#" ? null : "А";
+      }
+    }
+    const validation = validateTopology(grid, {
+      requireConnected: true,
+      allowSpecialElevenBoundary: index === 9
+    });
+    return {
+      index,
+      rows,
+      valid: validation.valid,
+      errors: validation.errors.map(error => ({
+        type: error.type, row: error.row, col: error.col, slotIds: error.slotIds
+      })),
+      metrics: validation.metrics
+    };
   });
-  console.log(JSON.stringify({
-    seed,
-    ok: result.ok,
-    reason: result.reason ?? null,
-    elapsedMs: result.elapsedMs ?? result.stats?.elapsedMs,
-    rejectedReasons: result.rejectedReasons ?? result.stats?.rejectedReasons,
-    attempts: result.attempts ?? null,
-    lastDiagnostic: result.lastDiagnostic ?? null
-  }, null, 2));
-  if (!result.ok) process.exitCode = 1;
+  console.log(JSON.stringify(results, null, 2));
+  if (results.some(item => !item.valid)) process.exitCode = 1;
 }
-
 main().catch(error => {
   console.error(error);
   process.exitCode = 1;
