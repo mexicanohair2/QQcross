@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { auditScanwordIndependent } from './independent-audit.js';
+import { auditScanwordIndependent, solveScanwordFromClues } from './independent-audit.js';
 
 function emptyPuzzle() {
   const grid = Array.from({ length: 12 }, (_, row) =>
