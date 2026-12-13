@@ -348,6 +348,8 @@ export function validateTopology(grid, options = {}) {
 
   let questionCells = 0;
   let letterCells = 0;
+  const minimumCenterQuestionCells = options.minimumCenterQuestionCells ?? 5;
+  const minimumInteriorQuestionCells = options.minimumInteriorQuestionCells ?? 6;
 
   for (let row = 0; row < CONFIG.HEIGHT; row++) {
     for (let col = 0; col < CONFIG.WIDTH; col++) {
@@ -397,6 +399,31 @@ export function validateTopology(grid, options = {}) {
         }
       }
     }
+  }
+
+  const interiorQuestionCells = grid.slice(1).reduce(
+    (total, row) => total + row.slice(1, CONFIG.WIDTH - 1).filter(cell => cell?.type === 'question').length,
+    0
+  );
+  const centerQuestionCells = grid.slice(3, 9).reduce(
+    (total, row) => total + row.slice(3, 6).filter(cell => cell?.type === 'question').length,
+    0
+  );
+  if (interiorQuestionCells < minimumInteriorQuestionCells) {
+    errors.push({
+      type: 'INSUFFICIENT_INTERIOR_QUESTION_CELLS',
+      message: 'Недостаточно внутренних вопросных клеток.',
+      expected: minimumInteriorQuestionCells,
+      actual: interiorQuestionCells
+    });
+  }
+  if (centerQuestionCells < minimumCenterQuestionCells) {
+    errors.push({
+      type: 'INSUFFICIENT_CENTER_QUESTION_CELLS',
+      message: 'В центральной области должно быть не менее пяти вопросных клеток.',
+      expected: minimumCenterQuestionCells,
+      actual: centerQuestionCells
+    });
   }
 
   const derived = deriveWordSlots(grid, options);
@@ -506,6 +533,8 @@ export function validateTopology(grid, options = {}) {
     metrics: {
       totalCells: CONFIG.TOTAL_CELLS,
       questionCells,
+      interiorQuestionCells,
+      centerQuestionCells,
       letterCells,
       coveredLetters: coverage.letterCoverage.size,
       horizontalSlots: slots.filter(slot => slot.axis === 'horizontal').length,
