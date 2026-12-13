@@ -16,7 +16,7 @@ const STANDARD_SCAFFOLD = Object.freeze([
   '#....#..',
   '#....#..',
   '#....#..',
-  '#.....#.',
+  '#....##.',
   '#.....#.',
   '#...#...',
   '#...#...',
@@ -75,7 +75,7 @@ const LOW_SHORT_SCAFFOLD = Object.freeze([
   '#....##.',
   '#...#...',
   '#...#...',
-  '#......#',
+  '#...#..#',
   '#....##.',
   '#.....#.',
   '#......#'
@@ -193,7 +193,7 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
 
   // The special 11-letter layout keeps its crossing rows intact. Ordinary
   // layouts receive a bounded number of seeded mutations.
-  const targetMutations = includeSpecialEleven ? 0 : 5 + Math.floor(random() * 5);
+  const targetMutations = includeSpecialEleven ? 0 : 10 + Math.floor(random() * 5);
   const touched = new Set();
   let accepted = 0;
   let tried = 0;
@@ -238,7 +238,7 @@ export function generateTopology(options = {}) {
   const random = createRng(seed);
   const includeSpecialEleven = options.includeSpecialEleven === true;
   const maxAttempts = Math.max(1, Math.min(512, options.maxAttempts ?? 96));
-  const mutationBudget = Math.max(1, Math.min(512, options.mutationBudget ?? 96));
+  const mutationBudget = Math.max(1, Math.min(512, options.mutationBudget ?? 160));
   const maxTwoLetterSlots = Math.max(2, Math.min(5, options.maxTwoLetterSlots ?? 5));
   const requestedScaffoldIndex = Number.isInteger(options.scaffoldIndex)
     && options.scaffoldIndex >= 0
