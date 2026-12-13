@@ -25,6 +25,7 @@ test("rejects unsafe schemes and malformed URLs", () => {
     results: [
       { title: "Script", url: "javascript:alert(1)" },
       { title: "Data", url: "data:text/html,hello" },
+      { title: "Insecure HTTP", url: "http://example.org" },
       { title: "Broken", url: "not a url" },
       { title: "Valid", url: "https://example.org" }
     ]
