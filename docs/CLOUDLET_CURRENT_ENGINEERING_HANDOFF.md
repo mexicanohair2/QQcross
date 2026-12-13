@@ -297,3 +297,14 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - Updated the lifecycle decision matrix and test matrix; test numbering corrected.
 - No runtime code, SQL, database, CI, deployment, or main branch changed. Documentation-only commits; no tests/CI run.
 - Next: verify every lifecycle transition and status contract against the Worker orchestration needs, then draft a pure state transition helper/test suite only if it can stay provider-agnostic and does not imply actual provider cancellation. Keep all live DB work blocked pending explicit environment authorization and project activation.
+
+## Executable lifecycle reference model and CI verification (2026-12-13)
+
+- Added `cloudflare/quantum-ai-chat-api/cloudlet-lifecycle.mjs`: a pure, provider-agnostic reference planner for Cloudlet lifecycle decisions. It performs no network/database I/O and is not connected to the Worker route.
+- Added `cloudflare/quantum-ai-chat-api/cloudlet-lifecycle.test.mjs`: covers duplicate delivery, one-time dispatch after marker commit, expired dispatched vs non-dispatched requests, timeout uncertainty, late result recovery, confirmed failure release, settlement retry, retry eligibility, terminal replay, and stale lease rejection.
+- Tightened the planner so result persistence, provider-failure transitions, and settlement completion require the current lease/fencing ownership. Requests without a valid lease must first claim a recovery lease before reconciliation or settlement.
+- CI run #33: https://github.com/mexicanohair2/QQCross/actions/runs/49098283496 — job `worker-tests` succeeded. Logs confirm 50 tests passed, 0 failed, 0 skipped. The tested commit is `b752044bffdb5704c5d07844e2d3ec4728d20306`.
+- Earlier CI run #30 also passed 49/49 before the stale-lease test was added. The latest run #33 is the authoritative verification for the lifecycle helper and test suite.
+- Scope: unit/reference-model tests only. No live Supabase, provider cancellation, concurrent DB, Worker deployment, frontend, or production behavior is verified. The helper is deliberately not integrated into `/api/chat` or `/api/companion/chat`.
+- Latest runtime commit: `b752044bffdb5704c5d07844e2d3ec4728d20306`. The current handoff update is documentation-only.
+- Next: review the helper and database proposal side-by-side for missing transitions; then specify the narrow Worker orchestration adapter contract and its dependency interfaces. Do not connect a route until durable DB idempotency, recovery RPCs, and response synthesis are implemented and tested against an authorized active development database.
