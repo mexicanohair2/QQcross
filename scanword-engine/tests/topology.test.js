@@ -204,6 +204,20 @@ test('offers the exact optional eleven-letter vertical boundary slot', () => {
   assert.deepEqual(special.directionOptions.map(item => item.direction), ['down']);
   assert.deepEqual(special.coordinates[0], { row: 1, col: 1 });
   assert.deepEqual(special.coordinates[10], { row: 11, col: 1 });
+
+  const outgoingFromSpecialAnchor = result.topology.slots.filter(slot =>
+    slot.directionOptions.some(option =>
+      option.clueCell.row === 0 && option.clueCell.col === 1
+    )
+  );
+  assert.equal(outgoingFromSpecialAnchor.length, 1, 'The eleven-letter start must not also launch a horizontal answer.');
+  assert.equal(outgoingFromSpecialAnchor[0].special, 'ELEVEN_LETTER_BOTTOM_BOUNDARY');
+
+  const topHorizontal = result.topology.slots.find(slot =>
+    slot.axis === 'horizontal' && slot.endpoints[0].row === 0
+  );
+  assert.ok(topHorizontal);
+  assert.equal(topHorizontal.directionOptions[0].clueCell.col, 2);
 });
 
 
