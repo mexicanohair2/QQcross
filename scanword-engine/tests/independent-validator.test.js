@@ -186,3 +186,34 @@ test('independent audit permits the maximum of four image clues', () => {
   assert.equal(result.metrics.imageCount, 4);
   assert.ok(!result.errors.some(error => error.code === 'TOO_MANY_IMAGES'));
 });
+
+
+test('independent audit treats the lower-right closing marker as a terminal, not a clue', () => {
+  const scanword = fixture('right');
+  scanword.grid[5][6] = {
+    row: 5, col: 6, type: 'question', letter: null,
+    questionIds: [], wordIds: []
+  };
+  const result = auditScanwordIndependently(scanword, dictionary);
+  assert.ok(!result.errors.some(error =>
+    error.code === 'QUESTION_CELL_MUST_HAVE_ONE_ANSWER'
+    && error.row === 5 && error.col === 6
+  ));
+  assert.equal(result.metrics.terminalQuestionCells, 1);
+});
+
+test('independent audit enforces at least six interior question cells', () => {
+  const scanword = fixture('right');
+  const points = [
+    [3, 3], [3, 4], [4, 3], [4, 4], [5, 3], [5, 4]
+  ];
+  for (const [row, col] of points) {
+    scanword.grid[row][col] = {
+      row, col, type: 'question', letter: null,
+      questionIds: [], wordIds: []
+    };
+  }
+  const result = auditScanwordIndependently(scanword, dictionary);
+  assert.equal(result.metrics.interiorQuestionCells, 6);
+  assert.ok(!result.errors.some(error => error.code === 'INSUFFICIENT_INTERIOR_QUESTIONS'));
+});
