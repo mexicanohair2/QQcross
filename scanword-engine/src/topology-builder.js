@@ -105,9 +105,10 @@ function createScaffold(extraRows) {
 }
 
 function createSpecialScaffold(extraRows) {
-  const rows = createScaffold(extraRows);
-  rows[0] = '.##..###';
-  return rows;
+  // The special layout is a separately validated scaffold: (0,1) starts the
+  // 11-letter boundary answer, while (0,2) starts the top-row horizontal slot.
+  // This prevents the special clue cell from also starting a horizontal answer.
+  return LOW_SHORT_SCAFFOLD.map(row => row);
 }
 
 const SCAFFOLDS = Object.freeze([
