@@ -151,6 +151,84 @@ function calculateSlotDegrees(slots) {
   });
 }
 
+function candidateCrossingSignature(candidate, sharedKeys) {
+  const letters = new Map(candidate.coordinates.map((point, index) => [
+    pointKey(point),
+    candidate.entry.answer[index]
+  ]));
+  return sharedKeys.map(key => letters.get(key) ?? '').join('|');
+}
+
+function enforceSlotArcConsistency(slots, domains) {
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (let leftIndex = 0; leftIndex < slots.length; leftIndex++) {
+      const left = slots[leftIndex];
+      for (let rightIndex = leftIndex + 1; rightIndex < slots.length; rightIndex++) {
+        const right = slots[rightIndex];
+        const rightCells = new Set(right.coordinates.map(pointKey));
+        const sharedKeys = left.coordinates.map(pointKey).filter(key => rightCells.has(key));
+        if (!sharedKeys.length) continue;
+
+        const leftDomain = domains.get(left.id) ?? [];
+        const rightDomain = domains.get(right.id) ?? [];
+        const rightSignatures = new Set(rightDomain.map(candidate =>
+          candidateCrossingSignature(candidate, sharedKeys)
+        ));
+        const filteredLeft = leftDomain.filter(candidate =>
+          rightSignatures.has(candidateCrossingSignature(candidate, sharedKeys))
+        );
+        if (filteredLeft.length !== leftDomain.length) {
+          domains.set(left.id, filteredLeft);
+          changed = true;
+          if (!filteredLeft.length) return { ok: false, slotId: left.id, otherSlotId: right.id };
+        }
+
+        const leftSignatures = new Set(filteredLeft.map(candidate =>
+          candidateCrossingSignature(candidate, sharedKeys)
+        ));
+        const filteredRight = rightDomain.filter(candidate =>
+          leftSignatures.has(candidateCrossingSignature(candidate, sharedKeys))
+        );
+        if (filteredRight.length !== rightDomain.length) {
+          domains.set(right.id, filteredRight);
+          changed = true;
+          if (!filteredRight.length) return { ok: false, slotId: right.id, otherSlotId: left.id };
+        }
+      }
+    }
+  }
+  return { ok: true };
+}
+
+function canAssignDistinctAnswers(domains) {
+  const answerDomains = [...domains.values()]
+    .map(candidates => [...new Set(candidates.map(candidate =>
+      canonicalAnswerKey(candidate.entry.answer)
+    ))])
+    .sort((left, right) => left.length - right.length);
+  const ownerByAnswer = new Map();
+
+  function augment(domainIndex, visited) {
+    for (const answer of answerDomains[domainIndex]) {
+      if (visited.has(answer)) continue;
+      visited.add(answer);
+      const previous = ownerByAnswer.get(answer);
+      if (previous === undefined || augment(previous, visited)) {
+        ownerByAnswer.set(answer, domainIndex);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  for (let index = 0; index < answerDomains.length; index++) {
+    if (!answerDomains[index].length || !augment(index, new Set())) return false;
+  }
+  return true;
+}
+
 function hasUnassignedOutgoingOption(questionKeys, unassignedSlots, directionUse) {
   for (const clueKey of questionKeys) {
     if ((directionUse.get(clueKey)?.size ?? 0) > 0) continue;
@@ -694,8 +772,8 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
         return false;
       }
     } else {
-      const selectionOrder = shuffle(unassigned, random);
-      for (const slot of selectionOrder) {
+      const candidateDomains = new Map();
+      for (const slot of unassigned) {
         const candidates = makePlacementCandidates(slot, state, indexes, {
           requiredImageCount,
           minimumLogicClueCells,
@@ -705,12 +783,34 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
           repeatQuestionPenalty: options.repeatQuestionPenalty,
           allowedEntryIdsBySlot: options.allowedEntryIdsBySlot
         }, random);
-
         if (candidates.length === 0) {
           recordDeadEnd({ reason: 'EMPTY_CANDIDATE_DOMAIN', slotId: slot.id, slotLength: slot.length });
           return false;
         }
+        candidateDomains.set(slot.id, candidates);
+      }
 
+      // AC-3 style propagation: remove any candidate that has no compatible
+      // crossing letter in a neighbouring slot before branching.
+      const arcResult = enforceSlotArcConsistency(unassigned, candidateDomains);
+      if (!arcResult.ok) {
+        recordDeadEnd({
+          reason: 'CROSSING_ARC_CONSISTENCY_EMPTY_DOMAIN',
+          slotId: arcResult.slotId,
+          otherSlotId: arcResult.otherSlotId
+        });
+        return false;
+      }
+      if (!canAssignDistinctAnswers(candidateDomains)) {
+        recordDeadEnd({
+          reason: 'ALL_DIFFERENT_ANSWER_MATCHING_UNREACHABLE',
+          openSlots: unassigned.length
+        });
+        return false;
+      }
+
+      for (const slot of unassigned) {
+        const candidates = candidateDomains.get(slot.id) ?? [];
         const slotDegree = degrees[slots.findIndex(item => item.id === slot.id)] ?? 0;
         if (
           chosenCandidates === null
