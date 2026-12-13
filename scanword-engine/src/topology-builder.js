@@ -217,7 +217,7 @@ function getStrictStandardScaffolds() {
   const unique = new Set();
   const valid = [];
   const addIfValid = matrix => {
-    const candidate = inspectCandidate(matrix, false, 5, 6, 5);
+    const candidate = inspectCandidate(matrix, false, 5, 6, 3, 0);
     if (!candidate) return;
     const key = candidate.pattern.join('/');
     if (unique.has(key)) return;
@@ -231,6 +231,15 @@ function getStrictStandardScaffolds() {
   const sourceScaffolds = [...SCAFFOLD_VARIANTS, ...ADDITIONAL_SCAFFOLD_VARIANTS];
   for (const scaffold of sourceScaffolds) {
     const matrix = cloneRows(scaffold);
+    // The top-row anchor at (0,4) already owns its RIGHT answer. Clear
+    // lower markers in column 4 and move their row terminals rightward so
+    // the anchor cannot also own a DOWN answer.
+    for (let row = 1; row < CONFIG.HEIGHT; row++) {
+      if (matrix[row][4] !== '#') continue;
+      matrix[row][4] = '.';
+      if (matrix[row][5] === '.') matrix[row][5] = '#';
+      else if (matrix[row][6] === '.') matrix[row][6] = '#';
+    }
     addIfValid(matrix);
     for (let row = 0; row < CONFIG.HEIGHT; row++) {
       const firstMutableColumn = row === 0 ? 2 : 3;
