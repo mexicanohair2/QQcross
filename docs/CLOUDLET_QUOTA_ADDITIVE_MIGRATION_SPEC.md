@@ -1,0 +1,264 @@
+# Cloudlet quota additive migration and recovery specification
+
+Status: design proposal only; do not apply  
+Date: 2026-12-13  
+Branch: cloudlet/p0-audit-baseline
+
+## 1. Purpose and compatibility rule
+
+Specify the database-side design required for request-idempotent Cloudlet quota reservations and safe recovery, based on the current quota SQL and Edge Function source.
+
+This is not an executable migration. Names, constraints, RPC signatures, and lock order must be reconciled with the live development schema and full migration history before implementation.
+
+Hard compatibility requirement: preserve the existing reserve_qqcross_ai_neurons(uuid, integer), settle_qqcross_ai_neurons(uuid, uuid, integer), get_qqcross_ai_neuron_balance(uuid), and legacy /api/chat behavior during the first Cloudlet rollout. Add versioned Cloudlet primitives rather than changing the semantics of the existing reserve RPC.
+
+## 2. Source facts that constrain the design
+
+- The existing reservation table has a UUID primary key, user_id, usage_date, reserved_neurons, actual_neurons, status, created_at, and settled_at.
+- The existing reserve RPC locks the per-user/day usage row and creates a new reservation UUID on every successful call.
+- The current Edge Function reserve action accepts only a neuron amount and calls the legacy RPC. It does not accept requestId.
+- The existing stale cleanup releases every pending reservation older than three minutes, without awareness of Cloudlet request state.
+- Ledger tables are protected from direct anon/authenticated access; privileged operations run through service-role RPCs.
+- Existing legacy reservations have no Cloudlet request association and must continue to be supported.
+
+These are repository-source observations, not live database facts.
+
+## 3. Additive data model
+
+### 3.1 Request lifecycle table
+
+Proposed table: public.qqcross_cloudlet_requests.
+
+Logical columns:
+
+- user_id uuid not null, FK to auth.users(id) on delete cascade;
+- request_id uuid not null;
+- request_hash text not null, fixed-format server-computed digest;
+- status text not null, constrained to accepted, processing, settlement_pending, completed, failed_retryable, failed_final, quota_denied;
+- attempt integer not null default 1, check attempt >= 1;
+- lease_token uuid null;
+- lease_expires_at timestamptz null;
+- candidate_response jsonb null;
+- final_response jsonb null;
+- actual_neurons integer null, check actual_neurons >= 0 when present;
+- failure_code text null, restricted to stable internal codes, never provider exception text;
+- created_at timestamptz not null default now();
+- updated_at timestamptz not null default now();
+- completed_at timestamptz null.
+
+Primary key / uniqueness: (user_id, request_id).
+
+Do not store raw bearer tokens, prompts, provider credentials, uploaded image bytes, or unnecessary personal data in this table. Conversation messages belong in a separately designed owner-scoped conversation store. Candidate/final response retention and deletion must have a defined policy before rollout.
+
+### 3.2 Link quota reservations to Cloudlet requests
+
+Add nullable cloudlet_request_id uuid to public.qqcross_ai_neuron_reservations.
+
+Recommended constraints:
+
+- A composite FK from (user_id, cloudlet_request_id) to qqcross_cloudlet_requests(user_id, request_id), with null cloudlet_request_id permitted for legacy rows.
+- A partial unique index on (user_id, cloudlet_request_id) where cloudlet_request_id is not null.
+- A supporting index for (user_id, cloudlet_request_id, status).
+
+This permits many existing legacy rows with no request association, while enforcing at most one Cloudlet reservation per user/request key. Do not add a NOT NULL constraint to the new field.
+
+The request table should not also store a second authoritative reservation ID unless there is a specific query-performance need and a consistency mechanism. The reservation link is the source of truth; request and reservation are created in the same transaction.
+
+### 3.3 RLS and grants
+
+- Enable RLS on the new request table.
+- Revoke all direct table privileges from public, anon, and authenticated.
+- Grant only the minimum required privileges to service_role.
+- Do not add client-facing policies that expose request records or stored responses.
+- All SECURITY DEFINER functions must set a fixed search_path, validate arguments, and have execute revoked from public/anon/authenticated and granted only to service_role.
+- Verify the actual function owner and role grants in the live database before rollout.
+
+## 4. Atomic request claim and reservation
+
+Proposed RPC: public.claim_cloudlet_request_and_reserve(...).
+
+Inputs:
+
+- p_user_id uuid — derived only from Supabase Auth on the server;
+- p_request_id uuid — validated UUID idempotency key;
+- p_request_hash text — server-generated digest of normalized semantic input plus contract version;
+- p_estimated_neurons integer — validated positive bounded estimate;
+- p_lease_seconds integer — server-configured bounded lease duration, not client-controlled.
+
+The RPC must perform lifecycle claim and reservation creation in one database transaction. A separate reserve call followed by saving reservationId is explicitly rejected because it retains the crash window.
+
+### 4.1 Required transaction sequence
+
+1. Validate all inputs and reject null/invalid values.
+2. Insert a lifecycle row for (user_id, request_id) with request_hash and initial state, using conflict-safe insertion.
+3. Select that lifecycle row FOR UPDATE.
+4. If the stored hash differs, return an idempotency conflict without changing quota.
+5. If status is completed, return the stored final response and final quota snapshot; do not reserve or invoke a provider.
+6. If status is settlement_pending, return a resume-settlement disposition and the linked reservation; do not create a new reservation or invoke a provider.
+7. If status is processing and the lease is still valid, return processing; do not reserve or invoke a provider.
+8. If status is failed_final or quota_denied, return the stable stored outcome; do not silently create another reservation for the same key.
+9. If a retryable request has no active reservation and is eligible for a new attempt, atomically acquire a new lease/attempt according to the retry policy. Preserve the same request key and hash.
+10. Ensure the per-user/day usage row exists and lock it FOR UPDATE.
+11. Enforce the existing daily limit using used + reserved + estimate.
+12. If quota is insufficient, persist quota_denied and return the quota view without creating a reservation.
+13. Otherwise increment neurons_reserved, insert exactly one reservation linked to this request, and return the reservation ID, lease token, and quota view.
+14. Commit the lifecycle claim and reservation together.
+
+Concurrent identical calls must serialize on the lifecycle row and return one reservation ID. Concurrent calls with the same key but a different hash must return conflict. Concurrent different request IDs must still serialize on the usage row to preserve the daily cap.
+
+### 4.2 Lease ownership and fencing
+
+The lease token is a server-generated fencing token. Every state-changing RPC after claim must require the current user_id, request_id, and lease_token. A stale Worker holding an older token must not be able to persist a candidate response, settle, or complete after another recovery attempt has taken ownership.
+
+A lease is not permission to start duplicate provider work. Do not reclaim an ordinary processing request merely because a short timer elapsed. The lease duration must exceed the enforced maximum provider execution window plus settlement/persistence safety margin. If the platform cannot prove that the prior execution has ended, recovery must remain in a safe processing/in-progress state rather than start a second model call.
+
+If a future recovery worker can prove that the old execution has expired or been cancelled, it may atomically rotate the lease token and increment attempt. The previous token must immediately become invalid.
+
+## 5. Lifecycle RPCs
+
+Use narrow state-transition functions rather than granting direct table updates.
+
+### 5.1 Save candidate response
+
+Proposed RPC: save_cloudlet_candidate_response.
+
+Requirements:
+
+- Require the current lease token and state processing.
+- Require an existing linked pending reservation.
+- Validate response JSON shape and maximum serialized size.
+- Persist candidate_response and trusted actual_neurons.
+- Transition to settlement_pending in the same transaction.
+- Do not expose provider diagnostics or untrusted internal traces.
+- Once settlement_pending, candidate_response and actual_neurons are immutable except through a separately audited administrative recovery process.
+
+This is the durable point after which a retry must never invoke the model again.
+
+### 5.2 Complete after settlement
+
+Proposed RPC: complete_cloudlet_request_after_settlement.
+
+Requirements:
+
+- Require the current lease token and settlement_pending state.
+- Lock request and linked reservation.
+- Verify the reservation is settled.
+- Build/store the final response and quota snapshot, then mark completed atomically.
+- Repeated calls return the same completed response without changing ledger balances.
+
+### 5.3 Record provider failure and release
+
+Proposed RPC: fail_cloudlet_request_and_release.
+
+Requirements:
+
+- Require current lease token and processing state.
+- Persist a stable failure classification.
+- Settle the existing reservation with zero actual neurons, using the existing settlement function or an equivalent internal operation in the same transaction.
+- Mark failed_retryable or failed_final only when reservation release is confirmed.
+- If release/settlement fails, persist or retain an explicit settlement-pending failure disposition so retry resumes release rather than invoking the model again.
+
+### 5.4 Resume settlement
+
+A request in settlement_pending must return the existing reservation and stored candidate response. The retry path calls settlement with the exact same reservation ID and actual usage, then completes the request. It must not call the dialogue provider.
+
+The existing settlement function is idempotent by reservation ID at source level, but its exact behavior and response contract must be verified against the live database before reuse.
+
+## 6. Stale reservation cleanup compatibility
+
+The existing cleanup function must not release active Cloudlet reservations based only on created_at age.
+
+Recommended additive behavior:
+
+- Preserve cleanup for legacy reservations where cloudlet_request_id IS NULL, retaining the current legacy age rule until separately reviewed.
+- For Cloudlet-linked reservations, join the request lifecycle table and release only when the request is in an explicitly recoverable abandoned state, its lease is expired, it has no candidate response awaiting settlement, and the cleanup successfully acquires the required row locks.
+- Never release a reservation linked to settlement_pending.
+- Never release a reservation linked to completed.
+- Use deterministic lock ordering across request, reservation, and usage rows to reduce deadlock risk.
+- Update request lifecycle and reservation/usage accounting atomically when releasing an abandoned Cloudlet reservation.
+- Use FOR UPDATE SKIP LOCKED only as part of a complete transaction that marks the request and reservation consistently.
+
+Do not silently replace the existing cleanup function before compatibility tests prove the legacy /api/chat path remains correct. Prefer a new versioned Cloudlet recovery RPC and a narrowly scoped legacy cleanup predicate.
+
+## 7. UTC day rollover
+
+The reservation's usage_date is fixed at creation time. A retry after midnight UTC must locate the existing reservation by (user_id, request_id) and continue against its original usage_date; it must not create a second reservation under the new day.
+
+The RPC must return the quota snapshot for the reservation's original usage_date when resuming settlement, and the current-day balance separately if the client requires both. Define the response fields explicitly; do not mislabel yesterday's reservation quota as today's available balance.
+
+## 8. Edge Function compatibility plan
+
+Do not change the legacy reserve action in the first implementation.
+
+Add a separate authenticated action or a dedicated internal endpoint for Cloudlet reservation lifecycle operations. It must:
+
+- derive user identity from auth.getUser(token);
+- reject client-supplied user IDs;
+- validate UUID requestId and a bounded request hash;
+- calculate request hash server-side in the Worker, not trust a client hash;
+- never accept a reservation ID for the reserve operation;
+- use only service-role RPC calls from server code;
+- return stable statuses: claimed, processing, completed, settlement_pending, conflict, quota_denied;
+- use no-store responses and avoid logging message text, tokens, or provider data.
+
+The client must not call the privileged RPC directly.
+
+## 9. Database test and concurrency matrix
+
+Run in a disposable, active, authorized development database only:
+
+1. First claim creates one lifecycle row and one reservation.
+2. Repeating same user/key/hash returns same reservation and no second balance increment.
+3. Same user/key with different hash returns conflict and no quota change.
+4. Many concurrent identical claims produce one reservation ID.
+5. Concurrent different requests cannot exceed daily cap.
+6. Failure between RPC commit and Worker response is recovered by same request key.
+7. A live processing lease prevents a duplicate provider execution.
+8. Expired lease recovery rotates fencing token; old token cannot save response or settle.
+9. Candidate response and actual usage persist atomically before settlement.
+10. Settlement outage leaves settlement_pending and retry never invokes provider.
+11. Successful settlement followed by Worker crash before complete is recovered idempotently.
+12. Failure path releases the original reservation once.
+13. Active Cloudlet reservation is not released by legacy stale cleanup.
+14. Settlement_pending Cloudlet reservation is never released by stale cleanup.
+15. Expired abandoned Cloudlet request is recovered/released once.
+16. Legacy reservation without Cloudlet link still settles and cleans up as before.
+17. UTC midnight retry reuses original reservation and usage_date.
+18. Cross-user request IDs/reservation IDs cannot be read or changed.
+19. RLS and function grants deny direct client access.
+20. Lock ordering and concurrent settlement/recovery do not deadlock or double-adjust balances.
+21. Daily cap remains enforced during concurrent mixed legacy and Cloudlet reservations.
+
+## 10. Rollout gates
+
+### Gate 0 — environment and migration reconciliation
+
+- Confirm the intended development Supabase project is active and explicitly authorized for inspection.
+- Fetch live migration history and schema; compare with repository migrations.
+- Inspect actual function definitions, owners, grants, RLS, indexes, and existing data constraints.
+- Do not infer deployed state from the presence of migration files in GitHub.
+
+### Gate 1 — disposable database proof
+
+- Implement the migration in a disposable database only after Gate 0.
+- Execute the full test matrix, including concurrency and UTC rollover.
+- Verify legacy quota RPC signatures and behavior remain unchanged.
+- Verify rollback strategy and backup/restore expectations.
+
+### Gate 2 — staging integration
+
+- Update the quota Edge Function with a versioned Cloudlet path only after DB proof.
+- Add mocked Worker tests and integration tests against the disposable/staging DB.
+- Verify request hash canonicalization and body limits.
+- Verify settlement-pending replay and failure release behavior.
+
+### Gate 3 — production approval
+
+- Separate explicit approval is required before production migration, Worker deployment, or client rollout.
+- Do not merge this branch into main or change production automatically.
+
+## 11. Current status and next action
+
+No SQL migration, RPC, table, Edge Function, Worker route, or frontend change has been made from this specification. No database tests have been run. The connected Supabase project was previously observed as INACTIVE; no recovery or reactivation has been attempted.
+
+Next safe action: review this proposal for internal consistency against the existing quota implementation and document any unresolved transaction, lease, or legacy-cleanup edge cases. Live-schema reconciliation remains blocked until the intended development project is active and authorized for read-only inspection.
