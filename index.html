@@ -59,7 +59,7 @@
   function showBootError(message){
     var root=document.getElementById("app");
     if(!root || !root.textContent.includes("Загрузка игры")) return;
-    root.innerHTML='<div class="qq-boot-error"><div><div class="qq-boot-error-mark">QQ</div><h2>Не удалось запустить QQCross</h2><p>'+String(message||"Скрипт игры не запустился").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})+'</p><button type="button" onclick="location.reload()">Обновить игру</button></div></div>';
+    root.innerHTML='<div class="qq-boot-error"><div><div class="qq-boot-error-mark">QQ</div><h2>Не удалось запустить QQcross</h2><p>'+String(message||"Скрипт игры не запустился").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})+'</p><button type="button" onclick="location.reload()">Обновить игру</button></div></div>';
   }
   window.addEventListener("error",function(e){showBootError(e.message+" ("+(e.filename||"")+(e.lineno?":"+e.lineno:"")+")")});
   window.addEventListener("unhandledrejection",function(e){var r=e.reason;showBootError(r&&r.message?r.message:String(r||"Ошибка запуска"))});
