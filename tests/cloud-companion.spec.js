@@ -1,6 +1,6 @@
 const { test, expect } = require("@playwright/test");
 
-test("Cloud mascot opens a connected companion with memory and search shortcuts", async ({ page }) => {
+test("Cloud companion connects, keeps memory automatic, and supports follow-up questions", async ({ page }) => {
   let capturedChatBody = null;
   await page.route("https://quantum-ai-chat-api.qq-ai-cloud.workers.dev/**", async route => {
     const url = new URL(route.request().url());
@@ -48,6 +48,9 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   await expect(overlay.locator(".qq-quantum-head h2")).toHaveText("Облачко");
   await expect(overlay.locator("#qqQuantumStatus")).toHaveText("В сети");
   await expect(overlay.locator("#qqQuantumPrompt")).toBeEnabled();
+  await expect(overlay.locator(".qq-cloud-memory")).toHaveCount(0);
+  await expect(overlay.locator("#qqQuantumSearch")).toHaveCount(0);
+  await expect(overlay.locator("#qqQuantumWiki")).toHaveCount(0);
 
   const initialBond = await page.evaluate(() => window.QQCloudCompanion.getBond());
   expect(initialBond.score).toBe(0);
@@ -64,24 +67,7 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   expect(savedBond).toBe("18");
 
 
-  await overlay.locator(".qq-cloud-memory summary").click();
-  await expect(overlay.locator("#qqQuantumMemorySync")).not.toBeChecked();
-  await overlay.locator("#qqQuantumMemorySync").check();
-  await expect(overlay.locator("#qqQuantumMemorySync")).toBeChecked();
-  await expect(overlay.locator("#qqQuantumMemorySync")).toBeEnabled();
-  await overlay.locator("#qqQuantumMemory").fill("Предпочитаю короткие объяснения.");
-  await overlay.locator("#qqQuantumSaveMemory").click();
-  await expect(overlay.locator("#qqQuantumMemoryStatus")).toContainText("синхронизирована");
-  const cloudWrite = await page.evaluate(() => window.__cloudMemoryWrites.at(-1));
-  expect(cloudWrite.memory_enabled).toBe(true);
-  expect(cloudWrite.learned_preferences.find(item => item.type === "qqcross_companion_note").text).toBe("Предпочитаю короткие объяснения.");
-  expect(cloudWrite.learned_preferences.some(item => item.type === "unrelated_preference")).toBe(true);
-  const saved = await page.evaluate(() => localStorage.getItem("qqcross.cloud.memory.v1.8b90b6c7-1e36-4fd5-8a6c-123456789012"));
-  expect(saved).toBe("Предпочитаю короткие объяснения.");
-
   await expect(overlay.locator("#qqQuantumVoice")).toBeVisible();
-  await overlay.locator("#qqQuantumWiki").click();
-  await expect(overlay.locator("#qqQuantumPrompt")).toHaveValue(/Википедии/);
   await overlay.locator("#qqQuantumPrompt").fill("Что ты помнишь?");
   await overlay.locator("#qqQuantumSend").click();
   await expect(overlay.locator(".qq-quantum-message.is-assistant").last()).toContainText("Помню твои предпочтения.");
@@ -91,28 +77,15 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   const firstTypedFrame = await replyBubble.locator(".qq-cloud-reply-text").textContent();
   expect(firstTypedFrame.length).toBeLessThan("Помню твои предпочтения.".length);
   await expect(replyBubble).toContainText("Помню твои предпочтения.");
-  expect(capturedChatBody.messages[0].content).toContain("Предпочитаю короткие объяснения.");
-  await page.evaluate(() => {
-    const el = document.getElementById("qq-cloud-companion");
-    el.setPointerCapture = () => {};
-    const tap = () => {
-      const r = el.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
-      el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 71, pointerType: "touch", button: 0, clientX: x, clientY: y }));
-      el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 71, pointerType: "touch", button: 0, clientX: x, clientY: y }));
-    };
-    tap(); tap();
-  });
+  const automaticWrite = await page.evaluate(() => window.__cloudMemoryWrites.at(-1));
+  expect(automaticWrite.memory_enabled).toBe(true);
+  expect(automaticWrite.learned_preferences.some(item => item.type === "unrelated_preference")).toBe(true);
+  await replyBubble.locator(".qq-cloud-reply-next").click();
   await expect(overlay).toBeVisible();
-  await overlay.locator("#qqQuantumMemorySync").uncheck();
-  await expect(overlay.locator("#qqQuantumMemorySync")).not.toBeChecked();
-  await expect(overlay.locator("#qqQuantumMemorySync")).toBeEnabled();
-  await overlay.locator("#qqQuantumClearMemory").click();
-  await expect(overlay.locator("#qqQuantumMemoryStatus")).toHaveText("Память очищена.");
-  const cleared = await page.evaluate(() => localStorage.getItem("qqcross.cloud.memory.v1.8b90b6c7-1e36-4fd5-8a6c-123456789012"));
-  expect(cleared).toBeNull();
-  const cloudCleared = await page.evaluate(() => window.__cloudPreferences.learned_preferences);
-  expect(cloudCleared).toEqual([{ type: "unrelated_preference", value: "keep" }]);
-  await overlay.locator(".qq-cloud-chat-close").click();
+  await overlay.locator("#qqQuantumPrompt").fill("А можешь объяснить ещё раз?");
+  await overlay.locator("#qqQuantumSend").click();
+  await expect(overlay).toBeHidden();
+  await expect(replyBubble).toContainText("Помню твои предпочтения.");
   await expect(overlay).toBeHidden();
 });
 
@@ -166,7 +139,7 @@ test("Cloud remembers a long absence locally and reacts to a game mistake withou
 });
 
 
-test("Cloud enjoys gentle petting and turns into a storm cloud after repeated rough shaking", async ({ page }) => {
+test("Cloud enjoys gentle petting and turns into a stationary storm cloud without shaking the screen", async ({ page }) => {
   await page.goto("/");
   const mascot = page.locator("#qq-cloud-companion");
   await page.evaluate(() => {
@@ -201,6 +174,10 @@ test("Cloud enjoys gentle petting and turns into a storm cloud after repeated ro
   expect(furious.anger).toBe(100);
   expect(furious.stormCloudUntil).toBeGreaterThan(Date.now());
   await expect(page.locator("body")).toHaveClass(/qq-cloud-storming/);
+  await expect(page.locator("body")).not.toHaveClass(/qq-cloud-shake/);
+  const stormPosition = await mascot.evaluate(el => ({ left: el.style.left, top: el.style.top }));
+  await page.waitForTimeout(250);
+  expect(await mascot.evaluate(el => ({ left: el.style.left, top: el.style.top }))).toEqual(stormPosition);
 });
 
 
