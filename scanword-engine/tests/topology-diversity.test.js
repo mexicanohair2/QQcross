@@ -181,7 +181,7 @@ test('diagnostic: report why strict ordinary and special masks are rejected', ()
       slotErrors: derived.errors,
       slots: derived.slots.length,
       twoLetterSlots: derived.slots.filter(slot => slot.length === 2).length,
-      centerQuestionCells: rows.slice(3, 9).reduce((sum, row) => sum + row.slice(3, 6).filter(cell => cell === '#').length, 0),
+      centerQuestionCells: rows.slice(3, 9).reduce((sum, row) => sum + [...row.slice(3, 6)].filter(cell => cell === '#').length, 0),
       duplicateOutgoingStarts: [...counts].filter(([, count]) => count > 1),
       outgoingStartCounts: Object.fromEntries(counts)
     };
