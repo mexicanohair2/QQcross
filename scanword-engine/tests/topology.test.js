@@ -105,6 +105,26 @@ test('recognizes only the exact eleven-letter bottom boundary exception', () => 
   assert.deepEqual(special.directionOptions.map(item => item.direction), ['down']);
 });
 
+test('the eleven-letter anchor does not also start a horizontal top-row answer', () => {
+  const grid = makeGrid();
+  setQuestion(grid, 0, 1);
+  setQuestion(grid, 0, 4);
+  setQuestion(grid, 0, 7);
+
+  const result = deriveWordSlots(grid);
+  const outgoing = result.slots.filter(slot =>
+    slot.directionOptions[0].clueCell.row === 0
+      && slot.directionOptions[0].clueCell.col === 1
+  );
+  assert.equal(outgoing.length, 1);
+  assert.equal(outgoing[0].special, 'ELEVEN_LETTER_BOTTOM_BOUNDARY');
+  assert.equal(outgoing[0].directionOptions[0].direction, 'down');
+  assert.ok(result.slots.some(slot =>
+    slot.axis === 'horizontal' && slot.directionOptions[0].clueCell.row === 0
+      && slot.directionOptions[0].clueCell.col === 4
+  ));
+});
+
 test('does not grant the boundary exception when an intermediate cell is a clue', () => {
   const grid = makeGrid();
   setQuestion(grid, 0, 1);
