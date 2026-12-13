@@ -69,6 +69,8 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   await overlay.locator("#qqQuantumSend").click();
   await expect(overlay.locator(".qq-quantum-message.is-assistant").last()).toContainText("Помню твои предпочтения.");
   expect(capturedChatBody.messages[0].content).toContain("Предпочитаю короткие объяснения.");
+  await overlay.locator("#qqQuantumMemorySync").uncheck();
+  await expect(overlay.locator("#qqQuantumMemorySync")).not.toBeChecked();
   await overlay.locator("#qqQuantumClearMemory").click();
   const cleared = await page.evaluate(() => localStorage.getItem("qqcross.cloud.memory.v1.8b90b6c7-1e36-4fd5-8a6c-123456789012"));
   expect(cleared).toBeNull();
