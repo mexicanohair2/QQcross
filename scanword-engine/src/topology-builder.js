@@ -110,13 +110,13 @@ function toRoleGrid(matrix) {
   return grid;
 }
 
-function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6) {
+function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6, minimumCenterQuestionCells = 5) {
   if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
   if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
   if (countTopQuestions(matrix) < 3) return null;
   const interiorQuestionCells = countInteriorQuestions(matrix);
   const centerQuestionCells = countCenterQuestions(matrix);
-  if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < 5) return null;
+  if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < minimumCenterQuestionCells) return null;
   // Keep column 3 letter-only for special puzzles: otherwise a left-border
   // crossing can become a short slot dictated by the eleven-letter answer.
   if (includeSpecialEleven && matrix.some(row => row[3] === '#')) return null;
@@ -188,12 +188,12 @@ function countCenterQuestions(matrix) {
  */
 function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget = 96, maxTwoLetterSlots = 8) {
   const matrix = cloneRows(baseRows);
-  let candidate = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots);
+  let candidate = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, includeSpecialEleven ? 4 : 5);
   if (!candidate) return { candidate: null, accepted: 0, tried: 0 };
 
   // The special 11-letter layout keeps its crossing rows intact. Ordinary
   // layouts receive a bounded number of seeded mutations.
-  const targetMutations = includeSpecialEleven ? 0 : 5 + Math.floor(random() * 5);
+  const targetMutations = includeSpecialEleven ? 1 : 5 + Math.floor(random() * 5);
   const touched = new Set();
   let accepted = 0;
   let tried = 0;
@@ -222,7 +222,8 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
   }
 
   const requiredInterior = 6;
-  if ((candidate?.metrics.interiorQuestionCells ?? 0) < requiredInterior) {
+  if ((candidate?.metrics.interiorQuestionCells ?? 0) < requiredInterior
+    || (candidate?.metrics.centerQuestionCells ?? 0) < 5) {
     return { candidate: null, accepted, tried };
   }
   return { candidate, accepted, tried };
