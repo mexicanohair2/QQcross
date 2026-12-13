@@ -30,3 +30,5 @@
 @media(max-width:520px){.qq-wardrobe{padding:14px}.qq-wardrobe-grid{grid-template-columns:1fr}.qq-wardrobe-item{display:grid;grid-template-columns:116px minmax(0,1fr)}.qq-wardrobe-item__art{height:100%;min-height:150px}.qq-wardrobe-item__copy ul{min-height:0}.qq-wardrobe-preview-actions{align-items:stretch;flex-direction:column}.qq-wardrobe-preview-buttons{display:grid;grid-template-columns:1fr 1fr}.qq-wardrobe-preview-buttons .btn{min-height:40px}}
 @media(max-width:390px){#qqWardrobeSaveForm{grid-template-columns:1fr}#qqWardrobeSaveForm .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.qq-cloud-wardrobe-layer{animation:none!important}}
+/* Decorative wardrobe artwork must never intercept taps on the controls beneath it. */
+.qq-wardrobe-item__art svg,.qq-wardrobe-item__art svg *,.qq-cloud-wardrobe-layer,.qq-cloud-wardrobe-svg,.qq-cloud-wardrobe-svg *{pointer-events:none}
