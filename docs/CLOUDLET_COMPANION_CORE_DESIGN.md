@@ -187,3 +187,18 @@ No provider-specific model name or internal module topology needs to be exposed 
 7. Add Vision and Education modules.
 8. Integrate UI after API contract stabilizes.
 9. Run independent security and mobile acceptance tests.
+
+## 12. First executable slice (2026-12-13)
+
+Implemented in `cloudflare/quantum-ai-chat-api/companion-core.mjs` as a pure, dependency-free request boundary and deterministic capability router.
+
+Current behavior:
+- requires a server-provided identity marked as verified and validates its UUID;
+- validates and bounds message text, conversation ID, locale, and image attachments;
+- allowlists image MIME types and attachment size/count;
+- strips unknown attachment fields, including arbitrary URLs and instruction-like properties;
+- derives dialogue/search/verification/education/vision capabilities from request content and server-validated attachments;
+- ignores client-supplied capability and alternate identity fields;
+- validates specialist module result envelopes and bounded warnings.
+
+This is a tested foundation, not a complete orchestration service. It does not yet authenticate JWTs itself, query memory/history, invoke specialist modules, call a model, persist messages, implement idempotency, or enforce rate/quota limits. Those responsibilities remain in the authenticated server adapter and later integration stages.
