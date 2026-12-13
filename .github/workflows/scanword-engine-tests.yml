@@ -44,9 +44,6 @@ jobs:
       - name: Run scanword engine unit tests
         run: npm --prefix scanword-engine test
 
-      - name: Capture CSP dead ends for deterministic ordinary and special seeds
-        run: node scripts/diagnose-scanword-seed.cjs
-
       - name: Validate dictionary and generate 100 independently checked boards
         run: npm run test:scanword
 
@@ -75,3 +72,19 @@ jobs:
           path: artifacts/scanword-20-report.json
           if-no-files-found: warn
           retention-days: 30
+
+  csp-diagnostic:
+    name: Deterministic CSP dead-end diagnostic
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Capture ordinary and special seed search traces
+        run: node scripts/diagnose-scanword-seed.cjs
