@@ -229,7 +229,13 @@
   };
   const stormMarks=[];
   const createStormStrike=()=>{
-   const spot=findSafeSpot(),width=el.offsetWidth||88,height=el.offsetHeight||76;
+   const width=el.offsetWidth||88,height=el.offsetHeight||76;
+   let spot=null;
+   for(let attempt=0;attempt<24&&!spot;attempt++){
+    const sx=12+Math.random()*Math.max(1,innerWidth-width-24),sy=72+Math.random()*Math.max(1,innerHeight-height-150);
+    if(safeSpot(sx,sy,width,height))spot={x:sx,y:sy};
+   }
+   spot=spot||findSafeSpot();
    const x=spot?spot.x+width*.52:clamp(innerWidth*.52,18,innerWidth-18);
    const y=spot?spot.y+height*.78:clamp(innerHeight*.66,90,innerHeight-18);
    const mark=document.createElement("span");mark.className="qq-cloud-scorch";mark.setAttribute("aria-hidden","true");
