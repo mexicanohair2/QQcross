@@ -320,3 +320,15 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - The existing quantum-ai-chat.js / quantum-ai-chat.css files are legacy chat UI, not the Cloudlet search-first implementation. They were inspected but intentionally not repurposed in this change: the current backend contract is still a chat endpoint and does not provide a verified search-engine UI/data flow.
 - No frontend runtime, Worker route, database, Supabase, Cloudflare deployment, production, or main branch changed. Documentation-only change; CI was not rerun.
 - Next: define the built-in site registry and search provider contract, then implement the search-first UI on the isolated branch only after the backend returns structured source results. Keep legacy /api/chat unchanged.
+
+
+## Search product research and provider contract (2026-12-13)
+
+- Researched Brave Search, Kagi Lenses/Search API, Arc Search, Material Design chips, and Apple search-field guidance using official product and design documentation.
+- Translated the patterns into Cloudlet requirements: direct search results remain primary; optional concise answers are secondary; site/topic scopes are compact; results retain visible source links; mobile search entry and reading are low-clutter.
+- Added docs/CLOUDLET_SEARCH_PROVIDER_AND_SITE_REGISTRY.md with the proposed built-in site registry, normalized provider interface, result validation, provider comparison, teen-facing strict SafeSearch default, privacy constraints, and staged delivery gates.
+- Existing Worker search path was inspected: it calls Tavily from an LLM tool-call flow, limits output to four results, and synthesizes a reply. It is not a standalone paginated search endpoint and must not be mistaken for one.
+- Brave Search API is a technically strong SERP candidate, but official quickstart requires activating a plan and adding a payment card. No account, payment, API key, or provider activation was attempted. Kagi is also only a candidate pending cost/quality evaluation. No paid service selected.
+- Initial built-in site registry proposal: Wikipedia RU, Wiktionary RU, Khan Academy, PhET, OpenStax, MDN, and GitHub Docs. Site search should use server-side allowlisted IDs/domain scopes; do not invent per-site query templates.
+- No runtime frontend, Worker route, database, Supabase, Cloudflare deployment, production, or main branch changed. Documentation-only; CI was not rerun.
+- Next: implement a pure provider-result normalization/validation module with unit tests, then review the site registry for URL and search-scope correctness. Provider selection and paid activation remain separate decisions.
