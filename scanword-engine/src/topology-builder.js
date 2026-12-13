@@ -213,21 +213,20 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
   let accepted = 0;
   let tried = 0;
 
-  // A scaffold may be structurally sound but exceed the short-slot cap, or
-  // contain isolated interior clue cells. Repair it by removing only interior
-  // clues, and accept a repair only after the complete geometry validator and
-  // slot-distribution checks pass independently.
+  // A scaffold may have disconnected clue islands or an invalid short-slot
+  // distribution. Search single- and paired-cell role changes across interior
+  // positions; accept a repair only after independent geometry and slot checks.
   if (!candidate && !includeSpecialEleven) {
-    const removable = [];
+    const repairable = [];
     for (let row = 1; row < CONFIG.HEIGHT; row++) {
       for (let col = 3; col < CONFIG.WIDTH - 1; col++) {
-        if (matrix[row][col] === '#') removable.push({ row, col });
+        repairable.push({ row, col });
       }
     }
-    const repairCandidates = removable.map(point => [point]);
-    for (let first = 0; first < removable.length; first++) {
-      for (let second = first + 1; second < removable.length; second++) {
-        repairCandidates.push([removable[first], removable[second]]);
+    const repairCandidates = repairable.map(point => [point]);
+    for (let first = 0; first < repairable.length; first++) {
+      for (let second = first + 1; second < repairable.length; second++) {
+        repairCandidates.push([repairable[first], repairable[second]]);
       }
     }
     for (let index = repairCandidates.length - 1; index > 0; index--) {
@@ -236,14 +235,14 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     }
     for (const removal of repairCandidates.slice(0, budget)) {
       tried++;
-      for (const point of removal) matrix[point.row][point.col] = '.';
+      for (const point of removal) matrix[point.row][point.col] = matrix[point.row][point.col] === '#' ? '.' : '#';
       const repaired = inspectCandidate(matrix, false, maxTwoLetterSlots, 6);
       if (repaired) {
         candidate = repaired;
         accepted++;
         break;
       }
-      for (const point of removal) matrix[point.row][point.col] = '#';
+      for (const point of removal) matrix[point.row][point.col] = matrix[point.row][point.col] === '#' ? '.' : '#';
     }
   }
 
