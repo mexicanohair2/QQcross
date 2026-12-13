@@ -108,6 +108,29 @@ test('validator rejects an ordinary answer ending at the board boundary', () => 
   assert.ok(result.errors.some(item => item.type === 'ORDINARY_WORD_ENDS_AT_BOUNDARY'));
 });
 
+test('production validator requires at least five central question cells', () => {
+  const grid = createEmptyGrid();
+  for (let row = 0; row < CONFIG.HEIGHT; row++) {
+    for (let col = 0; col < CONFIG.WIDTH; col++) {
+      if (row === 0 && col === 0) continue;
+      grid[row][col] = {
+        row, col, type: 'letter', letter: 'А', questionIds: [], wordIds: []
+      };
+    }
+  }
+  const result = validateScanword({
+    width: 8, height: 12, grid, words: [], questions: []
+  }, [], {
+    requireTopAnchor: false,
+    requireBorderClues: false,
+    requireConnected: false,
+    minimumLogicClueCells: 0,
+    requiredImageCount: 0
+  });
+  assert.ok(result.errors.some(error => error.type === 'INSUFFICIENT_CENTER_QUESTIONS'));
+  assert.equal(result.metrics.centerQuestionCells, 0);
+});
+
 test('validator rejects multiple outgoing answers from one clue in different directions', () => {
   const grid = createEmptyGrid().map(row => row.map(cell => ({ ...cell, questionIds: [], wordIds: [] })));
   grid[0][0].type = 'corner';
