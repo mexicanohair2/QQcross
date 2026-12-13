@@ -43,12 +43,51 @@
   panel.setAttribute("aria-hidden","true");
   panel.innerHTML='<div class="qq-cloud-chat-backdrop" data-cloud-close></div><section class="qq-cloud-chat-panel" role="dialog" aria-modal="true" aria-label="Чат с Облачком"><header class="qq-cloud-chat-top"><span>☁ Облачко</span><button type="button" class="qq-cloud-chat-close" aria-label="Закрыть чат" data-cloud-close>×</button></header><div class="qq-cloud-chat-content"></div></section>';
   document.body.appendChild(panel);
+  const replyBubble=document.createElement("section");
+  replyBubble.id="qq-cloud-reply";
+  replyBubble.className="qq-cloud-reply";
+  replyBubble.hidden=true;
+  replyBubble.setAttribute("role","status");
+  replyBubble.setAttribute("aria-live","polite");
+  replyBubble.innerHTML='<span class="qq-cloud-reply-label">☁ Облачко</span><p class="qq-cloud-reply-text"></p><div class="qq-cloud-reply-sources"></div>';
+  document.body.appendChild(replyBubble);
+  let replyTimer=0;
+  const showReply=(message,sources=[])=>{
+   clearTimeout(replyTimer);
+   panel.hidden=true;panel.setAttribute("aria-hidden","true");
+   if(panel.contains(document.activeElement))document.activeElement.blur();
+   replyBubble.hidden=false;
+   relocateSafely();
+   const body=replyBubble.querySelector(".qq-cloud-reply-text");
+   const links=replyBubble.querySelector(".qq-cloud-reply-sources");
+   body.textContent="";links.replaceChildren();
+   const chars=Array.from(String(message||""));
+   let index=0;
+   const finish=()=>{
+    for(const source of (Array.isArray(sources)?sources:[]).slice(0,5)){
+     if(!source||!/^https?:\/\//i.test(source.url||""))continue;
+     const link=document.createElement("a");
+     link.href=source.url;link.target="_blank";link.rel="noopener noreferrer";
+     link.textContent=source.title||source.url;links.append(link);
+    }
+   };
+   const typeNext=()=>{
+    if(index>=chars.length){finish();return}
+    body.textContent+=chars[index++];
+    replyBubble.scrollTop=replyBubble.scrollHeight;
+    replyTimer=setTimeout(typeNext,18);
+   };
+   typeNext();
+  };
+  const hideInput=()=>{if(panel.contains(document.activeElement))document.activeElement.blur();panel.hidden=true;panel.setAttribute("aria-hidden","true");};
   const closePanel=()=>{panel.hidden=true;panel.setAttribute("aria-hidden","true");const content=panel.querySelector(".qq-cloud-chat-content");if(content){content.replaceChildren();delete content.dataset.ready;}el.focus({preventScroll:true});resetIdle();};
   const openPanel=(prefillText="")=>{
+   clearTimeout(replyTimer);replyBubble.hidden=true;
    const content=panel.querySelector(".qq-cloud-chat-content");
    if(content&&content.dataset.ready!=="true"){content.innerHTML=window.QQQuantumAI?.markup?.()||'<p class="qq-cloud-chat-unavailable">Не удалось загрузить чат. Обнови игру.</p>';content.dataset.ready="true";}
    panel.hidden=false;panel.setAttribute("aria-hidden","false");
-   if(window.QQQuantumAI){window.QQQuantumAI.bind(context);if(prefillText)setTimeout(()=>window.QQQuantumAI.prefill(prefillText),0);}
+   relocateSafely();
+   if(window.QQQuantumAI){window.QQQuantumAI.bind(context);setTimeout(()=>window.QQQuantumAI.focus?.(),0);if(prefillText)setTimeout(()=>window.QQQuantumAI.prefill(prefillText),0);}
    else{const host=panel.querySelector(".qq-cloud-chat-unavailable");if(host)host.textContent="Не удалось загрузить чат. Обнови игру.";}
    resetIdle();
   };
@@ -58,8 +97,8 @@
   panel.addEventListener("keydown",resetIdle);
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)closePanel();});
   el.addEventListener("click",event=>{if(event.detail===0&&panel.hidden)openPanel();});
-  window.QQCloudCompanion={open:openPanel,close:closePanel,getBond(){return{score:affection,level:affection>=80?"best":affection>=55?"close":affection>=25?"familiar":"new"}},getState(){return{mood:moodState,lastGameEvent,gameEventCount,awayGreeting,anger,stormCloudUntil,petCount,animationActive:Boolean(raf),reducedMotion:Boolean(motionQuery?.matches)}},setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed){loadAffection();loadPresence();if(!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}}};
-  let idleTimer=0,moveTimer=0,captionTimer=0,poseTimer=0,drag=null,suppressClick=false,raf=0,lastFrame=0,velocityX=0,velocityY=0,targetX=0,targetY=0,wallCooldown=0,emotionTimer=0,ambientTimer=0;
+  window.QQCloudCompanion={open:openPanel,close:closePanel,hideInput,showReply,getBond(){return{score:affection,level:affection>=80?"best":affection>=55?"close":affection>=25?"familiar":"new"}},getState(){return{mood:moodState,lastGameEvent,gameEventCount,awayGreeting,anger,stormCloudUntil,petCount,animationActive:Boolean(raf),reducedMotion:Boolean(motionQuery?.matches)}},setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed){loadAffection();loadPresence();if(!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}}};
+  let idleTimer=0,moveTimer=0,captionTimer=0,poseTimer=0,drag=null,lastTap=null,suppressClick=false,raf=0,lastFrame=0,velocityX=0,velocityY=0,targetX=0,targetY=0,wallCooldown=0,emotionTimer=0,ambientTimer=0;
   const motionQuery=window.matchMedia?.("(prefers-reduced-motion: reduce)")||null;
   const paused=()=>document.hidden||Boolean(motionQuery?.matches);
   const say=s=>{const c=el.querySelector(".qq-cloud-caption");c.textContent=s;c.classList.add("show");clearTimeout(captionTimer);captionTimer=setTimeout(()=>c.classList.remove("show"),1900)};
@@ -90,10 +129,10 @@
   window.addEventListener("pagehide",savePresence);
 
   const sleepy=()=>{if(Date.now()<stormCloudUntil||!panel.hidden){resetIdle();return}el.classList.remove("is-awake","is-happy","is-thinking","is-worried");el.classList.add("is-sleepy");say("Пора отдохнуть…");clearTimeout(window.__qqCloudSleepTimer);window.__qqCloudSleepTimer=setTimeout(()=>{el.classList.remove("is-sleepy");el.classList.add("is-sleeping");el.setAttribute("aria-label","Облачко спит")},18000)};
-  const wake=(talk=true)=>{el.classList.remove("is-sleeping","is-sleepy","is-thinking","is-worried");el.classList.add("is-awake");el.setAttribute("aria-label","Облачко — коснись, чтобы поиграть");if(talk)say("Привет! ☁");resetIdle()};
+  const wake=(talk=true)=>{el.classList.remove("is-sleeping","is-sleepy","is-thinking","is-worried");el.classList.add("is-awake");el.setAttribute("aria-label","Облачко — двойное нажатие, чтобы задать вопрос");if(talk)say("Привет! ☁");resetIdle()};
   function resetIdle(){clearTimeout(idleTimer);clearTimeout(window.__qqCloudSleepTimer);idleTimer=setTimeout(sleepy,42000)}
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-  function safeSpot(x,y,w,h){const blockers=document.querySelectorAll(".scanword-board,.nav,.clue-popup,.keyboard,.modal,.modal-content,.btn,button:not(#qq-cloud-companion),a,input,textarea,select,[role=button]");for(const node of blockers){const r=node.getBoundingClientRect();if(r.width&&r.height&&x<r.right+8&&x+w>r.left-8&&y<r.bottom+8&&y+h>r.top-8)return false}return true}
+  function safeSpot(x,y,w,h){const blockers=document.querySelectorAll(".scanword-board,.nav,.clue-popup,.keyboard,.modal,.modal-content,.qq-cloud-chat-panel,.qq-cloud-reply,.btn,button:not(#qq-cloud-companion),a,input,textarea,select,[role=button]");for(const node of blockers){const r=node.getBoundingClientRect();if(r.width&&r.height&&x<r.right+8&&x+w>r.left-8&&y<r.bottom+8&&y+h>r.top-8)return false}return true}
   function findSafeSpot(){const w=el.offsetWidth||88,h=el.offsetHeight||76;for(let y=Math.max(72,innerHeight-h-82);y>=72;y-=18){for(let x=Math.max(12,innerWidth-w-12);x>=12;x-=18){if(safeSpot(x,y,w,h))return{x,y}}}return null}
   function relocateSafely(){const spot=findSafeSpot();if(!spot)return;el.style.left=spot.x+"px";el.style.top=spot.y+"px"}
   function chooseDestination(){
@@ -223,25 +262,33 @@
     el.style.setProperty("--drag-y",clamp(dy*.08,-7,7)+"deg");
    }
   });
-  el.addEventListener("pointerup",()=>{
+  el.addEventListener("pointerup",e=>{
    if(!drag)return;
    const info={moved:drag.moved,distance:drag.distance,reversals:drag.reversals};drag=null;
    el.classList.remove("is-touched");el.classList.add("is-release");
    setTimeout(()=>el.classList.remove("is-squished","is-release"),520);
    el.style.setProperty("--drag-x","0deg");el.style.setProperty("--drag-y","0deg");
    if(!info.moved){
-    petCloud();const greeting=awayGreeting;awayGreeting="";
-    if(greeting)say(greeting);else if(panel.hidden){say("Привет! ☁");openPanel()}
+    const now=Date.now();
+    if(lastTap&&now-lastTap.time<=360&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<=52){
+     lastTap=null;openPanel();
+    }else{
+     lastTap={time:now,x:e.clientX,y:e.clientY};
+     petCloud();
+     const greeting=awayGreeting;awayGreeting="";
+     if(greeting)say(greeting);
+    }
    }else if(!roughHandle(info)&&info.distance>=28&&info.distance<=190&&info.reversals<=1){
-    petCloud();
+    lastTap=null;petCloud();
    }else if(info.distance>190){
+    lastTap=null;
     velocityX=(Math.random()-.5)*2;velocityY=-1.8;
     targetX=el.offsetLeft+(Math.random()-.5)*90;targetY=el.offsetTop-25;
    }
    if(info.moved){suppressClick=true;setTimeout(()=>{suppressClick=false},0)}
    resetIdle();
   });
-  el.addEventListener("pointercancel",()=>{drag=null;el.classList.remove("is-touched","is-squished");el.style.setProperty("--drag-x","0deg");el.style.setProperty("--drag-y","0deg");resetIdle()});
+  el.addEventListener("pointercancel",()=>{drag=null;lastTap=null;el.classList.remove("is-touched","is-squished");el.style.setProperty("--drag-x","0deg");el.style.setProperty("--drag-y","0deg");resetIdle()});
   document.addEventListener("visibilitychange",()=>{el.classList.toggle("is-paused",document.hidden);if(!document.hidden){startAnimation();schedule();resetIdle()}else{stopAnimation();clearInterval(moveTimer)}});
   window.addEventListener("resize",()=>{el.style.left=clamp(el.offsetLeft,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(el.offsetTop,65,innerHeight-el.offsetHeight-70)+"px"});
   el.style.left=Math.max(10,innerWidth-(el.offsetWidth||90)-22)+"px";el.style.top=Math.max(76,innerHeight-(el.offsetHeight||76)-120)+"px";
