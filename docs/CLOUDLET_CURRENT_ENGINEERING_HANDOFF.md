@@ -97,3 +97,9 @@ Supabase stores authenticated conversation history and durable memory with owner
 - Updated CI and TESTING.md to run all `*.test.mjs` files rather than only the legacy Worker tests.
 - GitHub Actions run #16 completed successfully: **23 tests passed, 0 failed** (12 Companion Core tests + 11 Worker tests).
 - The core is not connected to the existing Worker or UI. It is not a deployed API and does not yet perform JWT verification, DB access, memory/history persistence, module execution, or idempotency.
+
+## Companion Core orchestration update (2026-12-13)
+
+- Added `executeCompanionModules` with allowlisted capability execution, fixed ordering, safe partial failures, and explicit untrusted Search evidence passed to Verification.
+- Added tests for selected-module execution, search-to-verification trust boundary, skipped verification when search is unavailable, isolated module failures, missing modules, and malformed module registry.
+- Latest CI run #22 is checking this update; final result must be refreshed before reporting it.
