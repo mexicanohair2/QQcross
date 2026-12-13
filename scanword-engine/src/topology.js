@@ -129,6 +129,10 @@ export function deriveWordSlots(grid, options = {}) {
     };
   }
 
+  const specialElevenEligible = options.allowSpecialElevenBoundary !== false
+    && grid[0][1].type === 'question'
+    && Array.from({ length: 11 }, (_, index) => grid[index + 1][1].type === 'letter').every(Boolean);
+
   function scanLine(axis, fixedIndex) {
     const horizontal = axis === 'horizontal';
     const lineLength = horizontal ? CONFIG.WIDTH : CONFIG.HEIGHT;
@@ -138,6 +142,13 @@ export function deriveWordSlots(grid, options = {}) {
       const row = horizontal ? fixedIndex : offset;
       const col = horizontal ? offset : fixedIndex;
       if (grid[row][col].type === 'question') questionPositions.push(offset);
+    }
+
+    // In the special 11-letter mode, (0,1) owns only the vertical boundary
+    // answer. It must not also create a horizontal top-row answer start.
+    if (horizontal && fixedIndex === 0 && specialElevenEligible) {
+      const specialOwnerIndex = questionPositions.indexOf(1);
+      if (specialOwnerIndex !== -1) questionPositions.splice(specialOwnerIndex, 1);
     }
 
     for (let index = 0; index < questionPositions.length - 1; index++) {
@@ -204,13 +215,10 @@ export function deriveWordSlots(grid, options = {}) {
 
   // The only permitted answer that ends at the outer board edge:
   // clue (0,1), direction down, exactly eleven letters at (1,1)..(11,1).
-  if (options.allowSpecialElevenBoundary !== false) {
-    const clue = grid[0][1];
+  if (specialElevenEligible) {
     const coordinates = Array.from({ length: 11 }, (_, index) => point(index + 1, 1));
-    const uninterrupted = clue.type === 'question'
-      && coordinates.every(item => grid[item.row][item.col].type === 'letter');
 
-    if (uninterrupted) {
+    {
       slots.push({
         id: 'special-eleven:0,1>bottom-boundary',
         axis: 'vertical',
