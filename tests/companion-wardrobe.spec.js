@@ -8,43 +8,6 @@ const itemIds = [
   "old-man-hair","old-man-beard","old-man-cardigan","old-man-scarf","chicken-comb","chicken-bib","chicken-bow","chicken-wings",
   "traffic-cap","traffic-vest","traffic-whistle","traffic-baton","mummy-wrap","mummy-bandages","mummy-neck","mummy-loose-bandage"
 ];
-function makeSupabase(ownedIds) {
-  const calls = [];
-  const bundles = bundleIds.map((id, index) => ({ id, title: id, price_coins: 1000, sort_order: index + 1 }));
-  const catalog = itemIds.map((id, index) => ({
-    id, bundle_id: bundleIds[Math.floor(index / 4)], title: id, category: "extra", layer_order: index % 4
-  }));
-  const dataFor = table => ({
-    companion_bundles: bundles,
-    companion_catalog_items: catalog,
-    companion_inventory: ownedIds.map(item_id => ({ item_id })),
-    companion_profiles: { equipped_items: equipped },
-    companion_looks: []
-  })[table];
-  return {
-    calls,
-    client: {
-      from(table) {
-        const result = { data: dataFor(table), error: null };
-        return {
-          select() { return this; },
-          eq() { return this; },
-          order() { return this; },
-          maybeSingle() { return Promise.resolve(result); },
-          then(resolve, reject) { return Promise.resolve(result).then(resolve, reject); }
-        };
-      },
-      async rpc(name, args) {
-        calls.push({ name, args });
-        if (name === "equip_companion_items") return { data: args.p_item_ids, error: null };
-        if (name === "purchase_companion_bundle") return { data: { ok: true, balance: 9000 }, error: null };
-        if (name === "activate_companion_look") return { data: [], error: null };
-        if (name === "save_companion_look") return { data: "look-id", error: null };
-        return { data: null, error: null };
-      }
-    }
-  };
-}
 async function mountWardrobe(page, ownedIds) {
   const mock = makeSupabase(ownedIds);
   await page.evaluate(({ ownedIds, catalogIds }) => {
@@ -66,7 +29,7 @@ async function mountWardrobe(page, ownedIds) {
       companion_bundles: bundles,
       companion_catalog_items: catalog,
       companion_inventory: ownedIds.map(item_id => ({ item_id })),
-      companion_profiles: { equipped_items: [] },
+      companion_profiles: { equipped_items: equipped },
       companion_looks: []
     })[table];
     const supabase = {
@@ -108,7 +71,6 @@ test("wardrobe previews real SVG layers and only equips after confirmation", asy
   await expect(page.locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(1);
   await expect(page.locator("#wardrobe-test-host").locator("#qqWardrobePreviewTitle")).toHaveText("Собранный образ");
   await page.locator("#wardrobe-test-host").locator("#qqWardrobeCancelPreview").click();
-  await expect(page.locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(0);
   await expect(page.locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(0);
   expect(await page.evaluate(() => window.__wardrobeRpcCalls.length)).toBe(0);
 
