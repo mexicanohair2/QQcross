@@ -75,6 +75,9 @@ test("Cloud companion connects, keeps memory automatic, and supports follow-up q
   await expect(overlay).toBeHidden();
   const replyBubble = page.locator("#qq-cloud-reply");
   await expect(replyBubble).toBeVisible();
+  await expect.poll(async()=>{const bubble=await replyBubble.boundingBox(),cloud=await page.locator("#qq-cloud-companion").boundingBox();return !!bubble&&!!cloud&&Math.abs((bubble.x+bubble.width/2)-(cloud.x+cloud.width/2))<8;}).toBe(true);
+  expect(await replyBubble.evaluate(el=>getComputedStyle(el).bottom)).toBe("auto");
+  await expect(page.locator("#qq-cloud-companion")).toHaveClass(/is-speaking/);
   const firstTypedFrame = await replyBubble.locator(".qq-cloud-reply-text").textContent();
   expect(firstTypedFrame.length).toBeLessThan("Помню твои предпочтения.".length);
   await expect(replyBubble).toContainText("Помню твои предпочтения.");
@@ -179,8 +182,9 @@ test("Cloud enjoys gentle petting and becomes a stationary storm cloud without s
   expect(furious.anger).toBe(100);
   expect(furious.stormCloudUntil).toBeGreaterThan(Date.now());
   await expect(page.locator("body")).toHaveClass(/qq-cloud-storming/);
-  await expect(page.locator("body")).not.toHaveClass(/qq-cloud-shake/);
-  expect(await page.locator("body").evaluate(node => getComputedStyle(node).animationName)).toBe("none");
+  await expect(page.locator("body")).toHaveClass(/qq-cloud-shake/);
+  await expect(page.locator(".qq-cloud-lightning-strike")).toBeVisible();
+  expect(await page.locator("#app").evaluate(node => getComputedStyle(node).animationName)).toBe("qq-cloud-screen-shake");
   await expect(mascot.locator(".qq-cloud-caption")).toBeHidden();
   const stormPosition = await mascot.evaluate(el => ({ left: el.style.left, top: el.style.top }));
   await page.waitForTimeout(250);
@@ -236,7 +240,7 @@ test("Cloud has seven extra motion poses and eighteen additional ambient replies
   await page.goto("/");
   const result = await page.evaluate(() => {
     const cloud = document.getElementById("qq-cloud-companion");
-    const poses = ["is-spinning", "is-sneezing", "is-bouncy", "is-wobbling", "is-zooming", "is-curled", "is-orbiting"];
+    const poses = ["is-spinning", "is-sneezing", "is-bouncy", "is-wobbling", "is-zooming", "is-curled", "is-orbiting", "is-long-stretch", "is-side-stretch", "is-puffing"];
     const animations = poses.map(name => {
       cloud.classList.add(name);
       const target = name === "is-curled" ? cloud.querySelector(".qq-cloud-body") : cloud.querySelector(".qq-cloud-svg");
@@ -249,5 +253,24 @@ test("Cloud has seven extra motion poses and eighteen additional ambient replies
   });
   expect(result.animations.every(name => name !== "none")).toBe(true);
   expect(result.replyCount).toBe(18);
-  expect(result.poseCount).toBe(11);
+  expect(result.poseCount).toBe(14);
+});
+
+
+test("Cloud can be pulled long and springs back with elastic body physics", async ({ page }) => {
+  await page.goto("/");
+  const result = await page.evaluate(() => {
+    const cloud = document.getElementById("qq-cloud-companion");
+    cloud.setPointerCapture = () => {};
+    cloud.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 99, pointerType: "touch", button: 0, clientX: 200, clientY: 200 }));
+    cloud.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 99, pointerType: "touch", button: 0, clientX: 370, clientY: 205 }));
+    return {
+      x: Number(cloud.style.getPropertyValue("--cloud-squash-x")),
+      y: Number(cloud.style.getPropertyValue("--cloud-squash-y")),
+      dragging: cloud.classList.contains("is-dragging")
+    };
+  });
+  expect(result.dragging).toBe(true);
+  expect(result.x).toBeGreaterThan(1.2);
+  expect(result.y).toBeLessThan(0.95);
 });
