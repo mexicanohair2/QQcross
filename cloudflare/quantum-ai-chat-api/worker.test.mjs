@@ -602,7 +602,8 @@ test("system prompt resolves a lexical clue as a word, not a person's name", asy
     { id: "123e4567-e89b-42d3-a456-426614174000" }
   ));
   const system = modelOptions?.messages?.[0]?.content || "";
-  assert.match(system, /Ты — Облачко, встроенный AI-компаньон QQcross/);\n  assert.match(system, /формате.*термин.*определение/i);
+  assert.match(system, /Ты — Облачко, встроенный AI-компаньон QQcross/);
+  assert.match(system, /формате.*термин.*определение/i);
   assert.match(system, /«наст».*плотная корка снега или льда/i);
   assert.match(system, /не путай.*«Настя»/i);
 });
