@@ -14,6 +14,7 @@
     messages: [],
     memory: "",
     memoryCloudSync: false,
+    cloudPreferences: [],
     quota: null,
     imageDataUrl: "",
     imageName: "",
@@ -180,16 +181,36 @@
       const { data, error } = await state.supabase.from("qq_ai_preferences")
         .select("memory_enabled,learned_preferences").eq("user_id", state.userId).maybeSingle();
       if (error) throw error;
+      state.cloudPreferences = Array.isArray(data?.learned_preferences) ? data.learned_preferences : [];
       if (data?.memory_enabled) {
-        const entries = Array.isArray(data.learned_preferences) ? data.learned_preferences : [];
-        state.memory = entries.map(item => typeof item === "string" ? item : (item?.text || item?.value || ""))
-          .filter(Boolean).join("\n").slice(0, 1200);
+        const note = state.cloudPreferences.find(item => item && typeof item === "object" && item.type === "qqcross_companion_note");
+        state.memory = typeof note?.text === "string" ? note.text.slice(0, 1200) : "";
         state.memoryCloudSync = true;
         try { if (state.memory) localStorage.setItem(memoryKey(), state.memory); else localStorage.removeItem(memoryKey()); } catch {}
       }
     } catch (error) {
       console.warn("Cloud memory could not be loaded:", error);
     }
+  }
+
+  function cloudPreferencesWithNote(memoryText) {
+    const existing = Array.isArray(state.cloudPreferences) ? state.cloudPreferences : [];
+    const preserved = existing.filter(item => !(item && typeof item === "object" && item.type === "qqcross_companion_note"));
+    if (memoryText) preserved.push({ type: "qqcross_companion_note", text: memoryText });
+    return preserved;
+  }
+
+  async function persistCloudMemory(memoryEnabled, memoryText) {
+    if (!state.supabase || !state.userId || !state.token) throw new Error("No authenticated session");
+    const preferences = cloudPreferencesWithNote(memoryText);
+    const { error } = await state.supabase.from("qq_ai_preferences").upsert({
+      user_id: state.userId,
+      memory_enabled: memoryEnabled,
+      learned_preferences: preferences,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" });
+    if (error) throw error;
+    state.cloudPreferences = preferences;
   }
 
   function renderMemory() {
@@ -215,12 +236,7 @@
     catch { setError("Не удалось сохранить память в браузере. Возможно, хранилище переполнено."); return; }
     if (state.memoryCloudSync && state.supabase) {
       try {
-        const { error } = await state.supabase.from("qq_ai_preferences").upsert({
-          user_id: state.userId, memory_enabled: true,
-          learned_preferences: state.memory ? [{ type: "note", text: state.memory }] : [],
-          updated_at: new Date().toISOString()
-        }, { onConflict: "user_id" });
-        if (error) throw error;
+        await persistCloudMemory(true, state.memory);
       } catch {
         setError("Не удалось синхронизировать память. Локальная копия сохранена.");
         return;
@@ -309,6 +325,7 @@
       state.imageName = "";
       state.memory = "";
       state.memoryCloudSync = false;
+      state.cloudPreferences = [];
       state.busy = false;
       renderMessages();
       renderAttachment();
@@ -523,10 +540,7 @@
       try { localStorage.removeItem(memoryKey()); } catch {}
       if (state.memoryCloudSync && state.supabase) {
         try {
-          const { error } = await state.supabase.from("qq_ai_preferences").upsert({
-            user_id: state.userId, memory_enabled: true, learned_preferences: [], updated_at: new Date().toISOString()
-          }, { onConflict: "user_id" });
-          if (error) throw error;
+          await persistCloudMemory(true, "");
         } catch { setError("Не удалось очистить облачную копию памяти."); }
       }
       renderMemory();
@@ -539,13 +553,7 @@
       state.memoryCloudSync = memorySync.checked;
       memorySync.disabled = true;
       try {
-        const { error } = await state.supabase.from("qq_ai_preferences").upsert({
-          user_id: state.userId,
-          memory_enabled: state.memoryCloudSync,
-          learned_preferences: state.memory ? [{ type: "note", text: state.memory }] : [],
-          updated_at: new Date().toISOString()
-        }, { onConflict: "user_id" });
-        if (error) throw error;
+        await persistCloudMemory(state.memoryCloudSync, state.memory);
         const status = byId("qqQuantumMemoryStatus");
         if (status) status.textContent = state.memoryCloudSync ? "Память синхронизируется с аккаунтом." : "Синхронизация выключена; запись в аккаунте сохранена.";
       } catch {
