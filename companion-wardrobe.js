@@ -1,63 +1,97 @@
-/* QQCross companion wardrobe UI. All ownership and coin changes remain server-authoritative. */
+/* QQCross wardrobe: real SVG layers + reversible preview; purchases/equipping stay server-authoritative. */
 (()=>{
  "use strict";
  const $=s=>document.querySelector(s);
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const symbols={"deputat":"🎩","prisoner":"🧢","thief":"🕶️","samurai":"🪖","claw-hero":"🦸","cat":"🐱","old-man":"🧔","chicken":"🐔","traffic-controller":"🚦","mummy":"🧻"};
- let generation=0;
- function markup(){return '<section class="qq-wardrobe card" aria-label="Гардероб Облачка"><div class="qq-wardrobe-head"><div><span class="qq-companion-eyebrow">КОЛЛЕКЦИЯ</span><h2>Гардероб</h2><p class="muted">Собирай образы и открывай новые детали для своего Облачка.</p></div><span class="qq-wardrobe-mark" aria-hidden="true">✦</span></div><div class="qq-wardrobe-status" id="qqWardrobeStatus" role="status" aria-live="polite">Загружаем коллекцию…</div><div class="qq-wardrobe-grid" id="qqWardrobeGrid"></div><div class="qq-wardrobe-looks"><h3>Сохранённые образы</h3><form id="qqWardrobeSaveForm"><input class="input" id="qqWardrobeLookName" maxlength="32" placeholder="Название образа" aria-label="Название образа"><button class="btn" type="submit">Сохранить текущий образ</button></form><div id="qqWardrobeLooksList" class="qq-wardrobe-looks-list"><span class="muted small">Загрузка…</span></div></div></section>'}
+ const SPRITE="./assets/companion-wardrobe.svg?v=20261214-v1";
+ const basePath="M37 105C20 101 13 88 17 73c3-12 13-20 27-21 1-19 17-33 37-31 13-18 40-18 53-1 18-1 32 13 31 30 14 5 21 17 18 31-3 15-15 24-31 24H43c-2 0-4 0-6 0Z";
+ let generation=0,mascotObserver=null;
+ let live={equipped:[],preview:null,catalog:[],owned:new Set(),bundleItems:new Map(),bundleTitles:new Map()};
+ function use(id){return '<use href="'+SPRITE+'#'+encodeURIComponent(id)+'" xlink:href="'+SPRITE+'#'+encodeURIComponent(id)+'"></use>'}
+ function cloudArt(items=[]){
+  const layers=[...items].sort((a,b)=>(a.layer_order||0)-(b.layer_order||0)).map(x=>use(x.id)).join("");
+  return '<svg viewBox="0 0 180 142" role="img" aria-label="Векторный образ Облачка"><path d="'+basePath+'" fill="#f8f2ff" stroke="#d8c6e8" stroke-width="2.4"/><path d="M25 79c2-10 10-17 22-18m38-37c10-7 24-7 34 1m40 29c7 4 11 11 10 19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><ellipse cx="69" cy="76" rx="5.7" ry="8.2" fill="#49344f"/><ellipse cx="111" cy="76" rx="5.7" ry="8.2" fill="#49344f"/><path d="M83 88q7 8 14 0" fill="none" stroke="#9b607e" stroke-width="2.8" stroke-linecap="round"/>'+layers+'</svg>';
+ }
+ function mascotLayerMarkup(items){
+  return '<svg class="qq-cloud-wardrobe-svg" viewBox="0 0 180 142" aria-hidden="true">'+[...items].sort((a,b)=>(a.layer_order||0)-(b.layer_order||0)).map(x=>use(x.id)).join("")+'</svg>';
+ }
+ function paintMascot(){
+  const mascot=$("#qq-cloud-companion");
+  if(!mascot){
+   if(!mascotObserver&&document.body&&window.MutationObserver){
+    mascotObserver=new MutationObserver(()=>{if($("#qq-cloud-companion")){mascotObserver.disconnect();mascotObserver=null;paintMascot()}});
+    mascotObserver.observe(document.body,{childList:true,subtree:true});
+   }
+   return;
+  }
+  let layer=mascot.querySelector(".qq-cloud-wardrobe-layer");
+  if(!layer){
+   layer=document.createElement("span");layer.className="qq-cloud-wardrobe-layer";layer.setAttribute("aria-hidden","true");
+   const base=mascot.querySelector(".qq-cloud-svg");
+   if(base&&base.nextSibling)mascot.insertBefore(layer,base.nextSibling);else mascot.appendChild(layer);
+  }
+  const ids=live.preview!==null?live.preview:live.equipped;
+  const items=ids.map(id=>live.catalog.find(x=>x.id===id)).filter(Boolean);
+  layer.innerHTML=mascotLayerMarkup(items);
+ }
+ function markup(){
+  return '<section class="qq-wardrobe card" aria-label="Гардероб Облачка"><div class="qq-wardrobe-head"><div><span class="qq-companion-eyebrow">КОЛЛЕКЦИЯ</span><h2>Гардероб</h2><p class="muted">Примеряй детали на живое Облачко. Изменения сохраняются только после подтверждения.</p></div><span class="qq-wardrobe-mark" aria-hidden="true">✦</span></div><div class="qq-wardrobe-status" id="qqWardrobeStatus" role="status" aria-live="polite">Загружаем коллекцию…</div><div class="qq-wardrobe-preview-actions" id="qqWardrobePreviewActions" hidden><div><b id="qqWardrobePreviewTitle">Примерка</b><small id="qqWardrobePreviewNote">Это временный образ — он ещё не сохранён.</small></div><div class="qq-wardrobe-preview-buttons"><button class="btn" type="button" id="qqWardrobeCancelPreview">Отменить</button><button class="btn primary" type="button" id="qqWardrobeConfirmPreview">Подтвердить образ</button></div></div><div class="qq-wardrobe-grid" id="qqWardrobeGrid"></div><div class="qq-wardrobe-looks"><h3>Сохранённые образы</h3><form id="qqWardrobeSaveForm"><input class="input" id="qqWardrobeLookName" maxlength="32" placeholder="Название образа" aria-label="Название образа"><button class="btn" type="submit">Сохранить текущий образ</button></form><div id="qqWardrobeLooksList" class="qq-wardrobe-looks-list"><span class="muted small">Загрузка…</span></div></div></section>';
+ }
  function bind(context={}){
   const root=$(".qq-wardrobe");if(!root)return;
   const supabase=context.supabase||null,userId=String(context.userId||""),isCloud=!!supabase&&!!userId&&!userId.startsWith("local-");
   const status=$("#qqWardrobeStatus"),grid=$("#qqWardrobeGrid"),looksList=$("#qqWardrobeLooksList"),saveForm=$("#qqWardrobeSaveForm"),saveInput=$("#qqWardrobeLookName");
+  const actions=$("#qqWardrobePreviewActions"),previewTitle=$("#qqWardrobePreviewTitle"),previewNote=$("#qqWardrobePreviewNote"),confirm=$("#qqWardrobeConfirmPreview");
   const ticket=++generation;
-  if(!isCloud){status.textContent="Гардероб, сохранение образов и покупки будут доступны после входа в аккаунт.";looksList.textContent="Войди в аккаунт, чтобы сохранять образы.";return}
-  let equipped=[];
+  const cancelPreview=()=>{live.preview=null;actions.hidden=true;paintMascot();};
+  $("#qqWardrobeCancelPreview")?.addEventListener("click",cancelPreview);
+  if(!isCloud){status.textContent="Гардероб и облачное сохранение доступны после входа в аккаунт.";looksList.textContent="Войди в аккаунт, чтобы сохранять образы.";return}
   const refresh=async()=>{
    status.textContent="Загружаем наборы…";grid.replaceChildren();
    try{
     const [bundles,catalog,inventory,profile,looks]=await Promise.all([
      supabase.from("companion_bundles").select("id,title,price_coins,sort_order").eq("is_active",true).order("sort_order"),
-     supabase.from("companion_catalog_items").select("id,bundle_id,title,category,layer_order").order("layer_order"),
+     supabase.from("companion_catalog_items").select("id,bundle_id,title,category,layer_order,visual_key").order("layer_order"),
      supabase.from("companion_inventory").select("item_id").eq("user_id",userId),
      supabase.from("companion_profiles").select("equipped_items").eq("user_id",userId).maybeSingle(),
      supabase.from("companion_looks").select("id,name,item_ids,created_at").eq("user_id",userId).order("created_at",{ascending:false})
     ]);
     if(ticket!==generation||!root.isConnected)return;
-    const failure=[bundles,catalog,inventory,profile,looks].find(x=>x.error);
-    if(failure)throw failure.error;
-    const owned=new Set((inventory.data||[]).map(x=>x.item_id));
-    equipped=Array.isArray(profile.data?.equipped_items)?profile.data.equipped_items:[];
-    const itemsByBundle=new Map();
-    (catalog.data||[]).forEach(item=>{if(!itemsByBundle.has(item.bundle_id))itemsByBundle.set(item.bundle_id,[]);itemsByBundle.get(item.bundle_id).push(item)});
+    const failure=[bundles,catalog,inventory,profile,looks].find(x=>x.error);if(failure)throw failure.error;
+    live.catalog=catalog.data||[];live.owned=new Set((inventory.data||[]).map(x=>x.item_id));
+    live.equipped=Array.isArray(profile.data?.equipped_items)?profile.data.equipped_items:[];
+    live.bundleItems=new Map();live.bundleTitles=new Map();
+    live.catalog.forEach(item=>{if(!live.bundleItems.has(item.bundle_id))live.bundleItems.set(item.bundle_id,[]);live.bundleItems.get(item.bundle_id).push(item)});
+    (bundles.data||[]).forEach(b=>live.bundleTitles.set(b.id,b.title));
+    paintMascot();
     const rows=bundles.data||[];
     if(!rows.length){status.textContent="Каталог пока пуст.";return}
-    status.textContent="10 тематических образов · 1000 монет за набор · выбрано деталей: "+equipped.length;
+    status.textContent="10 тематических комплектов · 1000 монет за комплект · надето деталей: "+live.equipped.length;
     grid.innerHTML=rows.map(bundle=>{
-     const items=itemsByBundle.get(bundle.id)||[],has=items.length>0&&items.every(item=>owned.has(item.id)),wearing=has&&items.every(item=>equipped.includes(item.id));
-     return '<article class="qq-wardrobe-item"><div class="qq-wardrobe-item__art"><span>'+esc(symbols[bundle.id]||"☁")+'</span><small>'+items.length+' детали</small></div><div class="qq-wardrobe-item__copy"><h3>'+esc(bundle.title)+'</h3><ul>'+items.map(item=>'<li>'+esc(item.title)+'</li>').join("")+'</ul><div class="qq-wardrobe-item__foot"><b>🪙 '+Number(bundle.price_coins||1000)+'</b><button class="btn '+(has?"":"primary")+'" type="button" data-wardrobe-buy="'+esc(bundle.id)+'" '+(has?"disabled":"")+'>'+(has?"В коллекции":"Купить")+'</button></div>'+(has?'<button class="btn qq-wardrobe-equip" type="button" data-wardrobe-equip="'+esc(bundle.id)+'" '+(wearing?"disabled":"")+'>'+(wearing?"Надето":"Надеть образ")+'</button>':"")+'</div></article>';
+     const items=live.bundleItems.get(bundle.id)||[],has=items.length>0&&items.every(item=>live.owned.has(item.id)),wearing=has&&items.every(item=>live.equipped.includes(item.id));
+     return '<article class="qq-wardrobe-item"><div class="qq-wardrobe-item__art">'+cloudArt(items)+'</div><div class="qq-wardrobe-item__copy"><h3>'+esc(bundle.title)+'</h3><ul>'+items.map(item=>'<li>'+esc(item.title)+'</li>').join("")+'</ul><div class="qq-wardrobe-item__foot"><b>🪙 '+Number(bundle.price_coins||1000)+'</b><button class="btn '+(has?"":"primary")+'" type="button" data-wardrobe-buy="'+esc(bundle.id)+'" '+(has?"disabled":"")+'>'+(has?"В коллекции":"Купить")+'</button></div><button class="btn qq-wardrobe-equip" type="button" data-wardrobe-preview="'+esc(bundle.id)+'">'+(wearing?"Примерить снова":"Примерить")+'</button></div></article>';
     }).join("");
     const saved=looks.data||[];
-    looksList.innerHTML=saved.length?saved.map(look=>'<div class="qq-wardrobe-look"><span><b>'+esc(look.name)+'</b><small>'+look.item_ids.length+' предметов</small></span><button class="btn" type="button" data-wardrobe-activate="'+esc(look.id)+'">Применить</button></div>').join(""):'<p class="muted small">Пока нет сохранённых образов.</p>';
+    looksList.innerHTML=saved.length?saved.map(look=>'<div class="qq-wardrobe-look"><span><b>'+esc(look.name)+'</b><small>'+look.item_ids.length+' предметов</small></span><button class="btn" type="button" data-wardrobe-activate="'+esc(look.id)+'">Примерить и надеть</button></div>').join(""):'<p class="muted small">Пока нет сохранённых образов.</p>';
+    grid.querySelectorAll("[data-wardrobe-preview]").forEach(button=>button.addEventListener("click",()=>{
+     const id=button.dataset.wardrobePreview;live.preview=(live.bundleItems.get(id)||[]).map(x=>x.id);
+     actions.hidden=false;previewTitle.textContent="Примерка: "+(live.bundleTitles.get(id)||"Образ");
+     const allOwned=live.preview.every(itemId=>live.owned.has(itemId));
+     previewNote.textContent=allOwned?"Всё готово к сохранению. Пока не подтвердил — прежний образ не изменён.":"Можно рассмотреть комплект. Чтобы надеть его, сначала собери все детали.";
+     confirm.disabled=!allOwned;paintMascot();
+     status.textContent="Временная примерка включена. Нажми «Отменить» или подтверди образ.";
+    }));
     grid.querySelectorAll("[data-wardrobe-buy]").forEach(button=>button.addEventListener("click",async()=>{
      const id=button.dataset.wardrobeBuy;button.disabled=true;button.textContent="Покупаем…";
      try{
-      const {data,error}=await supabase.rpc("purchase_companion_bundle",{p_bundle_id:id});
-      if(error)throw error;
+      const {data,error}=await supabase.rpc("purchase_companion_bundle",{p_bundle_id:id});if(error)throw error;
       if(data?.balance!==undefined&&typeof context.onBalance==="function")context.onBalance(data.balance);
-      status.textContent=data?.already_owned?"Этот набор уже есть в коллекции.":"Набор добавлен в коллекцию.";
-      await refresh();
-     }catch(error){status.textContent=/function|schema cache|does not exist|could not find/i.test(String(error?.message||""))?"Магазин подготовлен, но серверная миграция ещё не применена.":String(error?.message||"Не удалось купить набор.");button.disabled=false;button.textContent="Повторить"}
-    }));
-    grid.querySelectorAll("[data-wardrobe-equip]").forEach(button=>button.addEventListener("click",async()=>{
-     const bundleId=button.dataset.wardrobeEquip,ids=(itemsByBundle.get(bundleId)||[]).map(x=>x.id);
-     button.disabled=true;button.textContent="Надеваем…";
-     try{const {error}=await supabase.rpc("equip_companion_items",{p_item_ids:ids});if(error)throw error;status.textContent="Образ применён к Облачку.";await refresh()}
-     catch(error){status.textContent=error?.message||"Не удалось надеть образ.";button.disabled=false;button.textContent="Повторить"}
+      status.textContent=data?.already_owned?"Этот комплект уже есть в коллекции.":"Комплект добавлен в коллекцию.";await refresh();
+     }catch(error){status.textContent=/function|schema cache|does not exist|could not find/i.test(String(error?.message||""))?"Каталог готов, но серверная миграция гардероба ещё не применена.":String(error?.message||"Не удалось купить комплект.");button.disabled=false;button.textContent="Повторить"}
     }));
     looksList.querySelectorAll("[data-wardrobe-activate]").forEach(button=>button.addEventListener("click",async()=>{
      button.disabled=true;button.textContent="Применяем…";
-     try{const {error}=await supabase.rpc("activate_companion_look",{p_look_id:button.dataset.wardrobeActivate});if(error)throw error;status.textContent="Сохранённый образ применён.";await refresh()}
+     try{const {data,error}=await supabase.rpc("activate_companion_look",{p_look_id:button.dataset.wardrobeActivate});if(error)throw error;live.equipped=Array.isArray(data)?data:live.equipped;cancelPreview();paintMascot();status.textContent="Сохранённый образ применён.";await refresh()}
      catch(error){status.textContent=error?.message||"Не удалось применить образ.";button.disabled=false;button.textContent="Повторить"}
     }));
    }catch(error){
@@ -66,12 +100,22 @@
     looksList.textContent="Сохранённые образы появятся после обновления сервера.";
    }
   };
+  confirm.onclick=async()=>{
+   const ids=live.preview;if(!Array.isArray(ids)||!ids.length)return;
+   if(!ids.every(id=>live.owned.has(id))){previewNote.textContent="Для этого образа нужно собрать весь комплект.";return}
+   confirm.disabled=true;confirm.textContent="Сохраняем…";
+   try{
+    const {data,error}=await supabase.rpc("equip_companion_items",{p_item_ids:ids});if(error)throw error;
+    live.equipped=Array.isArray(data)?data:ids;live.preview=null;actions.hidden=true;paintMascot();status.textContent="Образ сохранён и надет.";await refresh();
+   }catch(error){status.textContent=error?.message||"Не удалось сохранить образ.";confirm.disabled=false}
+   finally{confirm.textContent="Подтвердить образ"}
+  };
   if(saveForm)saveForm.onsubmit=async event=>{
    event.preventDefault();const name=String(saveInput?.value||"").trim();
    if(!name){status.textContent="Укажи название образа.";return}
-   if(!equipped.length){status.textContent="Сначала надень хотя бы один предмет.";return}
+   if(!live.equipped.length){status.textContent="Сначала подтверди и надень хотя бы один предмет.";return}
    const button=saveForm.querySelector("button");button.disabled=true;button.textContent="Сохраняем…";
-   try{const {error}=await supabase.rpc("save_companion_look",{p_name:name,p_item_ids:equipped});if(error)throw error;saveInput.value="";status.textContent="Образ сохранён.";await refresh()}
+   try{const {error}=await supabase.rpc("save_companion_look",{p_name:name,p_item_ids:live.equipped});if(error)throw error;saveInput.value="";status.textContent="Образ сохранён.";await refresh()}
    catch(error){status.textContent=error?.message||"Не удалось сохранить образ."}
    finally{button.disabled=false;button.textContent="Сохранить текущий образ"}
   };
