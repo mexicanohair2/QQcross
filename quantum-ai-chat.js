@@ -51,7 +51,7 @@
         <div class="qq-quantum-error" id="qqQuantumError" role="alert" hidden></div>
         <form class="qq-quantum-composer" id="qqQuantumForm">
           <div class="qq-quantum-attachment" id="qqQuantumAttachment" hidden></div>
-          <textarea id="qqQuantumPrompt" rows="2" maxlength="1800" placeholder="Напиши сообщение…" aria-label="Сообщение Облачко" disabled></textarea>
+          <textarea id="qqQuantumPrompt" rows="2" maxlength="1800" placeholder="Спроси меня о чём угодно…" aria-label="Вопрос Облачку" disabled></textarea>
           <div class="qq-quantum-composer-actions">
             <button type="button" class="qq-cloud-tool" id="qqQuantumSearch">Поиск</button><button type="button" class="qq-cloud-tool" id="qqQuantumWiki">Википедия</button><button type="button" class="qq-cloud-tool" id="qqQuantumVoice">🎙 Голос</button>
             <label class="qq-quantum-photo" for="qqQuantumFile">＋ Фото</label>
