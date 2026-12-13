@@ -439,3 +439,11 @@ Current implementation branch: `cloudlet/p0-audit-baseline`.
 - Follow-up read-only account inventory found only two Workers: `qq-ai-cloud-api` and `quantum-ai-chat-api`. No dedicated staging Worker exists in the account inventory. The other Worker was not assumed to be safe staging and was not changed. This is recorded in the live audit document.
 
 - Official Tavily API contract review: Search reference documents `safe_search`; the branch sets it true, but live enforcement remains unverified. Extract reference documents Bearer-token authorization; the branch currently sends the undocumented `X-Tavily-Access-Mode: keyless` header without Authorization. A read-only live Worker secret-binding query returned no secret entries. Treat page reading as blocked pending an authorized staging credential/provider path and live verification; never put the key in source or browser code. Details and references are in `docs/CLOUDLET_LIVE_WORKER_AUDIT_2026-12-13.md`.
+
+
+## Exact-host reader allowlist hardening (2026-12-13)
+
+- Follow-up review identified wildcard subdomain acceptance in the in-app reader. The registry now carries explicit exact reader-host lists; server validation and browser read-button visibility use those lists. This removes implicit trust in arbitrary subdomains.
+- Regression coverage rejects attacker-controlled subdomains and verifies defensive copies of the allowlists.
+- GitHub Actions run 49110502029 passed: 90 tests, 0 failed, 0 skipped; browser script syntax checks passed.
+- Latest code commit at this checkpoint: `0c1f8f1ac70254ad322490a259ab2608b19a57b9`. This remains feature-branch-only and is not deployed.
