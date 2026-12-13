@@ -294,8 +294,7 @@
    if(!drag)return;
    const info={moved:drag.moved,distance:drag.distance,reversals:drag.reversals};drag=null;
    el.classList.remove("is-touched","is-dragging");el.classList.add("is-release");
-   el.style.setProperty("--cloud-squash-x","1");el.style.setProperty("--cloud-squash-y","1");
-   setTimeout(()=>el.classList.remove("is-squished","is-release"),520);
+   setTimeout(()=>{el.classList.remove("is-squished","is-release");el.style.setProperty("--cloud-squash-x","1");el.style.setProperty("--cloud-squash-y","1");},740);
    el.style.setProperty("--drag-x","0deg");el.style.setProperty("--drag-y","0deg");
    if(!info.moved){
     const now=Date.now();
