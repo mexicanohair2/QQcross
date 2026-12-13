@@ -1,3 +1,8 @@
+import { CONFIG } from './config.js';
+import { createEmptyGrid } from './grid.js';
+import { createRng } from './rng.js';
+import { deriveWordSlots, validateTopology } from './topology.js';
+
 /*
  * Nine independently validated standard seed masks. All meet the
  * production five-short-answer cap and the one-outgoing-clue invariant.
