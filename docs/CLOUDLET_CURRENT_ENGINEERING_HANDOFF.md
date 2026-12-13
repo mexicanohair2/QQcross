@@ -157,3 +157,12 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - Added `companion-server-adapter.test.mjs` with four tests covering valid mapping, identity/capability spoofing, invalid server identity, and unknown-field stripping.
 - The adapter is a pure server-side mapping helper. It does **not** itself validate a JWT, and it is not yet called by the Worker route. The required call chain is: Worker request -> `authenticatePlayer` -> Supabase Auth `/auth/v1/user` success -> adapter -> Companion Core. Integration remains gated until regression tests pass.
 - CI lookup for the latest adapter test commit `26212082da666db9645335bb2120f794d4b4ba75` returned no workflow run. The new adapter and auth-boundary tests remain unverified by CI; the earlier 30/30 result is still the last confirmed automated test result.
+
+
+## CI trigger investigation (2026-12-13)
+
+- Investigated why no GitHub Actions run appeared for the latest auth/adapter commits.
+- The workflow file `.github/workflows/cloudlet-worker-tests.yml` exists on `cloudlet/p0-audit-baseline`, but fetching the same path from `main` returned GitHub 404. The workflow definition is therefore branch-only at this point.
+- The branch commit lookup returned no workflow run. A local clone/test attempt was blocked because the execution environment could not resolve `github.com`.
+- Result: do not treat the latest 37-test suite as executed. The last confirmed CI remains 30/30 on the earlier baseline.
+- Safe resolution options are to obtain explicit approval to add the workflow to the default branch (without merging application code), or run the suite in an environment with repository checkout and Node.js 22. No changes were made to `main`.
