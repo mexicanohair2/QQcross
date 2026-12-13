@@ -150,6 +150,6 @@ test("Cloud enjoys gentle petting and turns into a storm cloud after repeated ro
   const furious = await page.evaluate(() => window.QQCloudCompanion.getState());
   expect(furious.mood).toBe("furious");
   expect(furious.anger).toBe(100);
-  expect(furious.penModeUntil).toBeGreaterThan(Date.now());
+  expect(furious.stormCloudUntil).toBeGreaterThan(Date.now());
   await expect(page.locator("body")).toHaveClass(/qq-cloud-storming/);
 });
