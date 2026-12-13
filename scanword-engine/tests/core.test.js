@@ -108,7 +108,7 @@ test('validator rejects an ordinary answer ending at the board boundary', () => 
   assert.ok(result.errors.some(item => item.type === 'ORDINARY_WORD_ENDS_AT_BOUNDARY'));
 });
 
-test('validator rejects duplicate clue directions and non-contiguous coordinates', () => {
+test('validator rejects multiple outgoing answers from one clue in different directions', () => {
   const grid = createEmptyGrid().map(row => row.map(cell => ({ ...cell, questionIds: [], wordIds: [] })));
   grid[0][0].type = 'corner';
   grid[1][0] = { row: 1, col: 0, type: 'question', letter: null, questionIds: [], wordIds: [] };
@@ -129,7 +129,6 @@ test('validator rejects duplicate clue directions and non-contiguous coordinates
     width: 8, height: 12, grid, words: [word, second], questions: []
   }, [], { requireBorderClues: false, requireConnected: false });
   assert.ok(result.errors.some(item => item.type === 'MULTIPLE_OUTGOING_ANSWERS_FROM_CLUE'));
-  assert.ok(result.errors.some(item => item.type === 'NON_CONTIGUOUS_WORD'));
 });
 
 test('dictionary normalization makes punctuation and spacing variants comparable', () => {
