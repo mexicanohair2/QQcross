@@ -11,63 +11,63 @@ import { deriveWordSlots, validateTopology } from './topology.js';
  * bounded seeded mutations create the production topology variety.
  */
 const STANDARD_SCAFFOLD = Object.freeze([
-  '.#.....#',
-  '#..#..#.',
-  '#....#..',
-  '#....#..',
-  '#...##..',
+  '.#..#..#',
   '#.....#.',
-  '#.....#.',
+  '#....##.',
+  '#....#..',
   '#...#...',
   '#...#...',
   '#....#..',
+  '#....#..',
   '#.....#.',
-  '#......#'
+  '#...#...',
+  '#....#..',
+  '#.....##'
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_2 = Object.freeze([
-  '.#.....#',
+  '.#..#..#',
   '#.....#.',
-  '#....#..',
-  '#....#..',
-  '#...##..',
-  '#..#..#.',
   '#.....#.',
+  '#....##.',
   '#...#...',
   '#...#...',
   '#....#..',
+  '#....#..',
   '#.....#.',
-  '#......#'
+  '#...#...',
+  '#....#..',
+  '#.....##'
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_3 = Object.freeze([
-  '.#.....#',
+  '.#..#..#',
+  '#.....#.',
   '#.....#.',
   '#....#..',
-  '#....#..',
-  '#...##..',
-  '#.....#.',
-  '#..#..#.',
   '#...#...',
   '#...#...',
   '#....#..',
+  '#....##.',
   '#.....#.',
-  '#......#'
+  '#...#...',
+  '#....#..',
+  '#.....##'
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_4 = Object.freeze([
-  '.#.....#',
+  '.#..#..#',
+  '#.....#.',
   '#.....#.',
   '#....#..',
-  '#....#..',
-  '#...##..',
-  '#.....#.',
-  '#.....#.',
   '#...#...',
   '#...#...',
   '#....#..',
+  '#....#..',
   '#.....#.',
-  '#...#..#'
+  '#...#...',
+  '#....#..',
+  '#.....##'
 ]);
 
 const SCAFFOLD_VARIANTS = Object.freeze([
@@ -83,7 +83,7 @@ const SCAFFOLD_VARIANTS = Object.freeze([
  * question column.
  */
 const LOW_SHORT_SCAFFOLD = Object.freeze([
-  '.##....#',
+  '.##..###',
   '#...#...',
   '#...#...',
   '#...#...',
@@ -106,7 +106,7 @@ function createScaffold(extraRows) {
 
 function createSpecialScaffold(extraRows) {
   const rows = createScaffold(extraRows);
-  rows[0] = '.##....#';
+  rows[0] = '.##..###';
   return rows;
 }
 
@@ -136,7 +136,7 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
   if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
   if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
   const topQuestionCount = countTopQuestions(matrix);
-  if (includeSpecialEleven ? topQuestionCount !== 3 : topQuestionCount !== 2) return null;
+  if (includeSpecialEleven ? topQuestionCount !== 5 : topQuestionCount < 3) return null;
   const interiorQuestionCells = countInteriorQuestions(matrix);
   const centerQuestionCells = countCenterQuestions(matrix);
   if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < 5) return null;
@@ -159,21 +159,10 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
   if (validation.metrics.questionCells < 20 || validation.metrics.letterCells < 30) return null;
 
   const derived = deriveWordSlots(grid, { allowSpecialElevenBoundary: includeSpecialEleven });
-  const minimumSlots = 18 + (includeSpecialEleven ? 1 : 0);
+  const minimumSlots = 19 + (includeSpecialEleven ? 1 : 0);
   const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
   const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
   if (derived.errors.length || derived.slots.length < minimumSlots) return null;
-  const outgoingStarts = new Map();
-  for (const slot of derived.slots) {
-    const productionOrientation = slot.directionOptions.find(option =>
-      option.direction === 'right' || option.direction === 'down'
-    );
-    if (!productionOrientation) continue;
-    const clueKey = productionOrientation.clueCell.row + ',' + productionOrientation.clueCell.col;
-    const count = (outgoingStarts.get(clueKey) ?? 0) + 1;
-    if (count > 1) return null;
-    outgoingStarts.set(clueKey, count);
-  }
   // Production uses a cap of four short answers; the low-short scaffold starts
   // at two and allows seeded, validator-approved mutations for variety.
   if (twoLetterSlots < 2 || twoLetterSlots > maxTwoLetterSlots || longSlots < 12) return null;
