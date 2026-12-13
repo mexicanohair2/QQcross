@@ -337,3 +337,31 @@ test("Cloud dragging cannot sweep across an interactive control", async ({ page 
   expect(result.overlaps).toBe(false);
   expect(result.left).toBeLessThan(result.controlLeft);
 });
+
+
+test("Cloud relocates above the compact chat panel on narrow screens", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.evaluate(() => window.QQCloudCompanion.open());
+
+  const cloud = page.locator("#qq-cloud-companion");
+  const panel = page.locator(".qq-cloud-chat-panel");
+  await expect(panel).toBeVisible();
+  await expect.poll(async () => {
+    const cloudBox = await cloud.boundingBox();
+    const panelBox = await panel.boundingBox();
+    if (!cloudBox || !panelBox) return false;
+    const overlaps = cloudBox.x < panelBox.x + panelBox.width &&
+      cloudBox.x + cloudBox.width > panelBox.x &&
+      cloudBox.y < panelBox.y + panelBox.height &&
+      cloudBox.y + cloudBox.height > panelBox.y;
+    return !overlaps && cloudBox.x >= 0 && cloudBox.y >= 0 &&
+      cloudBox.x + cloudBox.width <= 360 &&
+      cloudBox.y + cloudBox.height <= 800;
+  }, { timeout: 5000 }).toBe(true);
+
+  await expect(panel.locator(".qq-cloud-chat-close")).toBeEnabled();
+  await panel.locator(".qq-cloud-chat-close").click();
+  await expect(page.locator(".qq-cloud-chat-overlay")).toBeHidden();
+});
