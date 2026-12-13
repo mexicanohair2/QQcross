@@ -178,3 +178,19 @@ body.qq-cloud-storming.qq-cloud-shake{animation:qq-cloud-screen-tremor .19s line
  body.qq-cloud-storming.qq-cloud-shake{animation:none!important}
  .qq-cloud-mascot.is-purring .qq-cloud-svg,.qq-cloud-mascot.is-shaken .qq-cloud-svg,.qq-cloud-mascot.is-pen-form .qq-cloud-svg{animation:none!important}
 }
+
+
+/* More small, readable personality beats for the Cloud. */
+.qq-cloud-mascot.is-shy .qq-cloud-cheeks{opacity:1;filter:saturate(2.4) brightness(1.05)}
+.qq-cloud-mascot.is-shy .qq-cloud-eyes{transform:scale(.88) translateY(2px)}
+.qq-cloud-mascot.is-shy .qq-cloud-mouth{d:path("M86 89q4 3 8 0")}
+.qq-cloud-mascot.is-giggly .qq-cloud-svg{animation:qq-cloud-giggle .32s ease-in-out 4}
+.qq-cloud-mascot.is-giggly .qq-cloud-eyes{transform:scaleY(.18)}
+.qq-cloud-mascot.is-giggly .qq-cloud-mouth{d:path("M78 84q12 18 24 0")}
+.qq-cloud-mascot.is-bored .qq-cloud-eyes{transform:scaleY(.62) translateY(3px)}
+.qq-cloud-mascot.is-bored .qq-cloud-mouth{d:path("M84 91q6 -2 12 0")}
+.qq-cloud-mascot.is-excited .qq-cloud-body{filter:drop-shadow(0 0 12px rgba(255,221,157,.85))}
+.qq-cloud-mascot.is-excited .qq-cloud-sparkles{animation:qq-cloud-excited-sparkles .45s ease-in-out 3;transform-origin:50% 50%}
+@keyframes qq-cloud-giggle{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-5deg) translateY(-3px)}75%{transform:rotate(5deg) translateY(-3px)}}
+@keyframes qq-cloud-excited-sparkles{0%,100%{transform:scale(.8) rotate(-8deg);opacity:.55}50%{transform:scale(1.25) rotate(12deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){.qq-cloud-mascot.is-giggly .qq-cloud-svg,.qq-cloud-mascot.is-excited .qq-cloud-sparkles{animation:none!important}}
