@@ -239,3 +239,14 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - Includes repository-to-live-schema reconciliation, implementation PR gates, and explicit stop conditions.
 - Queries are preparation only and have not been executed. No project activation/recovery, live inspection, SQL mutation, migration, or database test occurred.
 - Immediate next step when authorized: confirm the intended development Supabase project is active and read-only inspection is permitted; then execute the checklist against that project only. If it remains inactive, continue independent repository-level design/review and do not attempt recovery.
+
+## Timeout/cancellation source review (2026-12-13)
+
+- Added `docs/CLOUDLET_TIMEOUT_AND_RECOVERY_SEMANTICS_REVIEW.md`.
+- New finding Q-03: Worker-side timeout of the quota Edge Function fetch does not prove that the separate Edge Function stopped before committing its reserve/settle RPC. Retrying the current legacy reserve action can therefore create a second reservation.
+- New finding Q-03: Worker runModel uses Promise.race around env.AI.run without an AbortSignal or provider cancellation acknowledgement. A local timeout can stop waiting while inference may still be running; the current legacy catch path then settles zero. This is a material recovery limitation for Cloudlet.
+- Updated `CLOUDLET_QUOTA_ADDITIVE_MIGRATION_SPEC.md` with provider_outcome_unknown. Do not release quota or advance attempt, and do not call the model again, while provider outcome is uncertain. Lease expiry/fencing is not provider cancellation.
+- Updated the Supabase preflight checklist to query only migration version/name metadata rather than SELECT *.
+- Source rechecked: worker.mjs timeout and quota call paths; quota Edge Function; original reserve/settle migration; stale-reservation cleanup migration. No live provider contract/status lookup was verified.
+- No runtime code, SQL, database, Worker route, frontend, CI, deployment, or main branch changed. Supabase remains previously observed INACTIVE; no recovery or activation attempted.
+- Next: decide whether the selected Cloudflare model provider exposes operation IDs, cancellation acknowledgement, or status lookup. If not, design a conservative unknown-outcome policy and response UX before any retry implementation. Then perform a final state-machine and lock-order review of the updated proposal.
