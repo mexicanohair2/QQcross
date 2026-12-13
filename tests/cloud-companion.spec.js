@@ -52,6 +52,7 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   await expect(overlay.locator("#qqQuantumMemorySync")).not.toBeChecked();
   await overlay.locator("#qqQuantumMemorySync").check();
   await expect(overlay.locator("#qqQuantumMemorySync")).toBeChecked();
+  await expect(overlay.locator("#qqQuantumMemorySync")).toBeEnabled();
   await overlay.locator("#qqQuantumMemory").fill("Предпочитаю короткие объяснения.");
   await overlay.locator("#qqQuantumSaveMemory").click();
   await expect(overlay.locator("#qqQuantumMemoryStatus")).toContainText("синхронизирована");
