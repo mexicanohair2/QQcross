@@ -279,3 +279,5 @@ body.qq-cloud-lightning-flash:before{content:"";position:fixed;inset:0;z-index:1
 body.qq-cloud-shake #app{animation:qq-cloud-screen-shake .38s cubic-bezier(.36,.07,.19,.97) both;transform-origin:center}
 @keyframes qq-cloud-screen-shake{0%,100%{transform:translate3d(0,0,0)}12%,36%,60%,84%{transform:translate3d(-4px,2px,0)}24%,48%,72%{transform:translate3d(4px,-2px,0)}}
 @media(prefers-reduced-motion:reduce){.qq-cloud-lightning-strike,.qq-cloud-lightning-strike *{animation:none!important}.qq-cloud-lightning-strike{opacity:.9}body.qq-cloud-shake #app{animation:none!important}body.qq-cloud-lightning-flash:before{animation:none;opacity:.12}}
+
+.qq-cloud-mascot.is-dragging .qq-cloud-body{animation:none!important}
