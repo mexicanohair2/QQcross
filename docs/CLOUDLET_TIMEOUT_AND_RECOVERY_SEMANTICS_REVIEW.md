@@ -138,3 +138,21 @@ Findings:
 Conclusion: for the current ordinary env.AI.run() integration, this research did not establish a safe provider-side cancellation/status-reconciliation contract. The Cloudlet default must therefore remain conservative: if a request times out after dispatch and there is no authoritative terminal provider result, mark provider_outcome_unknown, retain the reservation, and prohibit a duplicate model invocation. A Batch API experiment may be evaluated separately, but it is not an approved replacement for interactive chat.
 
 These findings are based on public documentation, not a live Cloudflare account test or deployed Worker test.
+
+## 10. State-machine consistency finding Q-04 — failure release needs its own durable state
+
+A final consistency pass found that the earlier design used settlement_pending for both successful candidate-response settlement and failure-side zero release. Those are different recovery operations and must not share a state with different invariants.
+
+The quota proposal now adds release_pending:
+
+- provider_outcome_unknown remains reserved while provider completion/termination is uncertain;
+- a confirmed terminal provider failure, or a request proven not dispatched because provider_dispatched_at is NULL, transitions to release_pending;
+- release_pending retries only zero settlement of the original reservation and never invoke the provider;
+- only after zero settlement is confirmed may the request become failed_retryable or failed_final;
+- a new attempt is claimable only after the previous reservation is settled at zero.
+
+The claim/recovery rules now distinguish expired requests with no dispatch marker from requests with a dispatch marker. A missing dispatch marker is safe evidence that the provider call was not made only because the contract requires the marker to commit before the call. A dispatch marker with no terminal result remains unknown and cannot be released or retried.
+
+This also makes the failure recovery path explicit across Worker crash windows: durable failure classification first, zero settlement second, retry eligibility last. Generic stale cleanup must never release release_pending, provider_outcome_unknown, or settlement_pending reservations.
+
+This is a documentation-level correction only. No SQL, Worker implementation, tests, database, or deployment were changed.
