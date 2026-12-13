@@ -34,7 +34,7 @@ Logical columns:
 - user_id uuid not null, FK to auth.users(id) on delete cascade;
 - request_id uuid not null;
 - request_hash text not null, fixed-format server-computed digest;
-- status text not null, constrained to processing, provider_outcome_unknown, settlement_pending, completed, failed_retryable, failed_final, quota_denied;
+- status text not null, constrained to processing, provider_outcome_unknown, settlement_pending, release_pending, completed, failed_retryable, failed_final, quota_denied;
 - current_attempt integer not null default 1, check current_attempt >= 1;
 - lease_token uuid null;
 - lease_expires_at timestamptz null;
@@ -101,12 +101,17 @@ The RPC must perform lifecycle claim and reservation creation in one database tr
 5. If status is completed, return the stored final response and final quota snapshot; do not reserve or invoke a provider.
 6. If status is settlement_pending, return a resume-settlement disposition and the linked reservation; do not create a new reservation or invoke a provider.
 7. If status is processing and the lease is still valid, return processing; do not reserve or invoke a provider.
-8. If status is failed_final or quota_denied, return the stable stored outcome; do not silently create another reservation for the same key.
-9. If status is failed_retryable, permit a new attempt only when the previous attempt's reservation is confirmed settled with zero charge and no candidate response exists. Atomically increment current_attempt, acquire a new lease token, and create one reservation for that attempt. Preserve the same request key and hash.
-10. Ensure the per-user/day usage row exists and lock it FOR UPDATE.
-11. Enforce the existing daily limit using used + reserved + estimate.
-12. If quota is insufficient, persist quota_denied and return the quota view without creating a reservation.
-13. Otherwise increment neurons_reserved, insert exactly one reservation linked to this request and current_attempt, and return the reservation ID, lease token, attempt number, and quota view.
+8. If status is processing, the lease expired, and provider_dispatched_at IS NULL, the durable dispatch boundary proves the provider was not called. Atomically release the linked reservation at zero and move to failed_retryable; the next request may claim a new attempt.
+9. If status is processing, the lease expired, and provider_dispatched_at IS NOT NULL with no durable terminal result, move to provider_outcome_unknown, retain the reservation, and do not invoke the provider.
+10. If status is provider_outcome_unknown, return unknown/in-progress; do not reserve or invoke a provider. Reconcile only through a documented provider operation/status contract.
+11. If status is settlement_pending, return resume-settlement; do not invoke a provider.
+12. If status is release_pending, return resume-release; do not invoke a provider.
+13. If status is failed_final or quota_denied, return the stable stored outcome; do not silently create another reservation for the same key.
+14. If status is failed_retryable, permit a new attempt only when the previous attempt's reservation is confirmed settled with zero charge and provider terminal failure is durable. Atomically increment current_attempt, acquire a new lease token, reset current-attempt dispatch/terminal/candidate fields, and create one reservation for that attempt. Preserve the same request key and hash.
+15. Ensure the per-user/day usage row exists and lock it FOR UPDATE.
+16. Enforce the existing daily limit using used + reserved + estimate.
+17. If quota is insufficient, persist quota_denied and return the quota view without creating a reservation.
+18. Otherwise increment neurons_reserved, insert exactly one reservation linked to this request and current_attempt, and return the reservation ID, lease token, attempt number, and quota view.
 14. Commit the lifecycle claim and reservation together.
 
 Concurrent identical calls must serialize on the lifecycle row and return one reservation ID. Concurrent calls with the same key but a different hash must return conflict. Concurrent different request IDs must still serialize on the usage row to preserve the daily cap.
@@ -141,7 +146,8 @@ Do not use a client-supplied provider operation ID or terminal state. These fiel
 | processing | Dispatched, no terminal result | Return in-progress/unknown; recovery changes to provider_outcome_unknown | No second call | No |
 | provider_outcome_unknown | Dispatched, no terminal result | Return unknown/in-progress; reconcile existing operation if supported | No | No, until provider terminal state is proven |
 | provider_outcome_unknown | Terminal succeeded, result recoverable | Persist recovered candidate, transition settlement_pending | No | Settle original reservation |
-| provider_outcome_unknown | Terminal failed/cancelled confirmed | Release original reservation at zero | No | Then failed_retryable or failed_final |
+| provider_outcome_unknown | Terminal failed/cancelled confirmed | Persist release_pending with confirmed provider terminal state | No | Resume zero settlement; then failed_retryable or failed_final |
+| release_pending | Terminal failure confirmed, zero settlement not yet confirmed | Resume zero settlement using same reservation ID | Never | Mark failed_retryable/failed_final only after settlement confirmed |
 | settlement_pending | Terminal succeeded and candidate stored | Resume settlement with same reservation ID and actual usage | Never | Complete only after settlement confirmed |
 | completed | Terminal succeeded | Replay stored final response | Never | No |
 | failed_retryable | Terminal failure confirmed and zero settlement complete | Atomically claim next attempt | Yes, only after new dispatch marker | New attempt only |
@@ -184,15 +190,22 @@ Requirements:
 
 ### 5.3 Record provider failure and release
 
-Proposed RPC: fail_cloudlet_request_and_release.
+Use a two-stage, idempotent failure-release flow so a confirmed provider failure is not lost if quota settlement is temporarily unavailable.
 
-Requirements:
+First RPC: record_cloudlet_provider_failure.
 
-- Require current lease token and processing state.
-- Persist a stable failure classification.
-- Settle the existing reservation with zero actual neurons, using the existing settlement function or an equivalent internal operation in the same transaction.
-- Mark failed_retryable or failed_final only when reservation release is confirmed.
-- If release/settlement fails, persist or retain an explicit settlement-pending failure disposition so retry resumes release rather than invoking the model again.
+- Require current lease token and processing or provider_outcome_unknown state.
+- Require durable provider_terminal_at and provider_terminal_state IN (failed_terminal, cancelled_confirmed). A local timeout or lease expiry is not sufficient.
+- Persist a stable failure classification and transition to release_pending.
+- Do not invoke the provider again while release_pending.
+
+Second RPC: complete_cloudlet_failure_release.
+
+- Require current lease token and release_pending state.
+- Settle the linked reservation with zero actual neurons using the same reservation ID.
+- If settlement is unavailable, leave release_pending intact; retries resume release and never invoke the provider.
+- Only after zero settlement is confirmed may the request transition to failed_retryable or failed_final.
+- A subsequent attempt is claimable only after failed_retryable is durable and the previous reservation is confirmed settled at zero.
 
 ### 5.4 Resume settlement
 
@@ -208,7 +221,8 @@ Required compatibility behavior:
 
 - Narrow the legacy cleanup query to reservations where cloudlet_request_id IS NULL, retaining the current legacy age rule until separately reviewed. This small predicate change is necessary: otherwise the existing function would continue releasing Cloudlet-linked pending reservations based only on age.
 - For Cloudlet-linked reservations, join the request lifecycle table and release only when the request is in an explicitly recoverable abandoned state, its lease is expired, it has no candidate response awaiting settlement, and the cleanup successfully acquires the required row locks.
-- Never release a reservation linked to settlement_pending, provider_outcome_unknown, or completed.
+- Never release a reservation linked to settlement_pending, release_pending, provider_outcome_unknown, or completed through generic stale cleanup.
+- A dedicated release_pending recovery path may settle zero only when a durable provider_terminal_state confirms failed_terminal or cancelled_confirmed.
 - Do not infer provider termination from lease expiry alone.
 - Use deterministic lock ordering across request, reservation, and usage rows to reduce deadlock risk.
 - Update request lifecycle and reservation/usage accounting atomically when releasing an abandoned Cloudlet reservation.
@@ -234,7 +248,7 @@ Add a separate authenticated action or a dedicated internal endpoint for Cloudle
 - calculate request hash server-side in the Worker, not trust a client hash;
 - never accept a reservation ID for the reserve operation;
 - use only service-role RPC calls from server code;
-- return stable statuses: claimed, processing, provider_outcome_unknown, completed, settlement_pending, conflict, quota_denied;
+- return stable statuses: claimed, processing, provider_outcome_unknown, completed, settlement_pending, release_pending, failed_retryable, failed_final, conflict, quota_denied;
 - use no-store responses and avoid logging message text, tokens, or provider data.
 
 The client must not call the privileged RPC directly.
@@ -260,11 +274,13 @@ Run in a disposable, active, authorized development database only:
 15. Confirmed retryable failure permits exactly one next attempt; duplicate retry deliveries share one reservation.
 16. Provider dispatch marker is committed before inference; no provider call occurs if that write fails.
 17. Crash after dispatch marker but before the provider call is conservatively classified as provider_outcome_unknown.
-18. Provider outcome unknown after local timeout retains reservation and prohibits second inference.
-19. Provider operation status reconciliation can recover a late result without rerunning inference.
-20. Active Cloudlet reservation is not released by legacy stale cleanup.
-21. provider_outcome_unknown and settlement_pending Cloudlet reservations are never released by stale cleanup.
-22. Expired abandoned Cloudlet request is recovered/released once only after provider termination is proven.
+18. Expired processing request with no dispatch marker can release zero safely; one with a dispatch marker cannot.
+19. Provider outcome unknown after local timeout retains reservation and prohibits second inference.
+20. Confirmed provider failure enters release_pending; settlement retry completes zero release without invoking provider.
+21. Provider operation status reconciliation can recover a late result without rerunning inference.
+22. Active Cloudlet reservation is not released by legacy stale cleanup.
+23. provider_outcome_unknown, release_pending, and settlement_pending Cloudlet reservations are protected from generic stale cleanup.
+24. Expired abandoned Cloudlet request is recovered/released once only after provider termination is proven.
 23. Legacy reservation without Cloudlet link still settles and cleans up as before.
 24. UTC midnight retry reuses the original attempt reservation and usage_date; a genuinely new attempt uses the explicitly defined current-day policy.
 25. Cross-user request IDs/reservation IDs cannot be read or changed.
@@ -322,7 +338,7 @@ The legacy stale cleanup path remains limited to unlinked reservations and must 
 - A single claim-and-reserve RPC must commit both the lifecycle claim and reservation, or commit neither.
 - Candidate response persistence and transition to settlement_pending must be one transaction.
 - Settlement and completion may be separate transactions only because settlement by reservation ID is idempotent and settlement_pending is durable. A retry must always resume from the stored candidate response.
-- Failure classification, zero settlement, and transition to failed_retryable/failed_final should be atomic where practical. If implemented as multiple transactions, introduce an explicit release-pending state and prohibit a new attempt until release is confirmed.
+- Provider failure classification and transition to release_pending must be durable before zero settlement. Zero settlement and transition from release_pending to failed_retryable/failed_final may be atomic; if settlement fails, release_pending remains and retries never invoke the provider.
 - A completed response must be persisted with the final quota view before returning success to the client.
 
 ### 12.3 Remaining decisions before executable SQL
