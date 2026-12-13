@@ -87,7 +87,7 @@ export function planCloudletLifecycle(request, event) {
   }
 
   if (event === "provider_timeout") {
-    if (request.status === "processing" && dispatched) {
+    if (request.status === "processing" && leaseValid && dispatched) {
       return decision("mark_provider_outcome_unknown", "provider_outcome_unknown");
     }
     return decision("ignore_unproven_timeout", request.status, {
@@ -129,10 +129,10 @@ export function planCloudletLifecycle(request, event) {
   }
 
   if (event === "settlement_confirmed") {
-    if (request.status === "settlement_pending" && hasCandidate && usageKnown) {
+    if (request.status === "settlement_pending" && leaseValid && hasCandidate && usageKnown) {
       return decision("persist_completed_response", "completed");
     }
-    if (request.status === "release_pending" && ZERO_RELEASE_TERMINALS.has(terminal)) {
+    if (request.status === "release_pending" && leaseValid && ZERO_RELEASE_TERMINALS.has(terminal)) {
       return decision(
         request.retryableFailure === true ? "mark_failed_retryable" : "mark_failed_final",
         request.retryableFailure === true ? "failed_retryable" : "failed_final"
