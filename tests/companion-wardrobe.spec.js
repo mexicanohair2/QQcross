@@ -133,6 +133,10 @@ test("wardrobe saves a named look only after an owned outfit is equipped", async
   });
   await expect(page.locator("#wardrobe-test-host").locator('[data-wardrobe-activate="look-1"]')).toBeVisible();
   await page.locator("#wardrobe-test-host").locator('[data-wardrobe-activate="look-1"]').click();
+  await expect(page.locator("#wardrobe-test-host").locator("#qqWardrobePreviewActions")).toBeVisible();
+  await expect(page.locator("#qq-cloud-companion .qq-cloud-svg > .qq-cloud-wardrobe-svg use")).toHaveCount(4);
+  expect(await page.evaluate(() => window.__wardrobeRpcCalls.length)).toBe(2);
+  await page.locator("#wardrobe-test-host").locator("#qqWardrobeConfirmPreview").click();
   await expect.poll(() => page.evaluate(() => window.__wardrobeRpcCalls.length)).toBe(3);
   const updatedCalls = await page.evaluate(() => window.__wardrobeRpcCalls);
   expect(updatedCalls[2]).toEqual({ name: "activate_companion_look", args: { p_look_id: "look-1" } });
