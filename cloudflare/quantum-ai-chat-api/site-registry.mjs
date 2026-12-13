@@ -4,6 +4,7 @@ const SITE_REGISTRY = Object.freeze([
     label: "Википедия",
     category: "reference",
     domain: "ru.wikipedia.org",
+    readerHosts: Object.freeze(["ru.wikipedia.org"]),
     homeUrl: "https://ru.wikipedia.org/"
   }),
   Object.freeze({
@@ -11,6 +12,7 @@ const SITE_REGISTRY = Object.freeze([
     label: "Викисловарь",
     category: "reference",
     domain: "ru.wiktionary.org",
+    readerHosts: Object.freeze(["ru.wiktionary.org"]),
     homeUrl: "https://ru.wiktionary.org/"
   }),
   Object.freeze({
@@ -18,6 +20,7 @@ const SITE_REGISTRY = Object.freeze([
     label: "Khan Academy",
     category: "learning",
     domain: "khanacademy.org",
+    readerHosts: Object.freeze(["khanacademy.org", "www.khanacademy.org"]),
     homeUrl: "https://www.khanacademy.org/"
   }),
   Object.freeze({
@@ -25,6 +28,7 @@ const SITE_REGISTRY = Object.freeze([
     label: "PhET",
     category: "learning",
     domain: "phet.colorado.edu",
+    readerHosts: Object.freeze(["phet.colorado.edu"]),
     homeUrl: "https://phet.colorado.edu/"
   }),
   Object.freeze({
@@ -32,6 +36,7 @@ const SITE_REGISTRY = Object.freeze([
     label: "OpenStax",
     category: "learning",
     domain: "openstax.org",
+    readerHosts: Object.freeze(["openstax.org", "www.openstax.org"]),
     homeUrl: "https://openstax.org/"
   }),
   Object.freeze({
@@ -39,6 +44,7 @@ const SITE_REGISTRY = Object.freeze([
     label: "MDN",
     category: "technology",
     domain: "developer.mozilla.org",
+    readerHosts: Object.freeze(["developer.mozilla.org"]),
     homeUrl: "https://developer.mozilla.org/"
   }),
   Object.freeze({
@@ -46,6 +52,7 @@ const SITE_REGISTRY = Object.freeze([
     label: "GitHub Docs",
     category: "technology",
     domain: "docs.github.com",
+    readerHosts: Object.freeze(["docs.github.com"]),
     homeUrl: "https://docs.github.com/"
   })
 ]);
@@ -53,12 +60,12 @@ const SITE_REGISTRY = Object.freeze([
 const SITE_BY_ID = new Map(SITE_REGISTRY.map((site) => [site.id, site]));
 
 export function getBuiltInSites() {
-  return SITE_REGISTRY.map((site) => ({ ...site }));
+  return SITE_REGISTRY.map((site) => ({ ...site, readerHosts: [...site.readerHosts] }));
 }
 
 export function getBuiltInSite(siteId) {
   const site = SITE_BY_ID.get(siteId);
-  return site ? { ...site } : null;
+  return site ? { ...site, readerHosts: [...site.readerHosts] } : null;
 }
 
 /**
