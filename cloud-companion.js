@@ -148,6 +148,17 @@
   function safeSpot(x,y,w,h,blockers=getSafeBlockers()){for(const r of blockers){if(x<r.right+8&&x+w>r.left-8&&y<r.bottom+8&&y+h>r.top-8)return false}return true}
   function findSafeSpot(blockers=getSafeBlockers()){const w=el.offsetWidth||88,h=el.offsetHeight||76;for(let y=Math.max(72,innerHeight-h-82);y>=72;y-=18){for(let x=Math.max(12,innerWidth-w-12);x>=12;x-=18){if(safeSpot(x,y,w,h,blockers))return{x,y}}}return null}
   function relocateSafely(){const spot=findSafeSpot();if(!spot)return;el.style.left=spot.x+"px";el.style.top=spot.y+"px"}
+  function ensureSafePlacement(){
+   const x=parseFloat(el.style.left)||targetX,y=parseFloat(el.style.top)||targetY,w=el.offsetWidth||88,h=el.offsetHeight||76,blockers=getSafeBlockers(),svg=el.querySelector(".qq-cloud-svg");
+   if(safeSpot(x,y,w,h,blockers)){svg.style.pointerEvents="auto";el.classList.remove("is-obstructed");return true}
+   const safe=findSafeSpot(blockers);
+   if(safe){el.style.left=safe.x+"px";el.style.top=safe.y+"px";targetX=safe.x;targetY=safe.y;velocityX=velocityY=0;svg.style.pointerEvents="auto";el.classList.remove("is-obstructed");return true}
+   svg.style.pointerEvents="none";el.classList.add("is-obstructed");return false;
+  }
+  // Also protect static/reduced-motion mode and screen transitions that happen
+  // while the animation loop is paused.
+  const placementObserver=new MutationObserver(()=>{safeBlockerCacheAt=0;ensureSafePlacement()});
+  placementObserver.observe(document.body,{childList:true,subtree:true});
   function chooseDestination(blockers=getSafeBlockers()){
    if(paused()||drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy")||Date.now()<stormCloudUntil)return;
    const w=el.offsetWidth||88,h=el.offsetHeight||76,pad=14,maxX=Math.max(pad,innerWidth-w-pad),maxY=Math.max(72,innerHeight-h-84);
@@ -320,6 +331,7 @@
   el.addEventListener("pointerup",e=>{
    if(!drag)return;
    const info={moved:drag.moved,distance:drag.distance,reversals:drag.reversals};drag=null;
+   ensureSafePlacement();
    el.classList.remove("is-touched","is-dragging");el.classList.add("is-release");
    setTimeout(()=>{el.classList.remove("is-squished","is-release");el.style.setProperty("--cloud-squash-x","1");el.style.setProperty("--cloud-squash-y","1");},740);
    el.style.setProperty("--drag-x","0deg");el.style.setProperty("--drag-y","0deg");
@@ -343,7 +355,7 @@
    if(info.moved){if(info.distance>=40){clearTimeout(spinTimer);el.classList.add("is-spun");spinTimer=setTimeout(()=>el.classList.remove("is-spun"),800)}suppressClick=true;setTimeout(()=>{suppressClick=false},0)}
    resetIdle();
   });
-  el.addEventListener("pointercancel",()=>{drag=null;lastTap=null;clearTimeout(spinTimer);el.classList.remove("is-spun","is-touched","is-squished","is-dragging");el.style.setProperty("--cloud-squash-x","1");el.style.setProperty("--cloud-squash-y","1");el.style.setProperty("--drag-x","0deg");el.style.setProperty("--drag-y","0deg");resetIdle()});
+  el.addEventListener("pointercancel",()=>{drag=null;ensureSafePlacement();lastTap=null;clearTimeout(spinTimer);el.classList.remove("is-spun","is-touched","is-squished","is-dragging");el.style.setProperty("--cloud-squash-x","1");el.style.setProperty("--cloud-squash-y","1");el.style.setProperty("--drag-x","0deg");el.style.setProperty("--drag-y","0deg");resetIdle()});
   document.addEventListener("visibilitychange",()=>{el.classList.toggle("is-paused",document.hidden);if(!document.hidden){startAnimation();schedule();resetIdle()}else{stopAnimation();clearInterval(moveTimer)}});
   window.addEventListener("resize",()=>{positionReplyBubble();el.style.left=clamp(el.offsetLeft,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(el.offsetTop,65,innerHeight-el.offsetHeight-70)+"px";velocityX=velocityY=0;relocateSafely();targetX=parseFloat(el.style.left)||0;targetY=parseFloat(el.style.top)||0});
   el.style.left=Math.max(10,innerWidth-(el.offsetWidth||90)-22)+"px";el.style.top=Math.max(76,innerHeight-(el.offsetHeight||76)-120)+"px";
