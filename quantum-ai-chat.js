@@ -68,6 +68,7 @@
     if (!node) return;
     node.textContent = text;
     node.dataset.state = kind;
+    window.QQCloudCompanion?.setMood?.(kind === "loading" ? "thinking" : kind === "ready" ? "happy" : kind === "warning" ? "worried" : "awake");
   }
 
   function setError(message) {
