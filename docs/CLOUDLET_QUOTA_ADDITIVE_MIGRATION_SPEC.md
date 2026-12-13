@@ -34,7 +34,7 @@ Logical columns:
 - user_id uuid not null, FK to auth.users(id) on delete cascade;
 - request_id uuid not null;
 - request_hash text not null, fixed-format server-computed digest;
-- status text not null, constrained to processing, settlement_pending, completed, failed_retryable, failed_final, quota_denied;
+- status text not null, constrained to processing, provider_outcome_unknown, settlement_pending, completed, failed_retryable, failed_final, quota_denied;
 - current_attempt integer not null default 1, check current_attempt >= 1;
 - lease_token uuid null;
 - lease_expires_at timestamptz null;
@@ -111,9 +111,9 @@ Concurrent identical calls must serialize on the lifecycle row and return one re
 
 The lease token is a server-generated fencing token. Every state-changing RPC after claim must require the current user_id, request_id, and lease_token. A stale Worker holding an older token must not be able to persist a candidate response, settle, or complete after another recovery attempt has taken ownership.
 
-A lease is not permission to start duplicate provider work. Do not reclaim an ordinary processing request merely because a short timer elapsed. The lease duration must exceed the enforced maximum provider execution window plus settlement/persistence safety margin. If the platform cannot prove that the prior execution has ended, recovery must remain in a safe processing/in-progress state rather than start a second model call.
+A lease is not permission to start duplicate provider work. Do not reclaim an ordinary processing request merely because a short timer elapsed. A caller timeout, Worker isolate termination, client disconnect, or lease expiry does not prove that the underlying provider execution stopped. The current Worker wraps env.AI.run in Promise.race without an AbortSignal/cancellation acknowledgement, so a timeout can leave inference running. The lease duration must exceed the enforced maximum provider execution window plus settlement/persistence safety margin. If the platform cannot prove that the prior execution has ended, recovery must remain in a safe processing/in-progress state rather than start a second model call.
 
-If a future recovery worker can prove that the old execution has expired or been cancelled, it may atomically rotate the lease token and increment attempt. The previous token must immediately become invalid.
+If a future recovery worker can prove that the old execution has expired or been cancelled, it may atomically rotate the lease token and increment attempt. The previous token must immediately become invalid. If provider termination/result cannot be established, transition to provider_outcome_unknown, retain the reservation, and prohibit a second provider call until reconciliation. Lease fencing prevents stale writes but does not cancel external work.
 
 ## 5. Lifecycle RPCs
 
