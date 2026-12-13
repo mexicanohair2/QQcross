@@ -699,3 +699,27 @@ test('keeps familiar real two-letter answers available', () => {
   assert.equal(result.ok, true, result.message);
   assert.equal(result.words[0].answer, 'ЁЖ');
 });
+
+
+test('one clue cell cannot own two outgoing answers in different directions', () => {
+  const clue = { row: 1, col: 1 };
+  const horizontal = slot('same-clue-right', clue, { row: 1, col: 5 }, [
+    { row: 1, col: 2 }, { row: 1, col: 3 }, { row: 1, col: 4 }
+  ], 'right', 'left');
+  const vertical = slot('same-clue-down', clue, { row: 5, col: 1 }, [
+    { row: 2, col: 1 }, { row: 3, col: 1 }, { row: 4, col: 1 }
+  ], 'down', 'up');
+
+  const result = solveSlotsCsp([horizontal, vertical], fourWords, {
+    seed: 141,
+    requiredImageCount: 0,
+    minimumLogicClueCells: 0,
+    requireEveryClueStarts: false,
+    allowedDirections: ['right', 'down'],
+    maxNodes: 100,
+    maxTimeMs: 500
+  });
+
+  assert.equal(result.ok, false, 'The same clue cell must not start both a RIGHT and a DOWN answer.');
+  assert.equal(result.reason, 'NO_CSP_SOLUTION');
+});
