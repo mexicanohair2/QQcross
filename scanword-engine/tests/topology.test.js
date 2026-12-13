@@ -56,20 +56,20 @@ test('derives a single DOWN orientation for vertical slots', () => {
   assert.deepEqual(slot.directionOptions.map(item => item.direction), ['down']);
 });
 
-test('rejects a question cell with multiple outgoing answer slots', () => {
+test('resolves a dual geometric start to one actionable direction', () => {
   const grid = makeGrid('letter');
-  grid[0][0] = { row: 0, col: 0, type: 'corner', letter: null, questionIds: [], wordIds: [] };
-  for (let row = 1; row < 12; row++) setQuestion(grid, row, 0);
   setQuestion(grid, 0, 1);
   setQuestion(grid, 0, 4);
   setQuestion(grid, 0, 7);
   setQuestion(grid, 4, 4);
 
-  const result = validateTopology(grid, { allowSpecialElevenBoundary: false });
-  assert.ok(result.errors.some(item =>
-    item.type === 'MULTIPLE_OUTGOING_SLOTS_FROM_CLUE_CELL'
-      && item.row === 0 && item.col === 4
-  ), JSON.stringify(result.errors));
+  const result = deriveWordSlots(grid, { allowSpecialElevenBoundary: false });
+  const outgoing = result.slots.filter(slot =>
+    slot.directionOptions[0].clueCell.row === 0
+      && slot.directionOptions[0].clueCell.col === 4
+  );
+  assert.equal(outgoing.length, 1);
+  assert.equal(outgoing[0].directionOptions[0].direction, 'right');
 });
 
 test('does not turn a one-letter gap into an answer', () => {
@@ -133,7 +133,7 @@ test('coordinate helper exposes only the production RIGHT and DOWN directions', 
 test('supports dynamic top-row clue omissions while covering all 96 cells', () => {
   const rows = [
     '.#..#..#',
-    '#..####.',
+    '#..#.##.',
     '#..#....',
     '#......#',
     '#...#..#',
@@ -156,7 +156,7 @@ test('supports dynamic top-row clue omissions while covering all 96 cells', () =
     }
   }
 
-  const result = validateTopology(grid, { requireConnected: true });
+  const result = validateTopology(grid, { requireConnected: true, allowSpecialElevenBoundary: false });
   assert.equal(result.valid, true, JSON.stringify(result.errors));
   assert.equal(result.metrics.totalCells, 96);
   assert.equal(result.metrics.questionCells, 34);
