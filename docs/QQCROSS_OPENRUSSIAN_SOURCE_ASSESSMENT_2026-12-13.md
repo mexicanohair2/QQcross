@@ -1,0 +1,68 @@
+# QQCross — OpenRussian source assessment
+
+- Date: 2026-12-13
+- Decision: **approved with conditions for lexical and morphological cross-checking only**
+- Production impact: none; no dictionary rows imported.
+
+## 1. Rights evidence
+
+The repository `Badestrand/russian-dictionary` is published with an explicit CC BY-SA 4.0 license:
+- GitHub repository metadata reports SPDX `CC-BY-SA-4.0`.
+- The repository contains a `LICENSE` file with the Creative Commons Attribution-ShareAlike 4.0 International legal text.
+- The README explicitly says the data may be used under that license.
+
+This is materially stronger than A01's two source repositories, for which no license was established.
+
+The license is not unrestricted public-domain data. Reuse requires appropriate attribution, a link to the license, disclosure of modifications, and ShareAlike treatment for adapted material. Review the legal code before distribution: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+## 2. Dataset lineage and freshness
+
+The OpenRussian README says the data comes from various sources, including Wiktionary, plus corrections and additions by the OpenRussian team and users. It directs developers to a TogetherDB database export and explicitly describes the CSV files committed to GitHub as outdated backups.
+
+Therefore:
+- The repository license evidence is accepted for the dataset as published by its maintainers.
+- The old repository CSVs are not approved as the current ingestion snapshot.
+- Any future import must record export timestamp, table, file checksum, and version.
+- Keep upstream attribution and do not claim QQCross independently audited all upstream contributor rights.
+- Do not use sentence or audio fields from this assessment; their provenance and terms require separate checks.
+
+## 3. What the inspected data can and cannot provide
+
+The checked CSV headers expose:
+- nouns: bare headword, accent form, English/German translations, gender and declension forms;
+- verbs: headword, aspect, partner, imperative, past and present/future forms;
+- adjectives: headword, translations, comparative/superlative and inflection forms;
+- others: headword and translations.
+
+The samples confirm that these tables are useful for candidate discovery, spelling/morphology checks and part-of-speech cross-checks. They do **not** provide Russian definitions or ready-made QQCross clues. English/German translations must not be copied into Russian clue fields or treated as Russian semantic verification.
+
+The sample also demonstrates why mechanical filtering is required: tables contain function words and entries unsuitable for scanword answers. Inclusion in OpenRussian is not equivalent to suitability for QQCross.
+
+## 4. QQCross import policy
+
+Permitted next step:
+1. Obtain a dated current export from the TogetherDB source.
+2. Store the original export in a quarantined source snapshot, not in production.
+3. Preserve original headword, table, row locator, export timestamp and checksum.
+4. Normalize for comparison only; never discard the original spelling or source row.
+5. Filter out one-letter/function-word entries and entries that fail the QQCross lexical rules.
+6. Cross-check lemma and part of speech; do not infer a clue from translations.
+7. Obtain Russian meanings from separately documented admissible references or write an original clue after a reliable semantic review.
+8. Apply the source attribution and CC BY-SA 4.0 requirements to redistributed adapted dictionary data.
+9. Keep source-derived data and independently authored QQCross clues in distinct fields with separate provenance.
+
+Blocked until a current export is actually retrieved:
+- importing a bulk candidate batch;
+- reporting any candidate counts from the live OpenRussian database;
+- claiming current completeness or update freshness;
+- promoting entries to `verified`.
+
+## 5. Attribution record
+
+Suggested attribution line:
+
+> OpenRussian Dictionary Data, https://github.com/Badestrand/russian-dictionary, licensed under CC BY-SA 4.0. QQCross modifications, if any, are identified separately.
+
+License: https://creativecommons.org/licenses/by-sa/4.0/
+
+This is an operational source assessment, not legal advice. Before distributing a substantial adapted database, verify the precise ShareAlike scope and attribution presentation for QQCross's distribution model.
