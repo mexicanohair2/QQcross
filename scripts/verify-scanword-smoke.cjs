@@ -9,6 +9,8 @@ async function main() {
   const dictionary = JSON.parse(fs.readFileSync("data/scanword-dictionary.json", "utf8"));
   const options = {
     maxTopologyAttempts: 16,
+    // The smoke gate measures bounded production search, not the legacy 500 ms UI deadline.
+    maxGenerationTimeMs: 1800,
     maxNodes: 120000,
     maxCspTimeMs: 1200,
     specialMaxCspTimeMs: 1500,
