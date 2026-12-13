@@ -35,7 +35,7 @@ Logical columns:
 - request_id uuid not null;
 - request_hash text not null, fixed-format server-computed digest;
 - status text not null, constrained to accepted, processing, settlement_pending, completed, failed_retryable, failed_final, quota_denied;
-- attempt integer not null default 1, check attempt >= 1;
+- current_attempt integer not null default 1, check current_attempt >= 1;
 - lease_token uuid null;
 - lease_expires_at timestamptz null;
 - candidate_response jsonb null;
@@ -52,15 +52,16 @@ Do not store raw bearer tokens, prompts, provider credentials, uploaded image by
 
 ### 3.2 Link quota reservations to Cloudlet requests
 
-Add nullable cloudlet_request_id uuid to public.qqcross_ai_neuron_reservations.
+Add nullable cloudlet_request_id uuid and cloudlet_attempt integer to public.qqcross_ai_neuron_reservations. Legacy rows keep both fields null.
 
 Recommended constraints:
 
 - A composite FK from (user_id, cloudlet_request_id) to qqcross_cloudlet_requests(user_id, request_id), with null cloudlet_request_id permitted for legacy rows.
-- A partial unique index on (user_id, cloudlet_request_id) where cloudlet_request_id is not null.
-- A supporting index for (user_id, cloudlet_request_id, status).
+- A check requiring cloudlet_attempt >= 1 when cloudlet_request_id is non-null, and cloudlet_attempt IS NULL when cloudlet_request_id is null.
+- A partial unique index on (user_id, cloudlet_request_id, cloudlet_attempt) where cloudlet_request_id is not null.
+- A supporting index for (user_id, cloudlet_request_id, cloudlet_attempt, status).
 
-This permits many existing legacy rows with no request association, while enforcing at most one Cloudlet reservation per user/request key. Do not add a NOT NULL constraint to the new field.
+This permits legacy rows with no request association and exactly one reservation per Cloudlet request attempt. It prevents duplicate reserves for a retry of the same attempt while allowing a new attempt only after the previous attempt has been definitively released and the lifecycle row advances current_attempt. Do not add a NOT NULL constraint to either new field.
 
 The request table should not also store a second authoritative reservation ID unless there is a specific query-performance need and a consistency mechanism. The reservation link is the source of truth; request and reservation are created in the same transaction.
 
@@ -97,11 +98,11 @@ The RPC must perform lifecycle claim and reservation creation in one database tr
 6. If status is settlement_pending, return a resume-settlement disposition and the linked reservation; do not create a new reservation or invoke a provider.
 7. If status is processing and the lease is still valid, return processing; do not reserve or invoke a provider.
 8. If status is failed_final or quota_denied, return the stable stored outcome; do not silently create another reservation for the same key.
-9. If a retryable request has no active reservation and is eligible for a new attempt, atomically acquire a new lease/attempt according to the retry policy. Preserve the same request key and hash.
+9. If status is failed_retryable, permit a new attempt only when the previous attempt's reservation is confirmed settled with zero charge and no candidate response exists. Atomically increment current_attempt, acquire a new lease token, and create one reservation for that attempt. Preserve the same request key and hash.
 10. Ensure the per-user/day usage row exists and lock it FOR UPDATE.
 11. Enforce the existing daily limit using used + reserved + estimate.
 12. If quota is insufficient, persist quota_denied and return the quota view without creating a reservation.
-13. Otherwise increment neurons_reserved, insert exactly one reservation linked to this request, and return the reservation ID, lease token, and quota view.
+13. Otherwise increment neurons_reserved, insert exactly one reservation linked to this request and current_attempt, and return the reservation ID, lease token, attempt number, and quota view.
 14. Commit the lifecycle claim and reservation together.
 
 Concurrent identical calls must serialize on the lifecycle row and return one reservation ID. Concurrent calls with the same key but a different hash must return conflict. Concurrent different request IDs must still serialize on the usage row to preserve the daily cap.
@@ -168,8 +169,9 @@ The existing settlement function is idempotent by reservation ID at source level
 
 The existing cleanup function must not release active Cloudlet reservations based only on created_at age.
 
-Recommended additive behavior:
+Required compatibility behavior:
 
+- Narrow the legacy cleanup query to reservations where cloudlet_request_id IS NULL, retaining the current legacy age rule until separately reviewed. This small predicate change is necessary: otherwise the existing function would continue releasing Cloudlet-linked pending reservations based only on age.
 - Preserve cleanup for legacy reservations where cloudlet_request_id IS NULL, retaining the current legacy age rule until separately reviewed.
 - For Cloudlet-linked reservations, join the request lifecycle table and release only when the request is in an explicitly recoverable abandoned state, its lease is expired, it has no candidate response awaiting settlement, and the cleanup successfully acquires the required row locks.
 - Never release a reservation linked to settlement_pending.
@@ -210,24 +212,27 @@ Run in a disposable, active, authorized development database only:
 1. First claim creates one lifecycle row and one reservation.
 2. Repeating same user/key/hash returns same reservation and no second balance increment.
 3. Same user/key with different hash returns conflict and no quota change.
-4. Many concurrent identical claims produce one reservation ID.
-5. Concurrent different requests cannot exceed daily cap.
-6. Failure between RPC commit and Worker response is recovered by same request key.
-7. A live processing lease prevents a duplicate provider execution.
-8. Expired lease recovery rotates fencing token; old token cannot save response or settle.
-9. Candidate response and actual usage persist atomically before settlement.
-10. Settlement outage leaves settlement_pending and retry never invokes provider.
-11. Successful settlement followed by Worker crash before complete is recovered idempotently.
-12. Failure path releases the original reservation once.
-13. Active Cloudlet reservation is not released by legacy stale cleanup.
-14. Settlement_pending Cloudlet reservation is never released by stale cleanup.
-15. Expired abandoned Cloudlet request is recovered/released once.
-16. Legacy reservation without Cloudlet link still settles and cleans up as before.
-17. UTC midnight retry reuses original reservation and usage_date.
-18. Cross-user request IDs/reservation IDs cannot be read or changed.
-19. RLS and function grants deny direct client access.
-20. Lock ordering and concurrent settlement/recovery do not deadlock or double-adjust balances.
-21. Daily cap remains enforced during concurrent mixed legacy and Cloudlet reservations.
+4. Many concurrent identical claims for the same attempt produce one reservation ID.
+5. Same request key cannot create a second reservation within the same attempt.
+6. A confirmed retryable failure increments the attempt once and creates one new reservation; concurrent retry deliveries converge on that same attempt/reservation.
+7. Concurrent different requests cannot exceed daily cap.
+8. Failure between RPC commit and Worker response is recovered by same request key.
+9. A live processing lease prevents a duplicate provider execution.
+10. Expired lease recovery rotates fencing token only after the previous execution is proven terminated; old token cannot save response or settle.
+11. Candidate response and actual usage persist atomically before settlement.
+12. Settlement outage leaves settlement_pending and retry never invokes provider.
+13. Successful settlement followed by Worker crash before complete is recovered idempotently.
+14. Failure path releases the current attempt's original reservation once.
+15. Confirmed retryable failure permits exactly one next attempt; duplicate retry deliveries share one reservation.
+16. Active Cloudlet reservation is not released by legacy stale cleanup.
+17. Settlement_pending Cloudlet reservation is never released by stale cleanup.
+18. Expired abandoned Cloudlet request is recovered/released once.
+19. Legacy reservation without Cloudlet link still settles and cleans up as before.
+20. UTC midnight retry reuses the original attempt reservation and usage_date; a genuinely new attempt uses the explicitly defined current-day policy.
+21. Cross-user request IDs/reservation IDs cannot be read or changed.
+22. RLS and function grants deny direct client access.
+23. Lock ordering and concurrent settlement/recovery do not deadlock or double-adjust balances.
+24. Daily cap remains enforced during concurrent mixed legacy and Cloudlet reservations.
 
 ## 10. Rollout gates
 
@@ -261,4 +266,4 @@ Run in a disposable, active, authorized development database only:
 
 No SQL migration, RPC, table, Edge Function, Worker route, or frontend change has been made from this specification. No database tests have been run. The connected Supabase project was previously observed as INACTIVE; no recovery or reactivation has been attempted.
 
-Next safe action: review this proposal for internal consistency against the existing quota implementation and document any unresolved transaction, lease, or legacy-cleanup edge cases. Live-schema reconciliation remains blocked until the intended development project is active and authorized for read-only inspection.
+Next safe action: reconcile this proposal with the full migration history and test the state-transition model in an isolated disposable PostgreSQL instance once one is available. The attempt-number model, lease fencing, and legacy-cleanup predicate must be reviewed together. Live-schema reconciliation remains blocked until the intended development project is active and authorized for read-only inspection.
