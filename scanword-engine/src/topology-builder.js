@@ -7,8 +7,9 @@ import { deriveWordSlots, validateTopology } from './topology.js';
  * Production layout: clue starts run across the top and left borders, with
  * several interior clue cells. The former full right-hand clue boundary is
  * replaced by one vertical answer that ends at the lower-right corner.
- * The three regular entries intentionally share this validated seed mask;
- * bounded seeded mutations create the production topology variety.
+ * Regular candidates are drawn from a deterministic scaffold bank. Each
+ * candidate is independently validated before use; a failed mask advances
+ * to the next scaffold instead of retrying the same invalid geometry.
  */
 const STANDARD_SCAFFOLD = Object.freeze([
   '.#..#..#',
@@ -274,9 +275,10 @@ export function generateTopology(options = {}) {
       && options.specialSplitRows.every(row => Number.isInteger(row) && row >= 1 && row < CONFIG.HEIGHT)
       ? [...options.specialSplitRows].sort((a, b) => a - b)
       : [3, 7, 10];
+    const startingScaffoldIndex = requestedScaffoldIndex ?? ((seed >>> 0) % REGULAR_SCAFFOLDS.length);
     const scaffoldIndex = includeSpecialEleven
       ? -1
-      : requestedScaffoldIndex ?? ((seed >>> 0) % REGULAR_SCAFFOLDS.length);
+      : (startingScaffoldIndex + attempt - 1) % REGULAR_SCAFFOLDS.length;
     const scaffold = includeSpecialEleven
       ? (Array.isArray(options.specialPattern) ? options.specialPattern : createScaffold(specialRows))
       : REGULAR_SCAFFOLDS[scaffoldIndex];
