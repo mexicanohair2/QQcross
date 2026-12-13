@@ -56,6 +56,22 @@ test('derives a single DOWN orientation for vertical slots', () => {
   assert.deepEqual(slot.directionOptions.map(item => item.direction), ['down']);
 });
 
+test('rejects a question cell with multiple outgoing answer slots', () => {
+  const grid = makeGrid('letter');
+  grid[0][0] = { row: 0, col: 0, type: 'corner', letter: null, questionIds: [], wordIds: [] };
+  for (let row = 1; row < 12; row++) setQuestion(grid, row, 0);
+  setQuestion(grid, 0, 1);
+  setQuestion(grid, 0, 4);
+  setQuestion(grid, 0, 7);
+  setQuestion(grid, 4, 4);
+
+  const result = validateTopology(grid, { allowSpecialElevenBoundary: false });
+  assert.ok(result.errors.some(item =>
+    item.type === 'MULTIPLE_OUTGOING_SLOTS_FROM_CLUE_CELL'
+      && item.row === 0 && item.col === 4
+  ), JSON.stringify(result.errors));
+});
+
 test('does not turn a one-letter gap into an answer', () => {
   const grid = makeGrid();
   setQuestion(grid, 2, 0);
@@ -117,7 +133,7 @@ test('coordinate helper exposes only the production RIGHT and DOWN directions', 
 test('supports dynamic top-row clue omissions while covering all 96 cells', () => {
   const rows = [
     '.#..#..#',
-    '#..#.##.',
+    '#..####.',
     '#..#....',
     '#......#',
     '#...#..#',
