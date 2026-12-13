@@ -41,7 +41,7 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
     window.QQCloudCompanion.setContext({ supabase, userId: user.id });
   });
 
-  await page.locator("#qq-cloud-companion .qq-cloud-svg").click();
+  // The companion is intentionally in continuous motion; force the tap so Playwright does not wait for a stationary bounding box.\n  await page.locator("#qq-cloud-companion .qq-cloud-svg").click({ force: true });
   const overlay = page.locator(".qq-cloud-chat-overlay");
   await expect(overlay).toBeVisible();
   await expect(overlay.locator(".qq-quantum-head h2")).toHaveText("Облачко");
