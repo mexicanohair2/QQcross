@@ -365,3 +365,35 @@ test("Cloud relocates above the compact chat panel on narrow screens", async ({ 
   await panel.locator(".qq-cloud-chat-close").click();
   await expect(page.locator(".qq-cloud-chat-overlay")).toBeHidden();
 });
+
+test("Cloud passes clicks through when no safe position exists", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const result = await page.evaluate(async () => {
+    const cloud = document.querySelector("#qq-cloud-companion");
+    const control = document.createElement("button");
+    control.id = "cloud-click-through-control";
+    control.textContent = "Underlying control";
+    control.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:80;opacity:0.01";
+    let clicks = 0;
+    control.addEventListener("click", () => clicks++);
+    cloud.style.left = "100px";
+    cloud.style.top = "100px";
+    document.body.append(control);
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const svg = cloud.querySelector(".qq-cloud-svg");
+    const rect = cloud.getBoundingClientRect();
+    const clickX = rect.left + rect.width / 2;
+    const clickY = rect.top + rect.height / 2;
+    const obstructed = cloud.classList.contains("is-obstructed") &&
+      getComputedStyle(svg).pointerEvents === "none";
+    control.remove();
+    return { obstructed, clickX, clickY, clicks };
+  });
+  expect(result.obstructed).toBe(true);
+  await page.mouse.click(result.clickX, result.clickY);
+  await expect.poll(() => page.evaluate(() =>
+    document.querySelector("#cloud-click-through-control")?.dataset.clicks || "0"
+  )).toBe("0");
+});
+
