@@ -249,3 +249,14 @@ test('right and bottom edge questions are terminal endpoints, not outward clue s
   assert.equal(bottomRowSlot.requiredDirection, 'right');
   assert.equal(bottomEdgeSlot.requiredDirection, 'down');
 });
+
+test('rejects topology with fewer than five central question cells', () => {
+  const grid = makeGrid('letter');
+  grid[0][0] = { row: 0, col: 0, type: 'corner', letter: null, questionIds: [], wordIds: [] };
+  setQuestion(grid, 0, 1);
+  for (let row = 1; row < 12; row++) setQuestion(grid, row, 0);
+  for (const [row, col] of [[3, 3], [4, 4], [5, 5], [6, 3]]) setQuestion(grid, row, col);
+  const result = validateTopology(grid);
+  assert.equal(result.metrics.centerQuestionCells, 4);
+  assert.ok(result.errors.some(item => item.type === 'INSUFFICIENT_CENTER_QUESTION_CELLS'));
+});
