@@ -65,7 +65,7 @@
   const lastGameReaction={interaction:0};
   window.addEventListener("qqcross:cloud-event",event=>{
    const type=event.detail?.type,now=Date.now();
-   if(type==="game-interaction"){if(now-lastGameReaction.interaction<6500)return;lastGameReaction.interaction=now;return}
+   if(type==="game-interaction"){if(now-lastGameReaction.interaction<6500)return;lastGameReaction.interaction=now;el.classList.add("is-curious");say("Ищем буквы?");setTimeout(()=>el.classList.remove("is-curious"),1100);return}
    if(!["correct","wrong","word-completed","scanword-completed"].includes(type))return;
    if(now-(lastGameReaction[type]||0)<250)return;lastGameReaction[type]=now;
    if(type==="correct"){changeAffection(Math.min(4,Math.max(1,Number(event.detail?.count)||1)));setMood("happy");say("Получилось! ☁")}
