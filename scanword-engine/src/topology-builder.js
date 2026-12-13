@@ -182,6 +182,48 @@ function countCenterQuestions(matrix) {
   );
 }
 
+function tryPairedMutation(matrix, includeSpecialEleven, random, maxTwoLetterSlots, minimumCenterQuestionCells, touched) {
+  const minimumColumn = includeSpecialEleven ? 4 : 3;
+  const questionCells = [];
+  const letterCells = [];
+  for (let row = 1; row < CONFIG.HEIGHT; row++) {
+    for (let col = minimumColumn; col < CONFIG.WIDTH - 1; col++) {
+      const key = row + ',' + col;
+      if (touched.has(key)) continue;
+      const point = { row, col, key };
+      if (matrix[row][col] === '#') questionCells.push(point);
+      else letterCells.push(point);
+    }
+  }
+  if (!questionCells.length || !letterCells.length) return null;
+
+  const attempts = Math.min(48, questionCells.length * letterCells.length);
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const source = questionCells[Math.floor(random() * questionCells.length)];
+    const destination = letterCells[Math.floor(random() * letterCells.length)];
+    if (source.key === destination.key) continue;
+
+    matrix[source.row][source.col] = '.';
+    matrix[destination.row][destination.col] = '#';
+    const candidate = inspectCandidate(
+      matrix,
+      includeSpecialEleven,
+      maxTwoLetterSlots,
+      6,
+      minimumCenterQuestionCells
+    );
+    matrix[source.row][source.col] = '#';
+    matrix[destination.row][destination.col] = '.';
+
+    if (candidate) {
+      touched.add(source.key);
+      touched.add(destination.key);
+      return candidate;
+    }
+  }
+  return null;
+}
+
 /**
  * Apply bounded seeded mutations only to internal cells. A mutation is kept
  * only when the independent geometry validator still proves complete letter
@@ -260,6 +302,25 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
       accepted++;
     } else {
       matrix[row][col] = previous;
+
+      // A single-cell flip often breaks a connected topology. If it does,
+      // try a bounded question/letter swap: this preserves question density
+      // while exploring more valid masks than one-way additions alone.
+      if ((candidate?.metrics.centerQuestionCells ?? 0) >= 5) {
+        const paired = tryPairedMutation(
+          matrix,
+          includeSpecialEleven,
+          random,
+          maxTwoLetterSlots,
+          5,
+          touched
+        );
+        if (paired) {
+          candidate = paired;
+          accepted++;
+          tried++;
+        }
+      }
     }
   }
 
