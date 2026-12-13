@@ -48,3 +48,5 @@ The editorial triage is not independent linguistic approval. The source licensin
 - [Machine-readable source registry](../data/dictionary-source-registry-v2.json)
 
 OpenRussian is conditionally admissible for lexical/morphological metadata under CC BY-SA 4.0, with attribution and ShareAlike obligations. It is not a Russian clue-definition source. Do not treat its English/German translations as Russian definitions, and do not ingest the stale repository CSV snapshots as a current production batch.
+
+- OpenRussian intake adapter: `scripts/import_openrussian_candidates.py` (quarantined JSONL + SHA-256 manifest; tested in CI).
