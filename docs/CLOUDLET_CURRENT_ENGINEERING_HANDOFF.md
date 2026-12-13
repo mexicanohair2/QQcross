@@ -422,3 +422,16 @@ Current implementation branch: `cloudlet/p0-audit-baseline`.
 - Both search and page-reading endpoints now enforce a 4 KB request-body limit while streaming, before JSON parsing.
 - Added route tests proving oversized requests are rejected without reaching Tavily.
 - GitHub Actions run #71 (ID `49101459332`) passed: 89 tests, 0 failures, 0 skipped.
+
+
+## Live Cloudflare Worker audit (2026-12-13)
+
+- Performed read-only inspection of the connected Cloudflare account. The active `quantum-ai-chat-api` deployment is dated 2026-11-23; one version receives 100% of traffic.
+- The deployed Worker has `AI`, `SUPABASE_URL`, and `SUPABASE_PUBLISHABLE_KEY` bindings. No `CLOUDLET_RATE_LIMITER` binding is configured. Secret/key values are intentionally excluded from documentation.
+- Live source exposes `GET /health`, `GET /api/balance`, and `POST /api/chat`; it does not expose the new `POST /api/companion/search` or `POST /api/companion/read` routes.
+- Cloudflare architecture inspection reports the `workers.dev` hostname enabled; no custom domain or route was reported.
+- The live script still contains the legacy chat-flow Tavily search. The Cloudlet Extract route is not deployed; live Tavily SafeSearch and Extract behavior remain unverified.
+- Detailed read-only findings and release blockers: `docs/CLOUDLET_LIVE_WORKER_AUDIT_2026-12-13.md`.
+- This confirms a release gap between the feature branch and the deployed Worker. Do not upload the branch over the live Worker without a staging target, binding/config reconciliation, regression tests for existing chat/quota behavior, and explicit deployment approval.
+- No production settings, Worker code, secrets, routes, Supabase resources, or `main` branch were changed.
+- Next: identify a separate staging Worker/configuration that can safely receive the feature branch; if none exists, prepare a non-destructive staging/deployment checklist and continue source-level security/integration review.
