@@ -22,6 +22,7 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   });
 
   await page.goto("/");
+  await page.locator("#guestPlay").click();
   await page.locator('[data-tab="Облачко"]').click();
   await expect(page.locator(".qq-cloud-entry")).toBeVisible();
   await expect(page.locator(".qq-cloudlet")).toBeVisible();
