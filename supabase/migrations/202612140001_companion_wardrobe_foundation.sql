@@ -181,7 +181,11 @@ grant select on public.companion_bundles, public.companion_catalog_items to anon
 grant select on public.companion_profiles, public.companion_inventory,
   public.companion_purchases, public.companion_looks to authenticated;
 
-create or replace function public.set_companion_name(p_name text)
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+
+create or replace function private.set_companion_name(p_name text)
 returns text
 language plpgsql
 security definer
@@ -201,7 +205,7 @@ begin
 end;
 $$;
 
-create or replace function public.purchase_companion_bundle(p_bundle_id text)
+create or replace function private.purchase_companion_bundle(p_bundle_id text)
 returns jsonb
 language plpgsql
 security definer
@@ -254,7 +258,7 @@ begin
 end;
 $$;
 
-create or replace function public.equip_companion_items(p_item_ids text[])
+create or replace function private.equip_companion_items(p_item_ids text[])
 returns text[]
 language plpgsql
 security definer
@@ -282,7 +286,7 @@ begin
 end;
 $$;
 
-create or replace function public.save_companion_look(p_name text, p_item_ids text[])
+create or replace function private.save_companion_look(p_name text, p_item_ids text[])
 returns uuid
 language plpgsql
 security definer
@@ -312,7 +316,7 @@ begin
 end;
 $$;
 
-create or replace function public.activate_companion_look(p_look_id uuid)
+create or replace function private.activate_companion_look(p_look_id uuid)
 returns text[]
 language plpgsql
 security definer
@@ -339,6 +343,33 @@ begin
   return v_items;
 end;
 $$;
+
+revoke all on function private.set_companion_name(text) from public, anon;
+revoke all on function private.purchase_companion_bundle(text) from public, anon;
+revoke all on function private.equip_companion_items(text[]) from public, anon;
+revoke all on function private.save_companion_look(text, text[]) from public, anon;
+revoke all on function private.activate_companion_look(uuid) from public, anon;
+grant execute on function private.set_companion_name(text) to authenticated;
+grant execute on function private.purchase_companion_bundle(text) to authenticated;
+grant execute on function private.equip_companion_items(text[]) to authenticated;
+grant execute on function private.save_companion_look(text, text[]) to authenticated;
+grant execute on function private.activate_companion_look(uuid) to authenticated;
+
+create or replace function public.set_companion_name(p_name text)
+returns text language sql volatile security invoker set search_path = ''
+as $ select private.set_companion_name($1) $;
+create or replace function public.purchase_companion_bundle(p_bundle_id text)
+returns jsonb language sql volatile security invoker set search_path = ''
+as $ select private.purchase_companion_bundle($1) $;
+create or replace function public.equip_companion_items(p_item_ids text[])
+returns text[] language sql volatile security invoker set search_path = ''
+as $ select private.equip_companion_items($1) $;
+create or replace function public.save_companion_look(p_name text, p_item_ids text[])
+returns uuid language sql volatile security invoker set search_path = ''
+as $ select private.save_companion_look($1, $2) $;
+create or replace function public.activate_companion_look(p_look_id uuid)
+returns text[] language sql volatile security invoker set search_path = ''
+as $ select private.activate_companion_look($1) $;
 
 revoke all on function public.set_companion_name(text) from public, anon;
 revoke all on function public.purchase_companion_bundle(text) from public, anon;
