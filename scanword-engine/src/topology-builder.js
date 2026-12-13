@@ -333,7 +333,7 @@ function countCenterActionableClues(slots) {
  * only after the full geometry validator succeeds.
  */
 function tryPairedMutation(matrix, includeSpecialEleven, random, maxTwoLetterSlots, minimumCenterQuestionCells, touched, requireCenterGain = false) {
-  const baseline = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, minimumCenterQuestionCells, 0);
+  const baseline = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, 3, 0);
   const currentCenter = baseline?.metrics.centerActionableClueCells ?? 0;
   const minimumColumn = includeSpecialEleven ? 4 : 3;
   const centerLetters = [];
