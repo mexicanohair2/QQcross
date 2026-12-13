@@ -276,10 +276,10 @@
     const headers = { ...(options.headers || {}) };
     if (state.supabase && state.userId) {
       const sessionResult = await state.supabase.auth.getSession();
-      if (sessionResult.error) throw new Error("Не удалось обновить сессию QQCross. Войди снова.");
+      if (sessionResult.error) throw new Error("Похоже, нужно снова войти в QQCross.");
       const session = sessionResult.data?.session;
       if (!session?.access_token || session.user?.id !== state.userId) {
-        throw new Error("Сессия QQCross завершилась. Войди снова.");
+        throw new Error("Похоже, нужно снова войти в QQCross.");
       }
       state.token = session.access_token;
     }
@@ -342,7 +342,8 @@
       state.messages = [];
       renderMessages();
       setStatus("Нужен аккаунт", "warning");
-      setError("Облачко доступна только после входа в QQCross по подтверждённой электронной почте.");
+      setError("Чтобы поговорить с Облачком, войди в аккаунт QQCross.");
+      window.QQCloudCompanion?.showReply?.("Чтобы поговорить со мной, сначала войди в аккаунт QQCross.");
       renderQuota();
       setComposerEnabled(false);
       return;
@@ -359,7 +360,8 @@
       state.messages = [];
       renderMessages();
       setStatus("Нет авторизации", "warning");
-      setError("Не удалось проверить вход в QQCross. Войди в аккаунт и попробуй снова.");
+      setError("Не удалось проверить вход. Войди в аккаунт и попробуй снова.");
+      window.QQCloudCompanion?.showReply?.("Не получилось проверить вход. Попробуй войти в QQCross ещё раз.");
       setComposerEnabled(false);
       return;
     }
@@ -371,7 +373,8 @@
       state.messages = [];
       renderMessages();
       setStatus("Подтверди почту", "warning");
-      setError("Для Облачко нужен подтверждённый аккаунт QQCross. Гостевой вход не подходит.");
+      setError("Для общения с Облачком нужен аккаунт QQCross с подтверждённой почтой.");
+      window.QQCloudCompanion?.showReply?.("Для общения со мной нужен аккаунт QQCross с подтверждённой почтой.");
       setComposerEnabled(false);
       return;
     }
@@ -400,6 +403,7 @@
       state.ready = false;
       setStatus("Облачко отдыхает", "warning");
       setError("Облачко пока не может ответить. Попробуй немного позже.");
+      window.QQCloudCompanion?.showReply?.("Я пока не могу ответить. Попробуй немного позже.");
       setComposerEnabled(false);
     }
   }
