@@ -39,8 +39,18 @@
   let idleTimer=0,moveTimer=0,captionTimer=0,drag=null;
   const paused=()=>document.hidden||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const say=s=>{const c=el.querySelector(".qq-cloud-caption");c.textContent=s;c.classList.add("show");clearTimeout(captionTimer);captionTimer=setTimeout(()=>c.classList.remove("show"),1900)};
+  let moodTimer=0;
+  const setMood=mood=>{
+   clearTimeout(moodTimer);
+   el.classList.remove("is-awake","is-happy","is-thinking","is-worried","is-sleepy","is-sleeping");
+   if(mood==="thinking"){el.classList.add("is-thinking");say("Думаю…");}
+   else if(mood==="happy"){el.classList.add("is-happy");say("Готово! ☁");moodTimer=setTimeout(()=>setMood("awake"),1500);}
+   else if(mood==="worried"){el.classList.add("is-worried");say("Что-то не получилось");moodTimer=setTimeout(()=>setMood("awake"),2400);}
+   else el.classList.add("is-awake");
+  };
+  window.QQCloudCompanion.setMood=setMood;
   const sleepy=()=>{if(!panel.hidden){resetIdle();return}el.classList.remove("is-awake");el.classList.add("is-sleepy");say("Пора отдохнуть…");clearTimeout(window.__qqCloudSleepTimer);window.__qqCloudSleepTimer=setTimeout(()=>{el.classList.remove("is-sleepy");el.classList.add("is-sleeping");el.setAttribute("aria-label","Облачко спит")},18000)};
-  const wake=(talk=true)=>{el.classList.remove("is-sleeping","is-sleepy");el.classList.add("is-awake");el.setAttribute("aria-label","Облачко — коснись, чтобы поиграть");if(talk)say("Привет! ☁");resetIdle()};
+  const wake=(talk=true)=>{el.classList.remove("is-sleeping","is-sleepy","is-thinking","is-worried");el.classList.add("is-awake");el.setAttribute("aria-label","Облачко — коснись, чтобы поиграть");if(talk)say("Привет! ☁");resetIdle()};
   function resetIdle(){clearTimeout(idleTimer);clearTimeout(window.__qqCloudSleepTimer);idleTimer=setTimeout(sleepy,42000)}
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   function safeSpot(x,y,w,h){const blockers=document.querySelectorAll(".scanword-board,.nav,.clue-popup,.keyboard,.modal,.modal-content,.btn,button:not(#qq-cloud-companion),a,input,textarea,select,[role=button]");for(const node of blockers){const r=node.getBoundingClientRect();if(r.width&&r.height&&x<r.right+8&&x+w>r.left-8&&y<r.bottom+8&&y+h>r.top-8)return false}return true}
