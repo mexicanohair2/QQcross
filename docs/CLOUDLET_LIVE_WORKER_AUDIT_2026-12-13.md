@@ -1,0 +1,43 @@
+# Cloudlet live Worker audit — 2026-12-13
+
+## Scope and method
+
+Read-only inspection of the connected Cloudflare account and the GitHub feature branch. No Worker upload, setting update, secret change, route change, deployment, Supabase operation, or production mutation was performed.
+
+Worker inspected: `quantum-ai-chat-api`.
+
+## Live Cloudflare state observed
+
+- The active deployment is dated 2026-11-23. One deployed version receives 100% of traffic.
+- The deployed Worker has the Cloudflare AI binding named `AI`.
+- Its configured application bindings include `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Values are intentionally omitted from this report.
+- No `CLOUDLET_RATE_LIMITER` binding is present in the deployed Worker settings.
+- The deployed entrypoint exposes `GET /health`, `GET /api/balance`, and `POST /api/chat`.
+- The deployed script does not expose `POST /api/companion/search` or `POST /api/companion/read`.
+- The Worker has its `workers.dev` hostname enabled. The architecture inspection did not report a custom domain or route for this Worker.
+- The deployed source uses the existing Tavily keyless search path from the chat flow. It does not contain the new Cloudlet page-extraction route. Live Tavily SafeSearch behavior and Extract availability remain unverified.
+
+## GitHub feature-branch state observed
+
+The branch `cloudlet/p0-audit-baseline` contains:
+- `POST /api/companion/search` and `POST /api/companion/read` routes in `cloudflare/quantum-ai-chat-api/worker.mjs`.
+- A fail-closed `CLOUDLET_RATE_LIMITER` requirement for both routes.
+- Search-result normalization, server-owned site scopes, page-reader validation, bounded request/provider response bodies, and unit tests.
+
+The feature branch therefore contains capabilities that are not present in the currently deployed Cloudflare Worker.
+
+## Release blockers
+
+1. The actual Cloudflare rate-limit binding must be configured for a controlled non-production deployment before the new routes can pass their required fail-closed guard.
+2. A staging deployment target and its existing settings must be identified before any deployment is attempted.
+3. Tavily live Search SafeSearch behavior and Extract access must be verified in staging; mocked tests do not establish provider behavior.
+4. The Android browser UI still needs real-device interaction and visual checks.
+5. The safe source-summary/explanation layer remains a separate unfinished feature.
+
+## Safety boundary
+
+Do not upload the feature-branch Worker over the active Worker as a shortcut. The currently deployed script contains existing chat and quota behavior; a replacement must preserve and regression-test those paths. No production deployment or merge to `main` is authorized by this audit.
+
+## Evidence limitation
+
+This report records configuration and source state observed through read-only Cloudflare API calls and GitHub branch reads on 2026-12-13. It does not establish observed live request traffic, successful end-to-end search, Supabase health, or real-device behavior.
