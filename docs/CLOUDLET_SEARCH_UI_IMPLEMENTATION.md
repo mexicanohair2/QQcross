@@ -22,7 +22,7 @@ Branch: `cloudlet/p0-audit-baseline`
 - The old `/api/chat` route and its existing quota behavior were not modified.
 - The frontend search API points at the current Worker hostname, but the new route is only present in the feature-branch Worker source until an explicitly authorized deployment.
 - The existing Worker uses Tavily's keyless access mode. Although the request explicitly enables `safe_search: true`, actual provider acceptance/behavior must be verified with the provider; a mocked test cannot prove live SafeSearch enforcement. If Tavily rejects this flag in keyless mode, production search must remain disabled until a provider configuration that supports strict SafeSearch is available.
-- No independent page verification or safe page-reader has been implemented yet. Result snippets are untrusted excerpts; links open the original HTTPS source in a separate browser tab.
+- Result snippets and extracted page text are untrusted external content. The new in-app reader is limited to HTTPS hosts in the server-owned seven-site registry; other results open their original HTTPS source in a separate browser tab.
 
 ## CI
 
@@ -54,3 +54,32 @@ Latest run should be inspected after the workflow update. Passing unit tests onl
 - No real-device screenshot or Android interaction test has been performed.
 - The search UI is implemented, but source-page reading, extracted-page summaries, pagination, Cloudlet-specific search history, and a secondary explanation/chat panel remain follow-up work.
 - No request-frequency limiter has been added to this endpoint yet. Keep rollout gated until abuse/rate controls are in place.
+
+
+## Source reading, local history, and rate-limit guard (2026-12-13)
+
+- Added `page-reader.mjs` and `page-reader.test.mjs`. In-app extraction accepts only HTTPS URLs whose host is in the server-owned built-in site registry. It rejects arbitrary hosts, local/IP destinations, credentials, nonstandard ports, unexpected fields, and oversized input.
+- Added authenticated `POST /api/companion/read`. It calls Tavily Extract, requests text output, bounds extracted content to 12,000 characters, checks that the returned hostname matches the requested hostname, and marks the result as `untrusted_external_data`.
+- The browser renders extracted content using DOM `textContent`, not HTML. It provides an explicit original-source link. Only registry domains receive the in-app reader action; other search results remain ordinary external links.
+- Added a local-only history of the latest eight successful queries, with an explicit clear action. History is stored in the browser's local storage, not sent to Supabase.
+- Added a server-side query policy guard for restricted search categories. It is a conservative keyword guard, not a complete moderation system; it must not be described as a guarantee that every unsafe query is blocked.
+- Added `CLOUDLET_RATE_LIMITER` enforcement keyed by the verified Supabase user ID. Both search and read routes fail closed when the binding is absent and return HTTP 429 when the binding denies a request.
+- Added `docs/CLOUDLET_RATE_LIMIT_SETUP.md`. The repository currently has no Wrangler config in the Worker folder, so the binding is documented but not configured. Do not deploy until the actual existing Worker config is located and updated without overwriting its settings.
+- Removed the old Quantum-AI chat JS/CSS from the HTML load path. The source files remain in the repository for rollback, but the QQCross shell no longer loads the old AI-first interface assets.
+
+## Verification update — run #62
+
+- GitHub Actions run #62, ID `49101085261`, passed against the feature branch.
+- Browser syntax checks passed for `cloudlet-search.js` and `app.js`.
+- Worker test suite: **87 passed, 0 failed, 0 skipped**.
+- New coverage includes page-reader host restrictions, extraction sanitization, redirect-host mismatch, missing authentication, search policy, and fail-closed rate limiting.
+- Tests use mocked provider responses. They do not prove Tavily keyless Extract availability, live SafeSearch filtering, production Worker configuration, or real-device UI behavior.
+
+## Remaining rollout blockers
+
+- The Worker route is not deployed; the existing production endpoint does not yet expose these new routes.
+- The real Cloudflare Worker configuration has not been located or modified; `CLOUDLET_RATE_LIMITER` must be configured before deployment.
+- Cloudflare's built-in rate limiter is approximate per location, not a strict global quota.
+- Tavily Extract keyless access and live provider SafeSearch behavior remain unverified.
+- No physical Android browser visual test has been performed.
+- No AI-generated page summary or conversational explanation layer has been connected; source text is currently displayed as untrusted text only.
