@@ -72,11 +72,30 @@ test('requires every 11-letter answer to use the single approved special slot', 
   assert.ok(result.errors.some(error => error.code === 'UNMARKED_ELEVEN_LETTER_ANSWER'));
 });
 
-test('rejects question cells in the rightmost column below the top row', () => {
+test('rejects a rightmost-column question cell that starts an answer', () => {
   const puzzle = emptyPuzzle();
-  puzzle.grid[5][7] = { row: 5, col: 7, type: 'question', letter: null, questionIds: [], wordIds: [] };
+  puzzle.grid[5][7] = { row: 5, col: 7, type: 'question', letter: null, questionIds: ['q1'], wordIds: [] };
   const result = auditScanwordIndependent(puzzle, []);
   assert.ok(result.errors.some(error => error.code === 'RIGHT_COLUMN_QUESTION_CELL'));
+});
+
+test('allows a rightmost-column terminal question cell that does not start an answer', () => {
+  const puzzle = emptyPuzzle();
+  puzzle.grid[0][7] = { row: 0, col: 7, type: 'question', letter: null, questionIds: ['q1'], wordIds: [] };
+  puzzle.grid[1][7] = { row: 1, col: 7, type: 'letter', letter: 'К', questionIds: [], wordIds: ['w1'] };
+  puzzle.grid[2][7] = { row: 2, col: 7, type: 'letter', letter: 'О', questionIds: [], wordIds: ['w1'] };
+  puzzle.grid[3][7] = { row: 3, col: 7, type: 'question', letter: null, questionIds: [], wordIds: [] };
+  puzzle.words = [{
+    id: 'w1', answer: 'КО', question: 'Проверочный вопрос.', length: 2,
+    clue: { row: 0, col: 7 }, direction: 'down',
+    coordinates: [{ row: 1, col: 7 }, { row: 2, col: 7 }]
+  }];
+  puzzle.questions = [{
+    id: 'q1', wordId: 'w1', text: 'Проверочный вопрос.',
+    clue: { row: 0, col: 7 }, direction: 'down', length: 2
+  }];
+  const result = auditScanwordIndependent(puzzle, []);
+  assert.ok(!result.errors.some(error => error.code === 'RIGHT_COLUMN_QUESTION_CELL' || error.code === 'RIGHT_COLUMN_QUESTION_STRIP'));
 });
 
 test('rejects two answers sharing one clue cell', () => {
