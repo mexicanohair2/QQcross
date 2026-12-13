@@ -394,6 +394,7 @@
       setError("");
       renderMessages();
       setComposerEnabled(true);
+      if(!document.querySelector(".qq-cloud-chat-overlay")?.hidden)byId("qqQuantumPrompt")?.focus({preventScroll:true});
     } catch {
       if (sequence !== connectSequence) return;
       state.ready = false;
@@ -626,5 +627,5 @@
     setComposerEnabled(state.ready);
   }
 
-  window.QQQuantumAI = { markup, bind, prefill };
+  window.QQQuantumAI = { markup, bind, prefill, focus(){const prompt=byId("qqQuantumPrompt");if(prompt&&!prompt.disabled)prompt.focus({preventScroll:true});} };
 })();
