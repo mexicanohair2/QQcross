@@ -124,20 +124,24 @@ function toRoleGrid(matrix) {
   return grid;
 }
 
-function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6) {
-  if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
-  if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
-  if (countTopQuestions(matrix) < 3) return null;
+function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6, diagnostics = null) {
+  const reject = (reason, details = {}) => {
+    diagnostics?.push({ reason, ...details });
+    return null;
+  };
+  if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return reject('INVALID_MATRIX_SHAPE');
+  if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return reject('INVALID_TOP_LEFT');
+  if (countTopQuestions(matrix) < 3) return reject('INSUFFICIENT_TOP_QUESTIONS', { actual: countTopQuestions(matrix) });
   const interiorQuestionCells = countInteriorQuestions(matrix);
   const centerQuestionCells = countCenterQuestions(matrix);
-  if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < 5) return null;
+  if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < 5) return reject('INSUFFICIENT_INTERIOR_OR_CENTER', { interiorQuestionCells, minimumInteriorQuestionCells, centerQuestionCells });
   // Keep column 3 letter-only for special puzzles: otherwise a left-border
   // crossing can become a short slot dictated by the eleven-letter answer.
-  if (includeSpecialEleven && matrix.some(row => row[3] === '#')) return null;
+  if (includeSpecialEleven && matrix.some(row => row[3] === '#')) return reject('SPECIAL_COLUMN_THREE_OCCUPIED');
 
   for (let row = 1; row < CONFIG.HEIGHT; row++) {
-    if (matrix[row][0] !== '#') return null;
-    if (matrix[row][1] !== '.' || matrix[row][2] !== '.') return null;
+    if (matrix[row][0] !== '#') return reject('LEFT_BORDER_GAP', { row });
+    if (matrix[row][1] !== '.' || matrix[row][2] !== '.') return reject('FORCED_LEFT_CROSSING_BLOCKED', { row, col1: matrix[row][1], col2: matrix[row][2] });
   }
 
   const grid = toRoleGrid(matrix);
@@ -146,17 +150,17 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
     allowSpecialElevenBoundary: includeSpecialEleven
   };
   const validation = validateTopology(grid, topologyOptions);
-  if (!validation.valid || validation.metrics.totalCells !== CONFIG.TOTAL_CELLS) return null;
-  if (validation.metrics.questionCells < 20 || validation.metrics.letterCells < 30) return null;
+  if (!validation.valid || validation.metrics.totalCells !== CONFIG.TOTAL_CELLS) return reject('GEOMETRY_VALIDATION_FAILED', { errors: validation.errors.slice(0, 12), metrics: validation.metrics });
+  if (validation.metrics.questionCells < 20 || validation.metrics.letterCells < 30) return reject('CELL_DENSITY_FAILED', { metrics: validation.metrics });
 
   const derived = deriveWordSlots(grid, { allowSpecialElevenBoundary: includeSpecialEleven });
   const minimumSlots = 19 + (includeSpecialEleven ? 1 : 0);
   const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
   const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
-  if (derived.errors.length || derived.slots.length < minimumSlots) return null;
+  if (derived.errors.length || derived.slots.length < minimumSlots) return reject('SLOT_STRUCTURE_FAILED', { errors: derived.errors.slice(0, 8), slotCount: derived.slots.length, minimumSlots });
   // Production uses a cap of four short answers; the low-short scaffold starts
   // at two and allows seeded, validator-approved mutations for variety.
-  if (twoLetterSlots < 2 || twoLetterSlots > maxTwoLetterSlots || longSlots < 12) return null;
+  if (twoLetterSlots < 2 || twoLetterSlots > maxTwoLetterSlots || longSlots < 12) return reject('SLOT_LENGTH_DISTRIBUTION_FAILED', { twoLetterSlots, maxTwoLetterSlots, longSlots, slotCount: derived.slots.length });
 
   return {
     grid,
@@ -260,6 +264,7 @@ export function generateTopology(options = {}) {
     ? options.scaffoldIndex
     : null;
   const history = [];
+  const rejectionDetails = [];
   let fallback = null;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -278,7 +283,7 @@ export function generateTopology(options = {}) {
     const mutated = includeSpecialEleven
       ? mutateValidatedScaffold(scaffold, true, random, mutationBudget, maxTwoLetterSlots)
       : {
-          candidate: inspectCandidate(cloneRows(scaffold), false, maxTwoLetterSlots),
+          candidate: inspectCandidate(cloneRows(scaffold), false, maxTwoLetterSlots, 6, rejectionDetails),
           accepted: REGULAR_VARIATION_MASKS[scaffoldIndex].toString(2).replace(/0/g, '').length,
           tried: 1
         };
@@ -322,6 +327,7 @@ export function generateTopology(options = {}) {
     attempts: maxAttempts,
     rejectedAttempts: maxAttempts,
     diagnostics: history.slice(-12),
+    rejectionDetails: rejectionDetails.slice(0, 8),
     message: 'Не удалось построить геометрически корректную топологию 8×12.'
   };
 }
