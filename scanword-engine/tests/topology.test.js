@@ -81,6 +81,24 @@ test('rejects a dual geometric start instead of silently suppressing one answer'
   ));
 });
 
+test('terminal markers close answers without becoming actionable clue cells', () => {
+  const grid = makeGrid('letter');
+  setQuestion(grid, 2, 0);
+  grid[2][7] = { row: 2, col: 7, type: 'terminal', letter: null, questionIds: [], wordIds: [] };
+
+  const derived = deriveWordSlots(grid, { allowSpecialElevenBoundary: false });
+  const slot = derived.slots.find(item => item.axis === 'horizontal' && item.endpoints[0].row === 2);
+  assert.ok(slot);
+  assert.equal(slot.length, 6);
+  assert.deepEqual(slot.directionOptions.map(item => item.direction), ['right']);
+
+  const validation = validateTopology(grid, { allowSpecialElevenBoundary: false });
+  assert.equal(validation.metrics.questionCells, 1);
+  assert.equal(validation.metrics.terminalCells, 1);
+  assert.ok(!validation.errors.some(item => item.type === 'TERMINAL_WITHOUT_SLOT'));
+  assert.ok(!validation.errors.some(item => item.type === 'QUESTION_WITHOUT_SLOT'));
+});
+
 test('does not turn a one-letter gap into an answer', () => {
   const grid = makeGrid();
   setQuestion(grid, 2, 0);
