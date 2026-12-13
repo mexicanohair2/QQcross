@@ -520,6 +520,8 @@ export async function handleChat(request, env, user) {
 }
 
 async function handleCloudletSearch(request) {
+  const declaredLength = Number(request.headers.get("Content-Length") || 0);
+  if (declaredLength > 4096) throw new HttpError(413, "Поисковый запрос слишком большой.");
   let body;
   try { body = await request.json(); } catch { throw new HttpError(400, "Некорректный поисковый запрос."); }
   if (!body || typeof body !== "object" || Array.isArray(body)) throw new HttpError(400, "Некорректный поисковый запрос.");
