@@ -323,3 +323,37 @@ test('independent audit rejects disconnected answer components', () => {
   ]);
   assert.ok(result.errors.some(error => error.code === 'DISCONNECTED_WORD_GRAPH'));
 });
+
+test('independent audit connects answers through a shared question endpoint', () => {
+  const scanword = fixture('right');
+  const clue = { row: 5, col: 6 };
+  scanword.grid[clue.row][clue.col] = {
+    ...clue, type: 'question', letter: null, questionIds: ['q2'], wordIds: []
+  };
+  const coordinates = [{ row: 6, col: 6 }, { row: 7, col: 6 }, { row: 8, col: 6 }];
+  coordinates.forEach((point, index) => {
+    scanword.grid[point.row][point.col] = {
+      ...point, type: 'letter', letter: 'ЛЕС'[index],
+      questionIds: [], wordIds: ['w2']
+    };
+  });
+  scanword.grid[9][6] = {
+    row: 9, col: 6, type: 'question', letter: null,
+    questionIds: [], wordIds: ['w2']
+  };
+  scanword.words.push({
+    id: 'w2', entryId: 'entry2', answer: 'ЛЕС',
+    question: 'Место, покрытое деревьями.', clue,
+    direction: 'down', length: 3, coordinates
+  });
+  scanword.questions.push({
+    id: 'q2', wordId: 'w2', text: 'Место, покрытое деревьями.',
+    clue, direction: 'down', length: 3
+  });
+  const result = auditScanwordIndependently(scanword, [
+    ...dictionary,
+    { id: 'entry2', answer: 'ЛЕС', question: 'Место, покрытое деревьями.' }
+  ]);
+  assert.ok(!result.errors.some(error => error.code === 'DISCONNECTED_WORD_GRAPH'));
+  assert.equal(result.metrics.crossings, 0, 'The connection is through the shared question endpoint, not a letter crossing.');
+});
