@@ -87,7 +87,7 @@
   function schedule(){clearInterval(moveTimer);moveTimer=setInterval(wander,11000)}
   el.addEventListener("pointerdown",e=>{if(e.button!==0&&e.pointerType==="mouse")return;drag={x:e.clientX,y:e.clientY,left:el.offsetLeft,top:el.offsetTop,moved:false,dragged:false};el.setPointerCapture?.(e.pointerId);wake(false)});
   el.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,distance=Math.hypot(dx,dy);if(distance>9)drag.moved=true;if(distance>42)drag.dragged=true;if(drag.dragged){el.style.left=clamp(drag.left+dx,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(drag.top+dy,65,innerHeight-el.offsetHeight-70)+"px"}});
-  el.addEventListener("pointerup",e=>{if(!drag)return;const gesture=drag;drag=null;if(gesture.dragged){resetIdle();return}if(gesture.moved){reactToPet();return}registerTap(e.clientX,e.clientY);resetIdle()});
+  el.addEventListener("pointerup",e=>{if(!drag)return;const gesture=drag;drag=null;if(gesture.dragged){reactToPet();resetIdle();return}if(gesture.moved){reactToPet();return}registerTap(e.clientX,e.clientY);resetIdle()});
   el.addEventListener("pointercancel",()=>{drag=null;lastTap=null;resetIdle()});
   document.addEventListener("visibilitychange",()=>{el.classList.toggle("is-paused",document.hidden);if(!document.hidden){schedule();resetIdle()}else clearInterval(moveTimer)});
   window.addEventListener("resize",()=>{el.style.left=clamp(el.offsetLeft,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(el.offsetTop,65,innerHeight-el.offsetHeight-70)+"px"});
