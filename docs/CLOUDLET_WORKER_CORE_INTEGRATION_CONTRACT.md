@@ -172,6 +172,7 @@ Before rollout, define an end-to-end budget with time reserved for quota settlem
 - Add owner-scoped conversations/messages and request lifecycle/idempotency schema only after schema review.
 - Add atomic idempotency claim and per-user request limiter.
 - Add database tests for cross-user isolation, duplicate requests, concurrency, retries, and cleanup.
+- Make the quota reservation operation idempotent by `(user_id, request_id)`, or provide an equivalent atomic primitive. The current Worker quota request sends only an amount and receives a newly generated reservation ID; it cannot safely recover from a crash between creating a reservation and persisting that ID in the request record.
 
 ### Gate C — text-only endpoint
 
@@ -206,3 +207,110 @@ Before rollout, define an end-to-end budget with time reserved for quota settlem
 ## 12. Immediate next engineering task
 
 Prepare a pure, testable Worker orchestration adapter design and test matrix for the text-only `/api/companion/chat` route. It must explicitly define how the existing neuron reservation/settlement path is reused without claiming that the current model response is already produced by Companion Core. Do not implement the route until the adapter has a complete, reviewable contract and the persistence/idempotency dependency is resolved.
+
+## 13. Worker orchestration adapter — reviewed design
+
+### 13.1 Boundary and ownership
+
+The adapter is a pure orchestration layer with injected dependencies. It does not own HTTP parsing, JWT verification, Supabase credentials, database connection construction, or provider selection. The Worker route remains responsible for:
+
+1. Checking origin, method, content type, and bounded request body.
+2. Calling `authenticatePlayer` and passing only its returned user object to `prepareAuthenticatedCompanionRequest`.
+3. Calling the orchestration function with the prepared context and server-created dependency functions.
+4. Mapping a typed orchestration result to the HTTP response envelope.
+
+The adapter must never accept a raw `Request`, bearer token, environment object, client-provided user ID, module registry, or provider URL. Dependencies are injected by trusted Worker code.
+
+### 13.2 Required dependency contract
+
+The future orchestration function should receive:
+
+- `context`: the frozen, server-authenticated Core context, including `userId`, `requestId`, `conversationId`, `message`, `locale`, and server-selected capability hints.
+- `idempotency.claim({ userId, requestId, requestHash })`: atomic DB claim returning exactly one of `claimed`, `completed`, `processing`, or `conflict`. A request hash binds the key to the normalized semantic payload; reusing the key with a different payload is a conflict.
+- `idempotency.saveReservation({ claimToken, reservationId })`: durable association between the request lifecycle and its quota reservation.
+- `idempotency.saveResponse({ claimToken, response })`: durable write of the generated response before settlement is attempted.
+- `idempotency.complete({ claimToken, quota })`: atomically mark completed and persist the final response/quota view for replay.
+- `idempotency.fail({ claimToken, code, retryable })`: persist a terminal or retryable failure without exposing provider internals.
+- `quota.reserve({ userId, requestId, estimatedNeurons })`: create or return the same reservation for retries of the same request key.
+- `quota.settle({ userId, reservationId, actualNeurons })`: idempotently settle the same reservation; a retry must not create another charge.
+- `dialogue.generate({ context, history })`: trusted server-side response synthesis provider. It returns a validated assistant reply and usage metadata. This is separate from Companion Core's specialist module execution.
+- Optional `history.load({ userId, conversationId })`: owner-scoped bounded history loader. If omitted, the endpoint is explicitly stateless and must not claim synchronized history.
+- Optional `rateLimit.consume({ userId, requestId })`: atomic per-user frequency check, separate from daily neuron quota.
+
+No dependency may be obtained from client JSON. The request hash must be calculated server-side from normalized fields and a versioned canonicalization rule.
+
+### 13.3 Ordered lifecycle and crash recovery
+
+1. Validate/authenticate and prepare the Core context. Invalid requests must not touch quota or persistence.
+2. Atomically claim `(userId, requestId)`. A matching completed request replays its stored response; a matching processing request returns a retryable in-progress response; a different request hash returns conflict. Neither duplicate path invokes the model.
+3. Apply the per-user request limiter after successful idempotency classification, so completed replays do not consume a new execution slot.
+4. Resolve owner-scoped conversation/history if history is enabled.
+5. Reserve neurons using an idempotent `(userId, requestId)` reservation operation. Persist the returned reservation ID before model execution.
+6. Invoke the trusted dialogue provider. The current Core does not synthesize a user-facing answer; do not treat `executeCompanionModules` output as a reply.
+7. Validate the provider envelope and calculate actual neuron usage from trusted provider usage metadata, with a documented conservative fallback if usage metadata is absent.
+8. Persist the complete candidate response and transition the request to a settlement-pending state before attempting settlement. This prevents a retry from rerunning a completed model call after a settlement outage.
+9. Settle the existing reservation using the same reservation ID. For a failed provider execution, settle zero neurons to release the reservation, preserving the existing refund behavior.
+10. Mark the request completed only after settlement succeeds; atomically store the final quota view and replayable response. If settlement fails transiently, leave the durable response and reservation in settlement-pending state; a retry resumes settlement and must not call the provider again.
+
+**Crash-window requirement:** the current quota API is not sufficient for this lifecycle because its reserve action does not accept a request idempotency key. A process can crash after the quota service creates a reservation but before the request record stores its reservation ID. The next attempt could then create a second reservation. Gate B must make reservation creation idempotent by `(user_id, request_id)` (or atomically create the reservation and lifecycle record in one DB transaction) before this orchestration is implementable.
+
+### 13.4 Dialogue synthesis boundary
+
+The current Companion Core performs request validation, capability hint selection, and specialist-module orchestration. It has no dialogue model adapter and no final-response synthesis contract. The first text-only route therefore needs a separately injected `dialogue.generate` provider boundary, with:
+
+- server-selected model/provider configuration;
+- a system/personality policy assembled server-side;
+- bounded server-loaded history (if enabled);
+- strict reply and usage schema validation;
+- timeout, cancellation, and retry policy;
+- untrusted-data handling for any future module evidence;
+- no client control over model, prompts, tools, or provider endpoints.
+
+Companion Core may prepare the context and later coordinate validated specialist results, but the dialogue provider must remain explicit until a real synthesis contract is implemented and tested. For the minimal first slice, the server may route only to dialogue and keep all specialist modules disabled.
+
+### 13.5 Response and failure semantics
+
+- `completed`: return the stored response with `requestId`, `conversationId`, `reply`, `capabilitiesUsed`, `sources`, `warnings`, and final `quota`.
+- `processing`: return HTTP 202 (or a documented retryable 409) with a stable `REQUEST_IN_PROGRESS` code and a retry hint; do not start a second execution.
+- `conflict`: return HTTP 409 when the same user reuses a request ID with a different normalized payload.
+- quota denied: return HTTP 429; no dialogue provider call.
+- provider failure before a candidate response exists: settle zero against the existing reservation; mark retryable/final according to classified error. If settlement itself fails, persist a settlement-pending failure state and resume settlement later.
+- candidate response saved but settlement failed: do not call the provider again; retry settlement using the same reservation ID.
+- persistence unavailable before claim: fail closed with HTTP 503; do not reserve quota or call a provider.
+- reservation persistence fails after reserve: do not call a provider; use the request-idempotent quota reservation to recover and persist the same reservation on retry.
+
+### 13.6 Minimum adapter test matrix
+
+| Case | Expected invariant |
+|---|---|
+| Invalid body / invalid Core context | No idempotency, rate-limit, quota, history, or provider call |
+| Auth failure | Rejected by Worker before adapter; no downstream call |
+| Same key + same hash + completed | Stored response replay; no rate-limit, reserve, provider, or settle call |
+| Same key + same hash + processing | In-progress result; no second provider call |
+| Same key + different hash | Conflict; no provider or quota call |
+| Persistence claim unavailable | Fail closed before quota/provider |
+| Rate limit denied | No reservation/provider call |
+| Quota reservation denied | No provider call |
+| Duplicate reservation retry | Same reservation ID returned for same user/request key |
+| Crash after reserve, before reservation link persisted | Retry recovers same reservation; no second reservation |
+| Provider succeeds | Candidate response persisted before settlement |
+| Provider times out/fails | Zero settlement attempted; provider is not called again for settlement retries |
+| Settlement transient failure | Retry same reservation ID and actual usage; provider not called again |
+| Settlement succeeds after retry | Mark completed and replay same stored response |
+| Crash after settlement, before complete marker | Retry settles idempotently, then completes without provider execution |
+| Malformed provider reply/usage | Reject as provider failure; no unvalidated reply persisted |
+| Legacy `/api/chat` regression | Existing route request/response and quota behavior unchanged |
+
+### 13.7 Explicit implementation gate
+
+Do not implement the orchestration function or endpoint until all of these are true:
+
+1. Intended Supabase development project is active and user-authorized for inspection.
+2. Current migrations, quota Edge Function, schema, RLS, and relevant constraints have been inspected.
+3. Atomic idempotency claim and per-user rate-limit primitives are specified and tested.
+4. Quota reserve supports request-key idempotency or shares a transaction with the lifecycle claim.
+5. The persistence model supports a durable settlement-pending state and response replay.
+6. The dialogue provider contract and actual usage accounting are defined.
+7. Disposable-database tests cover duplicate/concurrent claims, ownership, crash recovery, reservation idempotency, and settlement replay.
+
+Until then, keep this adapter design-only. A pure in-memory orchestration helper would not prove the critical cross-isolate guarantees and could create false confidence.
