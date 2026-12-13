@@ -519,7 +519,8 @@ export function validateTopology(grid, options = {}) {
         type: 'DISCONNECTED_TOPOLOGY',
         message: 'Вопросные клетки не образуют единую связанную структуру.',
         connectedQuestionCells: reached.size,
-        totalQuestionCells: questionKeys.length
+        totalQuestionCells: questionKeys.length,
+        disconnectedQuestionCells: questionKeys.filter(key => !reached.has(key))
       });
     }
   }
