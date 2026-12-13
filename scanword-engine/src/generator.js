@@ -499,7 +499,8 @@ export function generateScanword(inputDictionary, options = {}) {
         attempt: attempt + 1,
         seed: topologySeed,
         reason: topologyResult.reason,
-        topologyAttempts: topologyResult.attempts
+        topologyAttempts: topologyResult.attempts,
+        topologyDiagnostics: topologyResult.diagnostics ?? []
       });
       bestDiagnostic = topologyResult;
       continue;
