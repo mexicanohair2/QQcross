@@ -64,6 +64,30 @@ test('independent audit accepts RIGHT and DOWN as allowed directions', () => {
   }
 });
 
+test('independent audit rejects ordinary answers longer than five letters', () => {
+  const scanword = fixture('down');
+  const answer = 'АРБУЗЫ';
+  const clue = scanword.words[0].clue;
+  const coordinates = Array.from({ length: answer.length }, (_, index) => ({
+    row: clue.row + index + 1,
+    col: clue.col
+  }));
+  coordinates.forEach((point, index) => {
+    scanword.grid[point.row][point.col] = {
+      ...point, type: 'letter', letter: answer[index],
+      questionIds: [], wordIds: ['w1']
+    };
+  });
+  scanword.words[0] = {
+    ...scanword.words[0], answer, length: answer.length, coordinates
+  };
+  scanword.questions[0].length = answer.length;
+  const result = auditScanwordIndependently(scanword, [
+    { id: 'entry1', answer, question: 'Плод бахчевой культуры.' }
+  ]);
+  assert.ok(result.errors.some(error => error.code === 'ORDINARY_ANSWER_TOO_LONG'));
+});
+
 test('independent audit reports the 8x12 board dimensions', () => {
   const result = auditScanwordIndependently(fixture('right'), dictionary);
   assert.equal(result.metrics.totalCells, 96);
