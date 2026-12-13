@@ -61,6 +61,47 @@ const SCAFFOLD_VARIANTS = Object.freeze([
   STANDARD_SCAFFOLD_VARIANT_3
 ]);
 
+// Additional independently validated seed masks harvested from deterministic
+// topology probes. They retain the same 8×12 border contract while widening
+// the starting geometry pool so mutation search is not trapped in six masks.
+const ADDITIONAL_SCAFFOLD_VARIANTS = Object.freeze([
+  [
+    '.#..#..#', '#.....#.', '#.....#.', '#....##..',
+    '#...#...', '#...#...', '#....#..', '#....#..',
+    '#.....#.', '#...#...', '#....#..', '#.....##'
+  ],
+  [
+    '.#..#..#', '#.....#.', '#.....#.', '#....#..',
+    '#...#...', '#...#...', '#....#..', '#....##.',
+    '#.....#.', '#...#...', '#....#..', '#.....##'
+  ],
+  [
+    '.#..#..#', '#.....#.', '#....#..', '#....#..',
+    '#...#...', '#...#...', '#....#..', '#....##.',
+    '#.....#.', '#...#...', '#....#..', '#.....##'
+  ],
+  [
+    '.#..#..#', '#.....#.', '#....##.', '#....#..',
+    '#...#...', '#...#...', '#....#..', '#....#..',
+    '#.....#.', '#...#...', '#....#..', '#.....##'
+  ],
+  [
+    '.#..#..#', '#....##.', '#....#..', '#....#..',
+    '#...#...', '#...#...', '#....#..', '#....#..',
+    '#.....#.', '#...#...', '#....#..', '#.....##'
+  ],
+  [
+    '.#..#..#', '#.....#.', '#....#..', '#....#..',
+    '#...#...', '#...#...', '#....#..', '#....#..',
+    '#.....#.', '#...#...', '#....#..', '#.....##'
+  ]
+]);
+
+const ALL_STANDARD_SCAFFOLD_VARIANTS = Object.freeze([
+  ...SCAFFOLD_VARIANTS,
+  ...ADDITIONAL_SCAFFOLD_VARIANTS
+]);
+
 /*
  * Retained as a validated special-case seed for the optional eleven-letter
  * answer. It uses only a small number of right-edge clue cells, never a full
@@ -90,7 +131,8 @@ function createScaffold(extraRows) {
 
 const SCAFFOLDS = Object.freeze([
   ...SCAFFOLD_VARIANTS,
-  LOW_SHORT_SCAFFOLD
+  LOW_SHORT_SCAFFOLD,
+  ...ADDITIONAL_SCAFFOLD_VARIANTS
 ]);
 
 function cloneRows(rows) {
@@ -347,7 +389,7 @@ export function generateTopology(options = {}) {
   const maxTwoLetterSlots = Math.max(2, Math.min(5, options.maxTwoLetterSlots ?? 5));
   const requestedScaffoldIndex = Number.isInteger(options.scaffoldIndex)
     && options.scaffoldIndex >= 0
-    && options.scaffoldIndex < SCAFFOLD_VARIANTS.length
+    && options.scaffoldIndex < ALL_STANDARD_SCAFFOLD_VARIANTS.length
     ? options.scaffoldIndex
     : null;
   const history = [];
@@ -362,10 +404,10 @@ export function generateTopology(options = {}) {
       : [3, 7, 10];
     const scaffoldIndex = includeSpecialEleven
       ? -1
-      : requestedScaffoldIndex ?? Math.floor(random() * SCAFFOLD_VARIANTS.length);
+      : requestedScaffoldIndex ?? Math.floor(random() * ALL_STANDARD_SCAFFOLD_VARIANTS.length);
     const scaffold = includeSpecialEleven
       ? (Array.isArray(options.specialPattern) ? options.specialPattern : createScaffold(specialRows))
-      : SCAFFOLDS[scaffoldIndex];
+      : ALL_STANDARD_SCAFFOLD_VARIANTS[scaffoldIndex];
     const mutated = mutateValidatedScaffold(
       scaffold,
       includeSpecialEleven,
