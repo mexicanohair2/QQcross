@@ -62,12 +62,12 @@
    else el.classList.add("is-awake");
   };
   window.QQCloudCompanion.setMood=setMood;
-  let lastGameReaction=0;
+  const lastGameReaction={interaction:0};
   window.addEventListener("qqcross:cloud-event",event=>{
    const type=event.detail?.type,now=Date.now();
-   if(type==="game-interaction"){if(now-lastGameReaction<6500)return;lastGameReaction=now;return}
+   if(type==="game-interaction"){if(now-lastGameReaction.interaction<6500)return;lastGameReaction.interaction=now;return}
    if(!["correct","wrong","word-completed","scanword-completed"].includes(type))return;
-   if(now-lastGameReaction<450)return;lastGameReaction=now;
+   if(now-(lastGameReaction[type]||0)<250)return;lastGameReaction[type]=now;
    if(type==="correct"){changeAffection(Math.min(4,Math.max(1,Number(event.detail?.count)||1)));setMood("happy");say("Получилось! ☁")}
    else if(type==="wrong"){changeAffection(-1);setMood("worried");say("Ничего, попробуем ещё")}
    else if(type==="word-completed"){changeAffection(5);setMood("happy");say("Слово собрано!")}
