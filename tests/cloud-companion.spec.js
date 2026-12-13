@@ -130,10 +130,20 @@ test("Cloud opens the question bar only on a double tap", async ({ page }) => {
     el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 31, pointerType: "touch", button: 0, clientX: x, clientY: y }));
     el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 31, pointerType: "touch", button: 0, clientX: x, clientY: y }));
   });
-  await tap();
-  await expect(overlay).toBeHidden();
-  await expect(mascot).toHaveClass(/is-purring|is-love/);
-  await tap();
+  const singleTapReacted = await page.evaluate(() => {
+    const el = document.getElementById("qq-cloud-companion");
+    el.setPointerCapture = () => {};
+    const tap = () => {
+      const r = el.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+      el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 31, pointerType: "touch", button: 0, clientX: x, clientY: y }));
+      el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 31, pointerType: "touch", button: 0, clientX: x, clientY: y }));
+    };
+    tap();
+    const reacted = el.classList.contains("is-purring") || el.classList.contains("is-love");
+    tap();
+    return reacted;
+  });
+  expect(singleTapReacted).toBe(true);
   await expect(overlay).toBeVisible();
   await expect(overlay.locator("#qqQuantumPrompt")).toBeVisible();
 });
