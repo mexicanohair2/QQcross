@@ -12,6 +12,7 @@
     token: "",
     supabase: null,
     messages: [],
+    memory: "",
     quota: null,
     imageDataUrl: "",
     imageName: "",
@@ -38,7 +39,8 @@
           <span class="qq-quantum-status" id="qqQuantumStatus" role="status">Проверяем подключение…</span>
         </header>
         <div class="qq-quantum-quota" id="qqQuantumQuota">Ресурс Облачка: проверяем…</div>
-        <p class="qq-quantum-quota-note">Во время генерации нейроны временно резервируются. При ошибке или тайм-ауте резерв возвращается.</p>
+        <p class="qq-quantum-quota-note">При ошибке или тайм-ауте неудачный запрос не списывается.</p>
+        <details class="qq-cloud-memory"><summary>Память Облачка · только на этом устройстве</summary><p>Сохраняй здесь короткие сведения, которые Облачко должно учитывать в следующих беседах. Не записывай пароли и секретные данные.</p><textarea id="qqQuantumMemory" rows="2" maxlength="1200" placeholder="Например: предпочитаю короткие объяснения…" disabled></textarea><div><button type="button" class="qq-cloud-memory-save" id="qqQuantumSaveMemory" disabled>Сохранить</button><button type="button" class="qq-cloud-memory-clear" id="qqQuantumClearMemory" disabled>Очистить</button></div><small id="qqQuantumMemoryStatus">Память доступна после входа в аккаунт.</small></details>
         <div class="qq-quantum-messages" id="qqQuantumMessages" aria-live="polite">
           <div class="qq-quantum-welcome">
             <div class="qq-quantum-mark">Q</div>
@@ -51,6 +53,7 @@
           <div class="qq-quantum-attachment" id="qqQuantumAttachment" hidden></div>
           <textarea id="qqQuantumPrompt" rows="2" maxlength="1800" placeholder="Напиши сообщение…" aria-label="Сообщение Облачко" disabled></textarea>
           <div class="qq-quantum-composer-actions">
+            <button type="button" class="qq-cloud-tool" id="qqQuantumSearch">Поиск</button><button type="button" class="qq-cloud-tool" id="qqQuantumWiki">Википедия</button><button type="button" class="qq-cloud-tool" id="qqQuantumVoice">🎙 Голос</button>
             <label class="qq-quantum-photo" for="qqQuantumFile">＋ Фото</label>
             <input id="qqQuantumFile" type="file" accept="image/jpeg,image/png,image/webp" hidden disabled>
             <span class="qq-quantum-hint">Enter — отправить · Shift + Enter — новая строка</span>
@@ -162,6 +165,36 @@
     return STORE_PREFIX + state.userId;
   }
 
+  function memoryKey() {
+    return "qqcross.cloud.memory.v1." + state.userId;
+  }
+
+  function loadMemory() {
+    try { state.memory = state.userId ? String(localStorage.getItem(memoryKey()) || "").slice(0, 1200) : ""; }
+    catch { state.memory = ""; }
+  }
+
+  function renderMemory() {
+    const field = byId("qqQuantumMemory");
+    const status = byId("qqQuantumMemoryStatus");
+    const save = byId("qqQuantumSaveMemory");
+    const clear = byId("qqQuantumClearMemory");
+    const enabled = !!state.userId && !state.userId.startsWith("local-");
+    if (field) { field.disabled = !enabled; if (field.value !== state.memory) field.value = state.memory; }
+    if (save) save.disabled = !enabled;
+    if (clear) clear.disabled = !enabled || !state.memory;
+    if (status) status.textContent = enabled ? "Память хранится в этом браузере и не синхронизируется между устройствами." : "Память доступна после входа в аккаунт."; 
+  }
+
+  function saveMemory() {
+    const field = byId("qqQuantumMemory");
+    if (!field || !state.userId || state.userId.startsWith("local-")) return;
+    state.memory = field.value.trim().slice(0, 1200);
+    try { if (state.memory) localStorage.setItem(memoryKey(), state.memory); else localStorage.removeItem(memoryKey()); }
+    catch { setError("Не удалось сохранить память в браузере. Возможно, хранилище переполнено."); return; }
+    renderMemory();
+  }
+
   function loadMessages() {
     try {
       const parsed = JSON.parse(localStorage.getItem(storageKey()) || "[]");
@@ -238,6 +271,7 @@
       state.messages = [];
       state.imageDataUrl = "";
       state.imageName = "";
+      state.memory = "";
       state.busy = false;
       renderMessages();
       renderAttachment();
@@ -289,6 +323,8 @@
 
     state.token = session.access_token;
     loadMessages();
+    loadMemory();
+    renderMemory();
     renderMessages();
     setError("");
 
@@ -388,7 +424,7 @@
       const data = await apiRequest("/api/chat", {
         method: "POST",
         body: JSON.stringify({
-          messages: state.messages.slice(-8).map(({ role, content }) => ({ role, content })),
+          messages: (() => { const history = state.messages.slice(state.memory ? -7 : -8).map(({ role, content }) => ({ role, content })); if (state.memory) history.unshift({ role: "user", content: "Сохранённая память, которую пользователь попросил учитывать: " + state.memory }); return history; })(),
           ...(imageDataUrl ? { imageDataUrl } : {})
         })
       });
@@ -436,6 +472,31 @@
     const form = byId("qqQuantumForm");
     const prompt = byId("qqQuantumPrompt");
     const file = byId("qqQuantumFile");
+    const memoryField = byId("qqQuantumMemory");
+    const memorySave = byId("qqQuantumSaveMemory");
+    const memoryClear = byId("qqQuantumClearMemory");
+    const searchButton = byId("qqQuantumSearch");
+    const wikiButton = byId("qqQuantumWiki");
+    const voiceButton = byId("qqQuantumVoice");
+    if (memorySave) memorySave.onclick = saveMemory;
+    if (memoryClear) memoryClear.onclick = () => { state.memory = ""; try { localStorage.removeItem(memoryKey()); } catch {} renderMemory(); };
+    if (memoryField) memoryField.oninput = () => { if (memorySave) memorySave.disabled = !state.userId || !memoryField.value.trim(); };
+    if (searchButton) searchButton.onclick = () => prefill("Найди актуальную информацию в интернете, сопоставь надёжные источники и приложи ссылки: ");
+    if (wikiButton) wikiButton.onclick = () => prefill("Найди и проверь информацию в Википедии по теме, затем кратко объясни и приложи ссылку на статью: ");
+    if (voiceButton) {
+      const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Recognition) { voiceButton.disabled = true; voiceButton.title = "Голосовой ввод не поддерживается этим браузером."; }
+      else voiceButton.onclick = () => {
+        if (state.busy) return;
+        const recognition = new Recognition();
+        recognition.lang = "ru-RU"; recognition.interimResults = false; recognition.maxAlternatives = 1;
+        recognition.onstart = () => { voiceButton.textContent = "Слушаю…"; voiceButton.disabled = true; };
+        recognition.onresult = event => { const spoken = event.results?.[0]?.[0]?.transcript || ""; if (prompt && spoken) { prompt.value = [prompt.value.trim(), spoken].filter(Boolean).join(" "); setComposerEnabled(state.ready); } };
+        recognition.onerror = () => setError("Не удалось распознать речь. Проверь разрешение микрофона и попробуй ещё раз.");
+        recognition.onend = () => { voiceButton.textContent = "🎙 Голос"; voiceButton.disabled = false; };
+        try { recognition.start(); } catch { voiceButton.disabled = false; voiceButton.textContent = "🎙 Голос"; setError("Не удалось запустить голосовой ввод."); }
+      };
+    }
     if (form) form.onsubmit = (event) => { event.preventDefault(); sendMessage(); };
     if (prompt) {
       prompt.oninput = () => setComposerEnabled(state.ready);
