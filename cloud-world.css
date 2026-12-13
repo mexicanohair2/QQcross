@@ -195,3 +195,5 @@ body.qq-cloud-storming.qq-cloud-shake{animation:qq-cloud-screen-tremor .19s line
 .qq-cloud-hearts{display:none;position:absolute;z-index:4;left:50%;top:0;transform:translateX(-50%);white-space:nowrap;font:800 17px/1 system-ui;color:#ef9cbd;letter-spacing:8px;text-shadow:0 2px 9px #f4a8d077;pointer-events:none}
 .qq-cloud-mascot.is-love .qq-cloud-hearts{display:block;animation:qq-cloud-hearts-float 1.65s ease-out both}
 @keyframes qq-cloud-hearts-float{0%{opacity:0;transform:translate(-50%,18px) scale(.6)}22%{opacity:1}100%{opacity:0;transform:translate(-50%,-24px) scale(1.2)}}
+
+@media(prefers-reduced-motion:reduce){.qq-cloud-mascot.is-love .qq-cloud-love-mark,.qq-cloud-mascot.is-love .qq-cloud-hearts{animation:none!important}}
