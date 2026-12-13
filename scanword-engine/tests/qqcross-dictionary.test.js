@@ -236,3 +236,24 @@ test('accepts curated batch 003 as generator-compatible dictionary content', () 
   assert.ok(curatedBatch.records.every(item => ['лёгкая', 'средняя', 'сложная'].includes(item.difficulty)));
   assert.ok(curatedBatch.records.every(item => item.category && item.validation?.status === 'editorial_reviewed'));
 });
+
+
+test('accepts curated batch 005 with unique, complete, generator-compatible entries', () => {
+  const curatedBatch = JSON.parse(
+    readFileSync(resolve(here, '../../data/scanword-curated-batch-005.json'), 'utf8')
+  );
+  const prepared = prepareDictionary(curatedBatch.records);
+
+  assert.equal(curatedBatch.record_count, 14);
+  assert.equal(prepared.entries.length, 14);
+  assert.equal(prepared.stats.rejected, 0);
+  assert.equal(prepared.stats.duplicateAnswerRecords, 0);
+  assert.equal(prepared.stats.duplicateQuestionWarnings, 0);
+  assert.equal(prepared.stats.shortQuestionWarnings, 0);
+  assert.equal(new Set(prepared.entries.map(item => item.answer)).size, 14);
+  assert.ok(curatedBatch.records.every(item => /^[А-ЯЁ]{2,11}$/.test(item.answer)));
+  assert.ok(curatedBatch.records.every(item => item.length === item.answer.length));
+  assert.ok(curatedBatch.records.every(item => ['лёгкая', 'средняя', 'сложная'].includes(item.difficulty)));
+  assert.ok(curatedBatch.records.every(item => item.category && item.validation?.status === 'editorial_reviewed'));
+  assert.ok(curatedBatch.records.every(item => item.clue.replace(/[^А-Яа-яЁё]/g, '').length >= 18));
+});
