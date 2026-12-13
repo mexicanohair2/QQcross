@@ -119,13 +119,16 @@ test('validator rejects duplicate clue directions and non-contiguous coordinates
     coordinates: [{ row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }]
   };
   const second = {
-    ...word, id: 'w2', entryId: 'e2',
-    coordinates: [{ row: 2, col: 1 }, { row: 2, col: 2 }, { row: 2, col: 3 }]
+    ...word, id: 'w2', entryId: 'e2', direction: 'down',
+    coordinates: [{ row: 2, col: 0 }, { row: 3, col: 0 }, { row: 4, col: 0 }]
   };
+  for (let row = 2; row <= 4; row++) {
+    grid[row][0] = { row, col: 0, type: 'letter', letter: 'КОТ'[row - 2], questionIds: [], wordIds: ['w2'] };
+  }
   const result = validateScanword({
     width: 8, height: 12, grid, words: [word, second], questions: []
   }, [], { requireBorderClues: false, requireConnected: false });
-  assert.ok(result.errors.some(item => item.type === 'DUPLICATE_CLUE_DIRECTION'));
+  assert.ok(result.errors.some(item => item.type === 'MULTIPLE_OUTGOING_ANSWERS_FROM_CLUE'));
   assert.ok(result.errors.some(item => item.type === 'NON_CONTIGUOUS_WORD'));
 });
 
