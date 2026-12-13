@@ -20,10 +20,12 @@
   panel.className="qq-cloud-chat-overlay";
   panel.hidden=true;
   panel.setAttribute("aria-hidden","true");
-  panel.innerHTML='<div class="qq-cloud-chat-backdrop" data-cloud-close></div><section class="qq-cloud-chat-panel" role="dialog" aria-modal="true" aria-label="Чат с Облачком"><header class="qq-cloud-chat-top"><span>☁ Облачко</span><button type="button" class="qq-cloud-chat-close" aria-label="Закрыть чат" data-cloud-close>×</button></header><div class="qq-cloud-chat-content">'+(window.QQQuantumAI?.markup?.()||'<p class="qq-cloud-chat-unavailable">Чат пока загружается. Попробуй открыть его ещё раз.</p>')+'</div></section>';
+  panel.innerHTML='<div class="qq-cloud-chat-backdrop" data-cloud-close></div><section class="qq-cloud-chat-panel" role="dialog" aria-modal="true" aria-label="Чат с Облачком"><header class="qq-cloud-chat-top"><span>☁ Облачко</span><button type="button" class="qq-cloud-chat-close" aria-label="Закрыть чат" data-cloud-close>×</button></header><div class="qq-cloud-chat-content"></div></section>';
   document.body.appendChild(panel);
-  const closePanel=()=>{panel.hidden=true;panel.setAttribute("aria-hidden","true");el.focus({preventScroll:true});resetIdle();};
+  const closePanel=()=>{panel.hidden=true;panel.setAttribute("aria-hidden","true");const content=panel.querySelector(".qq-cloud-chat-content");if(content){content.replaceChildren();delete content.dataset.ready;}el.focus({preventScroll:true});resetIdle();};
   const openPanel=(prefillText="")=>{
+   const content=panel.querySelector(".qq-cloud-chat-content");
+   if(content&&content.dataset.ready!=="true"){content.innerHTML=window.QQQuantumAI?.markup?.()||'<p class="qq-cloud-chat-unavailable">Не удалось загрузить чат. Обнови игру.</p>';content.dataset.ready="true";}
    panel.hidden=false;panel.setAttribute("aria-hidden","false");
    if(window.QQQuantumAI){window.QQQuantumAI.bind(context);if(prefillText)setTimeout(()=>window.QQQuantumAI.prefill(prefillText),0);}
    else{const host=panel.querySelector(".qq-cloud-chat-unavailable");if(host)host.textContent="Не удалось загрузить чат. Обнови игру.";}
