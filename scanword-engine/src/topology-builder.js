@@ -260,7 +260,8 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 8, m
   };
 }
 
-function diagnoseRejectedScaffold(matrix, includeSpecialEleven) {
+function diagnoseRejectedScaffold(rows, includeSpecialEleven) {
+  const matrix = cloneRows(rows);
   const grid = toRoleGrid(matrix);
   const options = {
     requireConnected: true,
