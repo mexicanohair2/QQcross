@@ -4,8 +4,8 @@ begin;
 
 create table if not exists public.companion_profiles (
   user_id uuid primary key references public.profiles(id) on delete cascade,
-  companion_name text not null default 'Пуфи'
-    check (char_length(btrim(companion_name)) between 1 and 24),
+  companion_name text default null
+    check (companion_name is null or char_length(btrim(companion_name)) between 1 and 24),
   equipped_items text[] not null default '{}'
     check (cardinality(equipped_items) <= 30),
   active_look_id uuid,
