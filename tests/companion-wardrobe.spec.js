@@ -51,7 +51,7 @@ async function mountWardrobe(page, ownedIds) {
     const host = document.createElement("main");
     host.id = "wardrobe-test-host";
     host.innerHTML = window.QQCompanionWardrobe.markup();
-    document.body.appendChild(host);
+    (document.querySelector("#app") || document.body).appendChild(host);
     const calls = [];
     const bundles = ["deputat","prisoner","thief","samurai","claw-hero","cat","old-man","chicken","traffic-controller","mummy"]
       .map((id, index) => ({ id, title: id, price_coins: 1000, sort_order: index + 1 }));
