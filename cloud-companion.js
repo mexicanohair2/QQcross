@@ -139,7 +139,7 @@
   let safeBlockerCache=[],safeBlockerCacheAt=0;
   function getSafeBlockers(){
    const now=performance.now();
-   if(now-safeBlockerCacheAt>80){
+   if(!safeBlockerCacheAt||now-safeBlockerCacheAt>80){
     safeBlockerCache=Array.from(document.querySelectorAll(SAFE_BLOCKERS),node=>node.getBoundingClientRect()).filter(r=>r.width&&r.height);
     safeBlockerCacheAt=now;
    }
