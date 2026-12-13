@@ -154,6 +154,7 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
       questionCells: validation.metrics.questionCells,
       interiorQuestionCells,
       centerQuestionCells,
+      twoLetterSlots,
       letterCells: validation.metrics.letterCells,
       slotCount: derived.slots.length,
       horizontalSlots: validation.metrics.horizontalSlots,
@@ -206,16 +207,32 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     if ((candidate?.metrics.centerQuestionCells ?? 0) < 5) {
       const minCenterColumn = includeSpecialEleven ? 4 : 3;
       const centerCandidates = [];
+      const centerCandidatesPreservingShortSlots = [];
       for (let candidateRow = 3; candidateRow <= 8; candidateRow++) {
         for (let candidateCol = minCenterColumn; candidateCol <= 5; candidateCol++) {
           const candidateKey = candidateRow + ',' + candidateCol;
-          if (matrix[candidateRow][candidateCol] === '.' && !touched.has(candidateKey)) {
-            centerCandidates.push({ row: candidateRow, col: candidateCol });
+          if (matrix[candidateRow][candidateCol] !== '.' || touched.has(candidateKey)) continue;
+
+          // Preview the center clue before committing it. Prefer cells that
+          // reach the center minimum without increasing the number of short
+          // answer slots, especially on the dedicated low-short special mask.
+          matrix[candidateRow][candidateCol] = '#';
+          const preview = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, 3);
+          matrix[candidateRow][candidateCol] = '.';
+          if (!preview) continue;
+
+          const option = { row: candidateRow, col: candidateCol };
+          centerCandidates.push(option);
+          if (preview.metrics.twoLetterSlots === candidate.metrics.twoLetterSlots) {
+            centerCandidatesPreservingShortSlots.push(option);
           }
         }
       }
-      if (!centerCandidates.length) break;
-      const selected = centerCandidates[Math.floor(random() * centerCandidates.length)];
+      const preferredCenterCandidates = centerCandidatesPreservingShortSlots.length
+        ? centerCandidatesPreservingShortSlots
+        : centerCandidates;
+      if (!preferredCenterCandidates.length) break;
+      const selected = preferredCenterCandidates[Math.floor(random() * preferredCenterCandidates.length)];
       row = selected.row;
       col = selected.col;
     } else {
