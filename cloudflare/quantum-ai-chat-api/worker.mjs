@@ -89,6 +89,16 @@ function requiredEnv(env, key) {
   return value.trim();
 }
 
+async function fetchWithTimeout(input, init, timeoutMs = 10000) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 async function authenticatePlayer(request, env) {
   const authorization = request.headers.get("Authorization") || "";
   if (!authorization.startsWith("Bearer ")) {
@@ -99,7 +109,7 @@ async function authenticatePlayer(request, env) {
   const publishableKey = requiredEnv(env, "SUPABASE_PUBLISHABLE_KEY");
   let response;
   try {
-    response = await fetch(supabaseUrl + "/auth/v1/user", {
+    response = await fetchWithTimeout(supabaseUrl + "/auth/v1/user", {
       method: "GET",
       headers: {
         apikey: publishableKey,
@@ -128,7 +138,7 @@ async function quotaFunctionRequest(request, env, action, payload = {}) {
   const publishableKey = requiredEnv(env, "SUPABASE_PUBLISHABLE_KEY");
   let response;
   try {
-    response = await fetch(supabaseUrl + "/functions/v1/qqcross-ai-neuron-quota", {
+    response = await fetchWithTimeout(supabaseUrl + "/functions/v1/qqcross-ai-neuron-quota", {
       method: "POST",
       headers: {
         apikey: publishableKey,
