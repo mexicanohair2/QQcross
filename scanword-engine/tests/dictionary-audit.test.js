@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
 import { classifyDictionaryBatch } from '../src/dictionary-audit.js';
 
 const source = {
@@ -55,7 +59,7 @@ test('flags ambiguous shared clues while allowing distinct picture prompts', () 
 test('production dictionary records without source/licence and human review are never marked verified', async () => {
   const { readFileSync } = await import('node:fs');
   const { resolve } = await import('node:path');
-  const dictionary = JSON.parse(readFileSync(resolve('data/scanword-dictionary.json'), 'utf8'));
+  const dictionary = JSON.parse(readFileSync(resolve(here, '../../data/scanword-dictionary.json'), 'utf8'));
   const result = classifyDictionaryBatch(dictionary);
   assert.equal(result.inputRecords, dictionary.length);
   assert.equal(result.counts.verified, 0);
