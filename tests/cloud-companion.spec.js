@@ -153,3 +153,23 @@ test("Cloud enjoys gentle petting and turns into a storm cloud after repeated ro
   expect(furious.stormCloudUntil).toBeGreaterThan(Date.now());
   await expect(page.locator("body")).toHaveClass(/qq-cloud-storming/);
 });
+
+
+test("Cloud stops all autonomous motion for reduced-motion preference and resumes when it is cleared", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.waitForTimeout(100);
+  const paused = await page.evaluate(() => ({
+    state: window.QQCloudCompanion.getState(),
+    animationName: getComputedStyle(document.querySelector("#qq-cloud-companion .qq-cloud-svg")).animationName,
+  }));
+  expect(paused.state.reducedMotion).toBe(true);
+  expect(paused.state.animationActive).toBe(false);
+  expect(paused.animationName).toBe("none");
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.waitForFunction(() => window.QQCloudCompanion.getState().animationActive);
+  const resumed = await page.evaluate(() => window.QQCloudCompanion.getState());
+  expect(resumed.reducedMotion).toBe(false);
+  expect(resumed.animationActive).toBe(true);
+});
