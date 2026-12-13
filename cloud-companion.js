@@ -246,7 +246,7 @@
    velocityX=velocityY=0;targetX=parseFloat(el.style.left)||targetX;targetY=parseFloat(el.style.top)||targetY;
    clearTimeout(stormTimer);
    stormTimer=setTimeout(()=>{
-    el.classList.remove("is-storm-cloud","is-furious");document.body.classList.remove("qq-cloud-storming","qq-cloud-shake");
+    el.classList.remove("is-storm-cloud","is-furious");document.body.classList.remove("qq-cloud-storming");
     anger=0;stormCloudUntil=0;moodState="awake";ambientMood="";activePose="";refreshAnger();
     say("Фух… я снова облачко ☁");chooseDestination();
    },120000);
