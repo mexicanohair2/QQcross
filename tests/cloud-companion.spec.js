@@ -25,7 +25,7 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   await page.evaluate(() => {
     const user = { id: "8b90b6c7-1e36-4fd5-8a6c-123456789012", email: "cloud-test@example.com", email_confirmed_at: "2026-12-13T00:00:00Z" };
     const session = { access_token: "test-session-token", user };
-    const preferenceRow = { memory_enabled: false, learned_preferences: [] };
+    const preferenceRow = { memory_enabled: false, learned_preferences: [{ type: "unrelated_preference", value: "keep" }] };
     window.__cloudMemoryWrites = [];
     window.__cloudPreferences = preferenceRow;
     const query = {
@@ -57,7 +57,8 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   await expect(overlay.locator("#qqQuantumMemoryStatus")).toContainText("синхронизирована");
   const cloudWrite = await page.evaluate(() => window.__cloudMemoryWrites.at(-1));
   expect(cloudWrite.memory_enabled).toBe(true);
-  expect(cloudWrite.learned_preferences[0].text).toBe("Предпочитаю короткие объяснения.");
+  expect(cloudWrite.learned_preferences.find(item => item.type === "qqcross_companion_note").text).toBe("Предпочитаю короткие объяснения.");
+  expect(cloudWrite.learned_preferences.some(item => item.type === "unrelated_preference")).toBe(true);
   const saved = await page.evaluate(() => localStorage.getItem("qqcross.cloud.memory.v1.8b90b6c7-1e36-4fd5-8a6c-123456789012"));
   expect(saved).toBe("Предпочитаю короткие объяснения.");
 
@@ -72,7 +73,7 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   const cleared = await page.evaluate(() => localStorage.getItem("qqcross.cloud.memory.v1.8b90b6c7-1e36-4fd5-8a6c-123456789012"));
   expect(cleared).toBeNull();
   const cloudCleared = await page.evaluate(() => window.__cloudPreferences.learned_preferences);
-  expect(cloudCleared).toEqual([]);
+  expect(cloudCleared).toEqual([{ type: "unrelated_preference", value: "keep" }]);
   await overlay.locator(".qq-cloud-chat-close").click();
   await expect(overlay).toBeHidden();
 });
