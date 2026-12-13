@@ -277,3 +277,81 @@ html[data-qq-theme="purple"]{
   #app>.screen:not(.game-screen) .qq-game-launch,
   .clue-popup .clue-popup-choice{transition:none!important}
 }
+
+/* Secondary screens: shop inventory, social inbox, match history and daily flow. */
+#app>.screen:not(.game-screen) .qq-shop-item,
+#app>.screen:not(.game-screen) .match-history-card,
+#app>.screen:not(.game-screen) .qq-party-invite-card,
+#app>.screen:not(.game-screen) .qq-profile-avatar-card,
+#app>.screen:not(.game-screen) .qq-daily-hero{
+  border:1px solid var(--qq-premium-line)!important;
+  border-radius:18px!important;
+  background:linear-gradient(148deg,rgba(55,31,45,.96),rgba(27,15,24,.98))!important;
+  box-shadow:0 10px 26px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.035)!important;
+}
+#app>.screen:not(.game-screen) .qq-shop-item{
+  padding:14px;
+}
+#app>.screen:not(.game-screen) .qq-shop-item-head{
+  gap:11px;
+}
+#app>.screen:not(.game-screen) .qq-shop-icon,
+#app>.screen:not(.game-screen) .qq-daily-task-icon{
+  border:1px solid var(--qq-premium-line);
+  border-radius:13px;
+  background:linear-gradient(145deg,rgba(129,76,103,.34),rgba(47,29,42,.72));
+}
+#app>.screen:not(.game-screen) .qq-shop-stock,
+#app>.screen:not(.game-screen) .qq-shop-note,
+#app>.screen:not(.game-screen) .qq-daily-streak{
+  color:var(--qq-premium-muted);
+}
+#app>.screen:not(.game-screen) .qq-shop-frames{
+  gap:10px;
+}
+#app>.screen:not(.game-screen) .qq-shop-frames .qq-frame-product{
+  border-color:var(--qq-premium-line)!important;
+  border-radius:16px!important;
+  background:linear-gradient(145deg,rgba(53,31,44,.95),rgba(27,17,25,.98))!important;
+}
+#app>.screen:not(.game-screen) .qq-shop-buy .btn{
+  min-width:0;
+}
+#app>.screen:not(.game-screen) .qq-daily-task{
+  border:1px solid var(--qq-premium-line)!important;
+  border-radius:16px!important;
+  background:linear-gradient(145deg,rgba(51,30,43,.96),rgba(28,17,26,.98))!important;
+  color:var(--qq-premium-text);
+  box-shadow:0 7px 18px rgba(0,0,0,.16)!important;
+}
+#app>.screen:not(.game-screen) .qq-daily-task:active{
+  transform:scale(.99);
+}
+#app>.screen:not(.game-screen) .friend-pick{
+  border:1px solid var(--qq-premium-line);
+  border-radius:13px;
+  background:rgba(35,20,30,.72);
+}
+#app>.screen:not(.game-screen) .friend-pick:has(input:checked){
+  border-color:var(--qq-premium-line-strong);
+  background:rgba(112,65,88,.28);
+}
+#app>.screen:not(.game-screen) .qq-profile-achievements,
+#app>.screen:not(.game-screen) .qq-profile-cosmetics{
+  background:linear-gradient(148deg,rgba(53,31,44,.95),rgba(28,16,25,.98))!important;
+}
+#app>.screen:not(.game-screen) .qq-achievement{
+  background:rgba(17,10,16,.34);
+}
+.qq-extra-screen .card,
+.wordle-screen .card{
+  border:1px solid var(--qq-premium-line)!important;
+  border-radius:17px!important;
+  background:linear-gradient(148deg,rgba(52,31,44,.96),rgba(27,16,25,.98))!important;
+  box-shadow:0 9px 22px rgba(0,0,0,.18)!important;
+}
+.qq-extra-screen .btn,
+.wordle-screen .btn,
+.qq-party-game-screen .btn{
+  border-radius:12px;
+}
