@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
+import Worker, {
   normalizeMessages,
   estimateReservation,
   handleChat
@@ -206,4 +206,45 @@ test("handleChat rejects malformed image data before reserving quota", async () 
     );
   });
   assert.equal(mock.calls.length, 0);
+});
+
+
+test("Worker rejects requests from an unapproved origin", async () => {
+  const response = await Worker.fetch(
+    new Request("https://worker.test/health", { headers: { Origin: "https://untrusted.example" } }),
+    {}
+  );
+  assert.equal(response.status, 403);
+});
+
+test("Worker rejects balance requests without a bearer token before network access", async () => {
+  const response = await Worker.fetch(
+    new Request("https://worker.test/api/balance", { headers: { Origin: "https://mexicanohair2.github.io" } }),
+    { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" }
+  );
+  assert.equal(response.status, 401);
+  assert.match((await response.json()).error, /Войди в аккаунт/);
+});
+
+test("Worker rejects an unconfirmed Supabase account", async () => {
+  const fetchMock = async (input) => {
+    assert.match(String(input), /\/auth\/v1\/user$/);
+    return new Response(JSON.stringify({
+      id: "test-user",
+      is_anonymous: false,
+      email_confirmed_at: null,
+      confirmed_at: null
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  const response = await withFetch(fetchMock, () => Worker.fetch(
+    new Request("https://worker.test/api/balance", {
+      headers: {
+        Origin: "https://mexicanohair2.github.io",
+        Authorization: "Bearer test-access-token"
+      }
+    }),
+    { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" }
+  ));
+  assert.equal(response.status, 403);
+  assert.match((await response.json()).error, /подтверждённый аккаунт/);
 });
