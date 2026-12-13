@@ -32,6 +32,34 @@ test('diagnostic one-cell neighbors of the valid regular scaffold', () => {
   console.log('VALID_ONE_CELL_NEIGHBORS=' + JSON.stringify(valid));
 });
 
+test('diagnostic valid combinations of known topology mutations', () => {
+  const base = getTopologyScaffolds()[2].map(row => [...row]);
+  const flips = [[2, 5], [3, 6], [7, 4], [7, 6], [10, 4], [11, 5]];
+  const valid = [];
+  for (let mask = 1; mask < (1 << flips.length); mask++) {
+    const rows = base.map(row => [...row]);
+    for (let bit = 0; bit < flips.length; bit++) if (mask & (1 << bit)) {
+      const [row, col] = flips[bit];
+      rows[row][col] = '#';
+    }
+    const grid = rows.map((line, r) => line.map((cell, c) => ({
+      row: r, col: c, type: r === 0 && c === 0 ? 'corner' : cell === '#' ? 'question' : 'letter',
+      letter: cell === '#' || (r === 0 && c === 0) ? null : 'А', questionIds: [], wordIds: []
+    })));
+    const v = validateTopology(grid, { requireConnected: true });
+    const d = deriveWordSlots(grid);
+    const shorts = d.slots.filter(slot => slot.length === 2).length;
+    const longs = d.slots.filter(slot => slot.length >= 3).length;
+    if (v.valid && v.metrics.questionCells >= 20 && v.metrics.letterCells >= 30
+      && d.slots.length >= 19 && shorts >= 2 && shorts <= 5 && longs >= 12
+      && v.metrics.centerQuestionCells >= 5 && v.metrics.interiorQuestionCells >= 6
+      && rows.slice(1, 11).every(line => line[7] === '.') && rows[11][7] === '#') {
+      valid.push({ mask, shorts, longs, center: v.metrics.centerQuestionCells, pattern: rows.map(line => line.join('')) });
+    }
+  }
+  console.log('VALID_MUTATION_COMBINATIONS=' + JSON.stringify(valid));
+});
+
 test('diagnostic scaffold acceptance metrics', () => {
   const report = getTopologyScaffolds().map((rows, index) => {
     const grid = rows.map((line, row) => [...line].map((cell, col) => ({
