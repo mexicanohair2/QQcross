@@ -588,3 +588,21 @@ test("Cloudlet endpoints reject oversized request bodies while streaming", async
   assert.equal(readResponse.status, 413);
   assert.equal(providerCalls, 0);
 });
+
+
+test("system prompt resolves a lexical clue as a word, not a person's name", async () => {
+  const mock = quotaFetchMock();
+  let modelOptions;
+  await withFetch(mock.fetchMock, () => handleChat(
+    chatRequest({ messages: [{ role: "user", content: "Наст — корка льда на снегу. Что это значит?" }] }),
+    testEnv(async (_model, options) => {
+      modelOptions = options;
+      return { response: "Наст — плотная корка на поверхности снега." };
+    }),
+    { id: "123e4567-e89b-42d3-a456-426614174000" }
+  ));
+  const system = modelOptions?.messages?.[0]?.content || "";
+  assert.match(system, /формате.*термин.*определение/i);
+  assert.match(system, /«наст».*плотная корка снега или льда/i);
+  assert.match(system, /не путай.*«Настя»/i);
+});
