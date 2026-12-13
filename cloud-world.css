@@ -241,3 +241,41 @@ body.qq-cloud-storming .qq-cloud-caption,body.qq-cloud-storming .qq-cloud-reply{
 body.qq-cloud-storming:after{content:"";position:fixed;inset:0;z-index:88;pointer-events:none;background:radial-gradient(ellipse at 86% 82%,rgba(255,225,120,.12),transparent 42%);animation:qq-cloud-storm-light 1.1s steps(2,end) infinite}
 @keyframes qq-cloud-storm-light{0%,72%,100%{opacity:0}76%,82%{opacity:.9}86%{opacity:.12}}
 @media(prefers-reduced-motion:reduce){body.qq-cloud-storming:after{animation:none;opacity:.18}}
+
+
+/* Speech belongs to the Cloud: the bubble follows its position instead of sitting at the bottom. */
+.qq-cloud-reply{left:50%;right:auto;bottom:auto;top:8px;transform:translate(-50%,-100%);width:min(292px,calc(100vw - 20px));max-height:42dvh;padding:11px 13px;border-radius:17px 17px 17px 7px;z-index:125;pointer-events:auto}
+.qq-cloud-reply.is-below{transform:translate(-50%,0);border-radius:7px 17px 17px 17px}
+.qq-cloud-reply-tail{position:absolute;left:calc(50% - 8px);bottom:-8px;width:15px;height:15px;background:#30203d;border-right:1px solid rgba(220,194,243,.3);border-bottom:1px solid rgba(220,194,243,.3);transform:rotate(45deg)}
+.qq-cloud-reply.is-below .qq-cloud-reply-tail{top:-8px;bottom:auto;transform:rotate(225deg)}
+.qq-cloud-reply-text{font-size:13px;line-height:1.48}
+.qq-cloud-reply-next{font-size:11px;padding:6px 10px}
+.qq-cloud-mascot.is-speaking .qq-cloud-mouth{animation:qq-cloud-speaking-mouth .28s ease-in-out infinite alternate}
+.qq-cloud-mascot.is-speaking .qq-cloud-body{filter:drop-shadow(0 0 9px rgba(220,194,243,.5))}
+@keyframes qq-cloud-speaking-mouth{from{transform:scaleY(.75)}to{transform:scaleY(1.45)}}
+
+/* Visible elastic stretching: pull the mascot in either direction and it springs back. */
+.qq-cloud-mascot.is-dragging .qq-cloud-body{transform:scale(var(--cloud-squash-x,1),var(--cloud-squash-y,1));transition:transform .045s linear}
+.qq-cloud-mascot.is-release .qq-cloud-body{animation:qq-cloud-elastic-return .72s cubic-bezier(.18,.8,.25,1) both}
+@keyframes qq-cloud-elastic-return{0%{transform:scale(var(--cloud-squash-x,1.3),var(--cloud-squash-y,.72))}28%{transform:scale(.78,1.24)}52%{transform:scale(1.16,.9)}74%{transform:scale(.94,1.07)}100%{transform:scale(1,1)}}
+.qq-cloud-mascot.is-stretching .qq-cloud-svg{animation:qq-cloud-stretch 1.35s cubic-bezier(.2,.8,.25,1) both}
+@keyframes qq-cloud-stretch{0%,100%{transform:scale(1,1) rotate(0)}22%{transform:scale(1.28,.76) rotate(-5deg)}48%{transform:scale(.82,1.24) rotate(4deg)}72%{transform:scale(1.13,.91) rotate(-2deg)}}
+.qq-cloud-mascot.is-long-stretch .qq-cloud-body{animation:qq-cloud-long-stretch 1.55s cubic-bezier(.2,.8,.25,1) both}
+.qq-cloud-mascot.is-side-stretch .qq-cloud-body{animation:qq-cloud-side-stretch 1.3s cubic-bezier(.2,.8,.25,1) both}
+.qq-cloud-mascot.is-puffing .qq-cloud-body{animation:qq-cloud-puffing 1.25s ease-in-out both}
+@keyframes qq-cloud-long-stretch{0%,100%{transform:scale(1)}30%{transform:scale(.78,1.34) translateY(-4px)}62%{transform:scale(1.18,.88)}82%{transform:scale(.96,1.06)}}
+@keyframes qq-cloud-side-stretch{0%,100%{transform:scale(1)}28%{transform:scale(1.32,.82) skewX(-5deg)}58%{transform:scale(.84,1.15) skewX(4deg)}82%{transform:scale(1.08,.96)}}
+@keyframes qq-cloud-puffing{0%,100%{transform:scale(1)}35%{transform:scale(1.22,1.18)}65%{transform:scale(.9,.92)}}
+
+/* Each storm creates a full lightning strike and a short impact shake. */
+.qq-cloud-lightning-strike{position:fixed;z-index:151;width:180px;pointer-events:none;filter:drop-shadow(0 0 10px rgba(255,235,130,.9))}
+.qq-cloud-lightning-strike svg{display:block;width:100%;height:100%;overflow:visible}
+.qq-lightning-glow,.qq-lightning-core{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1200;stroke-dashoffset:1200;animation:qq-cloud-lightning-draw .34s ease-out forwards}
+.qq-lightning-glow{stroke:#ffe36b;stroke-width:22;opacity:.72}
+.qq-lightning-core{stroke:#fffdf0;stroke-width:7;filter:drop-shadow(0 0 8px #fff2a6)}
+@keyframes qq-cloud-lightning-draw{0%{stroke-dashoffset:1200;opacity:0}18%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
+body.qq-cloud-lightning-flash:before{content:"";position:fixed;inset:0;z-index:149;pointer-events:none;background:rgba(255,247,205,.34);animation:qq-cloud-flash-fade .22s ease-out forwards}
+@keyframes qq-cloud-flash-fade{0%{opacity:1}100%{opacity:0}}
+body.qq-cloud-shake #app{animation:qq-cloud-screen-shake .38s cubic-bezier(.36,.07,.19,.97) both;transform-origin:center}
+@keyframes qq-cloud-screen-shake{0%,100%{transform:translate3d(0,0,0)}12%,36%,60%,84%{transform:translate3d(-4px,2px,0)}24%,48%,72%{transform:translate3d(4px,-2px,0)}}
+@media(prefers-reduced-motion:reduce){.qq-cloud-lightning-strike,.qq-cloud-lightning-strike *{animation:none!important}.qq-cloud-lightning-strike{opacity:.9}body.qq-cloud-shake #app{animation:none!important}body.qq-cloud-lightning-flash:before{animation:none;opacity:.12}}
