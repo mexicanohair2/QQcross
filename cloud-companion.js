@@ -15,7 +15,7 @@
    '<g class="qq-cloud-sparkles" fill="#f5d5a5"><path d="M20 34l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M155 17l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><circle cx="151" cy="104" r="2.5"/></g></svg>'+
    '<span class="qq-cloud-caption" aria-hidden="true"></span>';
   document.body.appendChild(el);
-  let context={supabase:null,userId:""};
+  let context=window.__QQCloudContext||{supabase:null,userId:""};
   const panel=document.createElement("div");
   panel.className="qq-cloud-chat-overlay";
   panel.hidden=true;
