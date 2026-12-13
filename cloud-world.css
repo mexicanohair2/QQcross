@@ -76,3 +76,9 @@ html[data-qq-theme] .scanword-board{filter:drop-shadow(0 10px 24px rgba(8,3,14,.
 .qq-cloud-mascot.is-thinking .qq-cloud-brows{transform:translateY(-2px)}
 .qq-cloud-mascot.is-worried .qq-cloud-brows{transform:translateY(3px) scaleX(.95)}
 @keyframes qq-cloud-wave{0%,100%{transform:rotate(0)}30%{transform:rotate(-5deg)}65%{transform:rotate(5deg)}}
+
+/* Keep Cloud World readable in both display modes */
+html[data-qq-theme] .card,html[data-qq-theme] .hero,html[data-qq-theme] .notice,html[data-qq-theme] .register-card,html[data-qq-theme] .settings-card,html[data-qq-theme] .clue-popup,html[data-qq-theme] .friend-pick,html[data-qq-theme] .qq-daily-task,html[data-qq-theme] .panel,html[data-qq-theme] .modal-content,html[data-qq-theme] .profile-card,html[data-qq-theme] .friend-card,html[data-qq-theme] .match-card,html[data-qq-theme] .inventory-panel,html[data-qq-theme] .shop-card,html[data-qq-theme] .leaderboard-row{color:var(--qq-cloud-ink)!important}
+html[data-qq-theme] .nav,html[data-qq-theme] .nav a,html[data-qq-theme] .nav button{color:var(--qq-cloud-ink)!important}
+html[data-qq-theme] .btn:not(.primary),html[data-qq-theme] button:not(.primary):not(#qq-cloud-companion){color:var(--qq-cloud-ink)!important}
+html[data-qq-theme] a{color:#dec5f8}
