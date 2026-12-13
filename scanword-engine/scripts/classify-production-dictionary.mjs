@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,9 +8,12 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../');
 const inputPath = resolve(root, 'data/scanword-dictionary.json');
 const outputPath = resolve(root, 'artifacts/scanword-dictionary-classification.json');
-const dictionary = JSON.parse(readFileSync(inputPath, 'utf8'));
+const sourceText = readFileSync(inputPath, 'utf8');
+const sourceHash = createHash('sha256').update(sourceText).digest('hex');
+const dictionary = JSON.parse(sourceText);
 const report = classifyDictionaryBatch(dictionary, {
-  batchId: 'production-dictionary-' + readFileSync(inputPath, 'utf8').length
+  batchId: 'production-dictionary-' + sourceHash.slice(0, 12),
+  sourceHash
 });
 
 mkdirSync(dirname(outputPath), { recursive: true });
