@@ -4,6 +4,7 @@ const { performance } = require("node:perf_hooks");
 async function main() {
   const { generateScanword } = await import("../scanword-engine/src/generator.js");
   const { validateScanword } = await import("../scanword-engine/src/validator.js");
+  const { auditScanwordIndependently } = await import("../scanword-engine/audit/independent-validator.mjs");
   const dictionary = JSON.parse(fs.readFileSync("data/scanword-dictionary.json", "utf8"));
   const options = {
     maxTopologyAttempts: 16,
@@ -42,6 +43,7 @@ async function main() {
       requireTopAnchor: true,
       requireConnected: true
     });
+    const independentValidation = auditScanwordIndependently(result.scanword, dictionary);
     const words = result.scanword.words;
     const imageWords = words.filter(word => word.imageKey);
     const distinctImageClueCells = new Set(imageWords.map(word => word.clue.row + ',' + word.clue.col)).size;
@@ -60,7 +62,9 @@ async function main() {
       rejectedReasons: result.stats.rejectedReasons
     });
     runs.push({
-      seed, ok: validation.valid, elapsedMs,
+      seed, ok: validation.valid && independentValidation.valid, elapsedMs,
+      independentValidationErrors: independentValidation.errors,
+      independentMetrics: independentValidation.metrics,
       specialElevenRequested: result.stats.specialElevenRequested,
       specialElevenGenerated: result.scanword.metadata.specialElevenLetterQuestion,
       specialAttemptsUsed: result.stats.specialElevenAttempted,
