@@ -36,3 +36,21 @@ Latest run should be inspected after the workflow update. Passing unit tests onl
 4. Implement safe source reading/page extraction with SSRF and prompt-injection boundaries.
 5. Perform mobile browser visual/interaction tests on narrow viewports.
 6. Only after explicit user approval, deploy the Worker route; do not merge to `main` automatically.
+
+
+## Verification update
+
+- GitHub Actions run #47: [49100299573](https://github.com/mexicanohair2/QQcross/actions/runs/49100299573) completed successfully against commit `0b80a1d94396ad83be19acdb964582e687b47b48`.
+- Browser JavaScript syntax checks passed for `cloudlet-search.js` and `app.js`.
+- Worker test suite: **74 passed, 0 failed, 0 skipped**.
+- New tests verify authenticated search, SafeSearch request flag, server-owned site scopes, unknown-site rejection, and missing-token rejection.
+- The CI workflow initially had malformed newline escaping; corrected in commit `9f46251f2cf1b73c17fc21e7ec1d4a1ec45b3a6a`. Run #47 verifies the corrected workflow.
+- Tavily's current official Search API reference documents the `safe_search` boolean parameter. This confirms the request contract, but not live filtering behavior in the existing keyless access mode. A live provider request remains unverified.
+
+## Remaining release blockers
+
+- The feature-branch Worker route has not been deployed. The current production Worker hostname will continue returning its existing behavior until a separately approved deployment.
+- No live SafeSearch/provider acceptance test has been performed.
+- No real-device screenshot or Android interaction test has been performed.
+- The search UI is implemented, but source-page reading, extracted-page summaries, pagination, Cloudlet-specific search history, and a secondary explanation/chat panel remain follow-up work.
+- No request-frequency limiter has been added to this endpoint yet. Keep rollout gated until abuse/rate controls are in place.
