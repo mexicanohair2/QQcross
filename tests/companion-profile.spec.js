@@ -114,6 +114,13 @@ test("a pending save from the previous account cannot lock the next account form
     document.body.appendChild(host);
     let resolveSave;
     const delayedSupabase = {
+      from() {
+        return {
+          select() { return this; },
+          eq() { return this; },
+          maybeSingle() { return Promise.resolve({ data: null, error: null }); }
+        };
+      },
       rpc() { return new Promise(resolve => { resolveSave = resolve; }); }
     };
     window.QQCompanionProfile.bind({ supabase: delayedSupabase, userId: "cloud-account-a" });
