@@ -1,3 +1,23 @@
+test("Cloud mascot treats a stroke as play and opens the input only on a double tap", async ({ page }) => {
+  await page.goto("/");
+  const mascot = page.locator("#qq-cloud-companion .qq-cloud-svg");
+  const overlay = page.locator(".qq-cloud-chat-overlay");
+  await expect(mascot).toBeVisible();
+  const bounds = await mascot.boundingBox();
+  expect(bounds).not.toBeNull();
+  const x = bounds.x + bounds.width / 2;
+  const y = bounds.y + bounds.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 18, y + 12, { steps: 2 });
+  await page.mouse.up();
+  await expect(overlay).toBeHidden();
+  await mascot.click();
+  await expect(overlay).toBeHidden();
+  await mascot.dblclick();
+  await expect(overlay).toBeVisible();
+});
+ 
 const { test, expect } = require("@playwright/test");
 
 test("Cloud mascot opens a connected companion with memory and search shortcuts", async ({ page }) => {
@@ -41,8 +61,11 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
     window.QQCloudCompanion.setContext({ supabase, userId: user.id });
   });
 
-  await page.locator("#qq-cloud-companion .qq-cloud-svg").click();
+  const mascot = page.locator("#qq-cloud-companion .qq-cloud-svg");
   const overlay = page.locator(".qq-cloud-chat-overlay");
+  await mascot.click();
+  await expect(overlay).toBeHidden();
+  await mascot.dblclick();
   await expect(overlay).toBeVisible();
   await expect(overlay.locator(".qq-quantum-head h2")).toHaveText("Облачко");
   await expect(overlay.locator("#qqQuantumStatus")).toHaveText("В сети");
