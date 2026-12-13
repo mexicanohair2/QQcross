@@ -51,15 +51,19 @@ export function planCloudletLifecycle(request, event) {
       case "failed_final":
         return decision("replay_terminal_outcome", request.status);
       case "settlement_pending":
-        return hasCandidate && usageKnown
+        if (!hasCandidate || !usageKnown) return decision("block_missing_candidate", "settlement_pending");
+        return leaseValid
           ? decision("resume_actual_settlement", "settlement_pending", { settleNeurons: "stored_actual" })
-          : decision("block_missing_candidate", "settlement_pending");
+          : decision("claim_settlement_recovery", "settlement_pending");
       case "release_pending":
-        return ZERO_RELEASE_TERMINALS.has(terminal)
+        if (!ZERO_RELEASE_TERMINALS.has(terminal)) return decision("block_unconfirmed_release", "release_pending");
+        return leaseValid
           ? decision("resume_zero_settlement", "release_pending", { settleNeurons: 0 })
-          : decision("block_unconfirmed_release", "release_pending");
+          : decision("claim_release_recovery", "release_pending");
       case "provider_outcome_unknown":
-        return decision("reconcile_existing_provider_operation", "provider_outcome_unknown");
+        return leaseValid
+          ? decision("reconcile_existing_provider_operation", "provider_outcome_unknown")
+          : decision("claim_provider_reconciliation", "provider_outcome_unknown");
       case "failed_retryable":
         return reservationSettled && ZERO_RELEASE_TERMINALS.has(terminal)
           ? decision("claim_next_attempt", "failed_retryable")
@@ -93,7 +97,7 @@ export function planCloudletLifecycle(request, event) {
 
   if (event === "provider_result_persisted") {
     if ((request.status === "processing" || request.status === "provider_outcome_unknown")
-      && dispatched && hasCandidate && usageKnown) {
+      && leaseValid && dispatched && hasCandidate && usageKnown) {
       return decision("settle_stored_actual_usage", "settlement_pending", { settleNeurons: "stored_actual" });
     }
     return decision("reject_unverified_provider_result", request.status);
@@ -101,24 +105,24 @@ export function planCloudletLifecycle(request, event) {
 
   if (event === "provider_terminal_failure_confirmed") {
     if ((request.status === "processing" || request.status === "provider_outcome_unknown")
-      && dispatched && PROVIDER_FAILURES.has(terminal)) {
+      && leaseValid && dispatched && PROVIDER_FAILURES.has(terminal)) {
       return decision("record_release_pending", "release_pending", { settleNeurons: 0 });
     }
     return decision("reject_unconfirmed_provider_failure", request.status);
   }
 
   if (event === "provider_nonexecution_confirmed") {
-    if (request.status === "processing" && !dispatched && terminal === "not_dispatched") {
+    if (request.status === "processing" && leaseValid && !dispatched && terminal === "not_dispatched") {
       return decision("record_release_pending", "release_pending", { settleNeurons: 0 });
     }
     return decision("reject_unproven_nonexecution", request.status);
   }
 
   if (event === "settlement_failed") {
-    if (request.status === "settlement_pending" && hasCandidate && usageKnown) {
+    if (request.status === "settlement_pending" && leaseValid && hasCandidate && usageKnown) {
       return decision("retry_actual_settlement", "settlement_pending", { settleNeurons: "stored_actual" });
     }
-    if (request.status === "release_pending" && ZERO_RELEASE_TERMINALS.has(terminal)) {
+    if (request.status === "release_pending" && leaseValid && ZERO_RELEASE_TERMINALS.has(terminal)) {
       return decision("retry_zero_settlement", "release_pending", { settleNeurons: 0 });
     }
     return decision("reject_unexpected_settlement_failure", request.status);
