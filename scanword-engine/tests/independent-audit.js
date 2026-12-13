@@ -168,7 +168,7 @@ export function auditScanwordIndependent(scanword, dictionary = []) {
         wordId: id, row: clue.row, col: clue.col
       });
     }
-    if (clue.row >= 1 && clue.row <= 10 && clue.col >= 1 && clue.col <= 6) {
+    if (clue.row >= 2 && clue.row <= 9 && clue.col >= 2 && clue.col <= 5) {
       result.metrics.centralQuestionCells++;
     }
 
@@ -226,6 +226,23 @@ export function auditScanwordIndependent(scanword, dictionary = []) {
       if (!correct) add('INVALID_SPECIAL_ELEVEN', 'Специальный ответ из 11 букв имеет неверную геометрию.', {
         wordId: id, clue, direction: word.direction, terminal
       });
+    } else if (word.special === 'BOTTOM_EDGE_STANDARD_BOUNDARY') {
+      const correct = answer.length >= 2 && answer.length <= 11
+        && word.direction === 'down'
+        && clue.row + answer.length === HEIGHT - 1
+        && clue.col >= 3 && clue.col < WIDTH - 1
+        && terminal.row === HEIGHT && terminal.col === clue.col;
+      if (!correct) add('INVALID_BOTTOM_EDGE_BOUNDARY', 'Обычный ответ у нижней границы имеет неверную геометрию.', {
+        wordId: id, clue, direction: word.direction, terminal, length: answer.length
+      });
+    } else if (word.special === 'RIGHT_EDGE_STANDARD_BOUNDARY') {
+      const correct = answer.length >= 2 && answer.length <= 11
+        && word.direction === 'right'
+        && clue.col + answer.length === WIDTH - 1
+        && terminal.row === clue.row && terminal.col === WIDTH;
+      if (!correct) add('INVALID_RIGHT_EDGE_BOUNDARY', 'Обычный ответ у правой границы имеет неверную геометрию.', {
+        wordId: id, clue, direction: word.direction, terminal, length: answer.length
+      });
     } else {
       if (word.special != null) add('UNKNOWN_SPECIAL_RULE', 'Неизвестное специальное исключение.', { wordId: id, special: word.special });
       if (!inBounds(terminal.row, terminal.col)) {
@@ -261,9 +278,17 @@ export function auditScanwordIndependent(scanword, dictionary = []) {
       assigned: result.metrics.assignedCells, expected: TOTAL
     });
   }
-  if (result.metrics.centralQuestionCells < 5) {
-    add('TOO_FEW_CENTRAL_QUESTIONS', 'В центральной области должно быть минимум пять вопросительных клеток.', {
-      actual: result.metrics.centralQuestionCells, minimum: 5
+  const centralCells = words.filter(word => {
+    const clue = word?.clue;
+    return inBounds(clue?.row, clue?.col)
+      && clue.row >= 2 && clue.row <= 9 && clue.col >= 2 && clue.col <= 5;
+  });
+  const centralRows = new Set(centralCells.map(word => word.clue.row));
+  const centralColumns = new Set(centralCells.map(word => word.clue.col));
+  if (result.metrics.centralQuestionCells < 5 || centralRows.size < 3 || centralColumns.size < 2) {
+    add('TOO_FEW_CENTRAL_QUESTIONS', 'В центральной области нужны минимум пять вопросительных клеток, распределённых по трём строкам и двум столбцам.', {
+      actual: result.metrics.centralQuestionCells, rows: centralRows.size, columns: centralColumns.size,
+      minimum: { cells: 5, rows: 3, columns: 2 }
     });
   }
   if (result.metrics.specialElevenLetterWords > 1) {
