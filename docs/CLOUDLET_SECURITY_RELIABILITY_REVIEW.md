@@ -47,7 +47,9 @@ The existing client stores up to 80 messages in `localStorage`, keyed by user ID
 
 The Worker uses daily neuron reservations, but the reviewed Worker request path does not invoke the existing hourly turn-limit RPC. A daily quota limits total model consumption, but it is not equivalent to a short-window request-frequency limit.
 
-**Action:** decide whether the Cloudlet endpoint should share the existing hourly limit or use a dedicated per-user/per-IP rate policy. Implement only after confirming the intended product quota and migration ownership.
+The existing `consume_qqcross_ai_turn_limit` RPC is used by `qqcross-ai-turn` for game turns and its in-game ask mode. Reusing it for Cloudlet would couple companion traffic to the game's hourly allowance and could consume the player's game quota.
+
+**Action:** prefer a separate Cloudlet request-frequency limiter, independent from game-turn accounting and the daily neuron ledger. The exact threshold and whether to include an IP-level abuse guard remain product/security decisions; do not invent a limit or silently reuse the game quota.
 
 ### R4 — Search results are snippets, not source verification
 
