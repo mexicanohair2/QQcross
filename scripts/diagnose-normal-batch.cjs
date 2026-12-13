@@ -19,6 +19,7 @@ async function main() {
     minimumLogicClueCells: 3,
   };
   const runs = [];
+  let firstGeneratedScanword = null;
   let specialElevenCount = 0;
   let specialElevenRequestedCount = 0;
   const specialElevenMisses = [];
@@ -37,6 +38,7 @@ async function main() {
       continue;
     }
     const independentAudit = auditScanwordIndependent(result.scanword, dictionary);
+    if (firstGeneratedScanword === null) firstGeneratedScanword = result.scanword;
     const validation = validateScanword(result.scanword, dictionary, {
       requiredImageCount: 5,
       minimumLogicClueCells: 3,
@@ -109,6 +111,7 @@ async function main() {
   console.log(JSON.stringify(report,null,2));
   fs.mkdirSync("artifacts", { recursive: true });
   fs.writeFileSync("artifacts/scanword-100-report.json", JSON.stringify(report, null, 2));
+  if (firstGeneratedScanword) fs.writeFileSync("artifacts/scanword-100-sample.json", JSON.stringify(firstGeneratedScanword, null, 2));
   if (successful.length !== runs.length) throw new Error("Scanword generation did not reach 100/100: " + (runs.length - successful.length) + " failures.");
   if (successful.some(run => run.musicNoteAnswers.length > 0)) {
     throw new Error('A scanword still uses a musical note as a two-letter filler answer.');
