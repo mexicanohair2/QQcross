@@ -1,5 +1,10 @@
 name: Generator P0 Regression
 on:
+  push:
+    branches: [generator/p0-clue-ownership-center-min]
+    paths:
+      - "scanword-engine/**"
+      - ".github/workflows/generator-p0-regression.yml"
   pull_request:
     branches: [main]
     paths:
