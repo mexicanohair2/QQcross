@@ -72,7 +72,7 @@ insert into public.companion_bundles (id, title, price_coins, sort_order) values
   ('prisoner', 'Заключённый', 1000, 2),
   ('thief', 'Вор', 1000, 3),
   ('samurai', 'Самурай', 1000, 4),
-  ('claw-hero', 'Супергерой', 1000, 5),
+  ('claw-hero', 'Супергерой с когтями', 1000, 5),
   ('cat', 'Кот', 1000, 6),
   ('old-man', 'Старичок', 1000, 7),
   ('chicken', 'Курочка', 1000, 8),
