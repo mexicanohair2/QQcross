@@ -12,8 +12,8 @@
 |---|---:|
 | Net-new candidates reviewed | 14 |
 | Candidate answers with obvious spelling/lexical red flags in this pass | 0 |
-| Clue sets with recommended wording changes | 7 |
-| Entries with ambiguity/precision notes | 6 |
+| Clue sets with recommended wording changes | 9 |
+| Entries with ambiguity/precision notes | Several; see record-level notes |
 | Externally dictionary-checked in this pass | 2 spot checks |
 | Fully lexically certified | 0 |
 | Editorially certified | 0 |
