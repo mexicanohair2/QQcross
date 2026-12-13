@@ -108,3 +108,11 @@ Latest run should be inspected after the workflow update. Passing unit tests onl
 - Search and page-read request bodies are now read as streams and stopped at 4 KB; oversized bodies are rejected before JSON parsing.
 - Added tests for both endpoints to verify oversized requests do not reach the provider.
 - GitHub Actions run #71, ID `49101459332`, passed against the final code commit: **89 passed, 0 failed, 0 skipped**.
+
+
+## Exact-host reader allowlist update — 2026-12-13
+
+- Reader eligibility now uses explicit per-source host allowlists instead of accepting arbitrary subdomains of a trusted root domain.
+- Browser visibility and server-side validation share the same exact host policy.
+- Added tests for untrusted subdomains and defensive-copy behavior.
+- GitHub Actions run 49110502029 passed: 90 tests, 0 failures, 0 skipped; browser syntax checks passed.
