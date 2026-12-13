@@ -82,7 +82,6 @@ test('recognizes only the exact eleven-letter bottom boundary exception', () => 
   assert.equal(special.length, 11);
   assert.deepEqual(special.coordinates[0], { row: 1, col: 1 });
   assert.deepEqual(special.coordinates[10], { row: 11, col: 1 });
-  assert.ok(result.topology.metrics.centerQuestionCells >= 5);
   assert.deepEqual(special.directionOptions.map(item => item.direction), ['down']);
 });
 
@@ -215,6 +214,7 @@ test('offers the exact optional eleven-letter vertical boundary slot', () => {
   assert.deepEqual(special.directionOptions.map(item => item.direction), ['down']);
   assert.deepEqual(special.coordinates[0], { row: 1, col: 1 });
   assert.deepEqual(special.coordinates[10], { row: 11, col: 1 });
+  assert.ok(result.topology.metrics.centerQuestionCells >= 5);
 });
 
 
