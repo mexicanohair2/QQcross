@@ -361,3 +361,11 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - resolveSiteScopes returns only allowlisted domain/category metadata for the future provider adapter. An empty selection means global search.
 - Added site-registry.test.mjs with eight tests for registry contents, HTTPS hosts, defensive copies, global search, domain resolution, de-duplication, unknown IDs, and malformed/oversized selections.
 - The registry is not yet connected to a search endpoint or frontend chips. No external site search templates are assumed.
+
+
+## Built-in site registry CI verification (2026-12-13)
+
+- GitHub Actions run #39, ID 49099598077, checked commit 0fe1172bc0f5d35ba1d3acac760344fcb9084e4a.
+- The worker-tests job completed successfully: 71 tests passed, 0 failed, 0 skipped.
+- This includes eight site-registry tests and thirteen search-contract tests, plus the existing Cloudlet suite.
+- CI uses Node.js 22 and mocked/local test inputs. It does not test live provider access, external website search, production secrets, Supabase, or deployed Worker behavior.
