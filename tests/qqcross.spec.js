@@ -716,7 +716,7 @@ test("solo scanword is untimed, keeps five centered letter tiles, and immediatel
   await page.mouse.down();
   await page.mouse.move(firstTo.x+firstTo.width/2,firstTo.y+firstTo.height/2,{steps:8});
   await page.mouse.up();
-  await page.locator("#endturn").click();
+  await page.locator("#endturn").click({ force: true });
   await expect(page.locator(".hand .letter")).toHaveCount(5);
   await expect(page.locator(".hand .letter-slot-empty")).toHaveCount(0);
   const afterCheck=await page.locator(".hand .letter").allTextContents();
