@@ -80,6 +80,43 @@ Record the verified starting point for the standalone QQCross Companion workstre
 - Decide whether Companion chat should use the existing Cloudflare Worker through a provider adapter or a separate Edge Function after measuring deployment, latency, and cost constraints.
 - Only then add the smallest set of migrations and Edge Functions required.
 
+
+## Additional Supabase project and quota review (2026-12-13)
+
+### Project availability
+
+- Supabase Management API reports project `QQCross` (`lzpkronttfzbubbfggsb`, region `eu-west-1`) status **INACTIVE**.
+- Database version metadata is available, but database introspection and migration-list calls time out or report that the database is not accessible.
+- Supabase Management API lists two Edge Functions as `ACTIVE` metadata records:
+  - `qqcross-ai-neuron-quota`, version 2, `verify_jwt=false`.
+  - `qqcross-ai-turn`, version 5, `verify_jwt=true`.
+- Function metadata being ACTIVE does not establish that the paused project's runtime dependencies or database calls currently work. Do not claim production request health.
+- Supabase security checks are unavailable because the project is inactive; the empty issue list is not a clean security assessment.
+- No attempt was made to restore/resume the project. Resuming may restart compute and incur billing; this requires explicit user authorization.
+
+### Existing quota SQL review
+
+Reviewed migrations:
+- `20261107001000_qqcross_ai_turn_rate_limit.sql`
+- `20261122010550_qqcross_ai_per_player_neuron_quotas.sql`
+- `20261122010722_fix_qqcross_ai_neuron_balance_and_settlement.sql`
+- `20261122010915_deny_client_access_to_ai_neuron_ledgers.sql`
+- `20261123003600_release_stale_qqcross_ai_neuron_reservations.sql`
+
+Findings:
+- Hourly AI turn usage is stored per user and limited to 30 requests per hour; its table has RLS enabled and no client table grants. The consuming RPC is executable only by `service_role`.
+- Quantum AI has a daily 10,000-neuron per-user allowance, a separate reservation ledger, and row-locked reservations/settlements.
+- Quota ledger tables have RLS enabled, explicit deny policies for `anon` and `authenticated`, and table grants limited to `service_role`.
+- Privileged quota RPC execution is revoked from public/client roles and granted to `service_role`.
+- Settlement is idempotent and charges no more than the reservation. Stale pending reservations older than three minutes are released by a service-role-only cleanup RPC.
+- The deployed quota Edge Function sets `verify_jwt=false`, but performs its own Supabase `auth.getUser(token)` check and rejects anonymous/unconfirmed accounts. This is intentional custom authentication, not an unauthenticated endpoint.
+- No additional quota ledger is needed for Companion. A separate Companion request cap may be added later without duplicating neuron balance accounting.
+
+### Important integration caveat
+
+The current Quantum AI quota function requires confirmed, non-anonymous email accounts. This is stricter than the general QQCross guest-game session model. Companion must not silently bypass that requirement. A guest Companion mode, if ever needed, requires an explicit low-risk quota/privacy policy and server-side enforcement.
+
+
 ## Verification status
 
 - Repository files inspected: **yes**.
@@ -88,7 +125,10 @@ Record the verified starting point for the standalone QQCross Companion workstre
 - Branch created: **yes**.
 - Companion code changed: **no**.
 - Database migrations applied: **no**.
-- Supabase Edge Function deployment state: **not verified**.
+- Supabase project status: **INACTIVE**; database calls unavailable.
+- Supabase Edge Function metadata: both existing functions listed ACTIVE (versions 2 and 5); runtime health unverified.
 - Live Worker health endpoint: **not verified**.
+- Existing quota SQL migrations reviewed: **yes**.
 - Automated tests executed: **no**.
+- Companion API/memory/security design document created: **yes**.
 - Production Companion readiness: **not established**.
