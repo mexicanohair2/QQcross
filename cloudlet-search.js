@@ -2,13 +2,13 @@
   "use strict";
   const API = "https://quantum-ai-chat-api.qq-ai-cloud.workers.dev";
   const SITES = [
-    {id:"wikipedia-ru",label:"Википедия",category:"Справка",url:"https://ru.wikipedia.org/"},
-    {id:"wiktionary-ru",label:"Викисловарь",category:"Справка",url:"https://ru.wiktionary.org/"},
-    {id:"khan-academy",label:"Khan Academy",category:"Обучение",url:"https://www.khanacademy.org/"},
-    {id:"phet",label:"PhET",category:"Обучение",url:"https://phet.colorado.edu/"},
-    {id:"openstax",label:"OpenStax",category:"Обучение",url:"https://openstax.org/"},
-    {id:"mdn",label:"MDN",category:"Технологии",url:"https://developer.mozilla.org/"},
-    {id:"github-docs",label:"GitHub Docs",category:"Технологии",url:"https://docs.github.com/"}
+    {id:"wikipedia-ru",label:"Википедия",category:"Справка",url:"https://ru.wikipedia.org/",readerHosts:["ru.wikipedia.org"]},
+    {id:"wiktionary-ru",label:"Викисловарь",category:"Справка",url:"https://ru.wiktionary.org/",readerHosts:["ru.wiktionary.org"]},
+    {id:"khan-academy",label:"Khan Academy",category:"Обучение",url:"https://www.khanacademy.org/",readerHosts:["khanacademy.org","www.khanacademy.org"]},
+    {id:"phet",label:"PhET",category:"Обучение",url:"https://phet.colorado.edu/",readerHosts:["phet.colorado.edu"]},
+    {id:"openstax",label:"OpenStax",category:"Обучение",url:"https://openstax.org/",readerHosts:["openstax.org","www.openstax.org"]},
+    {id:"mdn",label:"MDN",category:"Технологии",url:"https://developer.mozilla.org/",readerHosts:["developer.mozilla.org"]},
+    {id:"github-docs",label:"GitHub Docs",category:"Технологии",url:"https://docs.github.com/",readerHosts:["docs.github.com"]}
   ];
   const state={supabase:null,userId:"",busy:false,selected:[],query:"",results:[],error:"",searched:false,reader:null,readerBusy:false,history:[]};
   const el=id=>document.getElementById(id);
@@ -47,7 +47,7 @@
       const snippet=document.createElement("p");snippet.textContent=result.snippet||"Краткое описание не предоставлено.";
       article.append(link,domain,snippet);
       let resultHost="";try{resultHost=new URL(result.url).hostname.toLowerCase();}catch{}
-      const canRead=SITES.some(site=>resultHost===new URL(site.url).hostname||resultHost.endsWith("."+new URL(site.url).hostname)||resultHost===site.url.replace(/^https:\/\//,"").replace(/\/$/,""));
+      const canRead=SITES.some(site=>site.readerHosts.includes(resultHost));
       if(canRead){const read=document.createElement("button");read.type="button";read.className="qq-cloudlet-read";read.textContent="Читать здесь";read.disabled=state.readerBusy;read.addEventListener("click",()=>readPage(result.url));article.append(read);}
       host.append(article);
     }
