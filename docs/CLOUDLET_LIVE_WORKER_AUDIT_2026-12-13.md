@@ -41,3 +41,10 @@ Do not upload the feature-branch Worker over the active Worker as a shortcut. Th
 ## Evidence limitation
 
 This report records configuration and source state observed through read-only Cloudflare API calls and GitHub branch reads on 2026-12-13. It does not establish observed live request traffic, successful end-to-end search, Supabase health, or real-device behavior.
+
+
+## Staging target discovery
+
+- Listed Worker scripts in the connected Cloudflare account (read-only). The account contains only `qq-ai-cloud-api` and `quantum-ai-chat-api`.
+- No separate staging Worker was found. The existing `quantum-ai-chat-api` is the live Worker described above; the other Worker is not assumed to be a safe staging target and was not modified or inspected as a substitute.
+- Therefore there is currently no confirmed isolated Cloudlet staging deployment target in this account.
