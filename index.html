@@ -35,10 +35,12 @@
 <link rel="stylesheet" href="./party-games.css?v=20261121-party-games-v1">
 <link rel="stylesheet" href="./assets/player-identity.css?v=20261121-profile-cosmetics-v1">
 <link rel="stylesheet" href="./experience-polish.css?v=20261121-scanword-hitfix-v1">
+<link rel="stylesheet" href="./cloudlet-search.css?v=20261213-main-integration-v1">
 <link rel="stylesheet" href="./quantum-ai-chat.css?v=20261213-cloud-memory-v2">
 <link rel="stylesheet" href="./cloud-world.css?v=cloud-world-20261213-v3">
 <script src="./ambience.js?v=20261121-natural-particles-v2" defer></script>
 <script src="./cloud-companion.js?v=cloud-companion-20261213-v3" defer></script>
+<script src="./cloudlet-search.js?v=20261213-main-integration-v1"></script>
 <title>QQCross</title>
 </head>
 <body>
@@ -80,7 +82,7 @@
   function startApp(){
     if(document.querySelector('script[data-qq-app]'))return;
     var app=document.createElement("script");
-    app.src="./app.js?v=20261213-cloud-companion-v6-auth-restore-v4";
+    app.src="./app.js?v=20261213-cloudlet-integration-v1";
     app.dataset.qqApp="true";
     app.onload=function(){};
     app.onerror=function(){window.dispatchEvent(new ErrorEvent("error",{message:"Не удалось загрузить app.js"}))};

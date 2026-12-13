@@ -22,6 +22,13 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   });
 
   await page.goto("/");
+  await page.locator("#guestPlay").click();
+  await page.locator('[data-tab="Облачко"]').click();
+  await expect(page.locator(".qq-cloud-entry")).toBeVisible();
+  await expect(page.locator(".qq-cloudlet")).toBeVisible();
+  await expect(page.locator("#qqCloudletQuery")).toBeVisible();
+  await expect(page.locator(".qq-cloudlet-chip")).toHaveCount(7);
+  await expect(page.locator("#qq-cloud-companion")).toBeVisible();
   await page.evaluate(() => {
     const user = { id: "8b90b6c7-1e36-4fd5-8a6c-123456789012", email: "cloud-test@example.com", email_confirmed_at: "2026-12-13T00:00:00Z" };
     const session = { access_token: "test-session-token", user };
