@@ -43,7 +43,7 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
 
   await expect(overlay.locator("#qqQuantumVoice")).toBeVisible();
   await overlay.locator("#qqQuantumWiki").click();
-  await expect(overlay.locator("#qqQuantumPrompt")).toHaveValue(/ru\\.wikipedia\\.org/);
+  await expect(overlay.locator("#qqQuantumPrompt")).toHaveValue(/Википедии/);
   await overlay.locator("#qqQuantumPrompt").fill("Что ты помнишь?");
   await overlay.locator("#qqQuantumSend").click();
   await expect(overlay.locator(".qq-quantum-message.is-assistant").last()).toContainText("Помню твои предпочтения.");
