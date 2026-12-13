@@ -88,26 +88,8 @@
     if (send) send.disabled = !enabled || state.busy || (!prompt?.value.trim() && !state.imageDataUrl);
   }
 
-  function formatReset(value) {
-    if (!value) return "00:00 UTC";
-    const date = new Date(value);
-    if (!Number.isFinite(date.getTime())) return "00:00 UTC";
-    return date.toLocaleString("ru-RU", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
-  }
-
   function renderQuota() {
-    const node = byId("qqQuantumQuota");
-    if (!node) return;
-    if (!state.quota) {
-      node.textContent = "Ресурс Облачка: ожидает подключения";
-      return;
-    }
-    const remaining = Math.max(0, Number(state.quota.remaining) || 0);
-    const limit = Math.max(1, Number(state.quota.limit) || 10000);
-    const percent = Math.max(0, Math.min(100, remaining / limit * 100));
-    node.innerHTML = `
-      <div class="qq-quantum-quota-copy"><b>${remaining.toLocaleString("ru-RU")} / ${limit.toLocaleString("ru-RU")} нейронов</b><span>Сброс: ${formatReset(state.quota.resetsAt)}</span></div>
-      <span class="qq-quantum-quota-track"><i style="width:${percent}%"></i></span>`;
+    // Resource accounting remains internal; the companion UI shows no technical quota counters.
   }
 
   function renderMessages() {
