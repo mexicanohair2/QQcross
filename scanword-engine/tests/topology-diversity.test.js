@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateTopology, getTopologyScaffolds } from '../src/topology-builder.js';
+import { createEmptyGrid } from '../src/grid.js';
+import { deriveWordSlots, validateTopology } from '../src/topology.js';
 
 test('seeded topology generation produces broad geometric variety while preserving the playable border contract', () => {
   const patterns = new Set();
@@ -42,7 +44,6 @@ test('seeded topology generation produces broad geometric variety while preservi
     generatedDiagnostics.push({ seed, scaffoldIndex: result.scaffoldIndex, mutationCount: result.mutationCount, mutationTries: result.mutationTries, questionCells: result.topology.validation.metrics.questionCells });
   }
 
-  console.log('VALIDATED_TOPOLOGY_PATTERNS=' + JSON.stringify([...patterns]));
   assert.ok(
     patterns.size >= 12,
     '64 seeds should generate at least 12 distinct topologies; got ' + patterns.size + ': ' + JSON.stringify({ patterns: [...patterns], generatedDiagnostics })
@@ -76,7 +77,7 @@ test('topology generation is deterministic for a fixed seed', () => {
 
 test('low-short scaffold is accepted only with its mandatory 11-letter crossing chain', () => {
   const scaffolds = getTopologyScaffolds();
-  assert.equal(scaffolds.length, 97);
+  assert.equal(scaffolds.length, 26);
   const specialPattern = scaffolds[scaffolds.length - 1];
   assert.deepEqual(specialPattern, [
     '.#...###',
@@ -116,15 +117,36 @@ test('low-short scaffold is accepted only with its mandatory 11-letter crossing 
   assert.ok(result.topology.slots.length >= 20);
 });
 
-test('known-invalid seeded scaffold is repaired only through independent validation', () => {
-  // Seed 3 previously retried scaffold 3 unchanged 192 times. The repaired
-  // result must differ from that invalid mask and pass the full validator.
-  const original = getTopologyScaffolds()[3];
-  const result = generateTopology({ seed: 3, includeSpecialEleven: false, maxAttempts: 96 });
-  assert.equal(result.ok, true, JSON.stringify(result));
-  assert.equal(result.scaffoldIndex, 3);
-  assert.ok(result.mutationCount > 0, 'the known-invalid mask must be changed before acceptance');
-  assert.notDeepEqual(result.topology.pattern, original);
-  assert.equal(result.topology.validation.valid, true);
-  assert.equal(result.topology.metrics.totalCells, 96);
+test('every regular topology scaffold passes the independent geometry and slot audit', () => {
+  const scaffolds = getTopologyScaffolds().slice(0, -1);
+  assert.equal(scaffolds.length, 25);
+
+  for (const [index, pattern] of scaffolds.entries()) {
+    const grid = createEmptyGrid();
+    for (let row = 0; row < 12; row++) {
+      for (let col = 0; col < 8; col++) {
+        if (row === 0 && col === 0) continue;
+        const cell = grid[row][col];
+        cell.type = pattern[row][col] === '#' ? 'question' : 'letter';
+        cell.letter = cell.type === 'letter' ? 'А' : null;
+      }
+    }
+
+    const validation = validateTopology(grid, {
+      requireConnected: true,
+      allowSpecialElevenBoundary: false
+    });
+    assert.equal(validation.valid, true, 'scaffold=' + index + ' ' + JSON.stringify(validation.errors));
+    assert.equal(validation.metrics.totalCells, 96);
+    assert.ok(validation.metrics.centerQuestionCells >= 5);
+    assert.ok(validation.metrics.interiorQuestionCells >= 6);
+
+    const derived = deriveWordSlots(grid, { allowSpecialElevenBoundary: false });
+    assert.equal(derived.errors.length, 0, 'scaffold=' + index);
+    assert.ok(derived.slots.length >= 19, 'scaffold=' + index);
+    const shortSlots = derived.slots.filter(slot => slot.length === 2).length;
+    const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
+    assert.ok(shortSlots >= 2 && shortSlots <= 5, 'scaffold=' + index + ' short=' + shortSlots);
+    assert.ok(longSlots >= 12, 'scaffold=' + index + ' long=' + longSlots);
+  }
 });
