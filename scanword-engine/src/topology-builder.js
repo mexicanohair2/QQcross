@@ -199,6 +199,10 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
   let accepted = 0;
   let tried = 0;
 
+  if (includeSpecialEleven && candidate.metrics.centerQuestionCells >= 5) {
+    return { candidate, accepted: 0, tried: 0 };
+  }
+
   if (includeSpecialEleven) {
     // The special scaffold has four central clues. Add the fifth by testing
     // central candidates in a deterministic seeded order, but preserve its
@@ -263,13 +267,14 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
   // distinct topologies than one-cell toggles alone. Every swap is accepted
   // only after the full geometric/slot validator succeeds.
   const targetSwaps = 2 + Math.floor(random() * 4);
+  const swapTouched = new Set();
   let acceptedSwaps = 0;
   for (let attempt = 0; attempt < budget && acceptedSwaps < targetSwaps; attempt++) {
     const questions = [];
     const letters = [];
     for (let row = 1; row < CONFIG.HEIGHT; row++) {
       for (let col = 3; col < CONFIG.WIDTH - 1; col++) {
-        if (touched.has(row + ',' + col)) continue;
+        if (swapTouched.has(row + ',' + col)) continue;
         if (matrix[row][col] === '#') questions.push({ row, col });
         else letters.push({ row, col });
       }
@@ -279,15 +284,15 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     const letter = letters[Math.floor(random() * letters.length)];
     const questionKey = question.row + ',' + question.col;
     const letterKey = letter.row + ',' + letter.col;
-    if (questionKey === letterKey || touched.has(questionKey) || touched.has(letterKey)) continue;
+    if (questionKey === letterKey || swapTouched.has(questionKey) || swapTouched.has(letterKey)) continue;
+    swapTouched.add(questionKey);
+    swapTouched.add(letterKey);
     tried++;
     matrix[question.row][question.col] = '.';
     matrix[letter.row][letter.col] = '#';
     const next = inspectCandidate(matrix, false, maxTwoLetterSlots, 6, 5);
     if (next) {
       candidate = next;
-      touched.add(questionKey);
-      touched.add(letterKey);
       acceptedSwaps++;
       accepted++;
     } else {
