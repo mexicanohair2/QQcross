@@ -23,7 +23,7 @@ async function main() {
   let specialGenerated = 0;
 
   for (let index = 1; index <= 20; index++) {
-    const seed = 510000 + index * 7919;
+    const seed = 180000 + index * 7919; // Same reproducible control seed range as the 100-board independent batch.
     const started = performance.now();
     const result = generateScanword(dictionary, { ...options, seed, sequenceIndex: index, capturePlanDiagnostics: index === 4, captureTrace: index === 4 });
     const elapsedMs = Math.round(performance.now() - started);
