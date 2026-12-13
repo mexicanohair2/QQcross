@@ -225,7 +225,8 @@ function getStrictStandardScaffolds() {
   // Keep only masks that already satisfy the five-center production contract.
   // Then enumerate single-cell role changes and retain only independently
   // validated variants. This produces a deterministic, bounded seed pool.
-  for (const scaffold of [...SCAFFOLD_VARIANTS, ...ADDITIONAL_SCAFFOLD_VARIANTS]) {
+  const sourceScaffolds = [...SCAFFOLD_VARIANTS, ...ADDITIONAL_SCAFFOLD_VARIANTS];
+  for (const scaffold of sourceScaffolds) {
     const matrix = cloneRows(scaffold);
     addIfValid(matrix);
     for (let row = 1; row < CONFIG.HEIGHT; row++) {
@@ -233,6 +234,31 @@ function getStrictStandardScaffolds() {
         matrix[row][col] = matrix[row][col] === '#' ? '.' : '#';
         addIfValid(matrix);
         matrix[row][col] = matrix[row][col] === '#' ? '.' : '#';
+      }
+    }
+  }
+
+  // Single flips yield only a small number of valid masks. Bounded pair swaps
+  // preserve clue density and expose substantially more connected layouts.
+  for (const scaffold of sourceScaffolds) {
+    if (valid.length >= 24) break;
+    const matrix = cloneRows(scaffold);
+    const questionCells = [];
+    const letterCells = [];
+    for (let row = 1; row < CONFIG.HEIGHT; row++) {
+      for (let col = 3; col < CONFIG.WIDTH - 1; col++) {
+        (matrix[row][col] === '#' ? questionCells : letterCells).push({ row, col });
+      }
+    }
+    for (const source of questionCells) {
+      if (valid.length >= 24) break;
+      for (const destination of letterCells) {
+        matrix[source.row][source.col] = '.';
+        matrix[destination.row][destination.col] = '#';
+        addIfValid(matrix);
+        matrix[source.row][source.col] = '#';
+        matrix[destination.row][destination.col] = '.';
+        if (valid.length >= 24) break;
       }
     }
   }
