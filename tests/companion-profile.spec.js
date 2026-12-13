@@ -134,6 +134,9 @@ test("a pending save from the previous account cannot lock the next account form
     resolveSave({ data: "Старое имя", error: null });
     await Promise.resolve();
     await Promise.resolve();
+    if (localStorage.getItem("qqcross.companion.name.v1.cloud-account-a") !== null) {
+      throw new Error("A stale save wrote into the previous account's local profile");
+    }
   });
   await expect(page.locator("#qqCompanionGreeting")).toHaveText("Твоё Облачко");
   await expect(page.locator("#qqCompanionNameSave")).toBeEnabled();
