@@ -87,7 +87,7 @@
     grid.querySelectorAll("[data-wardrobe-preview]").forEach(button=>button.addEventListener("click",()=>{
      const id=button.dataset.wardrobePreview;live.previewBundleId=id;live.preview=(live.bundleItems.get(id)||[]).map(x=>x.id);
      actions.hidden=false;previewTitle.textContent="Примерка: "+(live.bundleTitles.get(id)||"Образ");
-     const allOwned=live.preview.every(itemId=>live.owned.has(itemId));
+     const allOwned=live.preview.length>0&&live.preview.every(itemId=>live.owned.has(itemId));
      previewNote.textContent=allOwned?"Всё готово к сохранению. Пока не подтвердил — прежний образ не изменён.":"Можно рассмотреть комплект. Чтобы надеть его, сначала собери все детали.";
      confirm.disabled=!allOwned;paintMascot();
      status.textContent="Временная примерка включена. Нажми «Отменить» или подтверди образ.";
