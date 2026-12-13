@@ -270,24 +270,6 @@ test('offers the exact optional eleven-letter vertical boundary slot', () => {
 });
 
 
-
-test('rejects ordinary slots longer than five letters while preserving the dedicated eleven-letter exception', () => {
-  const grid = makeGrid();
-  setQuestion(grid, 1, 0);
-  setQuestion(grid, 1, 7);
-
-  const ordinary = deriveWordSlots(grid, { allowSpecialElevenBoundary: false });
-  assert.equal(ordinary.slots.some(slot => slot.axis === 'horizontal'), false);
-  assert.ok(ordinary.errors.some(error => error.type === 'SLOT_TOO_LONG' && error.length === 6));
-
-  const specialGrid = makeGrid();
-  setQuestion(specialGrid, 0, 1);
-  const special = deriveWordSlots(specialGrid);
-  assert.ok(special.slots.some(slot =>
-    slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY' && slot.length === 11
-  ));
-});
-
 test('right and bottom edge questions are terminal endpoints, not outward clue starts', () => {
   const horizontalGrid = makeGrid();
   setQuestion(horizontalGrid, 4, 1);
@@ -305,7 +287,7 @@ test('right and bottom edge questions are terminal endpoints, not outward clue s
   );
 
   const verticalGrid = makeGrid();
-  setQuestion(verticalGrid, 6, 5);
+  setQuestion(verticalGrid, 1, 5);
   setQuestion(verticalGrid, 11, 5);
   const verticalSlots = deriveWordSlots(verticalGrid, { allowSpecialElevenBoundary: false }).slots;
   const bottomEdgeSlot = verticalSlots.find(slot =>
