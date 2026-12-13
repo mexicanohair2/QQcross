@@ -138,7 +138,7 @@ test("Cloud remembers a long absence locally and reacts to a game mistake withou
 });
 
 
-test("Cloud enjoys gentle petting and turns into a stationary storm cloud without shaking the screen", async ({ page }) => {
+test("Cloud enjoys gentle petting and turns into a storm cloud with brief, subtle screen tremors", async ({ page }) => {
   await page.goto("/");
   const mascot = page.locator("#qq-cloud-companion");
   await page.evaluate(() => {
@@ -165,6 +165,9 @@ test("Cloud enjoys gentle petting and turns into a stationary storm cloud withou
       for (const x of points) el.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 8, pointerType: "touch", clientX: x, clientY: 200 }));
       el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 8, pointerType: "touch", button: 0, clientX: 310, clientY: 200 }));
     });
+    const stage = await page.evaluate(() => window.QQCloudCompanion.getState());
+    if (i === 0) { expect(stage.anger).toBe(48); await expect(mascot).toHaveClass(/is-irritated/); }
+    if (i === 1) { expect(stage.anger).toBe(96); await expect(mascot).toHaveClass(/is-angry/); }
   }
   await expect(mascot).toHaveClass(/is-storm-cloud/);
   await expect(mascot.locator(".qq-cloud-storm-svg")).toBeVisible();
@@ -197,4 +200,28 @@ test("Cloud stops all autonomous motion for reduced-motion preference and resume
   const resumed = await page.evaluate(() => window.QQCloudCompanion.getState());
   expect(resumed.reducedMotion).toBe(false);
   expect(resumed.animationActive).toBe(true);
+});
+
+test("Cloud scales to the available viewport and exposes live movement state", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  const mascot = page.locator("#qq-cloud-companion");
+  await expect.poll(() => mascot.evaluate(el => getComputedStyle(el).width)).toBe("68px");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect.poll(() => mascot.evaluate(el => getComputedStyle(el).width)).toBe("108px");
+  const state = await page.evaluate(() => window.QQCloudCompanion.getState());
+  expect(state.position.x).toBeGreaterThanOrEqual(0);
+  expect(state.position.y).toBeGreaterThanOrEqual(0);
+  expect(typeof state.velocity.x).toBe("number");
+  expect(typeof state.velocity.y).toBe("number");
+});
+
+test("Cloud cycles through distinct idle expressions and autonomous poses", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForFunction(() => Boolean(window.QQCloudCompanion.getState().expression), { timeout: 10000 });
+  const expression = await page.evaluate(() => window.QQCloudCompanion.getState().expression);
+  expect(["is-curious", "is-surprised", "is-playful", "is-love", "is-blink", "is-shy", "is-giggly", "is-bored", "is-excited"]).toContain(expression);
+  await page.waitForFunction(() => Boolean(window.QQCloudCompanion.getState().pose), { timeout: 14000 });
+  const pose = await page.evaluate(() => window.QQCloudCompanion.getState().pose);
+  expect(["is-stretching", "is-dancing", "is-peeking", "is-hovering"]).toContain(pose);
 });
