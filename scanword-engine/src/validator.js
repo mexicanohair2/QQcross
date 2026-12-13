@@ -543,12 +543,34 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
           && word.answer.length === length;
       });
 
-      if (matches.length !== 1) {
+      if (matches.length === 0) {
+        const firstKey = pointKey(first);
+        const ownedEndpoint = clueStartUse.has(firstKey) || terminalQuestionKeys.has(firstKey);
+        let coveredByRegisteredAnswers = ownedEndpoint;
+        for (let offset = 1; coveredByRegisteredAnswers && offset <= length; offset++) {
+          const coordinate = horizontal
+            ? { row: fixedIndex, col: start + offset }
+            : { row: start + offset, col: fixedIndex };
+          const letterKey = pointKey(coordinate);
+          if (
+            grid[coordinate.row][coordinate.col]?.type !== 'letter'
+            || (expectedWordIds.get(letterKey)?.size ?? 0) === 0
+          ) coveredByRegisteredAnswers = false;
+        }
+        // A geometric RIGHT/DOWN alternative is not an answer when its
+        // question cell already owns another direction and every letter is
+        // independently covered by registered crossing answers.
+        if (!coveredByRegisteredAnswers) {
+          add(
+            'UNREGISTERED_ANSWER_SLOT',
+            'Между вопросными клетками найден ответный слот без зарегистрированного слова.',
+            { axis, first, last, length, wordIds: [] }
+          );
+        }
+      } else if (matches.length > 1) {
         add(
-          matches.length === 0 ? 'UNREGISTERED_ANSWER_SLOT' : 'DUPLICATE_ANSWER_SLOT',
-          matches.length === 0
-            ? 'Между вопросными клетками найден ответный слот без зарегистрированного слова.'
-            : 'Один геометрический слот назначен нескольким ответам.',
+          'DUPLICATE_ANSWER_SLOT',
+          'Один геометрический слот назначен нескольким ответам.',
           { axis, first, last, length, wordIds: matches.map(word => word.id) }
         );
       } else {
