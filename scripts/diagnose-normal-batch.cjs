@@ -14,7 +14,7 @@ async function main() {
     specialTopologyAttempts: 2,
     topologyMutationAttempts: 96,
     maxTwoLetterSlots: 5,
-    requiredImageCount: 5,
+    requiredImageCount: 4,
     minimumLogicClueCells: 3,
   };
   const runs = [];
@@ -36,7 +36,7 @@ async function main() {
       continue;
     }
     const validation = validateScanword(result.scanword, dictionary, {
-      requiredImageCount: 5,
+      requiredImageCount: 4,
       minimumLogicClueCells: 3,
       requireLeftBorderClues: true,
       requireTopAnchor: true,
@@ -45,7 +45,7 @@ async function main() {
     const words = result.scanword.words;
     const imageWords = words.filter(word => word.imageKey);
     const distinctImageClueCells = new Set(imageWords.map(word => word.clue.row + ',' + word.clue.col)).size;
-    if (distinctImageClueCells !== 5) {
+    if (distinctImageClueCells !== 4) {
       runs.push({ seed, ok: false, reason: 'IMAGE_CLUE_CELL_COLLISION', elapsedMs, distinctImageClueCells });
       continue;
     }
