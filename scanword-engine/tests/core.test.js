@@ -546,6 +546,100 @@ test('assembler and independent validator reject left/up scanword answers', () =
   );
 });
 
+test('validator enforces five central question cells and one question per cell', () => {
+  const centerGrid = createEmptyGrid().map(row => row.map(cell => ({
+    ...cell, type: 'letter', letter: 'А', questionIds: [], wordIds: []
+  })));
+  centerGrid[0][0] = { ...centerGrid[0][0], type: 'corner', letter: null };
+  for (const [row, col] of [[3, 3], [4, 3], [5, 3], [6, 3]]) {
+    centerGrid[row][col] = { ...centerGrid[row][col], type: 'question', letter: null };
+  }
+  const centerValidation = validateScanword({
+    width: 8, height: 12, grid: centerGrid, words: [], questions: []
+  }, [], {
+    requireTopAnchor: false, requireLeftBorderClues: false,
+    minimumLogicClueCells: 0
+  });
+  assert.equal(
+    centerValidation.errors.some(error => error.type === 'INSUFFICIENT_CENTER_QUESTION_CELLS'),
+    true
+  );
+  assert.equal(centerValidation.metrics.centerQuestionCells, 4);
+
+  const words = [
+    {
+      id: 'right-word', entryId: 'cat', answer: 'КОТ',
+      question: 'Домашнее животное из семейства кошачьих.',
+      clue: { row: 1, col: 0 }, direction: 'right', length: 3,
+      coordinates: [{ row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }]
+    },
+    {
+      id: 'down-word', entryId: 'dog', answer: 'ПЁС',
+      question: 'Домашнее животное, которое охраняет дом.',
+      clue: { row: 1, col: 0 }, direction: 'down', length: 3,
+      coordinates: [{ row: 2, col: 0 }, { row: 3, col: 0 }, { row: 4, col: 0 }]
+    }
+  ];
+  const grid = createEmptyGrid().map(row => row.map(cell => ({
+    ...cell, type: 'letter', letter: 'А', questionIds: [], wordIds: []
+  })));
+  grid[0][0] = { ...grid[0][0], type: 'corner', letter: null };
+  grid[1][0] = {
+    ...grid[1][0], type: 'question', letter: null,
+    questionIds: ['q-right', 'q-down'], wordIds: []
+  };
+  grid[1][4] = { ...grid[1][4], type: 'question', letter: null };
+  grid[5][0] = { ...grid[5][0], type: 'question', letter: null };
+  for (const word of words) {
+    word.coordinates.forEach((point, index) => {
+      grid[point.row][point.col] = {
+        ...grid[point.row][point.col], type: 'letter',
+        letter: word.answer[index], wordIds: [word.id], questionIds: []
+      };
+    });
+  }
+  const questions = words.map(word => ({
+    id: 'q-' + word.id.replace('-word', ''),
+    wordId: word.id, text: word.question, clue: word.clue,
+    direction: word.direction, length: word.length
+  }));
+  const validation = validateScanword({
+    width: 8, height: 12, grid, words, questions
+  }, [], {
+    requireTopAnchor: false, requireLeftBorderClues: false,
+    requireConnected: false, minimumLogicClueCells: 0,
+    minimumCenterQuestionCells: 0
+  });
+  assert.equal(
+    validation.errors.some(error => error.type === 'MULTIPLE_QUESTIONS_IN_CELL'),
+    true,
+    JSON.stringify(validation.errors)
+  );
+});
+
+test('assembler rejects two questions in one clue cell', () => {
+  const sharedClue = { row: 1, col: 0 };
+  const assembled = assembleScanword({
+    seed: 7,
+    words: [
+      {
+        id: 'right-word', entryId: 'cat', answer: 'КОТ',
+        question: 'Домашнее животное из семейства кошачьих.',
+        clue: sharedClue, direction: 'right',
+        coordinates: [{ row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }]
+      },
+      {
+        id: 'down-word', entryId: 'dog', answer: 'ПЁС',
+        question: 'Домашнее животное, которое охраняет дом.',
+        clue: sharedClue, direction: 'down',
+        coordinates: [{ row: 2, col: 0 }, { row: 3, col: 0 }, { row: 4, col: 0 }]
+      }
+    ]
+  });
+  assert.equal(assembled.ok, false);
+  assert.ok(assembled.errors.some(error => error.type === 'MULTIPLE_QUESTIONS_IN_CELL'));
+});
+
 test('assembler rejects using the lower-right terminal cell as a clue', () => {
   const word = {
     id: 'bottom-right-reverse',
