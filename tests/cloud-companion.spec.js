@@ -57,6 +57,9 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   const bonded = await page.evaluate(() => window.QQCloudCompanion.getBond());
   expect(bonded.score).toBe(18);
   expect(bonded.level).toBe("new");
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("qqcross:cloud-event", { detail: { type: "wrong" } })));
+  const afterMistake = await page.evaluate(() => window.QQCloudCompanion.getBond());
+  expect(afterMistake.score).toBe(18);
   const savedBond = await page.evaluate(() => localStorage.getItem("qqcross.cloud.affection.v1.8b90b6c7-1e36-4fd5-8a6c-123456789012"));
   expect(savedBond).toBe("18");
 
