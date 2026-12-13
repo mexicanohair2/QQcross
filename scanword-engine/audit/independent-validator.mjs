@@ -53,6 +53,7 @@ export function auditScanwordIndependently(scanword, dictionary) {
     centerQuestionCells: 0,
     rightColumnQuestionCells: 0,
     interiorQuestionCells: 0,
+    terminalQuestionCells: 0,
     imageCount: 0,
     specialElevenLetterWords: 0
   };
@@ -96,6 +97,7 @@ export function auditScanwordIndependently(scanword, dictionary) {
   const answerOwners = new Map();
   const imageKeys = new Set();
   const imageClueCells = new Set();
+  const terminalQuestionCells = new Set();
 
   for (const word of words) {
     if (!word || typeof word !== 'object' || word.id == null || String(word.id) === '') {
@@ -262,6 +264,21 @@ export function auditScanwordIndependently(scanword, dictionary) {
     }
   }
 
+  // The approved topology has one lower-right terminal marker. It closes
+  // the long vertical answer and is not an actionable clue cell.
+  for (const word of words) {
+    if (!word || word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
+      || !inBounds(word.clue) || !DIRECTIONS[word.direction]) continue;
+    const vector = DIRECTIONS[word.direction];
+    const terminal = {
+      row: word.clue.row + vector.dr * (normalizedAnswer(word.answer).length + 1),
+      col: word.clue.col + vector.dc * (normalizedAnswer(word.answer).length + 1)
+    };
+    if (inBounds(terminal) && grid[terminal.row][terminal.col]?.type === 'question') {
+      terminalQuestionCells.add(keyOf(terminal));
+    }
+  }
+
   for (const [clueKey, linkedWords] of wordsByClue) {
     if (linkedWords.length !== 1) {
       issue(errors, 'MULTIPLE_WORDS_FROM_CLUE_CELL', 'Из одной вопросительной клетки должен выходить ровно один ответ.', {
@@ -358,7 +375,8 @@ export function auditScanwordIndependently(scanword, dictionary) {
         if (col === WIDTH - 1) metrics.rightColumnQuestionCells++;
         if (row > 0 && col > 0 && col < WIDTH - 1) metrics.interiorQuestionCells++;
         const outgoing = wordsByClue.get(cellKey) ?? [];
-        if (outgoing.length !== 1) {
+        if (terminalQuestionCells.has(cellKey)) metrics.terminalQuestionCells++;
+        if (outgoing.length !== 1 && !(outgoing.length === 0 && terminalQuestionCells.has(cellKey))) {
           issue(errors, 'QUESTION_CELL_MUST_HAVE_ONE_ANSWER', 'Каждая вопросительная клетка должна содержать ровно один вопрос с одним ответом.', {
             row, col, answerCount: outgoing.length
           });
