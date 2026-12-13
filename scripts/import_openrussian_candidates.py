@@ -72,11 +72,10 @@ def import_table(path: Path, table: str, export_date: str) -> tuple[list[dict], 
                 stats["rejected_too_long"] += 1
                 continue
             normalized = normalize(answer)
-            # Do not silently merge homographs across POS tables. Within one table,
-            # retain the first source row and count later exact normalized duplicates.
+            # Preserve every source row, including duplicate headwords. The row locator
+            # and stable ID keep variants auditable instead of silently deduplicating.
             if normalized in seen:
-                stats["rejected_duplicate_same_table"] += 1
-                continue
+                stats["duplicate_normalized_answers_preserved"] += 1
             seen.add(normalized)
             row_locator = f"{path.name}:row:{row_number}"
             record_id = hashlib.sha256(
