@@ -38,6 +38,10 @@ Logical columns:
 - current_attempt integer not null default 1, check current_attempt >= 1;
 - lease_token uuid null;
 - lease_expires_at timestamptz null;
+- provider_dispatched_at timestamptz null (durable marker written before starting external inference);
+- provider_operation_id text null (only when the selected provider exposes a stable operation ID);
+- provider_terminal_at timestamptz null;
+- provider_terminal_state text null, constrained to succeeded, failed_terminal, cancelled_confirmed;
 - candidate_response jsonb null;
 - final_response jsonb null;
 - actual_neurons integer null, check actual_neurons >= 0 when present;
@@ -114,6 +118,37 @@ The lease token is a server-generated fencing token. Every state-changing RPC af
 A lease is not permission to start duplicate provider work. Do not reclaim an ordinary processing request merely because a short timer elapsed. A caller timeout, Worker isolate termination, client disconnect, or lease expiry does not prove that the underlying provider execution stopped. The current Worker wraps env.AI.run in Promise.race without an AbortSignal/cancellation acknowledgement, so a timeout can leave inference running. The lease duration must exceed the enforced maximum provider execution window plus settlement/persistence safety margin. If the platform cannot prove that the prior execution has ended, recovery must remain in a safe processing/in-progress state rather than start a second model call.
 
 If a future recovery worker can prove that the old execution has expired or been cancelled, it may atomically rotate the lease token and increment attempt. The previous token must immediately become invalid. If provider termination/result cannot be established, transition to provider_outcome_unknown, retain the reservation, and prohibit a second provider call until reconciliation. Lease fencing prevents stale writes but does not cancel external work.
+
+
+## 4.3 Explicit provider-dispatch boundary
+
+The database lifecycle must distinguish a request that has not started external inference from one whose provider outcome may be unknown.
+
+Before calling the model, the Worker must persist provider_dispatched_at under the current lease token. Only after that transaction commits may it invoke the provider. This intentionally creates a conservative false-positive window: if the Worker crashes after recording dispatch but before the provider receives the call, recovery may still classify the result as unknown. That is safer than incorrectly assuming no provider execution occurred.
+
+After a provider response is received, the Worker must persist provider_terminal_at and provider_terminal_state together with either candidate response/actual usage or a confirmed terminal failure. A successful response is persisted as settlement_pending before quota settlement. A definitive terminal failure may release the existing reservation at zero.
+
+If the Worker loses the result after provider_dispatched_at is committed and no provider terminal state was durably stored, recovery must set/retain provider_outcome_unknown. It may query the provider only if a documented operation ID/status contract exists. The currently reviewed ordinary Cloudflare env.AI.run path does not provide a verified durable operation ID/status contract in the reviewed docs.
+
+Do not use a client-supplied provider operation ID or terminal state. These fields are written only by trusted server code after validating the provider response/status.
+
+## 4.4 Request lifecycle decision matrix
+
+| Durable request state | Provider dispatch marker | Duplicate request behavior | May invoke provider? | May release/advance? |
+|---|---|---|---|---|
+| No row | N/A | Atomically claim and reserve | Yes, after durable dispatch marker | No |
+| processing | Not dispatched | Return in-progress while lease valid; if safely recovered, release at zero | Only current lease owner, after dispatch marker commit | Only if dispatch is proven not started |
+| processing | Dispatched, no terminal result | Return in-progress/unknown; recovery changes to provider_outcome_unknown | No second call | No |
+| provider_outcome_unknown | Dispatched, no terminal result | Return unknown/in-progress; reconcile existing operation if supported | No | No, until provider terminal state is proven |
+| provider_outcome_unknown | Terminal succeeded, result recoverable | Persist recovered candidate, transition settlement_pending | No | Settle original reservation |
+| provider_outcome_unknown | Terminal failed/cancelled confirmed | Release original reservation at zero | No | Then failed_retryable or failed_final |
+| settlement_pending | Terminal succeeded and candidate stored | Resume settlement with same reservation ID and actual usage | Never | Complete only after settlement confirmed |
+| completed | Terminal succeeded | Replay stored final response | Never | No |
+| failed_retryable | Terminal failure confirmed and zero settlement complete | Atomically claim next attempt | Yes, only after new dispatch marker | New attempt only |
+| failed_final / quota_denied | No active provider execution | Replay stable terminal outcome | No | No |
+
+This matrix is authoritative over timestamp-only heuristics. Lease expiry alone never authorizes provider re-execution.
+
 
 ## 5. Lifecycle RPCs
 
