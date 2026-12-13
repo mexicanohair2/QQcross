@@ -97,3 +97,120 @@ html[data-qq-theme] a{color:#dec5f8}
 /* A deliberate drag gives the Cloud a small playful spin. */
 .qq-cloud-mascot.is-spun .qq-cloud-svg{animation:qq-cloud-spin .58s ease-in-out 1}
 @keyframes qq-cloud-spin{0%,100%{transform:rotate(0) scale(1)}38%{transform:rotate(17deg) scale(1.045)}72%{transform:rotate(-12deg) scale(1.02)}}
+
+
+/* Living Cloud v2: soft-body reactions, expressive face and autonomous motion */
+.qq-cloud-mascot{transition:left 0s linear,top 0s linear,filter .35s ease,opacity .8s ease;will-change:left,top;touch-action:none}
+.qq-cloud-mascot .qq-cloud-svg{transform-origin:50% 70%;filter:drop-shadow(0 5px 4px rgba(255,255,255,.16))}
+.qq-cloud-mascot .qq-cloud-body{transform-origin:50% 78%;transition:filter .25s ease}
+.qq-cloud-mascot.is-gliding .qq-cloud-svg{animation:qq-cloud-float-fast 2.2s ease-in-out infinite}
+.qq-cloud-mascot.is-touched .qq-cloud-body,.qq-cloud-mascot.is-squished .qq-cloud-body{animation:qq-cloud-press .42s cubic-bezier(.2,.8,.25,1) both}
+.qq-cloud-mascot.is-release .qq-cloud-body{animation:qq-cloud-release .52s cubic-bezier(.2,.9,.3,1) both}
+.qq-cloud-mascot.wall-hit-left .qq-cloud-body,.qq-cloud-mascot.wall-hit-right .qq-cloud-body{animation:qq-cloud-wall-side .48s cubic-bezier(.2,.8,.25,1) both}
+.qq-cloud-mascot.wall-hit-top .qq-cloud-body,.qq-cloud-mascot.wall-hit-bottom .qq-cloud-body{animation:qq-cloud-wall-vertical .48s cubic-bezier(.2,.8,.25,1) both}
+.qq-cloud-mascot.is-surprised .qq-cloud-eyes{transform:scale(1.24) translateY(-2px);animation:none}
+.qq-cloud-mascot.is-surprised .qq-cloud-mouth{d:path("M86 88a4 5 0 1 0 8 0a4 5 0 1 0 -8 0")}
+.qq-cloud-mascot.is-touched .qq-cloud-cheeks{opacity:1}
+.qq-cloud-mascot.is-curious .qq-cloud-eyes{transform:translateX(4px) scaleY(.94)}
+.qq-cloud-mascot.is-curious .qq-cloud-brows{transform:translateY(-3px) rotate(-5deg)}
+.qq-cloud-mascot.is-love .qq-cloud-eyes{opacity:.08}
+.qq-cloud-love-mark{display:none;transform-origin:90px 76px}.qq-cloud-mascot.is-love .qq-cloud-love-mark{display:block;animation:qq-cloud-heart-pop .8s cubic-bezier(.2,.8,.2,1) both}@keyframes qq-cloud-heart-pop{0%{opacity:0;transform:scale(.3) translateY(5px)}55%{opacity:1;transform:scale(1.22) translateY(-2px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+.qq-cloud-mascot.is-sleeping:after{content:"z z";position:absolute;right:9%;top:4%;font:700 13px system-ui;color:#e5d5f4;animation:qq-cloud-zzz 2.2s ease-in-out infinite}
+.qq-cloud-mascot .qq-cloud-caption{z-index:2}
+@keyframes qq-cloud-float-fast{0%,100%{transform:translateY(0) rotate(-2deg) scale(1)}50%{transform:translateY(-11px) rotate(2deg) scale(1.035,.97)}}
+@keyframes qq-cloud-press{0%{transform:scale(1,1)}35%{transform:scale(1.19,.72) translateY(7px)}65%{transform:scale(.91,1.13) translateY(-4px)}100%{transform:scale(1.04,.97)}}
+@keyframes qq-cloud-release{0%{transform:scale(1.12,.78)}38%{transform:scale(.88,1.16)}68%{transform:scale(1.08,.94)}100%{transform:scale(1,1)}}
+@keyframes qq-cloud-wall-side{0%{transform:scale(1,1)}22%{transform:scale(.68,1.2) translateX(var(--wall-push,0))}55%{transform:scale(1.15,.88)}78%{transform:scale(.96,1.04)}100%{transform:scale(1,1)}}
+@keyframes qq-cloud-wall-vertical{0%{transform:scale(1,1)}22%{transform:scale(1.22,.66)}55%{transform:scale(.9,1.18)}78%{transform:scale(1.04,.96)}100%{transform:scale(1,1)}}
+@keyframes qq-cloud-zzz{0%,100%{transform:translate(0,5px) scale(.8);opacity:0}35%,70%{transform:translate(4px,-7px) scale(1);opacity:.9}}
+.qq-cloud-mascot.is-happy .qq-cloud-body{filter:drop-shadow(0 0 7px rgba(255,213,164,.55))}
+.qq-cloud-mascot.is-happy .qq-cloud-eyes{animation:qq-cloud-happy-eyes .65s ease-in-out 2}
+.qq-cloud-mascot.is-worried .qq-cloud-body{animation:qq-cloud-worry 1.2s ease-in-out infinite}
+@keyframes qq-cloud-happy-eyes{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.16)}}
+@keyframes qq-cloud-worry{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(2px) rotate(1deg)}}
+@media(prefers-reduced-motion:reduce){.qq-cloud-mascot.is-gliding .qq-cloud-svg,.qq-cloud-mascot.is-touched .qq-cloud-body,.qq-cloud-mascot.is-squished .qq-cloud-body,.qq-cloud-mascot.is-release .qq-cloud-body,.qq-cloud-mascot.wall-hit-left .qq-cloud-body,.qq-cloud-mascot.wall-hit-right .qq-cloud-body,.qq-cloud-mascot.wall-hit-top .qq-cloud-body,.qq-cloud-mascot.wall-hit-bottom .qq-cloud-body{animation:none!important}}
+
+.qq-cloud-mascot .qq-cloud-cheeks{opacity:.78;transition:opacity .2s ease}
+.qq-cloud-mascot.is-curious .qq-cloud-mouth{d:path("M82 88q8 4 16 0")}
+.qq-cloud-mascot.is-curious .qq-cloud-brows{transform:translateY(-3px)}
+.qq-cloud-mascot.is-surprised .qq-cloud-brows{transform:translateY(-5px) scale(1.12)}
+.qq-cloud-mascot.is-playful .qq-cloud-svg{animation:qq-cloud-playful .72s cubic-bezier(.2,.8,.2,1) 2}
+.qq-cloud-mascot.is-playful .qq-cloud-mouth{d:path("M80 86q10 13 20 -1")}
+.qq-cloud-mascot.is-love .qq-cloud-body{filter:drop-shadow(0 0 11px rgba(235,163,203,.7))}
+.qq-cloud-mascot.is-blink .qq-cloud-eyes{transform:scaleY(.08);animation:none}
+@keyframes qq-cloud-playful{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-13px) rotate(-8deg) scale(1.06,.94)}55%{transform:translateY(-3px) rotate(8deg) scale(.96,1.05)}80%{transform:translateY(-8px) rotate(-3deg)}}
+
+.qq-cloud-extra-details{transform-origin:50% 50%;animation:qq-cloud-detail-drift 5.5s ease-in-out infinite}
+.qq-cloud-orbit-dot{animation:qq-cloud-orbit 4.2s ease-in-out infinite;transform-origin:50% 50%}
+.qq-cloud-orbit-dot-two{animation-delay:-2.1s}
+@keyframes qq-cloud-detail-drift{0%,100%{opacity:.7;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+@keyframes qq-cloud-orbit{0%,100%{transform:translate(0,0) scale(.8);opacity:.3}50%{transform:translate(2px,-7px) scale(1.2);opacity:1}}
+
+/* Bond levels subtly change the Cloud's ambient presence. */
+.qq-cloud-mascot.bond-familiar .qq-cloud-aura{opacity:.9;filter:blur(9px)}
+.qq-cloud-mascot.bond-close .qq-cloud-aura{opacity:1;filter:blur(10px);background:radial-gradient(ellipse,rgba(226,190,244,.32),transparent 70%)}
+.qq-cloud-mascot.bond-best .qq-cloud-aura{opacity:1;filter:blur(11px);background:radial-gradient(ellipse,rgba(241,195,220,.38),transparent 70%)}
+
+/* Small autonomous pose clips, layered over the Cloud's idle breathing. */
+.qq-cloud-mascot.is-stretching .qq-cloud-svg{animation:qq-cloud-stretch 1.15s cubic-bezier(.2,.8,.25,1) both}
+.qq-cloud-mascot.is-dancing .qq-cloud-svg{animation:qq-cloud-dance .72s ease-in-out 2}
+.qq-cloud-mascot.is-peeking .qq-cloud-body{animation:qq-cloud-peek 1.1s ease-in-out both}
+.qq-cloud-mascot.is-hovering .qq-cloud-svg{animation:qq-cloud-hover-pose 1.2s ease-in-out both}
+@keyframes qq-cloud-stretch{0%,100%{transform:scale(1,1) rotate(0)}35%{transform:scale(1.13,.88) rotate(-4deg)}68%{transform:scale(.94,1.1) rotate(3deg)}}
+@keyframes qq-cloud-dance{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-8px) rotate(-7deg)}50%{transform:translateY(1px) rotate(6deg)}75%{transform:translateY(-6px) rotate(-4deg)}}
+@keyframes qq-cloud-peek{0%,100%{transform:translateY(0) scale(1)}45%{transform:translateY(-7px) scale(1.04,.96)}}
+@keyframes qq-cloud-hover-pose{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-11px) scale(1.05,.96)}}
+@media(prefers-reduced-motion:reduce){.qq-cloud-mascot.is-stretching .qq-cloud-svg,.qq-cloud-mascot.is-dancing .qq-cloud-svg,.qq-cloud-mascot.is-peeking .qq-cloud-body,.qq-cloud-mascot.is-hovering .qq-cloud-svg{animation:none!important}}
+
+
+/* Cloud personality: petting, playful irritation and a full storm-cloud tantrum. */
+.qq-cloud-storm-svg{display:none;position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3;filter:drop-shadow(0 7px 10px rgba(22,17,39,.32))}
+.qq-cloud-mascot.is-purring .qq-cloud-svg{animation:qq-cloud-purr .24s ease-in-out 5}
+.qq-cloud-mascot.is-purring .qq-cloud-cheeks{opacity:1;filter:saturate(1.45)}
+.qq-cloud-mascot.is-purring .qq-cloud-mouth{d:path("M79 85q11 15 22 0")}
+.qq-cloud-mascot.is-love .qq-cloud-body{filter:drop-shadow(0 0 12px rgba(245,160,202,.72))}
+.qq-cloud-mascot.is-irritated .qq-cloud-body{filter:drop-shadow(0 0 8px rgba(244,111,113,.65)) hue-rotate(-18deg) saturate(1.18)}
+.qq-cloud-mascot.is-irritated .qq-cloud-cheeks{opacity:1;filter:saturate(2.2)}
+.qq-cloud-mascot.is-irritated .qq-cloud-brows{transform:translateY(4px) rotate(8deg);stroke:#b95c69}
+.qq-cloud-mascot.is-angry .qq-cloud-mouth,.qq-cloud-mascot.is-furious .qq-cloud-mouth{d:path("M82 94q8 -9 16 0")}
+.qq-cloud-mascot.is-angry .qq-cloud-eyes,.qq-cloud-mascot.is-furious .qq-cloud-eyes{transform:scaleY(.82)}
+.qq-cloud-mascot.is-angry .qq-cloud-body{filter:drop-shadow(0 0 12px rgba(255,87,95,.82)) saturate(1.35)}
+.qq-cloud-mascot.is-shaken .qq-cloud-svg{animation:qq-cloud-annoyed-shake .16s linear 4}
+.qq-cloud-mascot.is-storm-cloud .qq-cloud-storm-svg{display:block;animation:qq-cloud-storm-wobble .3s ease-in-out infinite;transform-origin:50% 70%}
+.qq-cloud-mascot.is-storm-cloud .qq-cloud-svg{opacity:.035;transform:scale(.94,.88)}
+.qq-cloud-mascot.is-storm-cloud .qq-cloud-arms,.qq-cloud-mascot.is-storm-cloud .qq-cloud-feet,.qq-cloud-mascot.is-storm-cloud .qq-cloud-extra-details{opacity:0}
+.qq-cloud-mascot.is-storm-cloud .qq-cloud-storm-svg .qq-storm-cloud-body{filter:drop-shadow(0 0 13px rgba(117,111,157,.62))}
+.qq-cloud-mascot.is-storm-cloud .qq-storm-bolt{filter:drop-shadow(0 0 7px rgba(255,220,88,.95));animation:qq-cloud-bolt-flash .5s steps(2,end) infinite}
+.qq-cloud-mascot.is-storm-cloud .qq-storm-bolt-right{animation-delay:.22s}
+body.qq-cloud-storming.qq-cloud-shake{animation:qq-cloud-screen-tremor .19s linear}
+@keyframes qq-cloud-purr{0%,100%{transform:scale(1,1)}30%{transform:scale(1.055,.96)}65%{transform:scale(.97,1.035)}}
+@keyframes qq-cloud-annoyed-shake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-4px) rotate(-3deg)}75%{transform:translateX(4px) rotate(3deg)}}
+@keyframes qq-cloud-storm-wobble{0%,100%{transform:rotate(-2deg) translateY(0) scale(1,1)}25%{transform:rotate(2deg) translateY(-2px) scale(1.025,.98)}50%{transform:rotate(-1deg) translateY(1px) scale(.99,1.025)}75%{transform:rotate(2deg) translateY(-1px) scale(1.02,.985)}}
+@keyframes qq-cloud-bolt-flash{0%,100%{opacity:.45;transform:translateY(0) scale(.88)}50%{opacity:1;transform:translateY(3px) scale(1.12)}}
+@keyframes qq-cloud-screen-tremor{0%,100%{transform:translate(0,0)}25%{transform:translate(1px,-1px)}50%{transform:translate(-2px,1px)}75%{transform:translate(1px,1px)}}
+@media(prefers-reduced-motion:reduce){
+ body.qq-cloud-storming.qq-cloud-shake{animation:none!important}
+ .qq-cloud-mascot.is-purring .qq-cloud-svg,.qq-cloud-mascot.is-shaken .qq-cloud-svg,.qq-cloud-mascot.is-storm-cloud .qq-cloud-storm-svg{animation:none!important}
+}
+/* More small, readable personality beats for the Cloud. */
+.qq-cloud-mascot.is-shy .qq-cloud-cheeks{opacity:1;filter:saturate(2.4) brightness(1.05)}
+.qq-cloud-mascot.is-shy .qq-cloud-eyes{transform:scale(.88) translateY(2px)}
+.qq-cloud-mascot.is-shy .qq-cloud-mouth{d:path("M86 89q4 3 8 0")}
+.qq-cloud-mascot.is-giggly .qq-cloud-svg{animation:qq-cloud-giggle .32s ease-in-out 4}
+.qq-cloud-mascot.is-giggly .qq-cloud-eyes{transform:scaleY(.18)}
+.qq-cloud-mascot.is-giggly .qq-cloud-mouth{d:path("M78 84q12 18 24 0")}
+.qq-cloud-mascot.is-bored .qq-cloud-eyes{transform:scaleY(.62) translateY(3px)}
+.qq-cloud-mascot.is-bored .qq-cloud-mouth{d:path("M84 91q6 -2 12 0")}
+.qq-cloud-mascot.is-excited .qq-cloud-body{filter:drop-shadow(0 0 12px rgba(255,221,157,.85))}
+.qq-cloud-mascot.is-excited .qq-cloud-sparkles{animation:qq-cloud-excited-sparkles .45s ease-in-out 3;transform-origin:50% 50%}
+@keyframes qq-cloud-giggle{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-5deg) translateY(-3px)}75%{transform:rotate(5deg) translateY(-3px)}}
+@keyframes qq-cloud-excited-sparkles{0%,100%{transform:scale(.8) rotate(-8deg);opacity:.55}50%{transform:scale(1.25) rotate(12deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){.qq-cloud-mascot.is-giggly .qq-cloud-svg,.qq-cloud-mascot.is-excited .qq-cloud-sparkles{animation:none!important}}
+
+.qq-cloud-hearts{display:none;position:absolute;z-index:4;left:50%;top:0;transform:translateX(-50%);white-space:nowrap;font:800 17px/1 system-ui;color:#ef9cbd;letter-spacing:8px;text-shadow:0 2px 9px #f4a8d077;pointer-events:none}
+.qq-cloud-mascot.is-love .qq-cloud-hearts{display:block;animation:qq-cloud-hearts-float 1.65s ease-out both}
+@keyframes qq-cloud-hearts-float{0%{opacity:0;transform:translate(-50%,18px) scale(.6)}22%{opacity:1}100%{opacity:0;transform:translate(-50%,-24px) scale(1.2)}}
+
+@media(prefers-reduced-motion:reduce){.qq-cloud-mascot.is-love .qq-cloud-love-mark,.qq-cloud-mascot.is-love .qq-cloud-hearts{animation:none!important}}
+
+@media(prefers-reduced-motion:reduce){#qq-cloud-companion,#qq-cloud-companion *,#qq-cloud-companion::before,#qq-cloud-companion::after{animation:none!important;transition:none!important}body.qq-cloud-storming.qq-cloud-shake{animation:none!important}}
