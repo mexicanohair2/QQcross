@@ -231,6 +231,19 @@ test('independent audit recognizes registered terminal endpoints without treatin
   assert.ok(!result.errors.some(error => error.code === 'BOTTOM_RIGHT_NOT_WORD_TERMINAL'));
 });
 
+test('independent audit rejects a question cell that is not a clue start or registered terminal', () => {
+  const scanword = fixture('right');
+  scanword.grid[4][7] = {
+    row: 4, col: 7, type: 'question', letter: null,
+    questionIds: [], wordIds: []
+  };
+  const result = auditScanwordIndependently(scanword, dictionary);
+  assert.ok(result.errors.some(error =>
+    error.code === 'QUESTION_CELL_MUST_HAVE_ONE_ANSWER'
+    && error.row === 4 && error.col === 7
+  ));
+});
+
 test('independent audit enforces at least six interior question cells', () => {
   const scanword = fixture('right');
   const points = [
