@@ -138,3 +138,12 @@ No production Worker, Supabase function, migration, or database was changed.
 - GitHub Actions run #8 completed successfully; `worker-tests` job conclusion: `success`.
 - This verifies the mocked Worker entry-point gates and unit suite only; it is not a live Supabase or deployed Worker test.
 - The existing hourly limiter was traced to `qqcross-ai-turn`, where it accounts for in-game AI turns and the in-game ask mode. Cloudlet should not silently share this counter because that would couple companion traffic to the game's quota. The security review now recommends a separate Cloudlet rate-limit policy.
+
+## Companion Core first implementation slice (2026-12-13)
+
+- Added a pure request-boundary and routing module with 12 focused tests.
+- Routing supports dialogue by default, search + verification for freshness/source-seeking requests, education for learning requests, and vision when an allowlisted image attachment is present.
+- The router validates server-supplied verified identity, UUID conversation IDs, locale, message length, attachment MIME/size/count, and specialist result envelopes.
+- Client-supplied capabilities and identity override fields are ignored; unknown attachment fields are discarded.
+- CI now runs every `*.test.mjs` file. Run #16: 23 total tests passed (12 Companion Core + 11 Worker), 0 failed.
+- This module remains isolated and is not wired into the Worker, Supabase, or UI. No production behavior changed.
