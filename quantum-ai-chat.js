@@ -279,7 +279,7 @@
       });
       let data = {};
       try { data = await response.json(); } catch {}
-      if (!response.ok) throw new Error(data.error || "Облачко временно недоступна.");
+      if (!response.ok) throw new Error("Не получилось получить ответ. Попробуй немного позже.");
       return data;
     } catch (error) {
       if (error?.name === "AbortError") {
