@@ -154,7 +154,7 @@ function toRoleGrid(matrix) {
 
 function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6, minimumCenterQuestionCells = 3) {
   if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
-  if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
+  if (matrix[0][0] !== '.' || matrix[0][1] !== '#' || matrix[0][CONFIG.WIDTH - 1] !== '#') return null;
   if (countTopQuestions(matrix) < 3) return null;
   const interiorQuestionCells = countInteriorQuestions(matrix);
   const centerQuestionCells = countCenterQuestions(matrix);
@@ -229,8 +229,9 @@ function getStrictStandardScaffolds() {
   for (const scaffold of sourceScaffolds) {
     const matrix = cloneRows(scaffold);
     addIfValid(matrix);
-    for (let row = 1; row < CONFIG.HEIGHT; row++) {
-      for (let col = 3; col < CONFIG.WIDTH - 1; col++) {
+    for (let row = 0; row < CONFIG.HEIGHT; row++) {
+      const firstMutableColumn = row === 0 ? 2 : 3;
+      for (let col = firstMutableColumn; col < CONFIG.WIDTH - 1; col++) {
         matrix[row][col] = matrix[row][col] === '#' ? '.' : '#';
         addIfValid(matrix);
         matrix[row][col] = matrix[row][col] === '#' ? '.' : '#';
