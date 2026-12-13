@@ -324,8 +324,19 @@
     const axis=Math.abs(stepX)>Math.abs(stepY)?"x":"y",step=axis==="x"?stepX:stepY,prev=axis==="x"?drag.lastX:drag.lastY;
     if(Math.abs(step)>5&&Math.abs(prev)>5&&Math.sign(step)!==Math.sign(prev))drag.reversals++;
     drag.lastX=stepX;drag.lastY=stepY;
-    el.style.left=clamp(drag.left+dx,8,innerWidth-el.offsetWidth-8)+"px";
-    el.style.top=clamp(drag.top+dy,65,innerHeight-el.offsetHeight-70)+"px";
+    const nextLeft=clamp(drag.left+dx,8,innerWidth-el.offsetWidth-8);
+    const nextTop=clamp(drag.top+dy,65,innerHeight-el.offsetHeight-70);
+    const blockers=getSafeBlockers(),steps=Math.max(1,Math.ceil(Math.hypot(nextLeft-el.offsetLeft,nextTop-el.offsetTop)/12));
+    let pathIsSafe=true;
+    for(let i=1;i<=steps;i++){
+     const progress=i/steps,checkX=el.offsetLeft+(nextLeft-el.offsetLeft)*progress,checkY=el.offsetTop+(nextTop-el.offsetTop)*progress;
+     if(!safeSpot(checkX,checkY,el.offsetWidth||88,el.offsetHeight||76,blockers)){pathIsSafe=false;break;}
+    }
+    // A drag must not sweep across a control, even when pointer events arrive
+    // in large jumps. Keep the last safe position until the path is clear.
+    if(!pathIsSafe)return;
+    el.style.left=nextLeft+"px";
+    el.style.top=nextTop+"px";
     targetX=el.offsetLeft;targetY=el.offsetTop;
     el.classList.add("is-dragging");
     const pullX=Math.abs(dx),pullY=Math.abs(dy),stretch=clamp(Math.max(pullX,pullY)*.0022,0,.46),horizontal=pullX>=pullY;
