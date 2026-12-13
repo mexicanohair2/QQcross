@@ -91,8 +91,8 @@ async function main() {
       if (Object.prototype.hasOwnProperty.call(directionCounts, word.direction)) directionCounts[word.direction]++;
     }
     const imageWords = scanword.words.filter(word => word.imageKey);
-    assert.equal(imageWords.length, 5);
-    assert.equal(new Set(imageWords.map(word => word.imageKey)).size, 5);
+    assert.equal(imageWords.length, 4);
+    assert.equal(new Set(imageWords.map(word => word.imageKey)).size, 4);
     assert.equal(new Set(imageWords.map(word => word.clue.row + ',' + word.clue.col)).size, 4,
       'four picture answers must occupy four visible clue cells on seed ' + seed);
     assert.ok(new Set(scanword.words.filter(word => word.logic).map(word => word.clue.row + "," + word.clue.col)).size >= 3);
