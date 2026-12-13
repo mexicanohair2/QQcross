@@ -611,13 +611,13 @@ test('validator enforces five central question cells and one question per cell',
     minimumCenterQuestionCells: 0
   });
   assert.equal(
-    validation.errors.some(error => error.type === 'MULTIPLE_QUESTIONS_IN_CELL'),
+    validation.warnings.some(warning => warning.type === 'MULTIPLE_QUESTIONS_IN_CELL_REVIEW'),
     true,
     JSON.stringify(validation.errors)
   );
 });
 
-test('assembler rejects two questions in one clue cell', () => {
+test('assembler retains multi-direction clue links for independent review', () => {
   const sharedClue = { row: 1, col: 0 };
   const assembled = assembleScanword({
     seed: 7,
@@ -636,8 +636,8 @@ test('assembler rejects two questions in one clue cell', () => {
       }
     ]
   });
-  assert.equal(assembled.ok, false);
-  assert.ok(assembled.errors.some(error => error.type === 'MULTIPLE_QUESTIONS_IN_CELL'));
+  assert.equal(assembled.ok, true, JSON.stringify(assembled.errors));
+  assert.equal(assembled.grid[1][0].questionIds.length, 2);
 });
 
 test('assembler rejects using the lower-right terminal cell as a clue', () => {
