@@ -20,7 +20,7 @@
   let affection=0;
   const affectionKey=()=> "qqcross.cloud.affection.v1."+(context.userId||"guest");
   const presenceKey=()=> "qqcross.cloud.presence.v1."+(context.userId||"guest");
-  let awayGreeting="",moodState="awake",lastGameEvent="",gameEventCount=0,anger=0,penModeUntil=0,petCount=0,stormTimer=0,stormPulse=0,angerDecayTimer=0;
+  let awayGreeting="",moodState="awake",lastGameEvent="",gameEventCount=0,anger=0,stormCloudUntil=0,petCount=0,stormTimer=0,stormPulse=0,angerDecayTimer=0;
   const loadPresence=()=>{
    try{
     const key=presenceKey(),previous=Number(localStorage.getItem(key))||0,away=previous?Date.now()-previous:0;
@@ -58,7 +58,7 @@
   panel.addEventListener("keydown",resetIdle);
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)closePanel();});
   el.addEventListener("click",event=>{if(event.detail===0&&panel.hidden)openPanel();});
-  window.QQCloudCompanion={open:openPanel,close:closePanel,getBond(){return{score:affection,level:affection>=80?"best":affection>=55?"close":affection>=25?"familiar":"new"}},getState(){return{mood:moodState,lastGameEvent,gameEventCount,awayGreeting,anger,penModeUntil,petCount}},setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed){loadAffection();loadPresence();if(!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}}};
+  window.QQCloudCompanion={open:openPanel,close:closePanel,getBond(){return{score:affection,level:affection>=80?"best":affection>=55?"close":affection>=25?"familiar":"new"}},getState(){return{mood:moodState,lastGameEvent,gameEventCount,awayGreeting,anger,stormCloudUntil,petCount}},setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed){loadAffection();loadPresence();if(!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}}};
   let idleTimer=0,moveTimer=0,captionTimer=0,poseTimer=0,drag=null,suppressClick=false,raf=0,lastFrame=0,velocityX=0,velocityY=0,targetX=0,targetY=0,wallCooldown=0,emotionTimer=0,ambientTimer=0;
   const paused=()=>document.hidden||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const say=s=>{const c=el.querySelector(".qq-cloud-caption");c.textContent=s;c.classList.add("show");clearTimeout(captionTimer);captionTimer=setTimeout(()=>c.classList.remove("show"),1900)};
@@ -88,7 +88,7 @@
   loadAffection();loadPresence();
   window.addEventListener("pagehide",savePresence);
 
-  const sleepy=()=>{if(Date.now()<penModeUntil||!panel.hidden){resetIdle();return}el.classList.remove("is-awake","is-happy","is-thinking","is-worried");el.classList.add("is-sleepy");say("Пора отдохнуть…");clearTimeout(window.__qqCloudSleepTimer);window.__qqCloudSleepTimer=setTimeout(()=>{el.classList.remove("is-sleepy");el.classList.add("is-sleeping");el.setAttribute("aria-label","Облачко спит")},18000)};
+  const sleepy=()=>{if(Date.now()<stormCloudUntil||!panel.hidden){resetIdle();return}el.classList.remove("is-awake","is-happy","is-thinking","is-worried");el.classList.add("is-sleepy");say("Пора отдохнуть…");clearTimeout(window.__qqCloudSleepTimer);window.__qqCloudSleepTimer=setTimeout(()=>{el.classList.remove("is-sleepy");el.classList.add("is-sleeping");el.setAttribute("aria-label","Облачко спит")},18000)};
   const wake=(talk=true)=>{el.classList.remove("is-sleeping","is-sleepy","is-thinking","is-worried");el.classList.add("is-awake");el.setAttribute("aria-label","Облачко — коснись, чтобы поиграть");if(talk)say("Привет! ☁");resetIdle()};
   function resetIdle(){clearTimeout(idleTimer);clearTimeout(window.__qqCloudSleepTimer);idleTimer=setTimeout(sleepy,42000)}
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -96,7 +96,7 @@
   function findSafeSpot(){const w=el.offsetWidth||88,h=el.offsetHeight||76;for(let y=Math.max(72,innerHeight-h-82);y>=72;y-=18){for(let x=Math.max(12,innerWidth-w-12);x>=12;x-=18){if(safeSpot(x,y,w,h))return{x,y}}}return null}
   function relocateSafely(){const spot=findSafeSpot();if(!spot)return;el.style.left=spot.x+"px";el.style.top=spot.y+"px"}
   function chooseDestination(){
-   if(paused()||drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy")||Date.now()<penModeUntil)return;
+   if(paused()||drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy")||Date.now()<stormCloudUntil)return;
    const w=el.offsetWidth||88,h=el.offsetHeight||76,pad=14,maxX=Math.max(pad,innerWidth-w-pad),maxY=Math.max(72,innerHeight-h-84);
    for(let i=0;i<42;i++){let nx=pad+Math.random()*(maxX-pad),ny=72+Math.random()*(maxY-72);const edge=Math.random();if(edge<.12)nx=pad+2;else if(edge<.24)nx=maxX-2;else if(edge<.32)ny=74;else if(edge<.40)ny=maxY-2;if(safeSpot(nx,ny,w,h)){targetX=nx;targetY=ny;el.classList.add("is-gliding");return}}
   }
@@ -165,22 +165,22 @@
   };
   const calmAnger=()=>{
    clearTimeout(angerDecayTimer);
-   angerDecayTimer=setTimeout(()=>{if(Date.now()<penModeUntil)return;anger=Math.max(0,anger-12);refreshAnger();if(anger>0)calmAnger()},18000);
+   angerDecayTimer=setTimeout(()=>{if(Date.now()<stormCloudUntil)return;anger=Math.max(0,anger-12);refreshAnger();if(anger>0)calmAnger()},18000);
   };
   const startStormCloud=()=>{
-   if(Date.now()<penModeUntil)return;
-   anger=100;penModeUntil=Date.now()+120000;clearTimeout(angerDecayTimer);
+   if(Date.now()<stormCloudUntil)return;
+   anger=100;stormCloudUntil=Date.now()+120000;clearTimeout(angerDecayTimer);
    el.classList.add("is-storm-cloud","is-furious");el.classList.remove("is-irritated","is-angry","is-happy","is-love");
    moodState="furious";say("ГР-Р-Р! ГРОЗА! ⚡");document.body.classList.add("qq-cloud-storming");
    clearInterval(stormPulse);
    stormPulse=setInterval(()=>{
-    if(Date.now()>=penModeUntil){clearInterval(stormPulse);return}
+    if(Date.now()>=stormCloudUntil){clearInterval(stormPulse);return}
     document.body.classList.add("qq-cloud-shake");setTimeout(()=>document.body.classList.remove("qq-cloud-shake"),190);
    },3100);
    clearTimeout(stormTimer);
    stormTimer=setTimeout(()=>{
     el.classList.remove("is-storm-cloud","is-furious");document.body.classList.remove("qq-cloud-storming","qq-cloud-shake");
-    clearInterval(stormPulse);anger=0;penModeUntil=0;moodState="awake";refreshAnger();
+    clearInterval(stormPulse);anger=0;stormCloudUntil=0;moodState="awake";refreshAnger();
     say("Фух… я снова облачко ☁");chooseDestination();
    },120000);
   };
@@ -193,7 +193,7 @@
    return true;
   };
   el.addEventListener("pointerdown",e=>{
-   if(Date.now()<penModeUntil)return;
+   if(Date.now()<stormCloudUntil)return;
    if(e.button!==0&&e.pointerType==="mouse")return;
    drag={x:e.clientX,y:e.clientY,left:el.offsetLeft,top:el.offsetTop,moved:false,distance:0,reversals:0,lastX:0,lastY:0};
    velocityX=velocityY=0;try{el.setPointerCapture?.(e.pointerId)}catch{}
