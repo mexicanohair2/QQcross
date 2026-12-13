@@ -375,8 +375,10 @@ test("Cloud passes clicks through when no safe position exists", async ({ page }
     control.id = "cloud-click-through-control";
     control.textContent = "Underlying control";
     control.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:80;opacity:0.01";
-    let clicks = 0;
-    control.addEventListener("click", () => clicks++);
+    control.dataset.clicks = "0";
+    control.addEventListener("click", () => {
+      control.dataset.clicks = String(Number(control.dataset.clicks) + 1);
+    });
     cloud.style.left = "100px";
     cloud.style.top = "100px";
     document.body.append(control);
@@ -387,13 +389,10 @@ test("Cloud passes clicks through when no safe position exists", async ({ page }
     const clickY = rect.top + rect.height / 2;
     const obstructed = cloud.classList.contains("is-obstructed") &&
       getComputedStyle(svg).pointerEvents === "none";
-    control.remove();
-    return { obstructed, clickX, clickY, clicks };
+    return { obstructed, clickX, clickY };
   });
   expect(result.obstructed).toBe(true);
   await page.mouse.click(result.clickX, result.clickY);
-  await expect.poll(() => page.evaluate(() =>
-    document.querySelector("#cloud-click-through-control")?.dataset.clicks || "0"
-  )).toBe("0");
+  await expect.poll(() => page.locator("#cloud-click-through-control").getAttribute("data-clicks")).toBe("1");
 });
 
