@@ -20,7 +20,7 @@
   let affection=0;
   const affectionKey=()=> "qqcross.cloud.affection.v1."+(context.userId||"guest");
   const presenceKey=()=> "qqcross.cloud.presence.v1."+(context.userId||"guest");
-  let awayGreeting="",moodState="awake",ambientMood="",activePose="",lastGameEvent="",gameEventCount=0,anger=0,stormCloudUntil=0,petCount=0,stormTimer=0,angerDecayTimer=0;
+  let awayGreeting="",moodState="awake",ambientMood="",activePose="",lastGameEvent="",gameEventCount=0,anger=0,stormCloudUntil=0,petCount=0,stormTimer=0,stormStrikeTimer=0,angerDecayTimer=0;
   const loadPresence=()=>{
    try{
     const key=presenceKey(),previous=Number(localStorage.getItem(key))||0,away=previous?Date.now()-previous:0;
@@ -49,8 +49,9 @@
   replyBubble.hidden=true;
   replyBubble.setAttribute("role","status");
   replyBubble.setAttribute("aria-live","polite");
-  replyBubble.innerHTML='<span class="qq-cloud-reply-label">☁ Облачко</span><p class="qq-cloud-reply-text"></p><div class="qq-cloud-reply-sources"></div><button type="button" class="qq-cloud-reply-next">Задать ещё вопрос</button>';
+  replyBubble.innerHTML='<span class="qq-cloud-reply-tail" aria-hidden="true"></span><p class="qq-cloud-reply-text"></p><div class="qq-cloud-reply-sources"></div><button type="button" class="qq-cloud-reply-next">Спросить ещё</button>';
   document.body.appendChild(replyBubble);
+  const positionReplyBubble=()=>{if(replyBubble.hidden)return;const r=el.getBoundingClientRect(),w=Math.min(292,innerWidth-20),h=replyBubble.offsetHeight||100,x=clamp(r.left+r.width/2,w/2+10,innerWidth-w/2-10),above=r.top>h+24;replyBubble.classList.toggle("is-below",!above);replyBubble.style.left=x+"px";replyBubble.style.top=(above?Math.max(8,r.top-12):Math.min(innerHeight-h-8,r.bottom+12))+"px";};
   replyBubble.querySelector(".qq-cloud-reply-next").addEventListener("click",()=>openPanel());
   let replyTimer=0;
   const showReply=(message,sources=[])=>{
@@ -58,7 +59,7 @@
    panel.hidden=true;panel.setAttribute("aria-hidden","true");
    if(panel.contains(document.activeElement))document.activeElement.blur();
    replyBubble.hidden=false;
-   relocateSafely();
+   el.classList.add("is-speaking");positionReplyBubble();
    const body=replyBubble.querySelector(".qq-cloud-reply-text");
    const links=replyBubble.querySelector(".qq-cloud-reply-sources");
    body.textContent="";links.replaceChildren();
@@ -73,7 +74,7 @@
     }
    };
    const typeNext=()=>{
-    if(index>=chars.length){finish();return}
+    if(index>=chars.length){finish();el.classList.remove("is-speaking");return}
     body.textContent+=chars[index++];
     replyBubble.scrollTop=replyBubble.scrollHeight;
     replyTimer=setTimeout(typeNext,18);
@@ -83,7 +84,7 @@
   const hideInput=()=>{if(panel.contains(document.activeElement))document.activeElement.blur();panel.hidden=true;panel.setAttribute("aria-hidden","true");};
   const closePanel=()=>{panel.hidden=true;panel.setAttribute("aria-hidden","true");const content=panel.querySelector(".qq-cloud-chat-content");if(content){content.replaceChildren();delete content.dataset.ready;}el.focus({preventScroll:true});resetIdle();};
   const openPanel=(prefillText="")=>{
-   clearTimeout(replyTimer);replyBubble.hidden=true;
+   clearTimeout(replyTimer);replyBubble.hidden=true;el.classList.remove("is-speaking");
    const content=panel.querySelector(".qq-cloud-chat-content");
    if(content&&content.dataset.ready!=="true"){content.innerHTML=window.QQQuantumAI?.markup?.()||'<p class="qq-cloud-chat-unavailable">Не удалось загрузить чат. Обнови игру.</p>';content.dataset.ready="true";}
    panel.hidden=false;panel.setAttribute("aria-hidden","false");
@@ -150,7 +151,7 @@
    setTimeout(()=>el.classList.remove("wall-hit-left","wall-hit-right","wall-hit-top","wall-hit-bottom"),520);
   }
   function animate(now){
-   raf=0;if(paused()){lastFrame=0;return;}raf=requestAnimationFrame(animate);if(!lastFrame)lastFrame=now;const dt=Math.min(.034,(now-lastFrame)/1000);lastFrame=now;
+   raf=0;if(paused()){lastFrame=0;return;}raf=requestAnimationFrame(animate);positionReplyBubble();if(!lastFrame)lastFrame=now;const dt=Math.min(.034,(now-lastFrame)/1000);lastFrame=now;
    if(drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy"))return;
    const x=parseFloat(el.style.left)||targetX,y=parseFloat(el.style.top)||targetY;
    const dx=targetX-x,dy=targetY-y;
@@ -244,13 +245,15 @@
    el.classList.add("is-storm-cloud","is-furious");el.classList.remove("is-irritated","is-angry","is-happy","is-love");
    moodState="furious";ambientMood="furious";activePose="";say("ГР-Р-Р! ГРОЗА! ⚡");document.body.classList.add("qq-cloud-storming");
    velocityX=velocityY=0;targetX=parseFloat(el.style.left)||targetX;targetY=parseFloat(el.style.top)||targetY;
+   clearInterval(stormStrikeTimer);strikeLightning();stormStrikeTimer=setInterval(strikeLightning,1650);
    clearTimeout(stormTimer);
    stormTimer=setTimeout(()=>{
-    el.classList.remove("is-storm-cloud","is-furious");document.body.classList.remove("qq-cloud-storming");
+    clearInterval(stormStrikeTimer);document.body.classList.remove("qq-cloud-shake","qq-cloud-lightning-flash");el.classList.remove("is-storm-cloud","is-furious");document.body.classList.remove("qq-cloud-storming");
     anger=0;stormCloudUntil=0;moodState="awake";ambientMood="";activePose="";refreshAnger();
     say("Фух… я снова облачко ☁");chooseDestination();
    },18000);
   };
+  const strikeLightning=()=>{if(Date.now()>=stormCloudUntil)return;const r=el.getBoundingClientRect(),left=clamp(r.left+r.width*.5-90,4,innerWidth-184),top=Math.max(0,r.top+r.height*.58),bolt=document.createElement("div");bolt.className="qq-cloud-lightning-strike";bolt.style.left=left+"px";bolt.style.top=top+"px";bolt.style.height=Math.max(180,innerHeight-top)+"px";bolt.innerHTML='<svg viewBox="0 0 180 620" preserveAspectRatio="none" aria-hidden="true"><path class="qq-lightning-glow" d="M104 0L72 142 111 128 43 306 91 284 52 486 143 248 101 263 137 0Z"/><path class="qq-lightning-core" d="M104 0L72 142 111 128 43 306 91 284 52 486 143 248 101 263 137 0Z"/></svg>';document.body.appendChild(bolt);document.body.classList.add("qq-cloud-lightning-flash","qq-cloud-shake");setTimeout(()=>{bolt.remove();document.body.classList.remove("qq-cloud-lightning-flash","qq-cloud-shake")},460);};
   const roughHandle=info=>{
    if(!info||info.distance<130||info.reversals<2)return false;
    anger=Math.min(100,anger+36+Math.min(18,info.reversals*3));refreshAnger();
@@ -280,9 +283,9 @@
     el.style.top=clamp(drag.top+dy,65,innerHeight-el.offsetHeight-70)+"px";
     targetX=el.offsetLeft;targetY=el.offsetTop;
     el.classList.add("is-dragging");
-    const stretch=clamp((Math.abs(dx)+Math.abs(dy))*.001,0,.28);
-    el.style.setProperty("--cloud-squash-x",String(clamp(1-stretch,.72,1)));
-    el.style.setProperty("--cloud-squash-y",String(clamp(1+stretch*.9,1,1.25)));
+    const pullX=Math.abs(dx),pullY=Math.abs(dy),stretch=clamp(Math.max(pullX,pullY)*.0022,0,.46),horizontal=pullX>=pullY;
+     el.style.setProperty("--cloud-squash-x",String(horizontal?1+stretch:1-stretch*.48));
+     el.style.setProperty("--cloud-squash-y",String(horizontal?1-stretch*.48:1+stretch));
     el.style.setProperty("--drag-x",clamp(dx*.16,-12,12)+"deg");
     el.style.setProperty("--drag-y",clamp(dy*.08,-7,7)+"deg");
    }
@@ -316,7 +319,7 @@
   });
   el.addEventListener("pointercancel",()=>{drag=null;lastTap=null;clearTimeout(spinTimer);el.classList.remove("is-spun","is-touched","is-squished","is-dragging");el.style.setProperty("--cloud-squash-x","1");el.style.setProperty("--cloud-squash-y","1");el.style.setProperty("--drag-x","0deg");el.style.setProperty("--drag-y","0deg");resetIdle()});
   document.addEventListener("visibilitychange",()=>{el.classList.toggle("is-paused",document.hidden);if(!document.hidden){startAnimation();schedule();resetIdle()}else{stopAnimation();clearInterval(moveTimer)}});
-  window.addEventListener("resize",()=>{el.style.left=clamp(el.offsetLeft,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(el.offsetTop,65,innerHeight-el.offsetHeight-70)+"px";velocityX=velocityY=0;relocateSafely();targetX=parseFloat(el.style.left)||0;targetY=parseFloat(el.style.top)||0});
+  window.addEventListener("resize",()=>{positionReplyBubble();el.style.left=clamp(el.offsetLeft,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(el.offsetTop,65,innerHeight-el.offsetHeight-70)+"px";velocityX=velocityY=0;relocateSafely();targetX=parseFloat(el.style.left)||0;targetY=parseFloat(el.style.top)||0});
   el.style.left=Math.max(10,innerWidth-(el.offsetWidth||90)-22)+"px";el.style.top=Math.max(76,innerHeight-(el.offsetHeight||76)-120)+"px";
   targetX=parseFloat(el.style.left);targetY=parseFloat(el.style.top);relocateSafely();targetX=parseFloat(el.style.left);targetY=parseFloat(el.style.top);startAnimation();
   const appRoot=document.getElementById("app");
