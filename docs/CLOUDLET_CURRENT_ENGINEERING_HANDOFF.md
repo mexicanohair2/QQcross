@@ -110,3 +110,28 @@ Supabase stores authenticated conversation history and durable memory with owner
 - GitHub Actions run #24 passed **30 tests, 0 failed** (17 Companion Core + 13 Worker).
 - Source review found a repeated-settlement response inconsistency: the first settlement caps the ledger charge at the reserved amount but stores raw actual usage; the repeated-settlement branch may return raw usage as `charged_neurons`. A correction proposal and database regression cases are documented in `docs/CLOUDLET_QUOTA_SETTLEMENT_IDEMPOTENCY_REVIEW.md`.
 - No SQL or database change was applied. Concurrency and row-lock behavior remain unverified against a live database.
+
+## Rate-limit architecture update (2026-12-13)
+
+- Added `docs/CLOUDLET_RATE_LIMIT_DESIGN.md`.
+- Proposed an authenticated per-user sliding-window limiter, independent from game AI turn accounting and daily neuron reservations.
+- Specified duplicate request handling, a separate request lifecycle/idempotency record, safe retry-after errors, concurrency requirements, and required database/API tests.
+- Numeric thresholds remain intentionally unset pending product/security decisions.
+- No SQL, Edge Function, database, or production setting was changed.
+
+## Latest verified test baseline
+
+- GitHub Actions run #24: **30 passed, 0 failed**.
+- Breakdown: 17 Companion Core tests and 13 Worker tests.
+- Latest implementation commit under test: `a5c2c20eab20c0c436156f334d8d41d36417d93f`.
+- Later changes in this branch are documentation-only.
+
+## Current prioritized next work
+
+1. Preserve the quota settlement response finding Q-01 and prepare a reviewed SQL patch only after the intended Supabase development environment is active.
+2. Build disposable-database tests for concurrent reservations and repeated settlements; do not infer database concurrency correctness from mocked Worker tests.
+3. Add a request lifecycle/idempotency adapter and dedicated rate-limit RPC only after Supabase schema and migration history are available.
+4. Implement a server adapter that derives verified identity from JWT and passes that identity to the pure Companion Core; never accept the Core's `auth.verified` marker from raw client JSON.
+5. Connect module adapters incrementally behind feature flags; keep the existing Worker and UI unchanged until contract, security, and regression tests pass.
+
+The existing Supabase INACTIVE blocker and no-production-change rule remain in force.
