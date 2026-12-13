@@ -133,11 +133,11 @@
   function ambientExpression(){
    clearTimeout(ambientTimer);
    if(!panel.hidden||drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy")){ambientTimer=setTimeout(ambientExpression,4500);return}
-   const moods=["is-curious","is-surprised","is-playful","is-love","is-blink"];
+   const moods=["is-curious","is-surprised","is-playful","is-love","is-blink","is-shy","is-giggly","is-bored","is-excited"];
    const mood=chooseVaried(moods,previousAmbientExpression);previousAmbientExpression=mood;
    moods.forEach(name=>el.classList.remove(name));
    el.classList.add(mood);
-   if(mood==="is-curious")say(["Ой, что это?","Интересно…","Я тут!"][Math.floor(Math.random()*3)]);
+   if(mood==="is-curious")say(["Ой, что это?","Интересно…","Я тут!"][Math.floor(Math.random()*3)]);else if(mood==="is-shy")say("Ой… я смущаюсь ☁");else if(mood==="is-giggly")say("Хи-хи-хи!");else if(mood==="is-bored")say("Мне немножко скучно…");else if(mood==="is-excited")say("Уиии! ☁");else if(mood==="is-love")say("Ты мне нравишься! ♥");
    setTimeout(()=>el.classList.remove(mood),mood==="is-playful"?1500:1050);
    ambientTimer=setTimeout(ambientExpression,5200+Math.random()*5200);
   }
@@ -155,9 +155,9 @@
   function schedule(){clearInterval(moveTimer);moveTimer=setInterval(chooseDestination,7200);setTimeout(chooseDestination,900);clearTimeout(ambientTimer);ambientTimer=setTimeout(ambientExpression,2800);clearTimeout(poseTimer);poseTimer=setTimeout(ambientPose,5600)}
 
   const petCloud=()=>{
-   petCount++;changeAffection(1);el.classList.remove("is-purring","is-love");void el.offsetWidth;el.classList.add("is-purring","is-love");
+   petCount++;changeAffection(1);el.classList.remove("is-purring","is-love","is-shy");void el.offsetWidth;el.classList.add("is-purring","is-love","is-shy");
    moodState="happy";say(["Мр-р-р…","Как приятно! ☁","Ещё немного…","*довольно жмурится*","Мне щекотно!"][Math.floor(Math.random()*5)]);
-   setTimeout(()=>el.classList.remove("is-purring","is-love"),1800);
+   setTimeout(()=>el.classList.remove("is-purring","is-love","is-shy"),1800);
   };
   const refreshAnger=()=>{
    el.dataset.rage=String(anger);el.classList.toggle("is-irritated",anger>=18);el.classList.toggle("is-angry",anger>=55);
