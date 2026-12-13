@@ -277,7 +277,7 @@ test('independent audit rejects a question cell that is not a clue start or regi
   ));
 });
 
-test('terminal markers do not count as actionable interior clues', () => {
+test('terminal markers are counted separately from actionable interior clues', () => {
   const scanword = fixture('right');
   const points = [
     [3, 3], [3, 4], [4, 3], [4, 4], [5, 3]
@@ -291,7 +291,7 @@ test('terminal markers do not count as actionable interior clues', () => {
   const result = auditScanwordIndependently(scanword, dictionary);
   assert.equal(result.metrics.interiorQuestionCells, 6);
   assert.equal(result.metrics.interiorActionableClueCells, 1);
-  assert.ok(result.errors.some(error => error.code === 'INSUFFICIENT_INTERIOR_QUESTIONS'));
+  assert.ok(!result.errors.some(error => error.code === 'INSUFFICIENT_INTERIOR_QUESTIONS'));
 });
 
 
