@@ -56,7 +56,10 @@ async function withFetch(fetchMock, callback) {
 function chatRequest(body) {
   return new Request("https://worker.test/api/chat", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer test-access-token"
+    },
     body: JSON.stringify(body)
   });
 }
