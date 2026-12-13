@@ -115,12 +115,28 @@ test("registration screen has a contained mobile layout and usable avatar picker
 });
 
 
-test("premium visual rules do not alter the floating companion or its chat surface", async ({ page }) => {
+test("premium visual rules do not alter the Cloud entry, companion, or chat surface", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await enterHome(page);
+  await page.locator('.nav button[data-tab="Облачко"]').click();
+  const entry = page.locator(".screen:has(.qq-cloud-entry) .qq-cloud-entry");
+  await expect(entry).toBeVisible();
+  const readEntryStyle = () => entry.evaluate(node => {
+    const style = getComputedStyle(node);
+    return {
+      backgroundImage: style.backgroundImage,
+      backgroundColor: style.backgroundColor,
+      borderColor: style.borderColor,
+      borderRadius: style.borderRadius,
+      padding: style.padding,
+      boxShadow: style.boxShadow,
+      color: style.color
+    };
+  });
+  const entryBefore = await readEntryStyle();
+
   const mascot = page.locator("#qq-cloud-companion");
   await expect(mascot).toBeAttached({ timeout: 15000 });
-
   const readMascotStyle = () => mascot.evaluate(node => {
     const style = getComputedStyle(node);
     return {
@@ -157,6 +173,7 @@ test("premium visual rules do not alter the floating companion or its chat surfa
   });
 
   await page.locator('link[href*="premium-system.css"]').evaluate(link => { link.disabled = true; });
+  await expect.poll(readEntryStyle).toEqual(entryBefore);
   await expect.poll(readMascotStyle).toEqual(mascotBefore);
   const panelAfter = await panel.evaluate(node => {
     const style = getComputedStyle(node);
