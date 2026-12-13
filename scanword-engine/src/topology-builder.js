@@ -263,17 +263,21 @@ function countCenterQuestions(matrix) {
   );
 }
 
-function tryPairedMutation(matrix, includeSpecialEleven, random, maxTwoLetterSlots, minimumCenterQuestionCells, touched) {
+function tryPairedMutation(matrix, includeSpecialEleven, random, maxTwoLetterSlots, minimumCenterQuestionCells, touched, requireCenterGain = false) {
   const minimumColumn = includeSpecialEleven ? 4 : 3;
   const questionCells = [];
   const letterCells = [];
+  const isCenter = (row, col) => row >= 3 && row <= 8 && col >= 3 && col <= 5;
   for (let row = 1; row < CONFIG.HEIGHT; row++) {
     for (let col = minimumColumn; col < CONFIG.WIDTH - 1; col++) {
       const key = row + ',' + col;
       if (touched.has(key)) continue;
       const point = { row, col, key };
-      if (matrix[row][col] === '#') questionCells.push(point);
-      else letterCells.push(point);
+      if (matrix[row][col] === '#') {
+        if (!requireCenterGain || !isCenter(row, col)) questionCells.push(point);
+      } else if (!requireCenterGain || isCenter(row, col)) {
+        letterCells.push(point);
+      }
     }
   }
   if (!questionCells.length || !letterCells.length) return null;
@@ -354,7 +358,26 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
       const preferredCenterCandidates = centerCandidatesPreservingShortSlots.length
         ? centerCandidatesPreservingShortSlots
         : centerCandidates;
-      if (!preferredCenterCandidates.length) break;
+      if (!preferredCenterCandidates.length) {
+        // A center clue may be impossible to add alone because it would create
+        // a short slot or disconnect the role mask. Swap one non-center clue
+        // with one center letter instead: question density stays constant,
+        // while the center count increases by exactly one.
+        const paired = tryPairedMutation(
+          matrix,
+          includeSpecialEleven,
+          random,
+          maxTwoLetterSlots,
+          5,
+          touched,
+          true
+        );
+        if (!paired) break;
+        candidate = paired;
+        accepted++;
+        tried++;
+        continue;
+      }
       const selected = preferredCenterCandidates[Math.floor(random() * preferredCenterCandidates.length)];
       row = selected.row;
       col = selected.col;
