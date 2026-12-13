@@ -7,6 +7,9 @@ on:
       - "data/scanword-dictionary.json"
       - "scanword-engine/src/dictionary.js"
       - "scanword-engine/scripts/audit-production-dictionary.mjs"
+      - "scanword-engine/scripts/validate-dictionary-candidates.mjs"
+      - "scanword-engine/schemas/dictionary-candidate.schema.json"
+      - "scanword-engine/tests/dictionary-candidates.test.js"
       - ".github/workflows/dictionary-audit.yml"
 
 permissions:
