@@ -85,7 +85,24 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   await overlay.locator("#qqQuantumPrompt").fill("Что ты помнишь?");
   await overlay.locator("#qqQuantumSend").click();
   await expect(overlay.locator(".qq-quantum-message.is-assistant").last()).toContainText("Помню твои предпочтения.");
+  await expect(overlay).toBeHidden();
+  const replyBubble = page.locator("#qq-cloud-reply");
+  await expect(replyBubble).toBeVisible();
+  const firstTypedFrame = await replyBubble.locator(".qq-cloud-reply-text").textContent();
+  expect(firstTypedFrame.length).toBeLessThan("Помню твои предпочтения.".length);
+  await expect(replyBubble).toContainText("Помню твои предпочтения.");
   expect(capturedChatBody.messages[0].content).toContain("Предпочитаю короткие объяснения.");
+  await page.evaluate(() => {
+    const el = document.getElementById("qq-cloud-companion");
+    el.setPointerCapture = () => {};
+    const tap = () => {
+      const r = el.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+      el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 71, pointerType: "touch", button: 0, clientX: x, clientY: y }));
+      el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 71, pointerType: "touch", button: 0, clientX: x, clientY: y }));
+    };
+    tap(); tap();
+  });
+  await expect(overlay).toBeVisible();
   await overlay.locator("#qqQuantumMemorySync").uncheck();
   await expect(overlay.locator("#qqQuantumMemorySync")).not.toBeChecked();
   await expect(overlay.locator("#qqQuantumMemorySync")).toBeEnabled();
@@ -153,6 +170,7 @@ test("Cloud enjoys gentle petting and turns into a storm cloud after repeated ro
     gesture([230, 260]);
   });
   const petted = await page.evaluate(() => window.QQCloudCompanion.getState());
+  await expect(mascot).toHaveClass(/is-spun/);
   expect(petted.petCount).toBe(1);
   expect(petted.anger).toBe(0);
   expect((await page.evaluate(() => window.QQCloudCompanion.getBond())).score).toBe(1);
