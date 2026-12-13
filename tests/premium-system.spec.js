@@ -1,0 +1,82 @@
+const { test, expect } = require("@playwright/test");
+
+async function enterHome(page) {
+  await page.goto("/");
+  await expect(page).toHaveTitle(/QQCross/);
+  await expect(page.locator("#guestPlay")).toBeVisible({ timeout: 15000 });
+  await page.locator("#guestPlay").click();
+  await expect(page.locator(".nav button")).toHaveCount(6);
+}
+
+async function expectNoOverflow(page) {
+  const size = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth
+  }));
+  expect(size.document, JSON.stringify(size)).toBeLessThanOrEqual(size.viewport + 1);
+  expect(size.body, JSON.stringify(size)).toBeLessThanOrEqual(size.viewport + 1);
+}
+
+test("unified visual system styles the home screen and keeps six navigation targets usable", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await enterHome(page);
+  await expect(page.locator('link[href*="premium-system.css"]')).toHaveCount(1);
+  await expect(page.locator(".home-hero")).toBeVisible();
+  await expect(page.locator(".qq-game-launch-grid")).toBeVisible();
+  const nav = await page.locator(".nav").evaluate(node => ({
+    buttons: [...node.querySelectorAll("button")].map(button => {
+      const r = button.getBoundingClientRect();
+      return { width: r.width, height: r.height };
+    }),
+    radius: getComputedStyle(node).borderTopLeftRadius
+  }));
+  expect(nav.buttons).toHaveLength(6);
+  expect(nav.buttons.every(item => item.width > 0 && item.height >= 49)).toBeTruthy();
+  expect(nav.radius).toBe("20px");
+  await expectNoOverflow(page);
+});
+
+test("shop and profile use the same visual component system without losing content", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await enterHome(page);
+  await page.locator('.nav button[data-tab="Магазин"]').click();
+  await expect(page.locator("#app h2")).toHaveText("Магазин");
+  await expect(page.locator(".qq-shop-frames")).toBeVisible();
+  await expect(page.locator(".qq-shop-item")).toHaveCount(4);
+  await expectNoOverflow(page);
+
+  await page.locator('.nav button[data-tab="Профиль"]').click();
+  await expect(page.locator("#app h2")).toHaveText("Профиль");
+  await expect(page.locator(".qq-profile-avatar-card")).toBeVisible();
+  await expect(page.locator("#qqProgressionStats")).toBeAttached();
+  await expectNoOverflow(page);
+});
+
+test("scanword retains its exact 8-by-12 board while receiving presentation-only styling", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await enterHome(page);
+  await page.locator("#play-toggle").click();
+  await page.locator("#practice").click();
+  await expect(page.locator(".scanword-board")).toBeVisible({ timeout: 60000 });
+  const board = await page.locator(".scanword-board").evaluate(node => {
+    const style = getComputedStyle(node);
+    const clue = node.querySelector(".scan-clue");
+    return {
+      columns: style.gridTemplateColumns.split(" ").length,
+      rows: style.gridTemplateRows.split(" ").length,
+      dataColumns: Number(node.dataset.columns),
+      dataRows: Number(node.dataset.rows),
+      clueCount: node.querySelectorAll(".scan-clue").length,
+      cellCount: node.querySelectorAll(".scan-cell").length,
+      clueBorder: clue ? getComputedStyle(clue).borderColor : ""
+    };
+  });
+  expect(board.columns).toBe(8);
+  expect(board.rows).toBe(12);
+  expect(board.dataColumns).toBe(8);
+  expect(board.dataRows).toBe(12);
+  expect(board.cellCount).toBe(96);
+  expect(board.clueBorder).not.toBe("");
+  await expectNoOverflow(page);
+});
