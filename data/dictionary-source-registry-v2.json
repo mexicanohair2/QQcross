@@ -1,0 +1,70 @@
+{
+  "schema_version": 2,
+  "registry_updated_at": "2026-12-13",
+  "sources": [
+    {
+      "source_id": "openrussian_dictionary_data",
+      "display_name": "OpenRussian Dictionary Data",
+      "maintainer": "Badestrand / OpenRussian.org",
+      "source_url": "https://github.com/Badestrand/russian-dictionary",
+      "canonical_data_url": "https://app.togetherdb.com/db/o9puugtgtauo1ih5/russian3/words",
+      "repository_default_branch": "master",
+      "repository_license_spdx": "CC-BY-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+      "license_status": "approved_with_conditions",
+      "commercial_use": true,
+      "share_alike_required_for_adapted_material": true,
+      "attribution_required": true,
+      "attribution_text": "OpenRussian Dictionary Data, https://github.com/Badestrand/russian-dictionary, licensed under CC BY-SA 4.0. QQCross modifications, if any, must be identified.",
+      "data_families": [
+        "Russian noun lemmas and morphology",
+        "Russian verb lemmas and morphology",
+        "Russian adjective lemmas and morphology",
+        "Other lexical entries"
+      ],
+      "allowed_qqcross_uses": [
+        "Candidate headword discovery",
+        "Candidate part-of-speech cross-check",
+        "Morphological and inflection cross-check",
+        "Independent spelling review"
+      ],
+      "not_sufficient_for": [
+        "Russian-language definitions",
+        "Original scanword clues",
+        "Independent semantic approval",
+        "Difficulty assignment",
+        "Proof of generator compatibility"
+      ],
+      "restrictions_and_caveats": [
+        "The dataset combines multiple upstream sources and maintainer/user contributions; preserve source attribution and do not imply all upstream rights were independently audited by QQCross.",
+        "The repository README states that its checked-in CSV files are outdated backups. Do not treat them as the current database release.",
+        "Use the current TogetherDB export only after recording export date, table name, export checksum, and exact file version.",
+        "Do not import sentences or audio references as part of this source assessment; sentence and audio materials have separate source/rights considerations.",
+        "Any adapted or redistributed OpenRussian-derived dictionary material must satisfy CC BY-SA 4.0, including attribution, change notices, and ShareAlike requirements."
+      ],
+      "evidence_checked_at": "2026-12-13",
+      "evidence": [
+        {
+          "type": "github_repository_license_metadata",
+          "url": "https://api.github.com/repos/Badestrand/russian-dictionary",
+          "finding": "GitHub API reports CC-BY-SA-4.0."
+        },
+        {
+          "type": "repository_license_file",
+          "url": "https://github.com/Badestrand/russian-dictionary/blob/master/LICENSE",
+          "finding": "Repository contains the Creative Commons Attribution-ShareAlike 4.0 International legal text."
+        },
+        {
+          "type": "repository_readme",
+          "url": "https://github.com/Badestrand/russian-dictionary/blob/master/README.md",
+          "finding": "README identifies multiple origins including Wiktionary, maintainer/user corrections, provides TogetherDB as the current download route, and describes checked-in CSVs as outdated backups."
+        },
+        {
+          "type": "data_file_headers",
+          "url": "https://github.com/Badestrand/russian-dictionary",
+          "finding": "Checked nouns.csv, verbs.csv, adjectives.csv, and others.csv headers and samples. These contain Russian headwords/morphology and English/German translations, not Russian clue definitions."
+        }
+      ]
+    }
+  ]
+}
