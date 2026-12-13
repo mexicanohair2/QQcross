@@ -7,7 +7,7 @@
 .qq-wardrobe-item__art{height:132px;position:relative;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 80%,rgba(196,158,222,.2),transparent 65%),linear-gradient(145deg,#463153,#2c2038);padding:4px}
 .qq-wardrobe-item__art svg{height:100%;width:100%;overflow:visible;filter:drop-shadow(0 5px 5px #120a1a66)}
 .qq-wardrobe-item__copy{padding:10px}.qq-wardrobe-item__copy h3{margin:0 0 7px;font-size:14px;color:#fff}
-.qq-wardrobe-item__copy ul{min-height:72px;margin:0 0 10px;padding-left:16px;color:#d4c6dc;font-size:11px;line-height:1.55}
+.qq-wardrobe-item__copy ul{min-height:72px;margin:0 0 10px;padding-left:0;list-style:none;color:#d4c6dc;font-size:11px;line-height:1.55}.qq-wardrobe-item-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:3px 4px;border:0;background:transparent;color:#d4c6dc;text-align:left;font:inherit;cursor:pointer}.qq-wardrobe-item-toggle span{flex:none;color:#d8b8e9;font-weight:800}.qq-wardrobe-item-toggle[aria-pressed="true"]{color:#fff}.qq-wardrobe-item-toggle:focus-visible{outline:2px solid #d8b8e9;outline-offset:2px;border-radius:6px}
 .qq-wardrobe-item__foot{display:flex;align-items:center;justify-content:space-between;gap:6px}.qq-wardrobe-item__foot b{font-size:12px;white-space:nowrap}.qq-wardrobe-item__foot .btn{min-height:34px;padding:0 10px;font-size:11px;border-radius:10px}
 .qq-wardrobe-equip{width:100%;margin-top:8px;min-height:36px;padding:0 10px;border-radius:10px;font-size:11px}
 .qq-wardrobe-preview-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px;border:1px solid rgba(225,195,152,.35);border-radius:15px;background:rgba(132,91,117,.17)}
