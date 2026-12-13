@@ -135,13 +135,23 @@
   const wake=(talk=true)=>{moodState="awake";ambientMood="";el.classList.remove("is-sleeping","is-sleepy","is-thinking","is-worried");el.classList.add("is-awake");el.setAttribute("aria-label","Облачко — двойное нажатие, чтобы задать вопрос");if(talk)say("Привет! ☁");resetIdle()};
   function resetIdle(){clearTimeout(idleTimer);clearTimeout(window.__qqCloudSleepTimer);idleTimer=setTimeout(sleepy,42000)}
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-  function safeSpot(x,y,w,h){const blockers=document.querySelectorAll(".scanword-board,.nav,.clue-popup,.keyboard,.modal,.modal-content,.qq-cloud-chat-panel,.qq-cloud-reply,.btn,button:not(#qq-cloud-companion),a,input,textarea,select,[role=button]");for(const node of blockers){const r=node.getBoundingClientRect();if(r.width&&r.height&&x<r.right+8&&x+w>r.left-8&&y<r.bottom+8&&y+h>r.top-8)return false}return true}
-  function findSafeSpot(){const w=el.offsetWidth||88,h=el.offsetHeight||76;for(let y=Math.max(72,innerHeight-h-82);y>=72;y-=18){for(let x=Math.max(12,innerWidth-w-12);x>=12;x-=18){if(safeSpot(x,y,w,h))return{x,y}}}return null}
+  const SAFE_BLOCKERS=".scanword-board,.nav,.clue-popup,.keyboard,.modal,.modal-content,.qq-cloud-chat-panel,.qq-cloud-reply,.btn,button:not(#qq-cloud-companion),a,input,textarea,select,[role=button]";
+  let safeBlockerCache=[],safeBlockerCacheAt=0;
+  function getSafeBlockers(){
+   const now=performance.now();
+   if(now-safeBlockerCacheAt>80){
+    safeBlockerCache=Array.from(document.querySelectorAll(SAFE_BLOCKERS),node=>node.getBoundingClientRect()).filter(r=>r.width&&r.height);
+    safeBlockerCacheAt=now;
+   }
+   return safeBlockerCache;
+  }
+  function safeSpot(x,y,w,h,blockers=getSafeBlockers()){for(const r of blockers){if(x<r.right+8&&x+w>r.left-8&&y<r.bottom+8&&y+h>r.top-8)return false}return true}
+  function findSafeSpot(blockers=getSafeBlockers()){const w=el.offsetWidth||88,h=el.offsetHeight||76;for(let y=Math.max(72,innerHeight-h-82);y>=72;y-=18){for(let x=Math.max(12,innerWidth-w-12);x>=12;x-=18){if(safeSpot(x,y,w,h,blockers))return{x,y}}}return null}
   function relocateSafely(){const spot=findSafeSpot();if(!spot)return;el.style.left=spot.x+"px";el.style.top=spot.y+"px"}
-  function chooseDestination(){
+  function chooseDestination(blockers=getSafeBlockers()){
    if(paused()||drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy")||Date.now()<stormCloudUntil)return;
    const w=el.offsetWidth||88,h=el.offsetHeight||76,pad=14,maxX=Math.max(pad,innerWidth-w-pad),maxY=Math.max(72,innerHeight-h-84);
-   for(let i=0;i<42;i++){let nx=pad+Math.random()*(maxX-pad),ny=72+Math.random()*(maxY-72);const edge=Math.random();if(edge<.12)nx=pad+2;else if(edge<.24)nx=maxX-2;else if(edge<.32)ny=74;else if(edge<.40)ny=maxY-2;if(safeSpot(nx,ny,w,h)){targetX=nx;targetY=ny;el.classList.add("is-gliding");return}}
+   for(let i=0;i<42;i++){let nx=pad+Math.random()*(maxX-pad),ny=72+Math.random()*(maxY-72);const edge=Math.random();if(edge<.12)nx=pad+2;else if(edge<.24)nx=maxX-2;else if(edge<.32)ny=74;else if(edge<.40)ny=maxY-2;if(safeSpot(nx,ny,w,h,blockers)){targetX=nx;targetY=ny;el.classList.add("is-gliding");return}}
   }
   function hitWall(side){
    if(performance.now()-wallCooldown<320)return;wallCooldown=performance.now();
@@ -154,12 +164,12 @@
    raf=0;if(paused()){lastFrame=0;return;}raf=requestAnimationFrame(animate);positionReplyBubble();if(!lastFrame)lastFrame=now;const dt=Math.min(.034,(now-lastFrame)/1000);lastFrame=now;
    if(drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy"))return;
    let x=parseFloat(el.style.left)||targetX,y=parseFloat(el.style.top)||targetY;
-   const cloudW=el.offsetWidth||88,cloudH=el.offsetHeight||76;
+   const cloudW=el.offsetWidth||88,cloudH=el.offsetHeight||76,blockers=getSafeBlockers();
    if(Date.now()<stormCloudUntil){velocityX=velocityY=0;targetX=x;targetY=y;return;}
    // A screen can change while the Cloud is mid-flight (for example, when a
    // game action bar appears). Never let its painted SVG cover a live control.
-   if(!safeSpot(x,y,cloudW,cloudH)){
-    const safe=findSafeSpot();
+   if(!safeSpot(x,y,cloudW,cloudH,blockers)){
+    const safe=findSafeSpot(blockers);
     velocityX=velocityY=0;
     if(safe){x=safe.x;y=safe.y;el.style.left=x+"px";el.style.top=y+"px";targetX=x;targetY=y;el.querySelector(".qq-cloud-svg").style.pointerEvents="auto";el.classList.remove("is-obstructed");}
     else{el.querySelector(".qq-cloud-svg").style.pointerEvents="none";el.classList.add("is-obstructed");return;}
@@ -168,12 +178,12 @@
    velocityX+=(dx*.12-velocityX*2.4)*dt;velocityY+=(dy*.12-velocityY*2.4)*dt;
    let nx=x+velocityX*dt*60,ny=y+velocityY*dt*60;
    const maxX=Math.max(8,innerWidth-cloudW-8),maxY=Math.max(65,innerHeight-cloudH-70);
-   if(!safeSpot(nx,ny,cloudW,cloudH)){
+   if(!safeSpot(nx,ny,cloudW,cloudH,blockers)){
     // Stop before crossing a control and choose another collision-free target.
     velocityX=velocityY=0;
     el.querySelector(".qq-cloud-svg").style.pointerEvents="auto";
     el.classList.remove("is-obstructed");
-    chooseDestination();
+    chooseDestination(blockers);
     return;
    }
    if(nx<8){nx=8;velocityX=Math.abs(velocityX)*.58;hitWall("left")}
