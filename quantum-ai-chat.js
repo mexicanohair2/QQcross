@@ -282,6 +282,7 @@
     state.quota = null;
     state.token = "";
     renderQuota();
+    renderMemory();
 
     if (!state.supabase || !state.userId || state.userId.startsWith("local-")) {
       state.messages = [];
