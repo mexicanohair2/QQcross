@@ -84,24 +84,35 @@ async function main() {
     });
   }
 
+  const generated = runs.filter(run => Number.isInteger(run.answerCount) && run.scanword);
   const successful = runs.filter(run => run.ok);
+  const productionValid = generated.filter(run => run.validationErrors.length === 0);
   const times = runs.map(run => run.elapsedMs).sort((a, b) => a - b);
   const validRuns = successful.length === 20;
+  const average = (items, key) => items.length
+    ? Math.round(items.reduce((sum, run) => sum + run[key], 0) / items.length * 100) / 100
+    : 0;
   const report = {
     requested: 20,
+    generated: generated.length,
+    productionValid: productionValid.length,
+    independentlyAccepted: successful.length,
+    independentRejected: generated.length - successful.length,
+    generationFailed: 20 - generated.length,
     successful: successful.length,
     failed: 20 - successful.length,
+    acceptanceRatePercent: Math.round(successful.length / 20 * 10000) / 100,
     specialRequested,
     specialGenerated,
-    specialMissed: successful.filter(run => run.specialRequested && !run.specialGenerated).length,
+    specialMissed: generated.filter(run => run.specialRequested && !run.specialGenerated).length,
     medianMs: times[Math.floor(times.length / 2)],
     p95Ms: times[Math.min(times.length - 1, Math.floor(times.length * 0.95))],
-    maxTwoLetterAnswers: Math.max(0, ...successful.map(run => run.shortAnswers.length)),
+    maxTwoLetterAnswers: Math.max(0, ...generated.map(run => run.shortAnswers.length)),
     distinctPuzzles: fingerprints.size,
     distinctTopologies: topologyFingerprints.size,
-    averageAnswers: successful.length ? Math.round(successful.reduce((sum, run) => sum + run.answerCount, 0) / successful.length * 100) / 100 : 0,
-    averageQuestionCells: successful.length ? Math.round(successful.reduce((sum, run) => sum + run.questionCells, 0) / successful.length * 100) / 100 : 0,
-    averageFillPercent: successful.length ? Math.round(successful.reduce((sum, run) => sum + run.fillPercent, 0) / successful.length * 100) / 100 : 0,
+    averageAnswers: average(generated, 'answerCount'),
+    averageQuestionCells: average(generated, 'questionCells'),
+    averageFillPercent: average(generated, 'fillPercent'),
     options,
     runs
   };
