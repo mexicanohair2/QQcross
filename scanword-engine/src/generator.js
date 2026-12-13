@@ -165,6 +165,7 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
     missingSlotDomains: 0,
     arcConsistencyRejected: 0,
     shortAnswerMatchingRejected: 0,
+    answerMatchingRejected: 0,
     contentRequirementsRejected: 0,
     viablePlans: 0
   };
@@ -235,6 +236,26 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
             answer: entry.answer,
             rows: topology.rows,
             ...arcDiagnostics
+          };
+        }
+        continue;
+      }
+
+      const allAnswerDomains = domains.map(domain => new Set(domain.options.map(option =>
+        canonicalAnswerKey(option.entry.answer, { foldYo })
+      )));
+      if (!canAssignDistinctShortAnswers(allAnswerDomains)) {
+        planDiagnostics.answerMatchingRejected++;
+        if (!planDiagnostics.firstAnswerMatchingFailure) {
+          planDiagnostics.firstAnswerMatchingFailure = {
+            answer: entry.answer,
+            rows: topology.rows,
+            domains: domains.map(domain => ({
+              slotId: domain.slot.id,
+              length: domain.slot.length,
+              candidateCount: domain.options.length,
+              firstAnswers: domain.options.slice(0, 8).map(option => option.entry.answer)
+            }))
           };
         }
         continue;
