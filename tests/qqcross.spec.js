@@ -91,8 +91,8 @@ test("loads a fully occupied 8-column by 12-row portrait scanword with four dist
   await expect(page.locator(".scan-grid-cell.scan-boundary")).not.toHaveCount(0);
   await expect(page.locator(".scan-grid-cell.scan-boundary[data-clue-cell]")).toHaveCount(0);
   expect(await page.locator(".scan-grid-cell.scan-boundary").evaluateAll(nodes => nodes.every(node => node.getAttribute("aria-hidden") === "true"))).toBeTruthy();
-  await expect(page.locator(".scan-clue-picture")).toHaveCount(5);
-  await expect(page.locator(".scan-clue-image")).toHaveCount(5);
+  await expect(page.locator(".scan-clue-picture")).toHaveCount(4);
+  await expect(page.locator(".scan-clue-image")).toHaveCount(4);
   await expect(page.locator(".scan-clue-text")).not.toHaveCount(0);
   const clueFontSizes = await page.locator(".scan-clue-text").evaluateAll(nodes => nodes.map(node => parseFloat(getComputedStyle(node).fontSize)));
   expect(clueFontSizes.every(size => size >= 8)).toBeTruthy();
