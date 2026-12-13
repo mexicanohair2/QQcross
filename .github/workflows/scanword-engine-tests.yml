@@ -22,6 +22,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: scanword-generator-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   scanword-tests:
     name: Engine tests and 100-board independent gate
