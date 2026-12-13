@@ -83,3 +83,12 @@ The older `docs/QQCROSS_DICTIONARY_AUDIT.md` describes an earlier source snapsho
 The earlier document's engine rules remain useful context: the normalizer retains variants separately from one representative per answer; the CSP restricts two-letter answers to a curated set; and the engine rejects one-letter and over-11-letter entries from playable slots. These rules do not certify lexical correctness. The earlier audit's figures must not be mixed with the current-main baseline or presented as a fresh run against the current blob.
 
 The 2,238 identical `clue`/`clueShort` rows in this audit are field-level duplication, not proof of duplicate answer records. The 46 generic image prompts are expected to repeat when each has a distinct image asset key; actual image asset resolution still requires runtime verification.
+
+
+## Source-license spot check for inherited A01 candidates
+
+The A01 candidate CSV identifies two upstream repositories:
+- `quadripartite/RussianWordlist` — GitHub repository metadata reports no declared license (`license: null`); the root listing contains no `LICENSE` file; its README describes the corpus but grants no reuse terms.
+- `kseniaherself/russian-dictionary` — GitHub repository metadata reports no declared license (`license: null`); the root listing contains no `LICENSE` file; its README describes generated lexeme/wordform files but grants no reuse terms.
+
+This does not prove that the authors prohibit reuse; it means no explicit license grant was located in the checked repository metadata, root files, or README. Therefore, the A01 records derived from these sources must retain `license_status=unknown` and remain quarantined from production export until permission or a valid license is established. Do not treat public GitHub visibility as a license. The check is limited to repository metadata, root directory listings, and README files; nested files or external author statements were not exhaustively audited.
