@@ -42,6 +42,8 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
   const warnings = [];
   const requiredImageCount = options.requiredImageCount;
   const minimumLogicClueCells = options.minimumLogicClueCells ?? 3;
+  const minimumCenterQuestionCells = options.minimumCenterQuestionCells ?? 5;
+  const minimumInteriorQuestionCells = options.minimumInteriorQuestionCells ?? 6;
   const add = (type, message, extra) => errors.push(makeError(type, message, extra));
 
   if (!scanword || typeof scanword !== 'object') {
@@ -127,6 +129,25 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
         }
       }
     }
+  }
+
+  const interiorQuestionCells = grid.slice(1).reduce(
+    (total, row) => total + row.slice(1, CONFIG.WIDTH - 1).filter(cell => cell?.type === 'question').length,
+    0
+  );
+  const centerQuestionCells = grid.slice(3, 9).reduce(
+    (total, row) => total + row.slice(3, 6).filter(cell => cell?.type === 'question').length,
+    0
+  );
+  if (interiorQuestionCells < minimumInteriorQuestionCells) {
+    add('INSUFFICIENT_INTERIOR_QUESTION_CELLS', 'Недостаточно внутренних вопросных клеток.', {
+      expected: minimumInteriorQuestionCells, actual: interiorQuestionCells
+    });
+  }
+  if (centerQuestionCells < minimumCenterQuestionCells) {
+    add('INSUFFICIENT_CENTER_QUESTION_CELLS', 'В центральной области должно быть не менее пяти вопросных клеток.', {
+      expected: minimumCenterQuestionCells, actual: centerQuestionCells
+    });
   }
 
   const wordById = new Map();
@@ -751,6 +772,8 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       words: words.length,
       questions: questions.length,
       questionCells,
+      interiorQuestionCells,
+      centerQuestionCells,
       letters: letterCells,
       crossings,
       imageCount: imageWords.length,
