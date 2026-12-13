@@ -221,6 +221,7 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
       questionCells: validation.metrics.questionCells,
       interiorQuestionCells,
       centerQuestionCells,
+      uniqueClueStartMatching: true,
       twoLetterSlots,
       letterCells: validation.metrics.letterCells,
       slotCount: derived.slots.length,
