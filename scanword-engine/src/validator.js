@@ -97,6 +97,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
   // cell must still be covered by a reconstructed answer slot below.
 
   let questionCells = 0;
+  let centerQuestionCells = 0;
   let letterCells = 0;
   for (let row = 0; row < CONFIG.HEIGHT; row++) {
     for (let col = 0; col < CONFIG.WIDTH; col++) {
@@ -117,6 +118,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
         }
       } else if (cell.type === 'question') {
         questionCells++;
+        if (row >= 3 && row <= 8 && col >= 3 && col <= 5) centerQuestionCells++;
         if (cell.letter != null) add('QUESTION_HAS_LETTER', 'Вопросная клетка не может одновременно быть буквенной.', { row, col });
       } else if (cell.type === 'letter') {
         letterCells++;
@@ -127,6 +129,13 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
         }
       }
     }
+  }
+
+  if (centerQuestionCells < 5) {
+    add('INSUFFICIENT_CENTER_QUESTIONS', 'В центральной области должно быть не менее пяти вопросительных клеток.', {
+      expected: 5, actual: centerQuestionCells,
+      region: { rows: [3, 8], cols: [3, 5] }
+    });
   }
 
   const wordById = new Map();
@@ -751,6 +760,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       words: words.length,
       questions: questions.length,
       questionCells,
+      centerQuestionCells,
       letters: letterCells,
       crossings,
       imageCount: imageWords.length,
