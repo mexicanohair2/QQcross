@@ -152,7 +152,7 @@ function toRoleGrid(matrix) {
   return grid;
 }
 
-function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6, minimumCenterQuestionCells = 3) {
+function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6, minimumCenterQuestionCells = 3, minimumCenterActionableClueCells = 0) {
   if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
   if (matrix[0][0] !== '.' || matrix[0][1] !== '#' || matrix[0][CONFIG.WIDTH - 1] !== '#') return null;
   if (countTopQuestions(matrix) < 3) return null;
@@ -178,6 +178,8 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
   if (validation.metrics.questionCells < 20 || validation.metrics.letterCells < 30) return null;
 
   const derived = deriveWordSlots(grid, { allowSpecialElevenBoundary: includeSpecialEleven });
+  const centerActionableClueCells = countCenterActionableClues(derived.slots);
+  if (centerActionableClueCells < minimumCenterActionableClueCells) return null;
   const minimumSlots = 19 + (includeSpecialEleven ? 1 : 0);
   const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
   const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
@@ -196,6 +198,7 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
       questionCells: validation.metrics.questionCells,
       interiorQuestionCells,
       centerQuestionCells,
+      centerActionableClueCells,
       twoLetterSlots,
       letterCells: validation.metrics.letterCells,
       slotCount: derived.slots.length,
@@ -313,13 +316,25 @@ function countCenterQuestions(matrix) {
   );
 }
 
+function countCenterActionableClues(slots) {
+  const keys = new Set();
+  for (const slot of slots) {
+    const clue = slot.directionOptions?.[0]?.clueCell;
+    if (clue && clue.row >= 3 && clue.row <= 8 && clue.col >= 3 && clue.col <= 5) {
+      keys.add(clue.row + ',' + clue.col);
+    }
+  }
+  return keys.size;
+}
+
 /**
  * Replace one non-center question with one center question when a direct
  * center addition cannot preserve the topology. Both changes are accepted
  * only after the full geometry validator succeeds.
  */
 function tryPairedMutation(matrix, includeSpecialEleven, random, maxTwoLetterSlots, minimumCenterQuestionCells, touched, requireCenterGain = false) {
-  const currentCenter = countCenterQuestions(matrix);
+  const baseline = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, minimumCenterQuestionCells, 0);
+  const currentCenter = baseline?.metrics.centerActionableClueCells ?? 0;
   const minimumColumn = includeSpecialEleven ? 4 : 3;
   const centerLetters = [];
   const nonCenterQuestions = [];
@@ -356,7 +371,7 @@ function tryPairedMutation(matrix, includeSpecialEleven, random, maxTwoLetterSlo
       matrix[outside.row][outside.col] = '#';
 
       if (!next || next.metrics.twoLetterSlots > maxTwoLetterSlots) continue;
-      if (requireCenterGain && next.metrics.centerQuestionCells <= currentCenter) continue;
+      if (requireCenterGain && next.metrics.centerActionableClueCells <= currentCenter) continue;
 
       matrix[center.row][center.col] = '#';
       matrix[outside.row][outside.col] = '.';
@@ -380,7 +395,7 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
 
   // The special 11-letter layout keeps its crossing rows intact. Ordinary
   // layouts receive a bounded number of seeded mutations.
-  const centerMutationsRequired = Math.max(0, 5 - candidate.metrics.centerQuestionCells);
+  const centerMutationsRequired = Math.max(0, 5 - candidate.metrics.centerActionableClueCells);
   const targetMutations = includeSpecialEleven
     ? centerMutationsRequired + Math.floor(random() * 2)
     : 5 + Math.floor(random() * 5);
@@ -393,7 +408,7 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     let col;
     // Reach the five-cell center minimum before allowing mutations that could
     // remove a central clue. Special-eleven boards keep column 3 letter-only.
-    if ((candidate?.metrics.centerQuestionCells ?? 0) < 5) {
+    if ((candidate?.metrics.centerActionableClueCells ?? 0) < 5) {
       const minCenterColumn = includeSpecialEleven ? 4 : 3;
       const centerCandidates = [];
       const centerCandidatesPreservingShortSlots = [];
@@ -406,9 +421,9 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
           // reach the center minimum without increasing the number of short
           // answer slots, especially on the dedicated low-short special mask.
           matrix[candidateRow][candidateCol] = '#';
-          const preview = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, 3);
+          const preview = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, 3, 0);
           matrix[candidateRow][candidateCol] = '.';
-          if (!preview) continue;
+          if (!preview || preview.metrics.centerActionableClueCells <= candidate.metrics.centerActionableClueCells) continue;
 
           const option = { row: candidateRow, col: candidateCol };
           centerCandidates.push(option);
@@ -461,7 +476,8 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     // validated scaffold baseline. Once the minimum is reached, preserve it:
     // subsequent mutations may add clues but may not remove one of the five.
     const minimumCenterForNext = candidate.metrics.centerQuestionCells >= 5 ? 5 : 3;
-    const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, minimumCenterForNext);
+    const minimumActionableCenterForNext = candidate.metrics.centerActionableClueCells >= 5 ? 5 : 0;
+    const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, minimumCenterForNext, minimumActionableCenterForNext);
 
     if (next) {
       candidate = next;
@@ -474,7 +490,8 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
   const requiredInterior = 6;
   const requiredCenter = 5;
   if ((candidate?.metrics.interiorQuestionCells ?? 0) < requiredInterior
-    || (candidate?.metrics.centerQuestionCells ?? 0) < requiredCenter) {
+    || (candidate?.metrics.centerQuestionCells ?? 0) < requiredCenter
+    || (candidate?.metrics.centerActionableClueCells ?? 0) < requiredCenter) {
     return { candidate: null, accepted, tried };
   }
   return { candidate, accepted, tried };
