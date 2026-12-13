@@ -100,6 +100,27 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
 });
 
 
+
+test("Cloud opens the question bar only on a double tap", async ({ page }) => {
+  await page.goto("/");
+  const mascot = page.locator("#qq-cloud-companion");
+  const overlay = page.locator(".qq-cloud-chat-overlay");
+  const tap = async () => page.evaluate(() => {
+    const el = document.getElementById("qq-cloud-companion");
+    el.setPointerCapture = () => {};
+    const rect = el.getBoundingClientRect();
+    const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
+    el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 31, pointerType: "touch", button: 0, clientX: x, clientY: y }));
+    el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 31, pointerType: "touch", button: 0, clientX: x, clientY: y }));
+  });
+  await tap();
+  await expect(overlay).toBeHidden();
+  await expect(mascot).toHaveClass(/is-purring|is-love/);
+  await tap();
+  await expect(overlay).toBeVisible();
+  await expect(overlay.locator("#qqQuantumPrompt")).toBeVisible();
+});
+
 test("Cloud remembers a long absence locally and reacts to a game mistake without losing bond", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("qqcross.cloud.presence.v1.guest", String(Date.now() - 7 * 60 * 60 * 1000));
