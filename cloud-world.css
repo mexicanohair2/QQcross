@@ -135,3 +135,14 @@ html[data-qq-theme] a{color:#dec5f8}
 .qq-cloud-mascot.bond-familiar .qq-cloud-aura{opacity:.9;filter:blur(9px)}
 .qq-cloud-mascot.bond-close .qq-cloud-aura{opacity:1;filter:blur(10px);background:radial-gradient(ellipse,rgba(226,190,244,.32),transparent 70%)}
 .qq-cloud-mascot.bond-best .qq-cloud-aura{opacity:1;filter:blur(11px);background:radial-gradient(ellipse,rgba(241,195,220,.38),transparent 70%)}
+
+/* Small autonomous pose clips, layered over the Cloud's idle breathing. */
+.qq-cloud-mascot.is-stretching .qq-cloud-svg{animation:qq-cloud-stretch 1.15s cubic-bezier(.2,.8,.25,1) both}
+.qq-cloud-mascot.is-dancing .qq-cloud-svg{animation:qq-cloud-dance .72s ease-in-out 2}
+.qq-cloud-mascot.is-peeking .qq-cloud-body{animation:qq-cloud-peek 1.1s ease-in-out both}
+.qq-cloud-mascot.is-hovering .qq-cloud-svg{animation:qq-cloud-hover-pose 1.2s ease-in-out both}
+@keyframes qq-cloud-stretch{0%,100%{transform:scale(1,1) rotate(0)}35%{transform:scale(1.13,.88) rotate(-4deg)}68%{transform:scale(.94,1.1) rotate(3deg)}}
+@keyframes qq-cloud-dance{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-8px) rotate(-7deg)}50%{transform:translateY(1px) rotate(6deg)}75%{transform:translateY(-6px) rotate(-4deg)}}
+@keyframes qq-cloud-peek{0%,100%{transform:translateY(0) scale(1)}45%{transform:translateY(-7px) scale(1.04,.96)}}
+@keyframes qq-cloud-hover-pose{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-11px) scale(1.05,.96)}}
+@media(prefers-reduced-motion:reduce){.qq-cloud-mascot.is-stretching .qq-cloud-svg,.qq-cloud-mascot.is-dancing .qq-cloud-svg,.qq-cloud-mascot.is-peeking .qq-cloud-body,.qq-cloud-mascot.is-hovering .qq-cloud-svg{animation:none!important}}
