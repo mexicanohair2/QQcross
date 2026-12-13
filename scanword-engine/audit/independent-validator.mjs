@@ -376,7 +376,7 @@ export function auditScanwordIndependently(scanword, dictionary) {
         if (row > 0 && col > 0 && col < WIDTH - 1) metrics.interiorQuestionCells++;
         const outgoing = wordsByClue.get(cellKey) ?? [];
         if (terminalQuestionCells.has(cellKey)) metrics.terminalQuestionCells++;
-        if (outgoing.length !== 1 && !(outgoing.length === 0 && terminalQuestionCells.has(cellKey))) {
+        if (outgoing.length !== 1 && !(outgoing.length === 0 && cellKey === bottomRightTerminalKey && terminalQuestionCells.has(cellKey))) {
           issue(errors, 'QUESTION_CELL_MUST_HAVE_ONE_ANSWER', 'Каждая вопросительная клетка должна содержать ровно один вопрос с одним ответом.', {
             row, col, answerCount: outgoing.length
           });
@@ -447,10 +447,16 @@ export function auditScanwordIndependently(scanword, dictionary) {
       region: { rows: [3, 8], cols: [3, 5] }
     });
   }
+  const bottomRightTerminalKey = keyOf({ row: HEIGHT - 1, col: WIDTH - 1 });
   if (grid[0][WIDTH - 1]?.type !== 'question' || grid[HEIGHT - 1][WIDTH - 1]?.type !== 'question') {
     issue(errors, 'RIGHT_EDGE_TERMINALS_MISSING', 'Правая граница должна сохранять верхний якорь и нижнюю правую терминальную клетку.', {
       topRight: grid[0][WIDTH - 1]?.type ?? null,
       bottomRight: grid[HEIGHT - 1][WIDTH - 1]?.type ?? null
+    });
+  }
+  if (!terminalQuestionCells.has(bottomRightTerminalKey)) {
+    issue(errors, 'BOTTOM_RIGHT_NOT_WORD_TERMINAL', 'Нижняя правая клетка должна закрывать зарегистрированный ответ, а не быть отдельной пустой меткой.', {
+      row: HEIGHT - 1, col: WIDTH - 1
     });
   }
   if (metrics.rightColumnQuestionCells > 4) {
