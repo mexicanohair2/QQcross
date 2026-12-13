@@ -47,7 +47,8 @@ async function mountWardrobe(page, ownedIds) {
       }
     };
     window.__wardrobeRpcCalls = calls;
-    window.QQCompanionWardrobe.bind({ supabase, userId: "8b90b6c7-1e36-4fd5-8a6c-123456789012" });
+    window.__wardrobeBalanceUpdates = [];
+    window.QQCompanionWardrobe.bind({ supabase, userId: "8b90b6c7-1e36-4fd5-8a6c-123456789012", onBalance: balance => window.__wardrobeBalanceUpdates.push(balance) });
   }, { ownedIds, catalogIds: itemIds });
   await expect(page.locator("#wardrobe-test-host").locator("#qqWardrobeStatus")).toContainText("10 тематических комплектов");
   await expect(page.locator("#wardrobe-test-host").locator(".qq-wardrobe-item")).toHaveCount(10);
@@ -91,4 +92,32 @@ test("wardrobe does not allow confirming a preview before all items are owned", 
   await expect(page.locator("#wardrobe-test-host").locator("#qqWardrobePreviewNote")).toContainText("сначала собери");
   await page.locator("#wardrobe-test-host").locator("#qqWardrobeCancelPreview").click();
   expect(await page.evaluate(() => window.__wardrobeRpcCalls.length)).toBe(0);
+});
+
+
+test("wardrobe purchases bundles only through the server RPC and refreshes the balance", async ({ page }) => {
+  await page.goto("/");
+  await mountWardrobe(page, []);
+  await page.locator("#wardrobe-test-host").locator('[data-wardrobe-buy="cat"]').click();
+  await expect.poll(() => page.evaluate(() => window.__wardrobeRpcCalls.length)).toBe(1);
+  const calls = await page.evaluate(() => window.__wardrobeRpcCalls);
+  expect(calls[0]).toEqual({ name: "purchase_companion_bundle", args: { p_bundle_id: "cat" } });
+  await expect.poll(() => page.evaluate(() => window.__wardrobeBalanceUpdates)).toEqual([9000]);
+});
+
+test("wardrobe saves a named look only after an owned outfit is equipped", async ({ page }) => {
+  await page.goto("/");
+  await mountWardrobe(page, itemIds);
+  await page.locator("#wardrobe-test-host").locator('[data-wardrobe-preview="cat"]').click();
+  await page.locator("#wardrobe-test-host").locator("#qqWardrobeConfirmPreview").click();
+  await expect(page.locator("#wardrobe-test-host").locator("#qqWardrobePreviewActions")).toBeHidden();
+  await page.locator("#wardrobe-test-host").locator("#qqWardrobeLookName").fill("Мой образ");
+  await page.locator("#wardrobe-test-host").locator("#qqWardrobeSaveForm button").click();
+  await expect.poll(() => page.evaluate(() => window.__wardrobeRpcCalls.length)).toBe(2);
+  const calls = await page.evaluate(() => window.__wardrobeRpcCalls);
+  expect(calls[0].name).toBe("equip_companion_items");
+  expect(calls[1]).toEqual({
+    name: "save_companion_look",
+    args: { p_name: "Мой образ", p_item_ids: ["cat-ears", "cat-whiskers", "cat-bib", "cat-bow"] }
+  });
 });
