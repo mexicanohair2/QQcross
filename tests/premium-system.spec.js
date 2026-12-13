@@ -81,3 +81,19 @@ test("scanword retains its exact 8-by-12 board while receiving presentation-only
   expect(board.clueBorder).not.toBe("");
   await expectNoOverflow(page);
 });
+
+test("daily challenges and settings remain readable on narrow mobile screens", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await enterHome(page);
+  await page.locator("[data-qq-daily-open]").click();
+  await expect(page.locator(".qq-daily-screen")).toBeVisible();
+  await expect(page.locator(".qq-daily-hero")).toBeVisible();
+  await expect(page.locator(".qq-daily-task")).toHaveCount(2);
+  await expectNoOverflow(page);
+
+  await page.locator("#dailyBack").click();
+  await page.locator("#qqSettingsGear").click();
+  await expect(page.locator("#app h2")).toHaveText("Настройки");
+  await expect(page.locator(".qq-settings-section")).toHaveCount(5);
+  await expectNoOverflow(page);
+});
