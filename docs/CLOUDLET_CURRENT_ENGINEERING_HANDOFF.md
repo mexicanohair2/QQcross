@@ -284,3 +284,16 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - Updated source-backed review document with official Cloudflare documentation URLs and limitations.
 - No runtime implementation, SQL, database mutation, tests, CI, deployment, or main-branch change. All current-turn changes remain documentation-only.
 - Next: final consistency pass across the additive quota spec, timeout review, and handoff; ensure every unknown-outcome state is protected from cleanup and every retry requires provider terminal proof. Only after that, determine whether a provider adapter with a real operation-status contract can be designed without changing the existing chat path.
+
+## Final lifecycle consistency pass — release_pending added (2026-12-13)
+
+- A state-machine review found that successful candidate settlement and failure-side zero release had been described too similarly. They now have separate durable states and recovery paths.
+- Added `release_pending` to the request lifecycle enum and Edge Function response contract.
+- Confirmed provider failure or confirmed non-dispatch transitions to release_pending first. A retry in this state only settles the original reservation at zero; it never invokes the provider.
+- The request becomes failed_retryable/failed_final only after zero settlement is confirmed. Only then can a new attempt be claimed.
+- Expired request with no provider dispatch marker is recoverable as not_dispatched because the protocol requires that marker to commit before the provider call. Expired request with a dispatch marker and no terminal result remains provider_outcome_unknown.
+- Added `not_dispatched` as a server-only terminal outcome, valid only when provider_dispatched_at IS NULL. New attempts reset current-attempt dispatch/terminal/candidate fields after the previous reservation has been settled.
+- Generic stale cleanup must protect release_pending, provider_outcome_unknown, and settlement_pending reservations.
+- Updated the lifecycle decision matrix and test matrix; test numbering corrected.
+- No runtime code, SQL, database, CI, deployment, or main branch changed. Documentation-only commits; no tests/CI run.
+- Next: verify every lifecycle transition and status contract against the Worker orchestration needs, then draft a pure state transition helper/test suite only if it can stay provider-agnostic and does not imply actual provider cancellation. Keep all live DB work blocked pending explicit environment authorization and project activation.
