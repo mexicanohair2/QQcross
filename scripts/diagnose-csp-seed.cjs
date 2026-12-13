@@ -14,7 +14,7 @@ async function main() {
     }
     const validation = validateTopology(grid, {
       requireConnected: true,
-      allowSpecialElevenBoundary: index === 9
+      allowSpecialElevenBoundary: index === 3
     });
     return {
       index,
