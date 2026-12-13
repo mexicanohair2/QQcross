@@ -8,7 +8,7 @@ const itemIds = [
   "old-man-hair","old-man-beard","old-man-cardigan","old-man-scarf","chicken-comb","chicken-bib","chicken-bow","chicken-wings",
   "traffic-cap","traffic-vest","traffic-whistle","traffic-baton","mummy-wrap","mummy-bandages","mummy-neck","mummy-loose-bandage"
 ];
-async function mountWardrobe(page, ownedIds) {
+async function mountWardrobe(page, ownedIds, savedLooks = []) {
   await page.evaluate(({ ownedIds, catalogIds }) => {
     document.querySelector("#wardrobe-test-host")?.remove();
     const host = document.createElement("main");
@@ -60,7 +60,7 @@ async function mountWardrobe(page, ownedIds) {
     window.__wardrobeRpcCalls = calls;
     window.__wardrobeBalanceUpdates = [];
     window.QQCompanionWardrobe.bind({ supabase, userId: "8b90b6c7-1e36-4fd5-8a6c-123456789012", onBalance: balance => window.__wardrobeBalanceUpdates.push(balance) });
-  }, { ownedIds, catalogIds: itemIds });
+  }, { ownedIds, catalogIds: itemIds, savedLooks });
   await expect(page.locator("#wardrobe-test-host").locator("#qqWardrobeStatus")).toContainText("10 тематических комплектов");
   await expect(page.locator("#wardrobe-test-host").locator(".qq-wardrobe-item")).toHaveCount(10);
 }
@@ -73,7 +73,7 @@ test("wardrobe previews real SVG layers and only equips after confirmation", asy
 
   await page.locator("#wardrobe-test-host").locator('[data-wardrobe-preview="cat"]').click();
   await expect(page.locator("#wardrobe-test-host").locator("#qqWardrobePreviewActions")).toBeVisible();
-  await expect(page.locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(4);
+  await expect(page.locator("#qq-cloud-companion .qq-cloud-svg > .qq-cloud-wardrobe-svg use")).toHaveCount(4);
   expect(await page.evaluate(() => window.__wardrobeRpcCalls.length)).toBe(0);
 
   await page.locator("#wardrobe-test-host").locator("#qqWardrobeCancelPreview").click();
@@ -137,4 +137,24 @@ test("wardrobe saves a named look only after an owned outfit is equipped", async
   const updatedCalls = await page.evaluate(() => window.__wardrobeRpcCalls);
   expect(updatedCalls[2]).toEqual({ name: "activate_companion_look", args: { p_look_id: "look-1" } });
   await expect(page.locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(4);
+});
+
+test("saved looks can be previewed, cancelled, and only activated after confirmation", async ({ page }) => {
+  await page.goto("/");
+  await mountWardrobe(page, itemIds, [{
+    id: "look-1", name: "Мой образ", item_ids: ["cat-ears", "cat-whiskers"], created_at: "2026-12-14T00:00:00Z"
+  }]);
+  await page.locator("#wardrobe-test-host").locator('[data-wardrobe-activate="look-1"]').click();
+  await expect(page.locator("#wardrobe-test-host").locator("#qqWardrobePreviewActions")).toBeVisible();
+  await expect(page.locator("#qq-cloud-companion .qq-cloud-svg > .qq-cloud-wardrobe-svg use")).toHaveCount(2);
+  expect(await page.evaluate(() => window.__wardrobeRpcCalls.length)).toBe(0);
+  await page.locator("#wardrobe-test-host").locator("#qqWardrobeCancelPreview").click();
+  await expect(page.locator("#qq-cloud-companion .qq-cloud-svg > .qq-cloud-wardrobe-svg use")).toHaveCount(0);
+  expect(await page.evaluate(() => window.__wardrobeRpcCalls.length)).toBe(0);
+
+  await page.locator("#wardrobe-test-host").locator('[data-wardrobe-activate="look-1"]').click();
+  await page.locator("#wardrobe-test-host").locator("#qqWardrobeConfirmPreview").click();
+  await expect.poll(() => page.evaluate(() => window.__wardrobeRpcCalls.length)).toBe(1);
+  const calls = await page.evaluate(() => window.__wardrobeRpcCalls);
+  expect(calls[0]).toEqual({ name: "activate_companion_look", args: { p_look_id: "look-1" } });
 });
