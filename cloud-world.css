@@ -43,21 +43,20 @@ html[data-qq-theme] .scanword-board{filter:drop-shadow(0 10px 24px rgba(8,3,14,.
 /* Companion conversation panel */
 .qq-cloud-entry{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
 .qq-cloud-entry-mark{width:64px;height:64px;display:grid;place-items:center;border-radius:22px;background:linear-gradient(145deg,#f9f4ff,#d8c8ed);color:#59436d;font-size:38px;box-shadow:0 10px 24px #160b2533}
-.qq-cloud-chat-overlay{position:fixed;inset:0;z-index:120;display:block}
+.qq-cloud-chat-overlay{position:fixed;inset:0;z-index:120;display:block;pointer-events:none}
 .qq-cloud-chat-overlay[hidden]{display:none}
-.qq-cloud-chat-backdrop{position:absolute;inset:0;background:rgba(10,6,16,.58);backdrop-filter:blur(5px)}
-.qq-cloud-chat-panel{position:absolute;right:18px;bottom:18px;width:min(460px,calc(100vw - 36px));height:min(680px,calc(100dvh - 36px));display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(220,194,243,.3);border-radius:24px;background:linear-gradient(150deg,#2c1d38,#1d1427);box-shadow:0 24px 80px #08040dcc;color:#f8f0fb}
-.qq-cloud-chat-top{flex:none;display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid rgba(220,194,243,.18);font-weight:750}
+.qq-cloud-chat-backdrop{display:none}
+.qq-cloud-chat-panel{position:absolute;right:50%;bottom:16px;transform:translateX(50%);width:min(440px,calc(100vw - 24px));height:auto;max-height:min(65dvh,520px);display:flex;flex-direction:column;overflow:auto;pointer-events:auto;border:1px solid rgba(220,194,243,.3);border-radius:22px;background:linear-gradient(150deg,#2c1d38,#1d1427);box-shadow:0 18px 48px #08040dcc;color:#f8f0fb}
+.qq-cloud-chat-top{position:absolute;top:5px;right:5px;z-index:2;display:flex;align-items:center;justify-content:flex-end;padding:0;border:0;font-weight:750}.qq-cloud-chat-top>span{display:none}
 .qq-cloud-chat-close{width:34px;height:34px;border:1px solid rgba(220,194,243,.22);border-radius:50%;background:#ffffff0d;color:#fff;font-size:23px;line-height:1;cursor:pointer}
-.qq-cloud-chat-content{flex:1;min-height:0;overflow:hidden;padding:12px}
-.qq-cloud-chat-content .qq-quantum-ai{height:100%;min-height:0;max-height:none;padding:0}
-.qq-cloud-chat-content .qq-quantum-messages{min-height:100px}
+.qq-cloud-chat-content{flex:none;min-height:0;overflow:visible;padding:8px}
+.qq-cloud-chat-content .qq-quantum-ai{height:auto;min-height:0;max-height:none;padding:0;gap:8px}
+.qq-cloud-chat-content .qq-quantum-messages{display:none!important}.qq-cloud-chat-content .qq-quantum-head,.qq-cloud-chat-content .qq-quantum-quota,.qq-cloud-chat-content .qq-quantum-quota-note,.qq-cloud-chat-content .qq-quantum-error{display:none!important}
 .qq-cloud-chat-content .qq-quantum-head h2{font-size:19px}
 .qq-cloud-chat-unavailable{padding:18px;color:#f8f0fb}
 @media(max-width:560px){
- .qq-cloud-chat-panel{inset:8px;width:auto;height:auto;right:8px;bottom:8px;border-radius:20px}
- .qq-cloud-chat-content{padding:9px}
- .qq-cloud-chat-content .qq-quantum-messages{min-height:90px}
+ .qq-cloud-chat-panel{left:12px;right:12px;bottom:12px;width:auto;max-height:70dvh;transform:none;border-radius:20px}
+ .qq-cloud-chat-content{padding:8px}
 }
 
 /* Companion reacts to the assistant's state */
@@ -86,3 +85,11 @@ html[data-qq-theme] a{color:#dec5f8}
 /* Gentle tactile feedback: stroking the mascot is play, never a chat shortcut. */
 .qq-cloud-mascot.is-petted .qq-cloud-svg{animation:qq-cloud-pet .42s ease-in-out 2}
 @keyframes qq-cloud-pet{0%,100%{transform:translateY(0) rotate(0) scale(1)}25%{transform:translateY(-3px) rotate(-4deg) scale(1.035)}65%{transform:translateY(1px) rotate(4deg) scale(1.02)}}
+
+/* Reply bubble is independent from the freely floating mascot and input bar. */
+.qq-cloud-reply{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:119;width:min(440px,calc(100vw - 24px));max-height:36dvh;overflow:auto;padding:12px 14px;border:1px solid rgba(220,194,243,.3);border-radius:18px;background:linear-gradient(150deg,rgba(52,34,67,.97),rgba(29,20,39,.98));box-shadow:0 16px 42px #08040dcc;color:#f8f0fb;backdrop-filter:blur(14px)}
+.qq-cloud-reply[hidden]{display:none}
+.qq-cloud-reply-label{display:block;margin-bottom:6px;color:#dec9ef;font-size:11px;font-weight:750}
+.qq-cloud-reply-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.55}
+.qq-cloud-reply-sources{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.qq-cloud-reply-sources a{color:#dec5f8;font-size:11px;overflow-wrap:anywhere}
