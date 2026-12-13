@@ -1,12 +1,12 @@
-name: Independent scanword audit
+name: Independent scanword audit against Generator PR #154
 
 on:
   push:
     branches:
-      - generator/p0-clue-ownership-center-5
+      - audit/pr154-independent-validator
   pull_request:
     branches:
-      - main
+      - generator/p0-clue-ownership-center-5
 
 permissions:
   contents: read
@@ -14,7 +14,7 @@ permissions:
 jobs:
   independent-audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -34,7 +34,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: independent-scanword-audit
+          name: independent-scanword-audit-pr154
           path: artifacts/scanword-20-report.json
           if-no-files-found: warn
           retention-days: 30
