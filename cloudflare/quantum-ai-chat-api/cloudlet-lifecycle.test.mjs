@@ -169,3 +169,24 @@ test("completed and terminal requests replay without model execution", () => {
   assert.equal(completed.invokeProvider, false);
   assert.equal(denied.invokeProvider, false);
 });
+
+test("stale lease holders cannot persist late provider results or settle", () => {
+  const staleResult = planCloudletLifecycle(request({
+    leaseValid: false,
+    providerDispatched: true,
+    candidateResponseAvailable: true,
+    actualNeuronsKnown: true
+  }), "provider_result_persisted");
+  assert.equal(staleResult.action, "reject_unverified_provider_result");
+  assert.equal(staleResult.status, "processing");
+  assert.equal(staleResult.invokeProvider, false);
+
+  const staleSettlement = planCloudletLifecycle(request({
+    status: "settlement_pending",
+    leaseValid: false,
+    candidateResponseAvailable: true,
+    actualNeuronsKnown: true
+  }), "settlement_confirmed");
+  assert.equal(staleSettlement.action, "reject_unexpected_settlement_confirmation");
+  assert.equal(staleSettlement.status, "settlement_pending");
+});
