@@ -12,6 +12,8 @@ on:
       - ".github/workflows/dictionary-v2-qa.yml"
   pull_request:
     paths:
+      - "scripts/import_openrussian_candidates.py"
+      - "tests/test_import_openrussian_candidates.py"
       - "scripts/validate_dictionary_v2.py"
       - "schemas/dictionary-entry-v2.schema.json"
       - "tests/test_validate_dictionary_v2.py"
