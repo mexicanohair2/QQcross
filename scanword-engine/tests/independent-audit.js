@@ -143,6 +143,11 @@ export function auditScanwordIndependent(scanword, dictionary = []) {
     if (answer.length === 11 && word.special !== SPECIAL_ELEVEN) {
       add('UNMARKED_ELEVEN_LETTER_ANSWER', 'Ответ из 11 букв должен быть единственным специальным ответом с утверждённой геометрией.', { wordId: id, answer });
     }
+    if (answer.length > 5 && answer.length < 11) {
+      add('NON_SPECIAL_LONG_ANSWER', 'Обычные ответы не должны быть длиннее пяти букв; длинный ответ допускается только в специальном слоте из 11 букв.', {
+        wordId: id, answer, length: answer.length
+      });
+    }
     if (typeof word.question !== 'string' || !word.question.trim()) {
       add('EMPTY_QUESTION', 'У ответа отсутствует формулировка вопроса.', { wordId: id });
     }
