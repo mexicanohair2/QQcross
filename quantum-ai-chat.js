@@ -29,27 +29,27 @@
 
   function markup() {
     return `
-      <section class="qq-quantum-ai" aria-label="Quantum-AI">
+      <section class="qq-quantum-ai" aria-label="Облачко">
         <header class="qq-quantum-head">
           <div>
-            <h2>Quantum-AI</h2>
+            <h2>Облачко</h2>
             <p>Помощник QQCross · знания, учёба, тексты и поиск</p>
           </div>
           <span class="qq-quantum-status" id="qqQuantumStatus" role="status">Проверяем подключение…</span>
         </header>
-        <div class="qq-quantum-quota" id="qqQuantumQuota">Личный баланс: проверяем…</div>
+        <div class="qq-quantum-quota" id="qqQuantumQuota">Ресурс Облачка: проверяем…</div>
         <p class="qq-quantum-quota-note">Во время генерации нейроны временно резервируются. При ошибке или тайм-ауте резерв возвращается.</p>
         <div class="qq-quantum-messages" id="qqQuantumMessages" aria-live="polite">
           <div class="qq-quantum-welcome">
             <div class="qq-quantum-mark">Q</div>
-            <b>Привет! Я Quantum-AI.</b>
+            <b>Привет! Я Облачко.</b>
             <span>Можешь задавать вопросы, обсуждать идеи, просить объяснить тему или прикрепить фотографию.</span>
           </div>
         </div>
         <div class="qq-quantum-error" id="qqQuantumError" role="alert" hidden></div>
         <form class="qq-quantum-composer" id="qqQuantumForm">
           <div class="qq-quantum-attachment" id="qqQuantumAttachment" hidden></div>
-          <textarea id="qqQuantumPrompt" rows="2" maxlength="1800" placeholder="Напиши сообщение…" aria-label="Сообщение Quantum-AI" disabled></textarea>
+          <textarea id="qqQuantumPrompt" rows="2" maxlength="1800" placeholder="Напиши сообщение…" aria-label="Сообщение Облачко" disabled></textarea>
           <div class="qq-quantum-composer-actions">
             <label class="qq-quantum-photo" for="qqQuantumFile">＋ Фото</label>
             <input id="qqQuantumFile" type="file" accept="image/jpeg,image/png,image/webp" hidden disabled>
@@ -95,7 +95,7 @@
     const node = byId("qqQuantumQuota");
     if (!node) return;
     if (!state.quota) {
-      node.textContent = "Личный баланс: ожидает подключения";
+      node.textContent = "Ресурс Облачка: ожидает подключения";
       return;
     }
     const remaining = Math.max(0, Number(state.quota.remaining) || 0);
@@ -117,7 +117,7 @@
       mark.className = "qq-quantum-mark";
       mark.textContent = "Q";
       const title = document.createElement("b");
-      title.textContent = "Привет! Я Quantum-AI.";
+      title.textContent = "Привет! Я Облачко.";
       const description = document.createElement("span");
       description.textContent = "Задай вопрос, обсуди идею или прикрепи изображение.";
       welcome.append(mark, title, description);
@@ -129,7 +129,7 @@
       row.className = "qq-quantum-message " + (message.role === "user" ? "is-user" : "is-assistant");
       const label = document.createElement("span");
       label.className = "qq-quantum-message-label";
-      label.textContent = message.role === "user" ? "Ты" : "Quantum-AI";
+      label.textContent = message.role === "user" ? "Ты" : "Облачко";
       const body = document.createElement("p");
       body.textContent = escapeText(message.content);
       row.append(label, body);
@@ -183,7 +183,7 @@
     try {
       localStorage.setItem(storageKey(), JSON.stringify(state.messages.slice(-MAX_HISTORY)));
     } catch (error) {
-      console.warn("Quantum-AI chat history could not be saved:", error);
+      console.warn("Облачко chat history could not be saved:", error);
     }
   }
 
@@ -212,7 +212,7 @@
       });
       let data = {};
       try { data = await response.json(); } catch {}
-      if (!response.ok) throw new Error(data.error || "Quantum-AI временно недоступна.");
+      if (!response.ok) throw new Error(data.error || "Облачко временно недоступна.");
       return data;
     } catch (error) {
       if (error?.name === "AbortError") {
@@ -253,7 +253,7 @@
       state.messages = [];
       renderMessages();
       setStatus("Нужен аккаунт", "warning");
-      setError("Quantum-AI доступна только после входа в QQCross по подтверждённой электронной почте.");
+      setError("Облачко доступна только после входа в QQCross по подтверждённой электронной почте.");
       renderQuota();
       setComposerEnabled(false);
       return;
@@ -282,7 +282,7 @@
       state.messages = [];
       renderMessages();
       setStatus("Подтверди почту", "warning");
-      setError("Для Quantum-AI нужен подтверждённый аккаунт QQCross. Гостевой вход не подходит.");
+      setError("Для Облачко нужен подтверждённый аккаунт QQCross. Гостевой вход не подходит.");
       setComposerEnabled(false);
       return;
     }
@@ -307,7 +307,7 @@
       if (sequence !== connectSequence) return;
       state.ready = false;
       setStatus("Сервер не запущен", "warning");
-      setError("Интерфейс уже подключён, но сервер Quantum-AI ещё не опубликован. Пока ответы не генерируются.");
+      setError("Интерфейс уже подключён, но сервер Облачко ещё не опубликован. Пока ответы не генерируются.");
       setComposerEnabled(false);
     }
   }
@@ -382,7 +382,7 @@
     if (prompt) prompt.value = "";
     setComposerEnabled(false);
     const imageDataUrl = state.imageDataUrl;
-    setStatus("Генерируем ответ…", "loading");
+    setStatus("Облачко думает…", "loading");
 
     try {
       const data = await apiRequest("/api/chat", {
