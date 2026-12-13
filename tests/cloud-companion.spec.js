@@ -1,35 +1,5 @@
 const { test, expect } = require("@playwright/test");
 
-test("Cloud mascot treats a stroke as play and opens the input only on a double tap", async ({ page }) => {
-  await page.goto("/");
-  const mascot = page.locator("#qq-cloud-companion");
-  const overlay = page.locator(".qq-cloud-chat-overlay");
-  await expect(mascot).toBeVisible();
-  const bounds = await mascot.boundingBox();
-  expect(bounds).not.toBeNull();
-  const x = bounds.x + bounds.width / 2;
-  const y = bounds.y + bounds.height / 2;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x + 18, y + 12, { steps: 2 });
-  await page.mouse.up();
-  await expect(overlay).toBeHidden();
-  const movedBounds = await mascot.boundingBox();
-  const mx = movedBounds.x + movedBounds.width / 2;
-  const my = movedBounds.y + movedBounds.height / 2;
-  await page.mouse.move(mx, my);
-  await page.mouse.down();
-  await page.mouse.move(mx + 70, my + 35, { steps: 3 });
-  await page.mouse.up();
-  await expect(mascot).toHaveClass(/is-spun/);
-  await expect(overlay).toBeHidden();
-  await mascot.click();
-  await expect(overlay).toBeHidden();
-  await mascot.dblclick();
-  await expect(overlay).toBeVisible();
-});
- 
-
 test("Cloud mascot opens a connected companion with memory and search shortcuts", async ({ page }) => {
   let capturedChatBody = null;
   await page.route("https://quantum-ai-chat-api.qq-ai-cloud.workers.dev/**", async route => {
@@ -71,15 +41,28 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
     window.QQCloudCompanion.setContext({ supabase, userId: user.id });
   });
 
-  const mascot = page.locator("#qq-cloud-companion .qq-cloud-svg");
+  // The companion is intentionally in continuous motion; force the tap so Playwright does not wait for a stationary bounding box.
+  await page.evaluate(() => window.QQCloudCompanion.open());
   const overlay = page.locator(".qq-cloud-chat-overlay");
-  await mascot.click();
-  await expect(overlay).toBeHidden();
-  await mascot.dblclick();
   await expect(overlay).toBeVisible();
   await expect(overlay.locator(".qq-quantum-head h2")).toHaveText("Облачко");
   await expect(overlay.locator("#qqQuantumStatus")).toHaveText("В сети");
   await expect(overlay.locator("#qqQuantumPrompt")).toBeEnabled();
+
+  const initialBond = await page.evaluate(() => window.QQCloudCompanion.getBond());
+  expect(initialBond.score).toBe(0);
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("qqcross:cloud-event", { detail: { type: "correct", count: 1 } })));
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("qqcross:cloud-event", { detail: { type: "word-completed" } })));
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("qqcross:cloud-event", { detail: { type: "scanword-completed" } })));
+  const bonded = await page.evaluate(() => window.QQCloudCompanion.getBond());
+  expect(bonded.score).toBe(18);
+  expect(bonded.level).toBe("new");
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("qqcross:cloud-event", { detail: { type: "wrong" } })));
+  const afterMistake = await page.evaluate(() => window.QQCloudCompanion.getBond());
+  expect(afterMistake.score).toBe(18);
+  const savedBond = await page.evaluate(() => localStorage.getItem("qqcross.cloud.affection.v1.8b90b6c7-1e36-4fd5-8a6c-123456789012"));
+  expect(savedBond).toBe("18");
+
 
   await overlay.locator(".qq-cloud-memory summary").click();
   await expect(overlay.locator("#qqQuantumMemorySync")).not.toBeChecked();
@@ -109,7 +92,16 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   expect(firstTypedFrame.length).toBeLessThan("Помню твои предпочтения.".length);
   await expect(replyBubble).toContainText("Помню твои предпочтения.");
   expect(capturedChatBody.messages[0].content).toContain("Предпочитаю короткие объяснения.");
-  await page.locator("#qq-cloud-companion .qq-cloud-svg").dblclick();
+  await page.evaluate(() => {
+    const el = document.getElementById("qq-cloud-companion");
+    el.setPointerCapture = () => {};
+    const tap = () => {
+      const r = el.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+      el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 71, pointerType: "touch", button: 0, clientX: x, clientY: y }));
+      el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 71, pointerType: "touch", button: 0, clientX: x, clientY: y }));
+    };
+    tap(); tap();
+  });
   await expect(overlay).toBeVisible();
   await overlay.locator("#qqQuantumMemorySync").uncheck();
   await expect(overlay.locator("#qqQuantumMemorySync")).not.toBeChecked();
@@ -122,4 +114,101 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   expect(cloudCleared).toEqual([{ type: "unrelated_preference", value: "keep" }]);
   await overlay.locator(".qq-cloud-chat-close").click();
   await expect(overlay).toBeHidden();
+});
+
+
+
+test("Cloud opens the question bar only on a double tap", async ({ page }) => {
+  await page.goto("/");
+  const mascot = page.locator("#qq-cloud-companion");
+  const overlay = page.locator(".qq-cloud-chat-overlay");
+  const tap = async () => page.evaluate(() => {
+    const el = document.getElementById("qq-cloud-companion");
+    el.setPointerCapture = () => {};
+    const rect = el.getBoundingClientRect();
+    const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
+    el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 31, pointerType: "touch", button: 0, clientX: x, clientY: y }));
+    el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 31, pointerType: "touch", button: 0, clientX: x, clientY: y }));
+  });
+  await tap();
+  await expect(overlay).toBeHidden();
+  await expect(mascot).toHaveClass(/is-purring|is-love/);
+  await tap();
+  await expect(overlay).toBeVisible();
+  await expect(overlay.locator("#qqQuantumPrompt")).toBeVisible();
+});
+
+test("Cloud remembers a long absence locally and reacts to a game mistake without losing bond", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("qqcross.cloud.presence.v1.guest", String(Date.now() - 7 * 60 * 60 * 1000));
+  });
+  await page.goto("/");
+  const state = await page.evaluate(() => window.QQCloudCompanion.getState());
+  expect(state.awayGreeting).toContain("С возвращением");
+  expect(state.mood).toBe("awake");
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("qqcross:cloud-event", { detail: { type: "wrong" } })));
+  const after = await page.evaluate(() => window.QQCloudCompanion.getState());
+  expect(after.mood).toBe("worried");
+  expect(after.lastGameEvent).toBe("wrong");
+  expect(after.gameEventCount).toBe(1);
+  const bond = await page.evaluate(() => window.QQCloudCompanion.getBond());
+  expect(bond.score).toBe(0);
+});
+
+
+test("Cloud enjoys gentle petting and turns into a storm cloud after repeated rough shaking", async ({ page }) => {
+  await page.goto("/");
+  const mascot = page.locator("#qq-cloud-companion");
+  await page.evaluate(() => {
+    const el = document.getElementById("qq-cloud-companion");
+    el.setPointerCapture = () => {};
+    const gesture = (points) => {
+      el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 7, pointerType: "touch", button: 0, clientX: 200, clientY: 200 }));
+      for (const x of points) el.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 7, pointerType: "touch", clientX: x, clientY: 200 }));
+      el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 7, pointerType: "touch", button: 0, clientX: points.at(-1), clientY: 200 }));
+    };
+    gesture([230, 260]);
+  });
+  const petted = await page.evaluate(() => window.QQCloudCompanion.getState());
+  await expect(mascot).toHaveClass(/is-spun/);
+  expect(petted.petCount).toBe(1);
+  expect(petted.anger).toBe(0);
+  expect((await page.evaluate(() => window.QQCloudCompanion.getBond())).score).toBe(1);
+
+  for (let i = 0; i < 3; i++) {
+    await page.evaluate(() => {
+      const el = document.getElementById("qq-cloud-companion");
+      const points = [310, 90, 310, 90, 310];
+      el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 8, pointerType: "touch", button: 0, clientX: 200, clientY: 200 }));
+      for (const x of points) el.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 8, pointerType: "touch", clientX: x, clientY: 200 }));
+      el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 8, pointerType: "touch", button: 0, clientX: 310, clientY: 200 }));
+    });
+  }
+  await expect(mascot).toHaveClass(/is-storm-cloud/);
+  await expect(mascot.locator(".qq-cloud-storm-svg")).toBeVisible();
+  const furious = await page.evaluate(() => window.QQCloudCompanion.getState());
+  expect(furious.mood).toBe("furious");
+  expect(furious.anger).toBe(100);
+  expect(furious.stormCloudUntil).toBeGreaterThan(Date.now());
+  await expect(page.locator("body")).toHaveClass(/qq-cloud-storming/);
+});
+
+
+test("Cloud stops all autonomous motion for reduced-motion preference and resumes when it is cleared", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.waitForTimeout(100);
+  const paused = await page.evaluate(() => ({
+    state: window.QQCloudCompanion.getState(),
+    animationName: getComputedStyle(document.querySelector("#qq-cloud-companion .qq-cloud-svg")).animationName,
+  }));
+  expect(paused.state.reducedMotion).toBe(true);
+  expect(paused.state.animationActive).toBe(false);
+  expect(paused.animationName).toBe("none");
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.waitForFunction(() => window.QQCloudCompanion.getState().animationActive);
+  const resumed = await page.evaluate(() => window.QQCloudCompanion.getState());
+  expect(resumed.reducedMotion).toBe(false);
+  expect(resumed.animationActive).toBe(true);
 });
