@@ -14,7 +14,7 @@
    '<g class="qq-cloud-arms" fill="none" stroke="#d8c6e8" stroke-width="4" stroke-linecap="round"><path class="qq-cloud-arm-left" d="M35 91q-13 3-13 15q1 5 6 4"/><path class="qq-cloud-arm-right" d="M147 91q13 3 13 15q-1 5-6 4"/></g><g class="qq-cloud-feet"><path d="M62 112q-3 10 4 11 7 0 8-8M108 114q0 9 7 9 7-1 5-10" fill="#d9c6eb" stroke="#c6afd9" stroke-width="1.5"/></g>'+
    '<g class="qq-cloud-sparkles" fill="#f5d5a5"><path d="M20 34l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M155 17l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><circle cx="151" cy="104" r="2.5"/><path d="M132 37c-5-7-13-1 0 9 13-10 5-16 0-9Z" fill="#e9a9c8"/><path d="M44 28l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#f3d9a8"/></g></svg>'+
    '<g class="qq-cloud-extra-details" pointer-events="none"><path d="M47 48c7-13 18-18 29-17" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".72"/><path d="M108 28c10-4 21 0 27 8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><circle cx="57" cy="90" r="1.7" fill="#d78eae" opacity=".8"/><circle cx="64" cy="94" r="1.2" fill="#d78eae" opacity=".7"/><circle cx="120" cy="94" r="1.7" fill="#d78eae" opacity=".8"/><circle cx="127" cy="90" r="1.2" fill="#d78eae" opacity=".7"/><path d="M88 18c-2-5 1-8 5-9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/><circle class="qq-cloud-orbit-dot" cx="15" cy="64" r="3" fill="#e9c9f5"/><circle class="qq-cloud-orbit-dot qq-cloud-orbit-dot-two" cx="164" cy="62" r="2.3" fill="#f3d9a8"/></g></svg>'+
-   '<span class="qq-cloud-hearts" aria-hidden="true">♥ ♥ ♥</span><span class="qq-cloud-pen-mark" aria-hidden="true">🖊️</span><span class="qq-cloud-caption" aria-hidden="true"></span>';
+   '<svg class="qq-cloud-storm-svg" viewBox="0 0 180 142" aria-hidden="true"><defs><linearGradient id="qqStormBody" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#77778f"/><stop offset=".52" stop-color="#49445f"/><stop offset="1" stop-color="#29283d"/></linearGradient><linearGradient id="qqStormShade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#aaa8bd" stop-opacity=".55"/><stop offset="1" stop-color="#25243a" stop-opacity=".2"/></linearGradient><filter id="qqStormGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3"/></filter></defs><path class="qq-storm-shadow" d="M37 110c-17-2-26-14-23-29 2-12 12-20 27-21 1-19 17-32 37-30 13-17 39-17 52 0 18-1 32 12 31 30 14 4 21 17 18 31-3 13-15 21-31 21H43z" fill="#171526" opacity=".32" transform="translate(0 7)"/><path class="qq-storm-cloud-body" d="M37 105C20 101 13 88 17 73c3-12 13-20 27-21 1-19 17-33 37-31 13-18 40-18 53-1 18-1 32 13 31 30 14 5 21 17 18 31-3 15-15 24-31 24H43c-2 0-4 0-6 0Z" fill="url(#qqStormBody)" stroke="#aaa4c1" stroke-width="2.4"/><path d="M27 77c3-11 11-17 21-18m38-37c10-7 24-7 34 1m40 29c7 4 11 11 10 19" fill="none" stroke="#c6c3d5" stroke-width="5" stroke-linecap="round" opacity=".55"/><path d="M34 95c13 14 33 17 58 16 26 0 47-5 60-18-8 19-28 27-58 27-28 0-49-7-60-25Z" fill="url(#qqStormShade)"/><g class="qq-storm-face"><path d="M59 66q10 7 19 2m24-2q10 5 19-2" fill="none" stroke="#241e34" stroke-width="5" stroke-linecap="round"/><path d="M64 76q6-8 12 0m28 0q6-8 12 0" fill="none" stroke="#f7e9ff" stroke-width="3.5" stroke-linecap="round"/><path d="M81 93q9-9 18 0" fill="none" stroke="#241e34" stroke-width="3.5" stroke-linecap="round"/></g><path class="qq-storm-bolt qq-storm-bolt-left" d="M50 111l-8 17h10l-5 13 18-21H54l6-9z" fill="#ffe36b" stroke="#fff4b1" stroke-width="1.5" stroke-linejoin="round"/><path class="qq-storm-bolt qq-storm-bolt-right" d="M128 108l-7 16h10l-4 13 17-20h-11l6-9z" fill="#ffe36b" stroke="#fff4b1" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="qq-cloud-hearts" aria-hidden="true">♥ ♥ ♥</span><span class="qq-cloud-caption" aria-hidden="true"></span>';
   document.body.appendChild(el);
   let context=window.__QQCloudContext||{supabase:null,userId:""};
   let affection=0;
@@ -167,11 +167,11 @@
    clearTimeout(angerDecayTimer);
    angerDecayTimer=setTimeout(()=>{if(Date.now()<penModeUntil)return;anger=Math.max(0,anger-12);refreshAnger();if(anger>0)calmAnger()},18000);
   };
-  const startPenStorm=()=>{
+  const startStormCloud=()=>{
    if(Date.now()<penModeUntil)return;
    anger=100;penModeUntil=Date.now()+120000;clearTimeout(angerDecayTimer);
-   el.classList.add("is-pen-form","is-furious");el.classList.remove("is-irritated","is-angry","is-happy","is-love");
-   moodState="furious";say("ПИШУ МОЛНИЯМИ! ⚡");document.body.classList.add("qq-cloud-storming");
+   el.classList.add("is-storm-cloud","is-furious");el.classList.remove("is-irritated","is-angry","is-happy","is-love");
+   moodState="furious";say("ГР-Р-Р! ГРОЗА! ⚡");document.body.classList.add("qq-cloud-storming");
    clearInterval(stormPulse);
    stormPulse=setInterval(()=>{
     if(Date.now()>=penModeUntil){clearInterval(stormPulse);return}
@@ -179,7 +179,7 @@
    },3100);
    clearTimeout(stormTimer);
    stormTimer=setTimeout(()=>{
-    el.classList.remove("is-pen-form","is-furious");document.body.classList.remove("qq-cloud-storming","qq-cloud-shake");
+    el.classList.remove("is-storm-cloud","is-furious");document.body.classList.remove("qq-cloud-storming","qq-cloud-shake");
     clearInterval(stormPulse);anger=0;penModeUntil=0;moodState="awake";refreshAnger();
     say("Фух… я снова облачко ☁");chooseDestination();
    },120000);
@@ -189,7 +189,7 @@
    anger=Math.min(100,anger+36+Math.min(18,info.reversals*3));refreshAnger();
    say(anger>=55?"Эй! Я уже сержусь!":"Полегче, пожалуйста!");
    el.classList.add("is-shaken");setTimeout(()=>el.classList.remove("is-shaken"),700);
-   if(anger>=100)startPenStorm();else calmAnger();
+   if(anger>=100)startStormCloud();else calmAnger();
    return true;
   };
   el.addEventListener("pointerdown",e=>{
