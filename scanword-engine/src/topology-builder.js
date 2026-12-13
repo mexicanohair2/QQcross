@@ -12,8 +12,8 @@ import { deriveWordSlots, validateTopology } from './topology.js';
  */
 const STANDARD_SCAFFOLD = Object.freeze([
   '.#..#..#',
-  '#.....#.',
-  '#....#..',
+  '#...###.',
+  '#...##..',
   '#...##..',
   '#....#..',
   '#.....#.',
@@ -27,38 +27,54 @@ const STANDARD_SCAFFOLD = Object.freeze([
 
 const STANDARD_SCAFFOLD_VARIANT_2 = Object.freeze([
   '.#..#..#',
-  '#.....#.',
-  '#....#..',
-  '#....#..',
   '#...#...',
-  '#.....#.',
-  '#.....#.',
-  '#...###.',
-  '#...##...',
-  '#....#..',
-  '#.....#.',
-  '#......#'
-]);
-
-const STANDARD_SCAFFOLD_VARIANT_3 = Object.freeze([
-  '.#..#..#',
-  '#.....#.',
   '#.....#.',
   '#....#..',
   '#...#...',
   '#...#...',
   '#....#..',
   '#....#..',
-  '#.....#.',
+  '#.......',
   '#...#...',
   '#....#..',
   '#.....##'
 ]);
 
+const STANDARD_SCAFFOLD_VARIANT_3 = Object.freeze([
+  '.#..#..#',
+  '#...#...',
+  '#.....#.',
+  '#....#..',
+  '#...#...',
+  '#...#...',
+  '#....#..',
+  '#....#..',
+  '#.....#.',
+  '#...#...',
+  '#.......',
+  '#.....##'
+]);
+
+const STANDARD_SCAFFOLD_VARIANT_4 = Object.freeze([
+  '.#..#..#',
+  '#...#...',
+  '#.....#.',
+  '#....#..',
+  '#...#...',
+  '#...#...',
+  '#....#..',
+  '#....#..',
+  '#.....#.',
+  '#...#...',
+  '#....#..',
+  '#......#'
+]);
+
 const SCAFFOLD_VARIANTS = Object.freeze([
   STANDARD_SCAFFOLD,
   STANDARD_SCAFFOLD_VARIANT_2,
-  STANDARD_SCAFFOLD_VARIANT_3
+  STANDARD_SCAFFOLD_VARIANT_3,
+  STANDARD_SCAFFOLD_VARIANT_4
 ]);
 
 /*
@@ -140,6 +156,17 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
   const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
   const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
   if (derived.errors.length || derived.slots.length < minimumSlots) return null;
+  const outgoingStarts = new Map();
+  for (const slot of derived.slots) {
+    const productionOrientation = slot.directionOptions.find(option =>
+      option.direction === 'right' || option.direction === 'down'
+    );
+    if (!productionOrientation) continue;
+    const clueKey = productionOrientation.clueCell.row + ',' + productionOrientation.clueCell.col;
+    const count = (outgoingStarts.get(clueKey) ?? 0) + 1;
+    if (count > 1) return null;
+    outgoingStarts.set(clueKey, count);
+  }
   // Production uses a cap of four short answers; the low-short scaffold starts
   // at two and allows seeded, validator-approved mutations for variety.
   if (twoLetterSlots < 2 || twoLetterSlots > maxTwoLetterSlots || longSlots < 12) return null;
