@@ -115,20 +115,20 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
   const requiredImageCount = requirements.requiredImageCount ?? 4;
   const minimumLogicClueCells = requirements.minimumLogicClueCells ?? 3;
   // The production special topology is currently the independently audited
-  // low-short scaffold. Do not enumerate 35 split-row labels that all resolve
+  // center-five special scaffold. Do not enumerate 35 split-row labels that all resolve
   // to the same actual grid; deduplicate geometry before dictionary planning.
-  const lowShortPattern = getTopologyScaffolds()[3];
+  const centerFiveSpecialPattern = getTopologyScaffolds()[3];
   const lowShortTopology = generateTopology({
     seed: 1,
     includeSpecialEleven: true,
-    specialPattern: lowShortPattern,
+    specialPattern: centerFiveSpecialPattern,
     maxAttempts: 1,
     maxTwoLetterSlots: requirements.maxTwoLetterSlots ?? 5
   });
   const topologies = lowShortTopology.ok ? [{
     rows: [3, 7, 11],
-    patternKey: 'low-short',
-    specialPattern: lowShortPattern,
+    patternKey: 'center-five-special',
+    specialPattern: centerFiveSpecialPattern,
     result: lowShortTopology
   }] : [];
 
@@ -420,15 +420,15 @@ export function generateScanword(inputDictionary, options = {}) {
       })
     : []) ?? [];
 
-  // Prefer exactly one low-short topology attempt when it has a compatible
+  // Prefer exactly one center-five special topology attempt when it has a compatible
   // dictionary/CSP domain, then retain the best conventional topology as the
   // bounded fallback. Do not spend both retries on near-identical templates.
-  const firstLowShortPlan = specialPlanPool.find(plan => plan.patternKey === 'low-short');
+  const firstLowShortPlan = specialPlanPool.find(plan => plan.patternKey === 'center-five-special');
   const specialPlanSequence = firstLowShortPlan
     ? [firstLowShortPlan, ...specialPlanPool.filter(plan => plan !== firstLowShortPlan)]
     : specialPlanPool;
   if (options.capturePlanDiagnostics) {
-    specialPlanDiagnostics.lowShortViablePlans = specialPlanPool.filter(plan => plan.patternKey === 'low-short').length;
+    specialPlanDiagnostics.lowShortViablePlans = specialPlanPool.filter(plan => plan.patternKey === 'center-five-special').length;
   }
 
   // In the 100-seed production batch, four retries still left 11/33
@@ -489,7 +489,7 @@ export function generateScanword(inputDictionary, options = {}) {
       specialPattern: specialPlan?.specialPattern,
       maxAttempts: options.topologyMutationAttempts ?? 96,
       maxTwoLetterSlots: useSpecialTopology
-        ? (specialPlan?.patternKey === 'low-short' ? 4 : options.specialMaxTwoLetterSlots ?? 5)
+        ? (specialPlan?.patternKey === 'center-five-special' ? 5 : options.specialMaxTwoLetterSlots ?? 5)
         : (options.maxTwoLetterSlots ?? 5)
     });
 
