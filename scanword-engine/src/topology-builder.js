@@ -514,7 +514,7 @@ export function generateTopology(options = {}) {
       : [3, 7, 10];
     const scaffoldIndex = includeSpecialEleven
       ? -1
-      : requestedScaffoldIndex ?? Math.floor(random() * SCAFFOLD_VARIANTS.length);
+      : requestedScaffoldIndex ?? (Math.abs(Number(seed) || 0) % SCAFFOLD_VARIANTS.length);
     const scaffold = includeSpecialEleven
       ? (Array.isArray(options.specialPattern) ? options.specialPattern : LOW_SHORT_SCAFFOLD)
       : SCAFFOLDS[scaffoldIndex];
@@ -531,11 +531,6 @@ export function generateTopology(options = {}) {
     }
 
     if (!fallback) fallback = { candidate: mutated.candidate, scaffoldIndex, mutations: mutated.accepted };
-    if (mutated.accepted === 0 && !includeSpecialEleven) {
-      history.push('VALID_SCAFFOLD_WITHOUT_MUTATION');
-      continue;
-    }
-
     return {
       ok: true,
       seed,
