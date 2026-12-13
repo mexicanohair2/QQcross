@@ -20,6 +20,16 @@ test("exposes the seven initial built-in sites with stable IDs", () => {
   ]);
 });
 
+test("reader host allowlists contain exact HTTPS hosts and no wildcard subdomains", () => {
+  for (const site of getBuiltInSites()) {
+    assert.ok(Array.isArray(site.readerHosts) && site.readerHosts.length > 0);
+    for (const host of site.readerHosts) {
+      assert.match(host, /^[a-z0-9.-]+$/);
+      assert.ok(host === site.domain || host === "www." + site.domain);
+    }
+  }
+});
+
 test("every registry entry uses an HTTPS home URL on its declared domain", () => {
   for (const site of getBuiltInSites()) {
     const url = new URL(site.homeUrl);
@@ -31,7 +41,9 @@ test("every registry entry uses an HTTPS home URL on its declared domain", () =>
 test("returns a defensive copy for registry lookups", () => {
   const site = getBuiltInSite("wikipedia-ru");
   site.domain = "attacker.example";
+  site.readerHosts.push("attacker.example");
   assert.equal(getBuiltInSite("wikipedia-ru").domain, "ru.wikipedia.org");
+  assert.deepEqual(getBuiltInSite("wikipedia-ru").readerHosts, ["ru.wikipedia.org"]);
   assert.equal(getBuiltInSite("missing"), null);
 });
 
