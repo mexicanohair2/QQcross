@@ -240,7 +240,8 @@ function getStrictStandardScaffolds() {
 
   // Single flips yield only a small number of valid masks. Bounded pair swaps
   // preserve clue density and expose substantially more connected layouts.
-  for (const scaffold of sourceScaffolds) {
+  const pairSwapSources = [...valid];
+  for (const scaffold of pairSwapSources) {
     if (valid.length >= 24) break;
     const matrix = cloneRows(scaffold);
     const questionCells = [];
