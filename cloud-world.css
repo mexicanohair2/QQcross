@@ -59,3 +59,11 @@ html[data-qq-theme] .scanword-board{filter:drop-shadow(0 10px 24px rgba(8,3,14,.
  .qq-cloud-chat-content{padding:9px}
  .qq-cloud-chat-content .qq-quantum-messages{min-height:90px}
 }
+
+/* Companion reacts to the assistant's state */
+.qq-cloud-mascot.is-thinking .qq-cloud-mouth{d:path("M85 88q5 -7 10 0")}
+.qq-cloud-mascot.is-thinking .qq-cloud-eyes{transform:translateY(-1px) scale(.92)}
+.qq-cloud-mascot.is-thinking .qq-cloud-sparkles{animation:qq-cloud-think-spin 2.8s ease-in-out infinite;transform-origin:50% 50%}
+.qq-cloud-mascot.is-worried .qq-cloud-mouth{d:path("M83 94q7 -8 14 0")}
+.qq-cloud-mascot.is-worried .qq-cloud-eyes{transform:translateY(1px) scaleY(.92)}
+@keyframes qq-cloud-think-spin{0%,100%{transform:rotate(-8deg) scale(.96)}50%{transform:rotate(12deg) scale(1.08)}}
