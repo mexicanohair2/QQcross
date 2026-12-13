@@ -202,3 +202,17 @@ Current behavior:
 - validates specialist module result envelopes and bounded warnings.
 
 This is a tested foundation, not a complete orchestration service. It does not yet authenticate JWTs itself, query memory/history, invoke specialist modules, call a model, persist messages, implement idempotency, or enforce rate/quota limits. Those responsibilities remain in the authenticated server adapter and later integration stages.
+
+## 13. Module execution slice (2026-12-13)
+
+Added `executeCompanionModules(context, modules)` to the pure Core module.
+
+- Executes only the allowlisted capabilities selected by the server-side router.
+- Uses a fixed order: Search → Verification → Education → Vision.
+- Does not invoke modules not selected for the request.
+- Converts missing modules, thrown errors, and malformed envelopes into bounded unavailable/error results without leaking provider exception text.
+- Verification receives Search output inside an explicit `trustLevel: untrusted_external_data` envelope.
+- Verification is skipped when Search is missing, unavailable, or failed.
+- Continues with later independent modules when one module fails.
+
+The module registry is injected by trusted server code; it is not read from client request fields. This remains an orchestration primitive only: no real provider adapters, JWT verifier, persistence, model call, or API integration is connected yet.
