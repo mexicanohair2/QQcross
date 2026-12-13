@@ -263,41 +263,58 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     }
   }
 
-  // Balanced two-cell swaps preserve clue density while creating more
-  // distinct topologies than one-cell toggles alone. Every swap is accepted
-  // only after the full geometric/slot validator succeeds.
+  // Batch swaps are validated atomically. Requiring every intermediate
+  // one-swap state to be valid can trap the search in a tiny topology family:
+  // two coordinated swaps may restore connectivity and slot coverage together.
   const targetSwaps = 2 + Math.floor(random() * 4);
-  const swapTouched = new Set();
   let acceptedSwaps = 0;
   for (let attempt = 0; attempt < budget && acceptedSwaps < targetSwaps; attempt++) {
     const questions = [];
     const letters = [];
     for (let row = 1; row < CONFIG.HEIGHT; row++) {
       for (let col = 3; col < CONFIG.WIDTH - 1; col++) {
-        if (swapTouched.has(row + ',' + col)) continue;
+        if (touched.has(row + ',' + col)) continue;
         if (matrix[row][col] === '#') questions.push({ row, col });
         else letters.push({ row, col });
       }
     }
-    if (!questions.length || !letters.length) break;
-    const question = questions[Math.floor(random() * questions.length)];
-    const letter = letters[Math.floor(random() * letters.length)];
-    const questionKey = question.row + ',' + question.col;
-    const letterKey = letter.row + ',' + letter.col;
-    if (questionKey === letterKey || swapTouched.has(questionKey) || swapTouched.has(letterKey)) continue;
-    swapTouched.add(questionKey);
-    swapTouched.add(letterKey);
-    tried++;
-    matrix[question.row][question.col] = '.';
-    matrix[letter.row][letter.col] = '#';
+    const pairCount = Math.min(2 + Math.floor(random() * 2), targetSwaps - acceptedSwaps);
+    if (questions.length < pairCount || letters.length < pairCount) break;
+
+    // Sample unique question and letter cells without replacement.
+    const chosenQuestions = [];
+    const chosenLetters = [];
+    while (chosenQuestions.length < pairCount) {
+      const point = questions[Math.floor(random() * questions.length)];
+      if (!chosenQuestions.some(item => item.row === point.row && item.col === point.col)) chosenQuestions.push(point);
+    }
+    while (chosenLetters.length < pairCount) {
+      const point = letters[Math.floor(random() * letters.length)];
+      if (!chosenLetters.some(item => item.row === point.row && item.col === point.col)) chosenLetters.push(point);
+    }
+
+    tried += pairCount;
+    for (let index = 0; index < pairCount; index++) {
+      const question = chosenQuestions[index];
+      const letter = chosenLetters[index];
+      matrix[question.row][question.col] = '.';
+      matrix[letter.row][letter.col] = '#';
+    }
+
     const next = inspectCandidate(matrix, false, maxTwoLetterSlots, 6, 5);
     if (next) {
       candidate = next;
-      acceptedSwaps++;
-      accepted++;
+      for (const point of chosenQuestions) touched.add(point.row + ',' + point.col);
+      for (const point of chosenLetters) touched.add(point.row + ',' + point.col);
+      acceptedSwaps += pairCount;
+      accepted += pairCount;
     } else {
-      matrix[question.row][question.col] = '#';
-      matrix[letter.row][letter.col] = '.';
+      for (let index = 0; index < pairCount; index++) {
+        const question = chosenQuestions[index];
+        const letter = chosenLetters[index];
+        matrix[question.row][question.col] = '#';
+        matrix[letter.row][letter.col] = '.';
+      }
     }
   }
 
