@@ -94,58 +94,6 @@ export function getAnswerCoordinates(clueCell, direction, length) {
   return coordinates;
 }
 
-function resolveOutgoingSlotConflicts(candidateSlots) {
-  const groups = new Map();
-  for (const slot of candidateSlots) {
-    const clue = slot.directionOptions?.[0]?.clueCell;
-    if (!clue) continue;
-    const key = keyOf(clue);
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(slot);
-  }
-
-  const selected = [];
-  for (const group of groups.values()) {
-    if (group.length === 1) {
-      selected.push(group[0]);
-      continue;
-    }
-
-    const ranked = group.map(slot => {
-      const remaining = candidateSlots.filter(candidate =>
-        !group.includes(candidate) || candidate === slot
-      );
-      const covered = new Set(remaining.flatMap(candidate =>
-        candidate.coordinates.map(keyOf)
-      ));
-      const suppressedOrphans = group
-        .filter(candidate => candidate !== slot)
-        .flatMap(candidate => candidate.coordinates)
-        .filter(coordinate => !covered.has(keyOf(coordinate))).length;
-      return {
-        slot,
-        suppressedOrphans,
-        special: slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY' ? 1 : 0,
-        required: slot.requiredDirection ? 1 : 0,
-        length: slot.length,
-        directionRank: slot.directionOptions[0].direction === 'right' ? 0 : 1
-      };
-    });
-
-    ranked.sort((a, b) =>
-      a.suppressedOrphans - b.suppressedOrphans
-      || b.special - a.special
-      || b.required - a.required
-      || b.length - a.length
-      || a.directionRank - b.directionRank
-    );
-    selected.push(ranked[0].slot);
-  }
-
-  const selectedSet = new Set(selected);
-  return candidateSlots.filter(slot => selectedSet.has(slot));
-}
-
 /**
  * Derives geometric candidate slots from a role grid.
  *
