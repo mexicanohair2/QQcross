@@ -83,3 +83,7 @@ The SQL settlement function charges `least(actual_neurons, reserved_neurons)`. T
 3. Add database-level RLS and ownership tests before any history/memory migration.
 4. Build a source-verification contract for Search and Knowledge modules.
 5. Keep the existing Worker isolated until Cloudlet Core has a reviewed integration plan.
+
+## Q-01 — repeated settlement response mismatch
+
+See `docs/CLOUDLET_QUOTA_SETTLEMENT_IDEMPOTENCY_REVIEW.md`. The first settlement caps the ledger charge at the reservation, while the idempotent retry branch can report the uncapped raw actual usage as `charged_neurons`. This does not demonstrate duplicate charging; it is a response/accounting consistency defect. Proposed SQL correction and required DB regression cases are documented but not applied because the connected Supabase project was observed as INACTIVE.
