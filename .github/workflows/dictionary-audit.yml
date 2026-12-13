@@ -1,0 +1,35 @@
+name: Dictionary-only audit
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "data/scanword-dictionary.json"
+      - "scanword-engine/src/dictionary.js"
+      - "scanword-engine/scripts/audit-production-dictionary.mjs"
+      - ".github/workflows/dictionary-audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  dictionary-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run isolated production dictionary audit
+        working-directory: scanword-engine
+        run: |
+          mkdir -p audit-output
+          npm run audit | tee audit-output/production-dictionary-audit.json
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: qqcross-production-dictionary-audit
+          path: scanword-engine/audit-output/production-dictionary-audit.json
+          if-no-files-found: error
