@@ -266,6 +266,61 @@ function countCenterQuestions(matrix) {
 }
 
 /**
+ * Replace one non-center question with one center question when a direct
+ * center addition cannot preserve the topology. Both changes are accepted
+ * only after the full geometry validator succeeds.
+ */
+function tryPairedMutation(matrix, includeSpecialEleven, random, maxTwoLetterSlots, minimumCenterQuestionCells, touched, requireCenterGain = false) {
+  const currentCenter = countCenterQuestions(matrix);
+  const minimumColumn = includeSpecialEleven ? 4 : 3;
+  const centerLetters = [];
+  const nonCenterQuestions = [];
+
+  for (let row = 1; row < CONFIG.HEIGHT; row++) {
+    for (let col = minimumColumn; col < CONFIG.WIDTH - 1; col++) {
+      const key = row + ',' + col;
+      if (touched.has(key)) continue;
+      const isCenter = row >= 3 && row <= 8 && col >= 3 && col <= 5;
+      if (isCenter && matrix[row][col] === '.') centerLetters.push({ row, col, key });
+      else if (!isCenter && matrix[row][col] === '#') nonCenterQuestions.push({ row, col, key });
+    }
+  }
+
+  for (let index = centerLetters.length - 1; index > 0; index--) {
+    const other = Math.floor(random() * (index + 1));
+    [centerLetters[index], centerLetters[other]] = [centerLetters[other], centerLetters[index]];
+  }
+  for (let index = nonCenterQuestions.length - 1; index > 0; index--) {
+    const other = Math.floor(random() * (index + 1));
+    [nonCenterQuestions[index], nonCenterQuestions[other]] = [nonCenterQuestions[other], nonCenterQuestions[index]];
+  }
+
+  let attempts = 0;
+  for (const center of centerLetters) {
+    for (const outside of nonCenterQuestions) {
+      if (attempts++ >= 96) return null;
+      matrix[center.row][center.col] = '#';
+      matrix[outside.row][outside.col] = '.';
+      const next = inspectCandidate(
+        matrix, includeSpecialEleven, maxTwoLetterSlots, 6, minimumCenterQuestionCells
+      );
+      matrix[center.row][center.col] = '.';
+      matrix[outside.row][outside.col] = '#';
+
+      if (!next || next.metrics.twoLetterSlots > maxTwoLetterSlots) continue;
+      if (requireCenterGain && next.metrics.centerQuestionCells <= currentCenter) continue;
+
+      matrix[center.row][center.col] = '#';
+      matrix[outside.row][outside.col] = '.';
+      touched.add(center.key);
+      touched.add(outside.key);
+      return next;
+    }
+  }
+  return null;
+}
+
+/**
  * Apply bounded seeded mutations only to internal cells. A mutation is kept
  * only when the independent geometry validator still proves complete letter
  * coverage, connected clue structure, valid answer lengths and active clues.
