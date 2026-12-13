@@ -8,6 +8,9 @@ def row():
 
 class GateTests(unittest.TestCase):
     def test_candidate_valid(self): self.assertEqual(v.validate_record(row(),1),[])
+    def test_fully_reviewed_verified_record_passes_gate(self):
+        r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True})
+        self.assertEqual(v.validate_record(r,1),[])
     def test_verified_cannot_skip_checks(self):
         r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",generator_compatibility={"reviewed":True})
         self.assertTrue(any("verified blocked" in x for x in v.validate_record(r,1)))
@@ -20,6 +23,9 @@ class GateTests(unittest.TestCase):
     def test_unknown_license_rejected_for_verified(self):
         r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",license_status="unknown",source_refs=[{"name":"x","url":"https://x.test","license":"unknown","record_locator":"x"}],verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True})
         self.assertTrue(any("unknown license" in x for x in v.validate_record(r,1)))
+    def test_verified_cannot_use_unknown_source_license(self):
+        r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True},source_refs=[{"name":"x","url":"https://x.test","license":"unknown","record_locator":"x"}])
+        self.assertTrue(any("source with unknown license" in x for x in v.validate_record(r,1)))
     def test_bad_normalization(self):
         r=row(); r["normalized_answer"]="ёлка"
         self.assertTrue(any("normalized_answer mismatch" in x for x in v.validate_record(r,1)))
