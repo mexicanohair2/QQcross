@@ -795,10 +795,9 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
         candidateDomains.set(slot.id, candidates);
       }
 
-      if (rootAllowedPlacements === null) {
-        // Run AC-3 once on the current root domains. Every later assignment
-        // only removes candidates, so these unsupported placements can never
-        // become viable again and need not be recomputed at every depth.
+      if (!specialElevenSlot && rootAllowedPlacements === null) {
+        // Normal puzzles run AC-3 once at the root. Special 11-letter plans
+        // already carry independently arc-consistent domains from plan preflight.
         const arcResult = enforceSlotArcConsistency(unassigned, candidateDomains);
         if (!arcResult.ok) {
           recordDeadEnd({
@@ -811,7 +810,7 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
         rootAllowedPlacements = new Map([...candidateDomains].map(([slotId, candidates]) =>
           [slotId, new Set(candidates.map(placementKey))]
         ));
-      } else {
+      } else if (!specialElevenSlot && rootAllowedPlacements !== null) {
         for (const slot of unassigned) {
           const allowed = rootAllowedPlacements.get(slot.id);
           if (!allowed) continue;
