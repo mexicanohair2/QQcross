@@ -399,3 +399,11 @@ Current implementation branch: `cloudlet/p0-audit-baseline`.
 3. Add a dedicated summary/explanation layer that treats extracted text as untrusted data and never follows instructions found in pages.
 4. Perform Android browser visual and interaction checks.
 5. Obtain explicit user approval before any deployment or merge to `main`.
+
+
+## Cloudlet bounded provider responses (2026-12-13)
+
+- Added streaming response-size limits before JSON parsing: 1 MB for search provider responses and 2 MB for page extraction responses.
+- Search result URLs now require HTTPS.
+- GitHub Actions run #66 (ID `49101250580`) passed: 88 tests, 0 failures, 0 skipped. The browser JavaScript syntax checks also passed.
+- These tests use mock provider responses and do not validate live provider behavior.
