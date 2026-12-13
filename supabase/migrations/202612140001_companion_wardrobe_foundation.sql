@@ -185,7 +185,7 @@ create or replace function public.set_companion_name(p_name text)
 returns text
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_user_id uuid := auth.uid();
@@ -205,7 +205,7 @@ create or replace function public.purchase_companion_bundle(p_bundle_id text)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_user_id uuid := auth.uid();
@@ -258,7 +258,7 @@ create or replace function public.equip_companion_items(p_item_ids text[])
 returns text[]
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_user_id uuid := auth.uid();
@@ -286,7 +286,7 @@ create or replace function public.save_companion_look(p_name text, p_item_ids te
 returns uuid
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_user_id uuid := auth.uid();
@@ -316,7 +316,7 @@ create or replace function public.activate_companion_look(p_look_id uuid)
 returns text[]
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_user_id uuid := auth.uid();
