@@ -97,3 +97,14 @@ test("daily challenges and settings remain readable on narrow mobile screens", a
   await expect(page.locator(".qq-settings-section")).toHaveCount(5);
   await expectNoOverflow(page);
 });
+
+test("registration screen has a contained mobile layout and usable avatar picker", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  await expect(page.locator(".register-screen")).toBeVisible();
+  await expect(page.locator(".register-card")).toBeVisible();
+  await page.locator("#showSignup").click();
+  await expect(page.locator(".avatar-grid")).toBeVisible();
+  await expect(page.locator(".avatar-choice").first()).toBeVisible();
+  await expectNoOverflow(page);
+});
