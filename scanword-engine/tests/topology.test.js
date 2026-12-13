@@ -83,7 +83,6 @@ test('recognizes only the exact eleven-letter bottom boundary exception', () => 
   assert.deepEqual(special.coordinates[0], { row: 1, col: 1 });
   assert.deepEqual(special.coordinates[10], { row: 11, col: 1 });
   assert.ok(result.topology.metrics.centerQuestionCells >= 5);
-  assert.ok(result.topology.metrics.centerQuestionCells >= 5);
   assert.deepEqual(special.directionOptions.map(item => item.direction), ['down']);
 });
 
