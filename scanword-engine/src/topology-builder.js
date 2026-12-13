@@ -1,3 +1,5 @@
+import { createRng } from './rng.js';
+
 /*
  * Each standard seed is independently valid under the single-outgoing-clue
  * rule. Mutations are applied only after this baseline passes the full
