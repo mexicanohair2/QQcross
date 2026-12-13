@@ -89,3 +89,11 @@ Supabase stores authenticated conversation history and durable memory with owner
 - Do not merge to `main`, deploy Worker code, apply Supabase migrations, restore an inactive project, rotate secrets, or modify production without explicit authorization.
 - Do not claim tests passed unless the current CI run confirms it.
 - Do not claim 15 independent agents were launched; report role-based contributions accurately.
+
+## Companion Core implementation update (2026-12-13)
+
+- Added `cloudflare/quantum-ai-chat-api/companion-core.mjs`: pure request validation, deterministic capability routing, image attachment allowlisting, and specialist result-envelope validation.
+- Added `cloudflare/quantum-ai-chat-api/companion-core.test.mjs`: 12 focused contract tests.
+- Updated CI and TESTING.md to run all `*.test.mjs` files rather than only the legacy Worker tests.
+- GitHub Actions run #16 completed successfully: **23 tests passed, 0 failed** (12 Companion Core tests + 11 Worker tests).
+- The core is not connected to the existing Worker or UI. It is not a deployed API and does not yet perform JWT verification, DB access, memory/history persistence, module execution, or idempotency.
