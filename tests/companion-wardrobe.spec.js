@@ -9,7 +9,7 @@ const itemIds = [
   "traffic-cap","traffic-vest","traffic-whistle","traffic-baton","mummy-wrap","mummy-bandages","mummy-neck","mummy-loose-bandage"
 ];
 async function mountWardrobe(page, ownedIds, savedLooks = []) {
-  await page.evaluate(({ ownedIds, catalogIds, savedLooks }) => {
+  await page.evaluate(({ ownedIds, catalogIds, savedLooks: initialSavedLooks }) => {
     document.querySelector("#wardrobe-test-host")?.remove();
     const host = document.createElement("main");
     host.id = "wardrobe-test-host";
@@ -24,7 +24,7 @@ async function mountWardrobe(page, ownedIds, savedLooks = []) {
       title: id, category: "extra", layer_order: index % 4
     }));
     let equipped = [];
-    let savedLooks = [];
+    let savedLooks = [...initialSavedLooks];
     const rows = table => ({
       companion_bundles: bundles,
       companion_catalog_items: catalog,
