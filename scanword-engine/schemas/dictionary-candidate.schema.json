@@ -4,39 +4,135 @@
   "title": "QQCross dictionary candidate",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "answer", "clue", "status", "source", "review", "productionEligibility"],
+  "required": [
+    "id",
+    "answer",
+    "clue",
+    "clueOrigin",
+    "status",
+    "source",
+    "review",
+    "productionEligibility"
+  ],
   "properties": {
-    "id": { "type": "string", "minLength": 3, "maxLength": 120, "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$" },
-    "answer": { "type": "string", "pattern": "^[А-ЯЁ]{2,11}$" },
-    "clue": { "type": "string", "minLength": 8, "maxLength": 240 },
-    "status": { "enum": ["candidate", "needs_review", "lexically_verified"] },
+    "id": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 120,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+    },
+    "answer": {
+      "type": "string",
+      "pattern": "^[А-ЯЁ]{2,11}$"
+    },
+    "clue": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 240
+    },
+    "status": {
+      "enum": [
+        "candidate",
+        "needs_review",
+        "lexically_verified"
+      ]
+    },
     "source": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["sourceId", "url", "version", "retrievedAt", "sha256", "licenseId", "licenseStatus", "provenanceRef"],
+      "required": [
+        "sourceId",
+        "url",
+        "version",
+        "retrievedAt",
+        "sha256",
+        "licenseId",
+        "licenseStatus",
+        "provenanceRef"
+      ],
       "properties": {
-        "sourceId": { "type": "string", "minLength": 2 },
-        "url": { "type": "string", "format": "uri" },
-        "version": { "type": "string", "minLength": 1 },
-        "retrievedAt": { "type": "string", "format": "date-time" },
-        "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
-        "licenseId": { "type": "string", "minLength": 2 },
-        "licenseStatus": { "enum": ["REVIEW_REQUIRED", "REVIEW_REQUIRED_PER_PAGE", "QUARANTINE_CONFLICTING_TERMS", "QUARANTINE_UNKNOWN", "APPROVED_FOR_INGESTION"] },
-        "provenanceRef": { "type": "string", "minLength": 2 }
+        "sourceId": {
+          "type": "string",
+          "minLength": 2
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retrievedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "licenseId": {
+          "type": "string",
+          "minLength": 2
+        },
+        "licenseStatus": {
+          "enum": [
+            "REVIEW_REQUIRED",
+            "REVIEW_REQUIRED_PER_PAGE",
+            "QUARANTINE_CONFLICTING_TERMS",
+            "QUARANTINE_UNKNOWN",
+            "APPROVED_FOR_INGESTION"
+          ]
+        },
+        "provenanceRef": {
+          "type": "string",
+          "minLength": 2
+        }
       }
     },
     "review": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["lexical", "clue"],
+      "required": [
+        "lexical",
+        "clue"
+      ],
       "properties": {
-        "lexical": { "enum": ["pending", "verified", "rejected"] },
-        "clue": { "enum": ["pending", "approved", "rejected"] },
-        "reviewer": { "type": "string" },
-        "reviewedAt": { "type": "string", "format": "date-time" }
+        "lexical": {
+          "enum": [
+            "pending",
+            "verified",
+            "rejected"
+          ]
+        },
+        "clue": {
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        },
+        "reviewer": {
+          "type": "string"
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       }
     },
-    "productionEligibility": { "enum": ["blocked", "approved"] },
-    "notes": { "type": "string", "maxLength": 2000 }
+    "productionEligibility": {
+      "enum": [
+        "blocked",
+        "approved"
+      ]
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "clueOrigin": {
+      "const": "independently_authored"
+    }
   }
 }
