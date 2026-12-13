@@ -38,7 +38,7 @@
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)closePanel();});
   el.addEventListener("click",event=>{if(event.detail===0)openPanel();});
   window.QQCloudCompanion={open:openPanel,close:closePanel,setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed&&!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}};
-  let idleTimer=0,moveTimer=0,captionTimer=0,drag=null;
+  let idleTimer=0,moveTimer=0,captionTimer=0,drag=null,raf=0,lastFrame=0,velocityX=0,velocityY=0,targetX=0,targetY=0,wallCooldown=0,emotionTimer=0;
   const paused=()=>document.hidden||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const say=s=>{const c=el.querySelector(".qq-cloud-caption");c.textContent=s;c.classList.add("show");clearTimeout(captionTimer);captionTimer=setTimeout(()=>c.classList.remove("show"),1900)};
   let moodTimer=0;
@@ -58,21 +58,46 @@
   function safeSpot(x,y,w,h){const blockers=document.querySelectorAll(".scanword-board,.nav,.clue-popup,.keyboard,.modal,.modal-content,.btn,button:not(#qq-cloud-companion),a,input,textarea,select,[role=button]");for(const node of blockers){const r=node.getBoundingClientRect();if(r.width&&r.height&&x<r.right+8&&x+w>r.left-8&&y<r.bottom+8&&y+h>r.top-8)return false}return true}
   function findSafeSpot(){const w=el.offsetWidth||88,h=el.offsetHeight||76;for(let y=Math.max(72,innerHeight-h-82);y>=72;y-=18){for(let x=Math.max(12,innerWidth-w-12);x>=12;x-=18){if(safeSpot(x,y,w,h))return{x,y}}}return null}
   function relocateSafely(){const spot=findSafeSpot();if(!spot)return;el.style.left=spot.x+"px";el.style.top=spot.y+"px"}
-  function wander(){
+  function chooseDestination(){
    if(paused()||drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy"))return;
-   const pad=14,w=el.offsetWidth||88,h=el.offsetHeight||76,maxX=Math.max(pad,innerWidth-w-pad),maxY=Math.max(72,innerHeight-h-84);
-   const x=clamp(Number.parseFloat(el.style.left)||maxX,pad,maxX),y=clamp(Number.parseFloat(el.style.top)||maxY,72,maxY);
-   for(let i=0;i<12;i++){const nx=clamp(x+(Math.random()-.5)*Math.min(170,innerWidth*.3),pad,maxX),ny=clamp(y+(Math.random()-.5)*Math.min(110,innerHeight*.2),72,maxY);if(safeSpot(nx,ny,w,h)){el.style.left=nx+"px";el.style.top=ny+"px";return}}
+   const w=el.offsetWidth||88,h=el.offsetHeight||76,pad=14,maxX=Math.max(pad,innerWidth-w-pad),maxY=Math.max(72,innerHeight-h-84);
+   const x=clamp(parseFloat(el.style.left)||maxX,pad,maxX),y=clamp(parseFloat(el.style.top)||maxY,72,maxY);
+   for(let i=0;i<24;i++){const nx=clamp(x+(Math.random()-.5)*Math.min(260,innerWidth*.55),pad,maxX),ny=clamp(y+(Math.random()-.5)*Math.min(170,innerHeight*.34),72,maxY);if(safeSpot(nx,ny,w,h)){targetX=nx;targetY=ny;el.classList.add("is-gliding");return}}
   }
-  function schedule(){clearInterval(moveTimer);moveTimer=setInterval(wander,11000)}
-  el.addEventListener("pointerdown",e=>{if(e.button!==0&&e.pointerType==="mouse")return;drag={x:e.clientX,y:e.clientY,left:el.offsetLeft,top:el.offsetTop,moved:false};el.setPointerCapture?.(e.pointerId);wake(false)});
-  el.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>7)drag.moved=true;if(drag.moved){el.style.left=clamp(drag.left+dx,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(drag.top+dy,65,innerHeight-el.offsetHeight-70)+"px"}});
-  el.addEventListener("pointerup",()=>{if(!drag)return;const moved=drag.moved;drag=null;if(!moved){el.classList.add("is-happy");say(["Ура!","Приветик!","Пух! ☁","Хи-хи!"][Math.floor(Math.random()*4)]);setTimeout(()=>el.classList.remove("is-happy"),1200);openPanel()}resetIdle()});
-  el.addEventListener("pointercancel",()=>{drag=null;resetIdle()});
+  function hitWall(side){
+   if(performance.now()-wallCooldown<320)return;wallCooldown=performance.now();
+   el.classList.remove("wall-hit-left","wall-hit-right","wall-hit-top","wall-hit-bottom");
+   void el.offsetWidth;el.classList.add("wall-hit-"+side);
+   el.classList.add("is-surprised");clearTimeout(emotionTimer);emotionTimer=setTimeout(()=>el.classList.remove("is-surprised"),850);
+   setTimeout(()=>el.classList.remove("wall-hit-left","wall-hit-right","wall-hit-top","wall-hit-bottom"),520);
+  }
+  function animate(now){
+   raf=requestAnimationFrame(animate);if(!lastFrame)lastFrame=now;const dt=Math.min(.034,(now-lastFrame)/1000);lastFrame=now;
+   if(paused()||drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy"))return;
+   const x=parseFloat(el.style.left)||targetX,y=parseFloat(el.style.top)||targetY;
+   const dx=targetX-x,dy=targetY-y;
+   velocityX+=(dx*2.15-velocityX*2.05)*dt;velocityY+=(dy*2.15-velocityY*2.05)*dt;
+   let nx=x+velocityX*dt*60,ny=y+velocityY*dt*60;
+   const maxX=Math.max(8,innerWidth-el.offsetWidth-8),maxY=Math.max(65,innerHeight-el.offsetHeight-70);
+   if(nx<8){nx=8;velocityX=Math.abs(velocityX)*.58;hitWall("left")}
+   if(nx>maxX){nx=maxX;velocityX=-Math.abs(velocityX)*.58;hitWall("right")}
+   if(ny<65){ny=65;velocityY=Math.abs(velocityY)*.58;hitWall("top")}
+   if(ny>maxY){ny=maxY;velocityY=-Math.abs(velocityY)*.58;hitWall("bottom")}
+   el.style.left=nx+"px";el.style.top=ny+"px";
+   el.style.setProperty("--flight-lean",clamp(velocityX*.11,-13,13)+"deg");
+   el.style.setProperty("--flight-squash",String(clamp(1-Math.abs(velocityY)*.0007,.91,1.02)));
+   if(Math.abs(dx)+Math.abs(dy)<5){el.classList.remove("is-gliding");}
+  }
+  function schedule(){clearInterval(moveTimer);moveTimer=setInterval(chooseDestination,7200);setTimeout(chooseDestination,900)}
+
+  el.addEventListener("pointerdown",e=>{if(e.button!==0&&e.pointerType==="mouse")return;drag={x:e.clientX,y:e.clientY,left:el.offsetLeft,top:el.offsetTop,moved:false};velocityX=velocityY=0;el.setPointerCapture?.(e.pointerId);wake(false);el.classList.add("is-squished","is-touched");setMood("happy")});
+  el.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>7)drag.moved=true;if(drag.moved){el.style.left=clamp(drag.left+dx,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(drag.top+dy,65,innerHeight-el.offsetHeight-70)+"px";targetX=el.offsetLeft;targetY=el.offsetTop;el.style.setProperty("--drag-x",clamp(dx*.16,-12,12)+"deg");el.style.setProperty("--drag-y",clamp(dy*.08,-7,7)+"deg")}});
+  el.addEventListener("pointerup",()=>{if(!drag)return;const moved=drag.moved;drag=null;el.classList.remove("is-touched");el.classList.add("is-release");setTimeout(()=>el.classList.remove("is-squished","is-release"),520);el.style.setProperty("--drag-x","0deg");el.style.setProperty("--drag-y","0deg");if(!moved){el.classList.add("is-happy");say(["Ура!","Приветик!","Пух! ☁","Хи-хи!","Щекотно!"][Math.floor(Math.random()*5)]);setTimeout(()=>el.classList.remove("is-happy"),1400);openPanel()}else{velocityX=(Math.random()-.5)*2;velocityY=-1.8;targetX=el.offsetLeft+(Math.random()-.5)*70;targetY=el.offsetTop-25}resetIdle()});
+  el.addEventListener("pointercancel",()=>{drag=null;el.classList.remove("is-touched","is-squished");el.style.setProperty("--drag-x","0deg");el.style.setProperty("--drag-y","0deg");resetIdle()});
   document.addEventListener("visibilitychange",()=>{el.classList.toggle("is-paused",document.hidden);if(!document.hidden){schedule();resetIdle()}else clearInterval(moveTimer)});
   window.addEventListener("resize",()=>{el.style.left=clamp(el.offsetLeft,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(el.offsetTop,65,innerHeight-el.offsetHeight-70)+"px"});
   el.style.left=Math.max(10,innerWidth-(el.offsetWidth||90)-22)+"px";el.style.top=Math.max(76,innerHeight-(el.offsetHeight||76)-120)+"px";
-  relocateSafely();
+  targetX=parseFloat(el.style.left);targetY=parseFloat(el.style.top);relocateSafely();targetX=parseFloat(el.style.left);targetY=parseFloat(el.style.top);requestAnimationFrame(animate);
   const appRoot=document.getElementById("app");
   if(appRoot&&window.MutationObserver){let layoutTimer=0;const layoutObserver=new MutationObserver(()=>{clearTimeout(layoutTimer);layoutTimer=setTimeout(relocateSafely,180)});layoutObserver.observe(appRoot,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden","aria-hidden"]})}
   resetIdle();schedule();
