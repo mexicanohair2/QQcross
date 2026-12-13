@@ -210,14 +210,48 @@ function countCenterQuestions(matrix) {
 function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget = 96, maxTwoLetterSlots = 8) {
   const matrix = cloneRows(baseRows);
   let candidate = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots);
-  if (!candidate) return { candidate: null, accepted: 0, tried: 0 };
+  let accepted = 0;
+  let tried = 0;
+
+  // A scaffold may be structurally sound but exceed the short-slot cap, or
+  // contain isolated interior clue cells. Repair it by removing only interior
+  // clues, and accept a repair only after the complete geometry validator and
+  // slot-distribution checks pass independently.
+  if (!candidate && !includeSpecialEleven) {
+    const removable = [];
+    for (let row = 1; row < CONFIG.HEIGHT; row++) {
+      for (let col = 3; col < CONFIG.WIDTH - 1; col++) {
+        if (matrix[row][col] === '#') removable.push({ row, col });
+      }
+    }
+    const repairCandidates = removable.map(point => [point]);
+    for (let first = 0; first < removable.length; first++) {
+      for (let second = first + 1; second < removable.length; second++) {
+        repairCandidates.push([removable[first], removable[second]]);
+      }
+    }
+    for (let index = repairCandidates.length - 1; index > 0; index--) {
+      const swapIndex = Math.floor(random() * (index + 1));
+      [repairCandidates[index], repairCandidates[swapIndex]] = [repairCandidates[swapIndex], repairCandidates[index]];
+    }
+    for (const removal of repairCandidates.slice(0, budget)) {
+      tried++;
+      for (const point of removal) matrix[point.row][point.col] = '.';
+      const repaired = inspectCandidate(matrix, false, maxTwoLetterSlots, 6);
+      if (repaired) {
+        candidate = repaired;
+        accepted++;
+        break;
+      }
+      for (const point of removal) matrix[point.row][point.col] = '#';
+    }
+  }
+
+  if (!candidate) return { candidate: null, accepted, tried };
 
   // The special 11-letter layout keeps its crossing rows intact. Ordinary
   // layouts receive a bounded number of seeded mutations.
   const targetMutations = includeSpecialEleven ? 0 : 10 + Math.floor(random() * 5);
-  const touched = new Set();
-  let accepted = 0;
-  let tried = 0;
 
   const minMutationColumn = includeSpecialEleven ? 4 : 3;
   const mutationColumnCount = CONFIG.WIDTH - 1 - minMutationColumn;
