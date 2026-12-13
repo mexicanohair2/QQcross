@@ -51,7 +51,7 @@ html[data-qq-theme] .scanword-board{filter:drop-shadow(0 10px 24px rgba(8,3,14,.
 .qq-cloud-chat-close{width:34px;height:34px;border:1px solid rgba(220,194,243,.22);border-radius:50%;background:#ffffff0d;color:#fff;font-size:23px;line-height:1;cursor:pointer}
 .qq-cloud-chat-content{flex:none;min-height:0;overflow:visible;padding:8px}
 .qq-cloud-chat-content .qq-quantum-ai{height:auto;min-height:0;max-height:none;padding:0;gap:8px}
-.qq-cloud-chat-content .qq-quantum-messages{display:none!important}.qq-cloud-chat-content .qq-quantum-head,.qq-cloud-chat-content .qq-quantum-quota,.qq-cloud-chat-content .qq-quantum-quota-note,.qq-cloud-chat-content .qq-quantum-error{display:none!important}
+.qq-cloud-chat-content .qq-quantum-messages{display:none!important}.qq-cloud-chat-content .qq-quantum-head,.qq-cloud-chat-content .qq-quantum-quota,.qq-cloud-chat-content .qq-quantum-quota-note{display:none!important}
 .qq-cloud-chat-content .qq-quantum-head h2{font-size:19px}
 .qq-cloud-chat-unavailable{padding:18px;color:#f8f0fb}
 @media(max-width:560px){
