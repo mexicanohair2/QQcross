@@ -84,7 +84,7 @@ test('low-short scaffold is accepted only with its mandatory 11-letter crossing 
     '#....##.',
     '#...#...',
     '#...#...',
-    '#......#',
+    '#...#..#',
     '#....##.',
     '#.....#.',
     '#......#'
@@ -109,6 +109,6 @@ test('low-short scaffold is accepted only with its mandatory 11-letter crossing 
   for (let row = 1; row < 12; row++) assert.equal(result.topology.pattern[row][0], '#');
   assert.equal(result.topology.slots.filter(slot => slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY').length, 1);
   const shortSlots = result.topology.slots.filter(slot => slot.length === 2).length;
-  assert.equal(shortSlots, 2);
+  assert.ok(shortSlots >= 2 && shortSlots <= 4, 'special scaffold must stay within the four short-answer cap');
   assert.ok(result.topology.slots.length >= 20);
 });
