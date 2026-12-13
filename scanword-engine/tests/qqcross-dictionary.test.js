@@ -199,4 +199,15 @@ test('production answer identity treats ЕЖ and ЁЖ as one unique lexical answ
   assert.equal(prepared.stats.duplicateAnswerRecords, 1);
   assert.equal(prepared.entries[0].answer, 'ЁЖ');
 });
+test('accepts curated batch 003 as generator-compatible dictionary content', () => {
+  const curatedBatch = JSON.parse(
+    readFileSync(resolve(here, '../../data/scanword-curated-batch-003.json'), 'utf8')
+  );
+  const prepared = prepareDictionary(curatedBatch.records);
 
+  assert.equal(curatedBatch.record_count, 14);
+  assert.equal(prepared.entries.length, 14);
+  assert.equal(prepared.stats.rejected, 0);
+  assert.equal(new Set(prepared.entries.map(item => item.answer)).size, 14);
+  assert.ok(prepared.entries.every(item => item.answer.length >= 2 && item.answer.length <= 11));
+});
