@@ -56,7 +56,7 @@ test('derives a single DOWN orientation for vertical slots', () => {
   assert.deepEqual(slot.directionOptions.map(item => item.direction), ['down']);
 });
 
-test('resolves a dual geometric start to one actionable direction', () => {
+test('rejects a dual geometric start instead of silently suppressing one answer', () => {
   const grid = makeGrid('letter');
   setQuestion(grid, 0, 1);
   setQuestion(grid, 0, 4);
@@ -68,8 +68,17 @@ test('resolves a dual geometric start to one actionable direction', () => {
     slot.directionOptions[0].clueCell.row === 0
       && slot.directionOptions[0].clueCell.col === 4
   );
-  assert.equal(outgoing.length, 1);
-  assert.equal(outgoing[0].directionOptions[0].direction, 'right');
+  assert.equal(outgoing.length, 2);
+  assert.deepEqual(
+    outgoing.map(slot => slot.directionOptions[0].direction).sort(),
+    ['down', 'right']
+  );
+
+  const validation = validateTopology(grid, { allowSpecialElevenBoundary: false });
+  assert.ok(validation.errors.some(error =>
+    error.type === 'MULTIPLE_OUTGOING_SLOTS_FROM_CLUE_CELL'
+      && error.row === 0 && error.col === 4
+  ));
 });
 
 test('does not turn a one-letter gap into an answer', () => {
