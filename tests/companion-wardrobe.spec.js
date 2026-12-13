@@ -18,7 +18,7 @@ function makeSupabase(ownedIds) {
     companion_bundles: bundles,
     companion_catalog_items: catalog,
     companion_inventory: ownedIds.map(item_id => ({ item_id })),
-    companion_profiles: { equipped_items: [] },
+    companion_profiles: { equipped_items: equipped },
     companion_looks: []
   })[table];
   return {
@@ -60,6 +60,7 @@ async function mountWardrobe(page, ownedIds) {
       id, bundle_id: ["deputat","prisoner","thief","samurai","claw-hero","cat","old-man","chicken","traffic-controller","mummy"][Math.floor(index / 4)],
       title: id, category: "extra", layer_order: index % 4
     }));
+    let equipped = [];
     const rows = table => ({
       companion_bundles: bundles,
       companion_catalog_items: catalog,
@@ -78,6 +79,7 @@ async function mountWardrobe(page, ownedIds) {
       },
       async rpc(name, args) {
         calls.push({ name, args });
+        if (name === "equip_companion_items") equipped = [...args.p_item_ids];
         return { data: name === "equip_companion_items" ? args.p_item_ids : { ok: true, balance: 9000 }, error: null };
       }
     };
