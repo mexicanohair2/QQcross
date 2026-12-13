@@ -164,13 +164,33 @@ test('independent audit rejects a dense rightmost clue column', () => {
   assert.ok(result.errors.some(error => error.code === 'RIGHT_COLUMN_TOO_DENSE'));
 });
 
-test('independent audit requires all three top-row anchors', () => {
+test('independent audit accepts feasible dynamic top-row anchor positions', () => {
   const scanword = fixture('right');
-  scanword.grid[0][1] = { row: 0, col: 1, type: 'question', letter: null, questionIds: [], wordIds: [] };
-  scanword.grid[0][4] = { row: 0, col: 4, type: 'question', letter: null, questionIds: [], wordIds: [] };
-  scanword.grid[0][7] = { row: 0, col: 7, type: 'letter', letter: 'А', questionIds: [], wordIds: [] };
+  for (const col of [1, 5, 6, 7]) {
+    scanword.grid[0][col] = {
+      row: 0, col, type: 'question', letter: null,
+      questionIds: [], wordIds: []
+    };
+  }
   const result = auditScanwordIndependently(scanword, dictionary);
-  assert.ok(result.errors.some(error => error.code === 'TOP_ANCHOR_MISSING' && error.col === 7));
+  assert.equal(result.metrics.questionCells >= 4, true);
+  assert.ok(!result.errors.some(error =>
+    error.code === 'INSUFFICIENT_TOP_ANCHORS' || error.code === 'TOP_ANCHOR_MISSING'
+  ));
+});
+
+test('independent audit requires at least three top-row question anchors', () => {
+  const scanword = fixture('right');
+  scanword.grid[0][1] = {
+    row: 0, col: 1, type: 'question', letter: null,
+    questionIds: [], wordIds: []
+  };
+  scanword.grid[0][7] = {
+    row: 0, col: 7, type: 'question', letter: null,
+    questionIds: [], wordIds: []
+  };
+  const result = auditScanwordIndependently(scanword, dictionary);
+  assert.ok(result.errors.some(error => error.code === 'INSUFFICIENT_TOP_ANCHORS'));
 });
 
 
