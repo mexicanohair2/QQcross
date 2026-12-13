@@ -7,28 +7,19 @@ function entry(id, answer, question) {
   return { id, answer, clue: question };
 }
 
-function slot(id, first, last, coordinates, forwardDirection, reverseDirection) {
+function slot(id, first, last, coordinates, direction) {
   const forward = coordinates.map(point => ({ ...point }));
-  const reverse = [...coordinates].reverse().map(point => ({ ...point }));
   return {
     id,
     length: coordinates.length,
     endpoints: [{ ...first }, { ...last }],
     coordinates: forward,
-    directionOptions: [
-      {
-        clueCell: { ...first },
-        terminalCell: { ...last },
-        direction: forwardDirection,
-        coordinates: forward
-      },
-      {
-        clueCell: { ...last },
-        terminalCell: { ...first },
-        direction: reverseDirection,
-        coordinates: reverse
-      }
-    ]
+    directionOptions: [{
+      clueCell: { ...first },
+      terminalCell: { ...last },
+      direction,
+      coordinates: forward.map(point => ({ ...point }))
+    }]
   };
 }
 
@@ -39,17 +30,16 @@ const fourWords = [
   entry('forest', 'ЛЕС', 'Большая территория, покрытая деревьями.')
 ];
 
-test('solves a cyclic four-clue topology and assigns all clue cells an outgoing answer', () => {
+test('solves a forward-only clue chain and leaves terminal markers non-actionable', () => {
   const a = { row: 1, col: 1 };
   const b = { row: 1, col: 5 };
-  const c = { row: 5, col: 1 };
-  const d = { row: 5, col: 5 };
+  const c = { row: 5, col: 5 };
+  const d = { row: 5, col: 1 };
 
   const slots = [
-    slot('ab', a, b, [{ row: 1, col: 2 }, { row: 1, col: 3 }, { row: 1, col: 4 }], 'right', 'left'),
-    slot('bd', b, d, [{ row: 2, col: 5 }, { row: 3, col: 5 }, { row: 4, col: 5 }], 'down', 'up'),
-    slot('dc', d, c, [{ row: 5, col: 4 }, { row: 5, col: 3 }, { row: 5, col: 2 }], 'left', 'right'),
-    slot('ca', c, a, [{ row: 4, col: 1 }, { row: 3, col: 1 }, { row: 2, col: 1 }], 'up', 'down')
+    slot('ab', a, b, [{ row: 1, col: 2 }, { row: 1, col: 3 }, { row: 1, col: 4 }], 'right'),
+    slot('bc', b, c, [{ row: 2, col: 5 }, { row: 3, col: 5 }, { row: 4, col: 5 }], 'down'),
+    slot('dc', d, c, [{ row: 5, col: 2 }, { row: 5, col: 3 }, { row: 5, col: 4 }], 'right')
   ];
 
   const result = solveSlotsCsp(slots, fourWords, {
@@ -61,11 +51,12 @@ test('solves a cyclic four-clue topology and assigns all clue cells an outgoing 
   });
 
   assert.equal(result.ok, true, result.message);
-  assert.equal(result.words.length, 4);
-  assert.equal(new Set(result.words.map(word => word.answer)).size, 4);
-  for (const key of ['1,1', '1,5', '5,1', '5,5']) {
-    assert.ok(result.clueDirections.get(key)?.size > 0, 'missing outgoing clue at ' + key);
+  assert.equal(result.words.length, 3);
+  assert.equal(new Set(result.words.map(word => word.answer)).size, 3);
+  for (const key of ['1,1', '1,5', '5,1']) {
+    assert.equal(result.clueDirections.get(key)?.size, 1, 'each actionable clue has one outgoing answer at ' + key);
   }
+  assert.equal(result.clueDirections.has('5,5'), false, 'terminal-only marker must not be promoted to an actionable clue');
 });
 
 test('propagates crossing letters into positional candidate indexes', () => {
@@ -77,10 +68,10 @@ test('propagates crossing letters into positional candidate indexes', () => {
   const slots = [
     slot('horizontal', horizontalA, horizontalB, [
       { row: 2, col: 2 }, { row: 2, col: 3 }, { row: 2, col: 4 }
-    ], 'right', 'left'),
+    ], 'right'),
     slot('vertical', verticalA, verticalB, [
       { row: 1, col: 3 }, { row: 2, col: 3 }, { row: 3, col: 3 }
-    ], 'down', 'up')
+    ], 'down')
   ];
 
   const dictionary = [
@@ -118,10 +109,10 @@ test('rejects impossible intersections instead of inventing letters', () => {
   const slots = [
     slot('horizontal', a, b, [
       { row: 2, col: 2 }, { row: 2, col: 3 }, { row: 2, col: 4 }
-    ], 'right', 'left'),
+    ], 'right'),
     slot('vertical', c, d, [
       { row: 1, col: 3 }, { row: 2, col: 3 }, { row: 3, col: 3 }
-    ], 'down', 'up')
+    ], 'down')
   ];
 
   const result = solveSlotsCsp(slots, [
@@ -145,7 +136,7 @@ test('stops safely when the search budget is exhausted', () => {
   const slots = [
     slot('ab', a, b, [
       { row: 1, col: 2 }, { row: 1, col: 3 }, { row: 1, col: 4 }
-    ], 'right', 'left')
+    ], 'right')
   ];
 
   const result = solveSlotsCsp(slots, fourWords, {
@@ -199,7 +190,7 @@ test('rejects a slot whose direction does not match its coordinates', () => {
   const b = { row: 1, col: 5 };
   const bad = slot('wrong-direction', a, b, [
     { row: 1, col: 2 }, { row: 1, col: 3 }, { row: 1, col: 4 }
-  ], 'down', 'up');
+  ], 'down');
 
   const result = solveSlotsCsp([bad], fourWords, {
     requiredImageCount: 0,
@@ -215,10 +206,10 @@ test('does not reuse the same normalized clue text for different answers', () =>
   const slots = [
     slot('first', { row: 1, col: 0 }, { row: 1, col: 4 }, [
       { row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }
-    ], 'right', 'left'),
+    ], 'right'),
     slot('second', { row: 5, col: 0 }, { row: 5, col: 4 }, [
       { row: 5, col: 1 }, { row: 5, col: 2 }, { row: 5, col: 3 }
-    ], 'right', 'left')
+    ], 'right')
   ];
   const dictionary = [
     entry('cat', 'КОТ', '  Домашнее   животное! '),
@@ -241,7 +232,7 @@ test('does not reuse the same normalized clue text for different answers', () =>
 test('CSP result is deterministic for an identical seed and input', () => {
   const slots = [slot('single', { row: 1, col: 0 }, { row: 1, col: 4 }, [
     { row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }
-  ], 'right', 'left')];
+  ], 'right')];
   const dictionary = [
     entry('cat', 'КОТ', 'Домашнее животное из семейства кошачьих.'),
     entry('home', 'ДОМ', 'Место, где живут люди.'),
@@ -272,7 +263,7 @@ test('CSP respects an already-aborted cancellation signal', () => {
   const result = solveSlotsCsp([
     slot('single', { row: 1, col: 0 }, { row: 1, col: 4 }, [
       { row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }
-    ], 'right', 'left')
+    ], 'right')
   ], fourWords, {
     signal: controller.signal,
     requiredImageCount: 0,
@@ -287,7 +278,7 @@ test('history penalizes recently used answers and avoids an exact recent structu
   const history = new GenerationHistory(10);
   const slotPlan = [slot('single', { row: 1, col: 0 }, { row: 1, col: 4 }, [
     { row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }
-  ], 'right', 'left')];
+  ], 'right')];
   const dictionary = [
     entry('cat', 'КОТ', 'Домашнее животное из семейства кошачьих.'),
     entry('home', 'ДОМ', 'Место, где живут люди.')
@@ -337,7 +328,7 @@ test('allows the shared picture prompt only for distinct image keys', () => {
     const row = index * 2 + 1;
     return slot('picture-' + index, { row, col: 0 }, { row, col: 4 }, [
       { row, col: 1 }, { row, col: 2 }, { row, col: 3 }
-    ], 'right', 'left');
+    ], 'right');
   });
   const dictionary = [
     { id: 'cat', answer: 'КОТ', clue: 'Что изображено на картинке?', imageKey: 'cat' },
@@ -530,7 +521,7 @@ test('allows curated two-letter Russian words and rejects pronoun filler', () =>
   const clueB = { row: 1, col: 4 };
   const shortSlot = slot('short-word', clueA, clueB, [
     { row: 1, col: 2 }, { row: 1, col: 3 }
-  ], 'right', 'left');
+  ], 'right');
   const options = {
     seed: 71,
     requiredImageCount: 0,
@@ -574,7 +565,7 @@ test('rejects eleven-letter candidates with an impossible mandatory crossing bef
   };
   const horizontal = slot('crossing', { row: 1, col: 0 }, { row: 1, col: 4 }, [
     { row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }
-  ], 'right', 'left');
+  ], 'right');
   const result = solveSlotsCsp([special, horizontal], [
     entry('long', 'АБВГДЕЖЗИЙК', 'Длинный тестовый ответ из одиннадцати букв.'),
     entry('wrong-prefix', 'КОТ', 'Домашнее животное из семейства кошачьих.')
@@ -596,10 +587,10 @@ test('rejects eleven-letter candidates with an impossible mandatory crossing bef
 test('CSP respects the production RIGHT/DOWN allowlist', () => {
   const horizontal = slot('horizontal-forward', { row: 1, col: 0 }, { row: 1, col: 4 }, [
     { row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }
-  ], 'right', 'left');
+  ], 'right');
   const vertical = slot('vertical-forward', { row: 0, col: 6 }, { row: 4, col: 6 }, [
     { row: 1, col: 6 }, { row: 2, col: 6 }, { row: 3, col: 6 }
-  ], 'down', 'up');
+  ], 'down');
   const dictionary = [entry('cat', 'КОТ', 'Домашнее животное из семейства кошачьих.')];
 
   const rightOnly = solveSlotsCsp([horizontal], dictionary, {
@@ -641,7 +632,7 @@ test('CSP preserves the fixed downward lower-right terminal slot', () => {
     requiredImageCount: 0,
     minimumLogicClueCells: 0,
     requireEveryClueStarts: false,
-    allowedDirections: ['right', 'left', 'down', 'up'],
+    allowedDirections: ['right', 'left', 'down'],
     maxNodes: 100,
     maxTimeMs: 500
   });
@@ -705,10 +696,10 @@ test('one clue cell cannot own two outgoing answers in different directions', ()
   const clue = { row: 1, col: 1 };
   const horizontal = slot('same-clue-right', clue, { row: 1, col: 5 }, [
     { row: 1, col: 2 }, { row: 1, col: 3 }, { row: 1, col: 4 }
-  ], 'right', 'left');
+  ], 'right');
   const vertical = slot('same-clue-down', clue, { row: 5, col: 1 }, [
     { row: 2, col: 1 }, { row: 3, col: 1 }, { row: 4, col: 1 }
-  ], 'down', 'up');
+  ], 'down');
 
   const result = solveSlotsCsp([horizontal, vertical], fourWords, {
     seed: 141,
