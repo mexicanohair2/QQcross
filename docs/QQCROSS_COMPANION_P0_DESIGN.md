@@ -344,3 +344,22 @@ The first isolated, testable code foundation has been committed to the draft PR 
 - Live provider request and production deployment verification.
 
 The passing suite validates pure policy and adapter behavior with mocked HTTP responses. It does not establish live model quality, database security, production availability, or end-to-end Companion readiness.
+
+
+## 12. Dialogue Manager and adapter-contract hardening — 2026-12-13
+
+Additional implementation completed after the first green CI run:
+
+- Added `supabase/functions/_shared/companion-dialogue.mjs`, a Dialogue Manager that composes the validated request, server-loaded history/context, prompt policy, and selected provider adapter.
+- Corrected the prompt-builder contract: it now returns a separate `systemPolicy` and user/assistant `messages` array. This prevents adapters from accidentally receiving a system message twice.
+- Added regression assertions that the OpenAI request contains exactly one system message and that client-controlled context fields do not enter the prompt.
+- Added tests for Dialogue Manager orchestration, missing adapters, malformed model output, and context redaction.
+- Updated the isolated GitHub Actions workflow and the `test:companion` script.
+
+Latest verification:
+- GitHub Actions run: `49045932221`.
+- Result: **success**.
+- Node syntax checks: passed.
+- Automated tests: **18 passed, 0 failed**.
+
+This advances the repository-side P0 foundation, but it is still not an HTTP endpoint and cannot yet serve a real Companion chat request. Authenticated Supabase wiring, quota settlement, trusted database context, persistence, deployment, and live tests remain outstanding.
