@@ -176,6 +176,7 @@
     try { state.memory = state.userId ? String(localStorage.getItem(memoryKey()) || "").slice(0, 1200) : ""; }
     catch { state.memory = ""; }
     state.memoryCloudSync = false;
+    state.cloudPreferences = [];
     if (!state.supabase || !state.userId || !state.token) return;
     try {
       const { data, error } = await state.supabase.from("qq_ai_preferences")
