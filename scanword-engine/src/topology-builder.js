@@ -206,7 +206,7 @@ function toRoleGrid(matrix) {
   return grid;
 }
 
-function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 8, minimumInteriorQuestionCells = 6, minimumCenterQuestionCells = 5) {
+function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 8, minimumInteriorQuestionCells = 6, minimumCenterQuestionCells = 5, minimumCenterActionableClueCells = 5) {
   if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
   if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
   if (countTopQuestions(matrix) < 3) return null;
@@ -232,6 +232,8 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 8, m
   if (validation.metrics.questionCells < 20 || validation.metrics.letterCells < 30) return null;
 
   const derived = deriveWordSlots(grid, { allowSpecialElevenBoundary: includeSpecialEleven });
+  const centerActionableClueCells = countCenterActionableClues(derived.slots);
+  if (centerActionableClueCells < minimumCenterActionableClueCells) return null;
   const minimumSlots = 19 + (includeSpecialEleven ? 1 : 0);
   const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
   const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
@@ -250,6 +252,7 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 8, m
       questionCells: validation.metrics.questionCells,
       interiorQuestionCells,
       centerQuestionCells,
+      centerActionableClueCells,
       letterCells: validation.metrics.letterCells,
       slotCount: derived.slots.length,
       twoLetterSlots,
@@ -303,6 +306,98 @@ function countCenterQuestions(matrix) {
   );
 }
 
+// Count only question cells that actually launch a RIGHT or DOWN answer.
+// A question cell used solely as a terminal marker must not satisfy the
+// central-clue requirement.
+function countCenterActionableClues(slots) {
+  const clueKeys = new Set();
+  for (const slot of slots) {
+    const clue = slot.directionOptions?.[0]?.clueCell;
+    if (clue && clue.row >= 3 && clue.row <= 8 && clue.col >= 3 && clue.col <= 5) {
+      clueKeys.add(clue.row + ',' + clue.col);
+    }
+  }
+  return clueKeys.size;
+}
+
+function shufflePoints(points, random) {
+  for (let index = points.length - 1; index > 0; index--) {
+    const other = Math.floor(random() * (index + 1));
+    [points[index], points[other]] = [points[other], points[index]];
+  }
+  return points;
+}
+
+/**
+ * Raise the number of actionable center clues without weakening geometry.
+ * Every proposed toggle (or paired toggle) is accepted only when the full
+ * topology validator passes, the actionable count strictly increases, and
+ * the special board retains its two-short-slot contract.
+ */
+function repairCenterActionableClues(matrix, initialCandidate, includeSpecialEleven, random, maxTwoLetterSlots) {
+  let candidate = initialCandidate;
+  let accepted = 0;
+  let tried = 0;
+  const touched = new Set();
+  const minimumRawCenter = includeSpecialEleven ? 4 : 5;
+  const minimumColumn = includeSpecialEleven ? 4 : 3;
+  const availablePoints = () => {
+    const points = [];
+    for (let row = 3; row <= 8; row++) {
+      for (let col = minimumColumn; col <= 5; col++) {
+        const key = row + ',' + col;
+        if (!touched.has(key)) points.push({ row, col, key });
+      }
+    }
+    return points;
+  };
+  const tryToggle = points => {
+    const previous = points.map(point => matrix[point.row][point.col]);
+    for (const point of points) matrix[point.row][point.col] = previous[points.indexOf(point)] === '#' ? '.' : '#';
+    tried++;
+    const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, minimumRawCenter, 0);
+    for (let index = 0; index < points.length; index++) matrix[points[index].row][points[index].col] = previous[index];
+    const shortSlotsAllowed = includeSpecialEleven
+      ? next?.metrics.twoLetterSlots === 2
+      : (next?.metrics.twoLetterSlots ?? Infinity) <= maxTwoLetterSlots;
+    if (!next || !shortSlotsAllowed
+      || next.metrics.centerActionableClueCells <= candidate.metrics.centerActionableClueCells) return false;
+    for (const point of points) {
+      matrix[point.row][point.col] = matrix[point.row][point.col] === '#' ? '.' : '#';
+      touched.add(point.key);
+    }
+    candidate = next;
+    accepted++;
+    return true;
+  };
+
+  for (let step = 0; step < 6 && candidate.metrics.centerActionableClueCells < 5; step++) {
+    const points = shufflePoints(availablePoints(), random);
+    let improved = false;
+    for (const point of points) {
+      if (tryToggle([point])) { improved = true; break; }
+    }
+    if (!improved) {
+      const pairs = [];
+      for (let left = 0; left < points.length; left++) {
+        for (let right = left + 1; right < points.length; right++) pairs.push([points[left], points[right]]);
+      }
+      shufflePoints(pairs, random);
+      for (const pair of pairs.slice(0, 48)) {
+        if (tryToggle(pair)) { improved = true; break; }
+      }
+    }
+    if (!improved) break;
+  }
+
+  return {
+    candidate,
+    accepted,
+    tried,
+    complete: candidate.metrics.centerActionableClueCells >= 5
+  };
+}
+
 /**
  * Apply bounded seeded mutations only to internal cells. A mutation is kept
  * only when the independent geometry validator still proves complete letter
@@ -311,7 +406,7 @@ function countCenterQuestions(matrix) {
 function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget = 96, maxTwoLetterSlots = 8) {
   const matrix = cloneRows(baseRows);
 
-  let candidate = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, includeSpecialEleven ? 4 : 5);
+  let candidate = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, includeSpecialEleven ? 4 : 5, 0);
   if (!candidate) return { candidate: null, accepted: 0, tried: 0 };
 
   // The special 11-letter layout keeps its crossing rows intact. Ordinary
@@ -321,46 +416,19 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
   let accepted = 0;
   let tried = 0;
 
-  if (includeSpecialEleven && candidate.metrics.centerQuestionCells >= 5) {
-    return { candidate, accepted: 0, tried: 0 };
+  const centerRepair = repairCenterActionableClues(
+    matrix, candidate, includeSpecialEleven, random, maxTwoLetterSlots
+  );
+  candidate = centerRepair.candidate;
+  accepted += centerRepair.accepted;
+  tried += centerRepair.tried;
+  if (!centerRepair.complete) {
+    return {
+      candidate: null, accepted, tried,
+      reason: 'INSUFFICIENT_ACTIONABLE_CENTER_CLUES'
+    };
   }
-
-  if (includeSpecialEleven) {
-    // The special scaffold has four central clues. Add the fifth by testing
-    // central candidates in a deterministic seeded order, but preserve its
-    // two-short-slot budget exactly; a geometrically valid extra short slot
-    // is not acceptable merely because the validator can fill it.
-    const centralCandidates = [];
-    for (let row = 3; row <= 8; row++) {
-      for (let col = 4; col <= 5; col++) {
-        if (matrix[row][col] === '.') centralCandidates.push({ row, col });
-      }
-    }
-    for (let i = centralCandidates.length - 1; i > 0; i--) {
-      const j = Math.floor(random() * (i + 1));
-      [centralCandidates[i], centralCandidates[j]] = [centralCandidates[j], centralCandidates[i]];
-    }
-    const originalShortSlots = 2;
-    if (candidate.metrics.twoLetterSlots !== originalShortSlots) {
-      return { candidate: null, accepted: 0, tried: 0, reason: 'SPECIAL_SCAFFOLD_MUST_START_WITH_TWO_SHORT_SLOTS' };
-    }
-    for (const point of centralCandidates) {
-      tried++;
-      const previous = matrix[point.row][point.col];
-      matrix[point.row][point.col] = '#';
-      const next = inspectCandidate(matrix, true, maxTwoLetterSlots, 6, 5);
-      if (next && next.metrics.twoLetterSlots === originalShortSlots) {
-        candidate = next;
-        accepted = 1;
-        break;
-      }
-      matrix[point.row][point.col] = previous;
-    }
-    if (accepted === 0) {
-      return { candidate: null, accepted, tried, reason: 'NO_CENTER_MUTATION_PRESERVING_SHORT_SLOT_BUDGET' };
-    }
-    return { candidate, accepted, tried };
-  }
+  if (includeSpecialEleven) return { candidate, accepted, tried };
 
   for (let attempt = 0; attempt < budget && accepted < targetMutations; attempt++) {
     const row = 1 + Math.floor(random() * (CONFIG.HEIGHT - 1));
