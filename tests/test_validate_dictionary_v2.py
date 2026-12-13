@@ -1,0 +1,45 @@
+import importlib.util, unittest
+from pathlib import Path
+P=Path(__file__).parents[1]/"scripts"/"validate_dictionary_v2.py"
+spec=importlib.util.spec_from_file_location("v",P); v=importlib.util.module_from_spec(spec); spec.loader.exec_module(v)
+
+def row():
+    return {"id":"T-1","answer":"ЁЛКА","normalized_answer":"елка","lemma":"ёлка","length":4,"part_of_speech":"noun","category":"растения","difficulty":"easy","definitions":[{"sense_id":"1","text":"Хвойное дерево с короткими иглами."}],"clues":[{"text":"Хвойное дерево с короткими иглами.","clue_type":"definition","difficulty":"easy"}],"semantic_notes":"Тестовая запись; не является реальной сертификацией.","source_refs":[{"name":"Test source","url":"https://example.org/dict","license":"CC0-1.0","record_locator":"entry-1"}],"license_status":"CC0-1.0","verification_status":"candidate","batch_id":"TEST-001","reviewer_status":"not_reviewed","generator_compatibility":{"reviewed":False},"created_at":"2026-12-13T00:00:00Z","verification_checks":{k:False for k in v.CHECKS}}
+
+class GateTests(unittest.TestCase):
+    def test_candidate_valid(self): self.assertEqual(v.validate_record(row(),1),[])
+    def test_verified_cannot_skip_checks(self):
+        r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",generator_compatibility={"reviewed":True})
+        self.assertTrue(any("verified blocked" in x for x in v.validate_record(r,1)))
+    def test_verified_requires_independent_reviewer(self):
+        r=row(); r.update(verification_status="verified",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True})
+        self.assertTrue(any("independent_approved" in x for x in v.validate_record(r,1)))
+    def test_verified_requires_generator_review(self):
+        r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":False})
+        self.assertTrue(any("generator compatibility" in x for x in v.validate_record(r,1)))
+    def test_unknown_license_rejected_for_verified(self):
+        r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",license_status="unknown",source_refs=[{"name":"x","url":"https://x.test","license":"unknown","record_locator":"x"}],verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True})
+        self.assertTrue(any("unknown license" in x for x in v.validate_record(r,1)))
+    def test_bad_normalization(self):
+        r=row(); r["normalized_answer"]="ёлка"
+        self.assertTrue(any("normalized_answer mismatch" in x for x in v.validate_record(r,1)))
+    def test_bad_length(self):
+        r=row(); r["length"]=5
+        self.assertTrue(any("length mismatch" in x for x in v.validate_record(r,1)))
+    def test_non_cyrillic_answer(self):
+        r=row(); r["answer"]="TREE"
+        self.assertTrue(any("Cyrillic" in x for x in v.validate_record(r,1)))
+    def test_missing_source_locator(self):
+        r=row(); r["source_refs"]=[{"name":"x","url":"https://x.test","license":"CC0-1.0"}]
+        self.assertTrue(any("record_locator" in x for x in v.validate_record(r,1)))
+    def test_answer_leakage(self):
+        r=row(); r["clues"][0]["text"]="ЁЛКА"
+        self.assertTrue(any("reveals the answer" in x for x in v.validate_record(r,1)))
+    def test_unknown_check_key(self):
+        r=row(); r["verification_checks"]["looks_good"]=True
+        self.assertTrue(any("unknown verification checks" in x for x in v.validate_record(r,1)))
+    def test_long_lexical_word_not_scanword_filtered(self):
+        r=row(); r.update(answer="электростанция",normalized_answer="электростанция",lemma="электростанция",length=14)
+        self.assertEqual(v.validate_record(r,1),[])
+
+if __name__=="__main__": unittest.main()
