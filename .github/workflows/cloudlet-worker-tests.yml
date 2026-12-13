@@ -1,0 +1,38 @@
+name: Cloudlet Worker tests
+
+on:
+  push:
+    branches:
+      - "cloudlet/**"
+    paths:
+      - "cloudflare/quantum-ai-chat-api/**"
+      - "cloudlet-search.js"
+      - "cloudlet-search.css"
+      - "app.js"
+      - "index.html"
+      - "sw.js"
+      - ".github/workflows/cloudlet-worker-tests.yml"
+  pull_request:
+    paths:
+      - "cloudflare/quantum-ai-chat-api/**"
+      - ".github/workflows/cloudlet-worker-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  worker-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Cloudlet browser scripts
+        run: node --check cloudlet-search.js && node --check app.js
+      - name: Run Cloudlet Worker unit tests
+        working-directory: cloudflare/quantum-ai-chat-api
+        run: node --test *.test.mjs
