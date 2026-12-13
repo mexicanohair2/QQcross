@@ -50,15 +50,16 @@ test("Cloud chat restores the prompt and refreshes the balance after a failed tu
   });
 
   await expect(page.locator("#qqQuantumStatus")).toHaveText("В сети");
-  await expect(page.locator(".qq-quantum-quota-note")).toContainText("неудачный запрос не списывается");
   await page.locator("#qqQuantumPrompt").fill("Напиши сочинение на тему как я провёл лето.");
   await page.locator("#qqQuantumSend").click();
 
   await expect(page.locator("#qqQuantumError")).toBeVisible();
-  await expect(page.locator("#qqQuantumError")).toContainText("Нейроны за неудачный запрос не списаны");
+  await expect(page.locator("#qqQuantumError")).toContainText("Не получилось получить ответ. Попробуй немного позже.");
+  await expect(page.locator("#qqQuantumError")).not.toContainText(/нейрон|сервер|баланс|лимит/i);
   await expect(page.locator("#qqQuantumPrompt")).toHaveValue("Напиши сочинение на тему как я провёл лето.");
   await expect(page.locator("#qqQuantumStatus")).toHaveText("В сети");
-  await expect(page.locator("#qqQuantumQuota")).toContainText("10 000 / 10 000");
+  await expect(page.locator("#qqQuantumQuota")).toHaveCount(0);
+  await expect(page.locator(".qq-quantum-quota-note")).toHaveCount(0);
   expect(balanceCalls).toBe(2);
   await expect(page.locator(".qq-quantum-message.is-user")).toHaveCount(0);
 });
