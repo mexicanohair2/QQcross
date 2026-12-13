@@ -21,6 +21,7 @@ async function main() {
   };
   const runs = [];
   const fingerprints = new Set();
+  const topologyFingerprints = new Set();
   let specialRequested = 0;
   let specialGenerated = 0;
 
@@ -31,7 +32,7 @@ async function main() {
     const elapsedMs = Math.round(performance.now() - started);
 
     if (!result.ok) {
-      runs.push({ index, seed, ok: false, elapsedMs, reason: result.reason, rejectedReasons: result.rejectedReasons });
+      runs.push({ index, seed, ok: false, elapsedMs, reason: result.reason, rejectedReasons: result.rejectedReasons, attempts: result.attempts ?? [] });
       continue;
     }
 
@@ -54,6 +55,8 @@ async function main() {
       answers: words.map(word => word.answer).sort()
     });
     fingerprints.add(fingerprint);
+    const topologySignature = result.scanword.grid.map(row => row.map(cell => cell.type === 'question' ? '#' : cell.type === 'letter' ? '.' : 'C').join('')).join('/');
+    topologyFingerprints.add(topologySignature);
 
     runs.push({
       index,
@@ -75,6 +78,8 @@ async function main() {
       validationErrors: validation.errors.slice(0, 5),
       independentValidationErrors: independentValidation.errors,
       independentMetrics: independentValidation.metrics,
+      topologySignature,
+      scanword: result.scanword,
       ...(index === 4 ? { specialPlanDiagnostics: result.stats.specialElevenPlanDiagnostics ?? null, specialFailureDiagnostics: result.stats.specialElevenFailureDiagnostics ?? null } : {})
     });
   }
@@ -93,6 +98,7 @@ async function main() {
     p95Ms: times[Math.min(times.length - 1, Math.floor(times.length * 0.95))],
     maxTwoLetterAnswers: Math.max(0, ...successful.map(run => run.shortAnswers.length)),
     distinctPuzzles: fingerprints.size,
+    distinctTopologies: topologyFingerprints.size,
     averageAnswers: successful.length ? Math.round(successful.reduce((sum, run) => sum + run.answerCount, 0) / successful.length * 100) / 100 : 0,
     averageQuestionCells: successful.length ? Math.round(successful.reduce((sum, run) => sum + run.questionCells, 0) / successful.length * 100) / 100 : 0,
     averageFillPercent: successful.length ? Math.round(successful.reduce((sum, run) => sum + run.fillPercent, 0) / successful.length * 100) / 100 : 0,
