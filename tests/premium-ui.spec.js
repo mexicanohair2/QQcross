@@ -59,6 +59,8 @@ test("premium interface layer keeps the six navigation targets touch-sized and a
 test("premium home and shop cards remain within the mobile viewport", async ({ page }, testInfo) => {
   await enterGuestHome(page);
   await expect(page.locator(".qq-daily-profile")).toBeVisible();
+  await expect(page.locator(".qq-daily-profile .qq-player-identity")).toBeVisible();
+  await expect(page.locator(".qq-daily-profile")).toContainText("Монеты");
   await expect(page.locator(".home-hero")).toBeVisible();
   await expect(page.locator(".qq-game-launch-grid")).toBeVisible();
   const buttonStyle = await page.locator(".btn").first().evaluate(node => ({
