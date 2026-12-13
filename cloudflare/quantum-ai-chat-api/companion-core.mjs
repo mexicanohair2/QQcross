@@ -136,6 +136,90 @@ export function validateModuleResult(result, expectedModule) {
   });
 }
 
+
+const EXECUTION_ORDER = Object.freeze(["search", "verification", "education", "vision"]);
+
+/**
+ * Executes only server-selected capabilities. Module functions are injected by
+ * trusted server code; no client-supplied module name is ever invoked.
+ * Search evidence is explicitly downgraded to untrusted external data before
+ * it is passed to the verification module.
+ */
+export async function executeCompanionModules(context, modules = {}) {
+  if (!isPlainObject(context)
+    || !Array.isArray(context.capabilities)
+    || !context.capabilities.includes("dialogue")) {
+    return failure(400, "INVALID_ROUTING_CONTEXT", "Некорректный контекст маршрутизации.");
+  }
+
+  const selected = new Set(context.capabilities);
+  const results = {};
+
+  async function invoke(moduleName, payload) {
+    const handler = modules[moduleName];
+    if (typeof handler !== "function") {
+      return Object.freeze({
+        module: moduleName,
+        status: "unavailable",
+        data: null,
+        evidence: null,
+        warnings: Object.freeze(["Модуль временно недоступен."])
+      });
+    }
+    try {
+      const validated = validateModuleResult(await handler(payload), moduleName);
+      if (!validated.ok) {
+        return Object.freeze({
+          module: moduleName,
+          status: "error",
+          data: null,
+          evidence: null,
+          warnings: Object.freeze(["Модуль вернул некорректный результат."])
+        });
+      }
+      return validated.result;
+    } catch {
+      return Object.freeze({
+        module: moduleName,
+        status: "error",
+        data: null,
+        evidence: null,
+        warnings: Object.freeze(["Не удалось выполнить модуль."])
+      });
+    }
+  }
+
+  for (const moduleName of EXECUTION_ORDER) {
+    if (!selected.has(moduleName)) continue;
+
+    if (moduleName === "verification") {
+      const search = results.search;
+      if (!search || search.status !== "ok") {
+        results.verification = Object.freeze({
+          module: "verification",
+          status: "unavailable",
+          data: null,
+          evidence: null,
+          warnings: Object.freeze(["Проверка пропущена: нет доступных результатов поиска."])
+        });
+        continue;
+      }
+      results.verification = await invoke("verification", {
+        context,
+        evidence: Object.freeze({
+          trustLevel: "untrusted_external_data",
+          data: search.data
+        })
+      });
+      continue;
+    }
+
+    results[moduleName] = await invoke(moduleName, { context });
+  }
+
+  return Object.freeze({ ok: true, results: Object.freeze(results) });
+}
+
 export const companionCoreLimits = Object.freeze({
   maxMessageChars: MAX_MESSAGE_CHARS,
   maxAttachments: MAX_ATTACHMENTS,
