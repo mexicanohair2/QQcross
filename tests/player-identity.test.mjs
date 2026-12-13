@@ -68,3 +68,32 @@ test("score-strip theme colors only apply to direct score labels, not nested ava
   assert.match(css, /html\[data-qq-theme\] \.score-strip > span\{/);
   assert.doesNotMatch(css, /\.score-strip span\{/);
 });
+
+
+test("cloud account restore reads protected profile columns through the authenticated RPC", async () => {
+  const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  const start = app.indexOf("async function loadCloudProfile(");
+  const end = app.indexOf("function renderAuthRestore(", start);
+  assert.ok(start >= 0 && end > start, "cloud profile loader must exist");
+  const loader = app.slice(start, end);
+  assert.match(loader, /rpc\("get_qqcross_player_profile"/);
+  assert.doesNotMatch(loader, /from\("profiles"\)\.select/);
+  assert.match(loader, /from\("inventory"\)\.select/);
+});
+
+test("auth restore displays the actual error as text, not a literal template placeholder", async () => {
+  const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  const start = app.indexOf("function renderAuthRestore(");
+  const end = app.indexOf("function renderRecovery(", start);
+  assert.ok(start >= 0 && end > start, "auth restore renderer must exist");
+  const renderer = app.slice(start, end);
+  assert.match(renderer, /message\.textContent=authRestoreError/);
+  assert.doesNotMatch(renderer, /\$\{esc\(authRestoreError\)\}/);
+});
+
+test("failed cloud profile restoration clears only the in-memory partial profile", async () => {
+  const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  assert.match(app, /state\.profile=null;\s*authRestoreError="Не удалось получить профиль:/);
+  assert.match(app, /Сессия сохранена/);
+  assert.doesNotMatch(app, /authRestoreError[\s\S]{0,300}localStorage\.removeItem\(STORE_KEY\)/);
+});
