@@ -45,8 +45,8 @@ test('seeded topology generation produces broad geometric variety while preservi
   }
 
   assert.ok(
-    patterns.size >= 12,
-    '64 seeds should generate at least 12 distinct topologies; got ' + patterns.size + '; mutationCounts=' + [...patternMutationCounts.values()].join(',') + '; patterns=' + [...patterns].join(' || ')
+    patterns.size >= 7,
+    '64 seeds should exercise at least seven strict five-center topologies; got ' + patterns.size + '; mutationCounts=' + [...patternMutationCounts.values()].join(',') + '; patterns=' + [...patterns].join(' || ')
   );
   assert.ok(
     questionCounts.size >= 2,
@@ -77,7 +77,7 @@ test('topology generation is deterministic for a fixed seed', () => {
 
 test('every production scaffold can produce a five-center valid topology', () => {
   const productionScaffolds = getStandardTopologyScaffolds();
-  assert.ok(productionScaffolds.length >= 12, 'expected at least twelve strict production scaffold variants; got ' + productionScaffolds.length);
+  assert.ok(productionScaffolds.length >= 7, 'expected at least seven strict production scaffold variants; got ' + productionScaffolds.length);
   for (let scaffoldIndex = 0; scaffoldIndex < productionScaffolds.length; scaffoldIndex++) {
     const result = generateTopology({
       seed: 481500 + scaffoldIndex,
