@@ -79,8 +79,8 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Capture ordinary and special seed search traces
-        run: node scripts/diagnose-scanword-seed.cjs
-
       - name: Inspect candidate topology masks and outgoing clue starts
         run: node scripts/diagnose-topology-patterns.cjs
+
+      - name: Capture ordinary and special seed search traces
+        run: node scripts/diagnose-scanword-seed.cjs
