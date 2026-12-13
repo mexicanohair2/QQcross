@@ -48,3 +48,12 @@ This report records configuration and source state observed through read-only Cl
 - Listed Worker scripts in the connected Cloudflare account (read-only). The account contains only `qq-ai-cloud-api` and `quantum-ai-chat-api`.
 - No separate staging Worker was found. The existing `quantum-ai-chat-api` is the live Worker described above; the other Worker is not assumed to be a safe staging target and was not modified or inspected as a substitute.
 - Therefore there is currently no confirmed isolated Cloudlet staging deployment target in this account.
+
+
+## Tavily API contract review
+
+- Reviewed the current official Tavily Search API reference. It documents the `safe_search` boolean parameter; the feature-branch search request sets it to `true`. This confirms the parameter is part of the documented request contract, but does not prove that the deployed provider accepted or enforced it in a live request.
+- Reviewed the current official Tavily Extract API reference. Its documented authorization is a required Bearer API token. The feature-branch reader currently sends `X-Tavily-Access-Mode: keyless` and no Authorization header. The reviewed Extract reference does not document this keyless mode.
+- A read-only Cloudflare query of the live Worker secret-binding list returned no entries. No Tavily API secret is currently configured on the live Worker.
+- Result: Tavily Extract keyless access is not established by the available documentation or account configuration. Treat the reader provider call as a release blocker until an authorized staging credential/provider path is available and tested. Do not place an API key in GitHub source or browser code.
+- References: Tavily Search API: https://docs.tavily.com/documentation/api-reference/endpoint/search ; Tavily Extract API: https://docs.tavily.com/documentation/api-reference/endpoint/extract .
