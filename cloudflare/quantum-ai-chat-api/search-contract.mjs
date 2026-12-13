@@ -7,6 +7,8 @@ const MAX_RESULTS = 20;
 function cleanText(value, maxLength) {
   if (typeof value !== "string") return "";
   return value
+    .replace(/<\s*(script|style)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
