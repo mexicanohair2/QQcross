@@ -6,17 +6,13 @@ import {
   resolveSiteScopes
 } from "./site-registry.mjs";
 
-test("exposes the seven initial built-in sites with stable IDs", () => {
+test("exposes fifteen built-in sites with stable IDs", () => {
   const sites = getBuiltInSites();
-  assert.equal(sites.length, 7);
+  assert.equal(sites.length, 15);
   assert.deepEqual(sites.map((site) => site.id), [
-    "wikipedia-ru",
-    "wiktionary-ru",
-    "khan-academy",
-    "phet",
-    "openstax",
-    "mdn",
-    "github-docs"
+    "wikipedia-ru", "wiktionary-ru", "gramota-ru", "big-encyclopedia",
+    "khan-academy", "resh-school", "internet-urok", "stepik", "phet",
+    "openstax", "britannica", "nasa", "mdn", "python-docs", "github-docs"
   ]);
 });
 
@@ -73,6 +69,6 @@ test("rejects arbitrary domains and unknown IDs", () => {
 
 test("rejects malformed selection payloads and oversized lists", () => {
   assert.throws(() => resolveSiteScopes("wikipedia-ru"), /Invalid built-in site selection/);
-  assert.throws(() => resolveSiteScopes(Array(8).fill("mdn")), /Invalid built-in site selection/);
+  assert.throws(() => resolveSiteScopes(Array(16).fill("mdn")), /Invalid built-in site selection/);
   assert.throws(() => resolveSiteScopes([null]), /Unknown built-in site ID/);
 });
