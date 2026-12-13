@@ -67,12 +67,13 @@ For every non-trivial task:
 - 2 Project Manager — prioritized P0 baseline and test setup.
 - 3 Companion Intelligence Engineer — mapped current Worker chat pipeline and gaps.
 - 4 Dialogue Engineer — reviewed message normalization and context window.
+- 5 Memory Engineer — produced the separate conversation-history and durable-memory design proposal; no schema was deployed.
 - 7 Search Engineer — inspected Tavily tool path and source metadata.
 - 8 Knowledge & Fact-Checking Engineer — identified lack of source-page inspection and comparison.
 - 10 Vision Engineer — reviewed image validation and model input.
 - 11 Backend Engineer — captured deployed Worker source into version control.
 - 12 Database Engineer — reviewed Supabase quota function and RLS migration evidence.
-- 14 Security & Privacy Engineer — checked server-side provider configuration and trust-boundary gaps.
+- 14 Security & Privacy Engineer — checked server-side provider configuration and trust-boundary gaps; added an explicit untrusted-search-data boundary.
 - 15 QA & Independent Auditor — added unit-test coverage and checked GitHub commit/CI evidence.
 
 ### Roles not yet actively exercised in implementation
