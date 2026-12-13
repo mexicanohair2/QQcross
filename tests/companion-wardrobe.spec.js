@@ -48,6 +48,7 @@ function makeSupabase(ownedIds) {
 async function mountWardrobe(page, ownedIds) {
   const mock = makeSupabase(ownedIds);
   await page.evaluate(({ ownedIds, catalogIds }) => {
+    document.querySelector("#wardrobe-test-host")?.remove();
     const host = document.createElement("main");
     host.id = "wardrobe-test-host";
     host.innerHTML = window.QQCompanionWardrobe.markup();
@@ -86,7 +87,7 @@ async function mountWardrobe(page, ownedIds) {
     window.__wardrobeRpcCalls = calls;
     window.QQCompanionWardrobe.bind({ supabase, userId: "8b90b6c7-1e36-4fd5-8a6c-123456789012" });
   }, { ownedIds, catalogIds: itemIds });
-  await expect(page.locator("#qqWardrobeStatus")).toContainText("10 тематических комплектов");
+  await expect(page.locator("#wardrobe-test-host ").locator("#qqWardrobeStatus")).toContainText("10 тематических комплектов");
   await expect(page.locator(".qq-wardrobe-item")).toHaveCount(10);
 }
 
@@ -96,7 +97,7 @@ test("wardrobe previews real SVG layers and only equips after confirmation", asy
   const asset = await page.evaluate(async () => (await fetch("./assets/companion-wardrobe.svg")).status);
   expect(asset).toBe(200);
 
-  await page.locator('[data-wardrobe-preview="cat"]').click();
+  await page.locator("#wardrobe-test-host ").locator('[data-wardrobe-preview="cat"]').click();
   await expect(page.locator("#qqWardrobePreviewActions")).toBeVisible();
   await expect(page.locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(4);
   expect(await page.evaluate(() => window.__wardrobeRpcCalls.length)).toBe(0);
