@@ -210,3 +210,14 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - The quota Edge Function currently forwards only the neuron amount to reserve; it does not accept or pass requestId. RLS denies direct client access to the ledger tables; privileged operations use the service-role RPC path.
 - Source review only: no live schema introspection, no SQL execution, no migration, no Edge Function deployment, no tests against Postgres, no Worker/UI change, and no main/production change.
 - Next: write a precise additive migration/RPC design that preserves legacy reservation calls, introduces atomic request-key reservation and lifecycle-aware stale recovery, and specifies concurrency/UTC rollover tests. Keep it proposal-only until the intended Supabase development project is active and authorized for inspection.
+
+## Additive quota migration design update (2026-12-13)
+
+- Added `docs/CLOUDLET_QUOTA_ADDITIVE_MIGRATION_SPEC.md` as a proposal-only database design. No executable SQL was committed.
+- The design preserves the legacy quota RPC signatures and legacy `/api/chat` behavior; Cloudlet gets additive lifecycle and request-key reservation primitives.
+- Refined reservation uniqueness to `(user_id, cloudlet_request_id, cloudlet_attempt)`: duplicate deliveries in one attempt converge on one reservation, while a confirmed retryable provider failure may advance to a new attempt only after the previous reservation is settled at zero.
+- Added lease fencing requirements so stale Workers cannot persist responses or settle after losing ownership. A lease must not be stolen while a prior provider execution may still be active.
+- Identified required legacy cleanup compatibility change: legacy cleanup must target only rows with no Cloudlet request link; Cloudlet-linked cleanup must inspect lifecycle/lease state and never release settlement-pending or completed work.
+- Added UTC rollover, concurrent retry, daily-cap, cross-user isolation, RLS/grant, stale-cleanup, and legacy regression scenarios.
+- Source-only design review. No live Supabase schema inspection, SQL execution, migration, Edge Function/Worker/frontend change, database test, CI run, deployment, or main-branch change. Supabase remains previously observed INACTIVE; no recovery was attempted.
+- Next: independently review the state machine and RPC transaction/lock ordering, then prepare a migration implementation checklist with explicit preflight queries. Actual implementation remains blocked on an active, authorized development database and schema reconciliation.
