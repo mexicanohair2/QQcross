@@ -119,6 +119,63 @@ test('rejects a non-special answer longer than five letters', () => {
   assert.ok(result.errors.some(error => error.code === 'NON_SPECIAL_LONG_ANSWER'));
 });
 
+test('independently solves a unique crossing assignment without trusting stored answers', () => {
+  const words = [
+    { id: 'h', answer: 'ХХ', clue: { row: 1, col: 0 }, direction: 'right', coordinates: [{ row: 1, col: 1 }, { row: 1, col: 2 }] },
+    { id: 'v', answer: 'ХХ', clue: { row: 0, col: 1 }, direction: 'down', coordinates: [{ row: 1, col: 1 }, { row: 2, col: 1 }] }
+  ];
+  const questions = [
+    { id: 'qh', wordId: 'h', text: 'Горизонтальный вопрос.' },
+    { id: 'qv', wordId: 'v', text: 'Вертикальный вопрос.' }
+  ];
+  const dictionary = [
+    { answer: 'КО', clue: 'Горизонтальный вопрос.' },
+    { answer: 'КИ', clue: 'Вертикальный вопрос.' }
+  ];
+  const result = solveScanwordFromClues(words, questions, dictionary);
+  assert.equal(result.status, 'unique');
+  assert.deepEqual(result.solution, { h: 'КО', v: 'КИ' });
+  assert.equal(result.mismatches.length, 2);
+});
+
+test('detects an ambiguous clue when two dictionary answers fit', () => {
+  const words = [{ id: 'w', answer: 'КО', coordinates: [{ row: 1, col: 1 }, { row: 1, col: 2 }] }];
+  const questions = [{ id: 'q', wordId: 'w', text: 'Неоднозначный вопрос.' }];
+  const dictionary = [
+    { answer: 'КО', clue: 'Неоднозначный вопрос.' },
+    { answer: 'КИ', clue: 'Неоднозначный вопрос.' }
+  ];
+  const result = solveScanwordFromClues(words, questions, dictionary);
+  assert.equal(result.status, 'ambiguous');
+  assert.equal(result.solutionCount, 2);
+});
+
+test('reports an unsolvable clue when no dictionary entry matches', () => {
+  const words = [{ id: 'w', answer: 'КО', coordinates: [{ row: 1, col: 1 }, { row: 1, col: 2 }] }];
+  const questions = [{ id: 'q', wordId: 'w', text: 'Вопроса нет в словаре.' }];
+  const result = solveScanwordFromClues(words, questions, [{ answer: 'КО', clue: 'Другая формулировка.' }]);
+  assert.equal(result.status, 'no-candidates');
+  assert.deepEqual(result.missingWordIds, ['w']);
+});
+
+test('uses image identity to resolve repeated generic picture prompts', () => {
+  const words = [
+    { id: 'a', answer: 'КОТ', imageKey: 'cat', coordinates: [{ row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }] },
+    { id: 'b', answer: 'ПЁС', imageKey: 'dog', coordinates: [{ row: 2, col: 1 }, { row: 2, col: 2 }, { row: 2, col: 3 }] }
+  ];
+  const questions = [
+    { id: 'qa', wordId: 'a', text: 'Что изображено на картинке?', imageKey: 'cat' },
+    { id: 'qb', wordId: 'b', text: 'Что изображено на картинке?', imageKey: 'dog' }
+  ];
+  const dictionary = [
+    { answer: 'КОТ', clue: 'Что изображено на картинке?', imageKey: 'cat' },
+    { answer: 'ПЁС', clue: 'Что изображено на картинке?', imageKey: 'dog' }
+  ];
+  const result = solveScanwordFromClues(words, questions, dictionary);
+  assert.equal(result.status, 'unique');
+  assert.deepEqual(result.solution, { a: 'КОТ', b: 'ПЁС' });
+});
+
 test('does not trust a forged internal valid flag', () => {
   const puzzle = emptyPuzzle();
   puzzle.metadata.valid = true;
