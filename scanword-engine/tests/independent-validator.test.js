@@ -99,6 +99,21 @@ test('independent audit rejects more than one answer from a clue cell', () => {
 });
 
 
+test('independent audit accepts every image count from zero through four', () => {
+  for (let count = 0; count <= 4; count++) {
+    const scanword = fixture('right');
+    scanword.words = Array.from({ length: count }, (_, index) => ({
+      ...scanword.words[0],
+      id: 'image-range-' + index,
+      imageKey: 'asset-' + index,
+      clue: { row: 1 + index, col: 0 }
+    }));
+    const result = auditScanwordIndependently(scanword, dictionary);
+    assert.equal(result.metrics.imageCount, count);
+    assert.ok(!result.errors.some(error => error.code === 'TOO_MANY_IMAGES'));
+  }
+});
+
 test('independent audit rejects more than four image clues', () => {
   const scanword = fixture('right');
   scanword.words = Array.from({ length: 5 }, (_, index) => ({
