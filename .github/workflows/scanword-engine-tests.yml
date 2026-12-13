@@ -40,3 +40,15 @@ jobs:
 
       - name: Validate dictionary and generate 100 independently checked boards
         run: npm run test:scanword
+
+      - name: Run 20 boards through the independent serialized-board auditor
+        run: node scripts/verify-scanword-smoke.cjs
+
+      - name: Preserve independent audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-scanword-audit
+          path: artifacts/scanword-20-report.json
+          if-no-files-found: warn
+          retention-days: 30
