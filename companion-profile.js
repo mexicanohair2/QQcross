@@ -30,6 +30,7 @@
   const input=$("#qqCompanionName"),form=$("#qqCompanionNameForm"),save=$("#qqCompanionNameSave");
   const heading=$("#qqCompanionGreeting"),note=$("#qqCompanionNameNote"),status=$("#qqCompanionNameStatus");
   if(!input||!form)return;
+  save.disabled=false;save.textContent="Сохранить";
   let current=readLocal(userId);
   const paint=(name,source)=>{
    const value=String(name||"").trim();
