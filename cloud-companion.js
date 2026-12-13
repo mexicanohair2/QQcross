@@ -17,6 +17,16 @@
    '<span class="qq-cloud-caption" aria-hidden="true"></span>';
   document.body.appendChild(el);
   let context=window.__QQCloudContext||{supabase:null,userId:""};
+  let affection=0;
+  const affectionKey=()=> "qqcross.cloud.affection.v1."+(context.userId||"guest");
+  const syncBond=()=>{
+   ["bond-new","bond-familiar","bond-close","bond-best"].forEach(name=>el.classList.remove(name));
+   const level=affection>=80?"best":affection>=55?"close":affection>=25?"familiar":"new";
+   el.classList.add("bond-"+level);el.dataset.affection=String(affection);
+  };
+  const loadAffection=()=>{try{affection=clamp(Number(localStorage.getItem(affectionKey()))||0,0,100)}catch{affection=0}syncBond()};
+  const changeAffection=delta=>{affection=clamp(affection+delta,0,100);try{localStorage.setItem(affectionKey(),String(affection))}catch{}syncBond()};
+
   const panel=document.createElement("div");
   panel.className="qq-cloud-chat-overlay";
   panel.hidden=true;
@@ -38,7 +48,7 @@
   panel.addEventListener("keydown",resetIdle);
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)closePanel();});
   el.addEventListener("click",()=>{if(panel.hidden)openPanel();});
-  window.QQCloudCompanion={open:openPanel,close:closePanel,setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed&&!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}};
+  window.QQCloudCompanion={open:openPanel,close:closePanel,getBond(){return{score:affection,level:affection>=80?"best":affection>=55?"close":affection>=25?"familiar":"new"}},setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed){loadAffection();if(!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}}};
   let idleTimer=0,moveTimer=0,captionTimer=0,drag=null,suppressClick=false,raf=0,lastFrame=0,velocityX=0,velocityY=0,targetX=0,targetY=0,wallCooldown=0,emotionTimer=0,ambientTimer=0;
   const paused=()=>document.hidden||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const say=s=>{const c=el.querySelector(".qq-cloud-caption");c.textContent=s;c.classList.add("show");clearTimeout(captionTimer);captionTimer=setTimeout(()=>c.classList.remove("show"),1900)};
@@ -52,6 +62,19 @@
    else el.classList.add("is-awake");
   };
   window.QQCloudCompanion.setMood=setMood;
+  let lastGameReaction=0;
+  window.addEventListener("qqcross:cloud-event",event=>{
+   const type=event.detail?.type,now=Date.now();
+   if(type==="game-interaction"){if(now-lastGameReaction<6500)return;lastGameReaction=now;return}
+   if(!["correct","wrong","word-completed","scanword-completed"].includes(type))return;
+   if(now-lastGameReaction<450)return;lastGameReaction=now;
+   if(type==="correct"){changeAffection(Math.min(4,Math.max(1,Number(event.detail?.count)||1)));setMood("happy");say("Получилось! ☁")}
+   else if(type==="wrong"){changeAffection(-1);setMood("worried");say("Ничего, попробуем ещё")}
+   else if(type==="word-completed"){changeAffection(5);setMood("happy");say("Слово собрано!")}
+   else{changeAffection(12);setMood("happy");say("Мы справились! ☁")}
+  });
+  loadAffection();
+
   const sleepy=()=>{if(!panel.hidden){resetIdle();return}el.classList.remove("is-awake","is-happy","is-thinking","is-worried");el.classList.add("is-sleepy");say("Пора отдохнуть…");clearTimeout(window.__qqCloudSleepTimer);window.__qqCloudSleepTimer=setTimeout(()=>{el.classList.remove("is-sleepy");el.classList.add("is-sleeping");el.setAttribute("aria-label","Облачко спит")},18000)};
   const wake=(talk=true)=>{el.classList.remove("is-sleeping","is-sleepy","is-thinking","is-worried");el.classList.add("is-awake");el.setAttribute("aria-label","Облачко — коснись, чтобы поиграть");if(talk)say("Привет! ☁");resetIdle()};
   function resetIdle(){clearTimeout(idleTimer);clearTimeout(window.__qqCloudSleepTimer);idleTimer=setTimeout(sleepy,42000)}
