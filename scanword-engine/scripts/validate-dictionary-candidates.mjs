@@ -2,6 +2,9 @@ import { readFileSync } from 'node:fs';
 
 const ANSWER_RE = /^[А-ЯЁ]{2,11}$/u;
 const SHA256_RE = /^[a-fA-F0-9]{64}$/u;
+const ROOT_KEYS = new Set(['id', 'answer', 'clue', 'clueOrigin', 'status', 'source', 'review', 'productionEligibility', 'notes']);
+const SOURCE_KEYS = new Set(['sourceId', 'url', 'version', 'retrievedAt', 'sha256', 'licenseId', 'licenseStatus', 'provenanceRef']);
+const REVIEW_KEYS = new Set(['lexical', 'clue', 'reviewer', 'reviewedAt']);
 const LICENSE_STATUSES = new Set([
   'REVIEW_REQUIRED',
   'REVIEW_REQUIRED_PER_PAGE',
@@ -36,6 +39,7 @@ export function validateCandidateRecords(records) {
       return;
     }
 
+    for (const key of Object.keys(item)) if (!ROOT_KEYS.has(key)) fail('UNKNOWN_FIELD_' + key);
     if (!nonEmpty(item.id) || !/^[a-zA-Z0-9][a-zA-Z0-9._:-]{2,119}$/u.test(item.id)) fail('INVALID_ID');
     else if (ids.has(item.id)) fail('DUPLICATE_ID');
     else ids.add(item.id);
@@ -54,6 +58,7 @@ export function validateCandidateRecords(records) {
       fail('SOURCE_MISSING');
     } else {
       const s = item.source;
+      for (const key of Object.keys(s)) if (!SOURCE_KEYS.has(key)) fail('UNKNOWN_SOURCE_FIELD_' + key);
       if (!nonEmpty(s.sourceId)) fail('SOURCE_ID_MISSING');
       try { const parsed = new URL(s.url); if (!['http:', 'https:'].includes(parsed.protocol)) fail('SOURCE_URL_INVALID'); } catch { fail('SOURCE_URL_INVALID'); }
       if (!nonEmpty(s.version)) fail('SOURCE_VERSION_MISSING');
@@ -68,6 +73,7 @@ export function validateCandidateRecords(records) {
       fail('REVIEW_MISSING');
     } else {
       const r = item.review;
+      for (const key of Object.keys(r)) if (!REVIEW_KEYS.has(key)) fail('UNKNOWN_REVIEW_FIELD_' + key);
       if (!['pending', 'verified', 'rejected'].includes(r.lexical)) fail('LEXICAL_REVIEW_INVALID');
       if (!['pending', 'approved', 'rejected'].includes(r.clue)) fail('CLUE_REVIEW_INVALID');
       if (item.status === 'lexically_verified' && r.lexical !== 'verified') fail('STATUS_REVIEW_MISMATCH');
