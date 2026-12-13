@@ -128,10 +128,10 @@
   }
   function bind(context){
     state.supabase=context?.supabase||null;state.userId=String(context?.userId||"");
-    renderChips();
+    renderChips();loadHistory();renderHistory();
     const form=el("qqCloudletForm");if(form&&!form.dataset.bound){form.dataset.bound="1";form.addEventListener("submit",event=>{event.preventDefault();search();});}
     const input=el("qqCloudletQuery");if(input){input.value=state.query;}
-    renderResults();
+    renderResults();renderReader();
   }
   window.QQCloudlet={markup,bind,prefill(value){state.query=String(value||"").slice(0,240);const input=el("qqCloudletQuery");if(input)input.value=state.query;}};
 })();
