@@ -67,12 +67,12 @@ const SCAFFOLD_VARIANTS = Object.freeze([
 // topology probes. They retain the same 8×12 border contract while widening
 // the starting geometry pool so mutation search is not trapped in six masks.
 const UNIQUE_OUTGOING_STANDARD_SCAFFOLD = Object.freeze([
-  '.#..####',
-  '#.......',
-  '#.......',
+  '.#....##',
+  '#...#...',
   '#....#..',
   '#....#..',
-  '#...#.#.',
+  '#....#..',
+  '#....##.',
   '#.....#.',
   '#...#...',
   '#...#...',
