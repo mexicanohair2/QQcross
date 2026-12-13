@@ -32,7 +32,7 @@ jobs:
         with:
           node-version: 22
       - name: Check Cloudlet browser scripts
-        run: node --check cloudlet-search.js && node --check app.js
+        run: node --check cloudlet-search.js && node --check app.js && node --check cloud-companion.js
       - name: Run Cloudlet Worker unit tests
         working-directory: cloudflare/quantum-ai-chat-api
         run: node --test *.test.mjs
