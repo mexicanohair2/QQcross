@@ -1,0 +1,34 @@
+name: Scanword independent 20-board gate
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - generator/p0-clue-ownership-center-5
+
+permissions:
+  contents: read
+
+jobs:
+  independent-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run 20 independently validated boards
+        run: node scripts/verify-scanword-smoke.cjs
+      - name: Preserve independent audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scanword-independent-20-board-report
+          path: artifacts/scanword-20-report.json
+          if-no-files-found: warn
+          retention-days: 30
