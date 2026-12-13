@@ -34,7 +34,7 @@ Logical columns:
 - user_id uuid not null, FK to auth.users(id) on delete cascade;
 - request_id uuid not null;
 - request_hash text not null, fixed-format server-computed digest;
-- status text not null, constrained to accepted, processing, settlement_pending, completed, failed_retryable, failed_final, quota_denied;
+- status text not null, constrained to processing, settlement_pending, completed, failed_retryable, failed_final, quota_denied;
 - current_attempt integer not null default 1, check current_attempt >= 1;
 - lease_token uuid null;
 - lease_expires_at timestamptz null;
@@ -91,7 +91,7 @@ The RPC must perform lifecycle claim and reservation creation in one database tr
 ### 4.1 Required transaction sequence
 
 1. Validate all inputs and reject null/invalid values.
-2. Insert a lifecycle row for (user_id, request_id) with request_hash and initial state, using conflict-safe insertion.
+2. Insert a lifecycle row for (user_id, request_id) with request_hash and initial state processing, using conflict-safe insertion.
 3. Select that lifecycle row FOR UPDATE.
 4. If the stored hash differs, return an idempotency conflict without changing quota.
 5. If status is completed, return the stored final response and final quota snapshot; do not reserve or invoke a provider.
@@ -261,7 +261,44 @@ Run in a disposable, active, authorized development database only:
 - Separate explicit approval is required before production migration, Worker deployment, or client rollout.
 - Do not merge this branch into main or change production automatically.
 
-## 11. Current status and next action
+
+## 12. Transaction lock order and unresolved design checks
+
+### 12.1 Lock order
+
+Use one documented lock order for Cloudlet state transitions:
+
+1. lifecycle row;
+2. linked reservation row(s), ordered by reservation ID if more than one can ever be touched;
+3. per-user/usage-date quota row.
+
+The claim-and-reserve RPC follows lifecycle -> usage -> insert linked reservation; because no reservation row exists yet, it must not take a reservation lock before insertion. State-transition and Cloudlet recovery RPCs that touch an existing reservation should follow lifecycle -> reservation -> usage.
+
+The legacy settlement RPC currently locks reservation -> usage and does not lock a Cloudlet lifecycle row. Keep it out of any transaction that later attempts to acquire a lifecycle lock. Do not create a transaction path that locks usage first and then waits for a lifecycle row. Review actual function call nesting and PostgreSQL FK lock behavior against the live schema before implementing.
+
+The legacy stale cleanup path remains limited to unlinked reservations and must not acquire Cloudlet lifecycle locks. Cloudlet recovery uses a separate function with lifecycle -> reservation -> usage order.
+
+### 12.2 Important transaction boundaries
+
+- A single claim-and-reserve RPC must commit both the lifecycle claim and reservation, or commit neither.
+- Candidate response persistence and transition to settlement_pending must be one transaction.
+- Settlement and completion may be separate transactions only because settlement by reservation ID is idempotent and settlement_pending is durable. A retry must always resume from the stored candidate response.
+- Failure classification, zero settlement, and transition to failed_retryable/failed_final should be atomic where practical. If implemented as multiple transactions, introduce an explicit release-pending state and prohibit a new attempt until release is confirmed.
+- A completed response must be persisted with the final quota view before returning success to the client.
+
+### 12.3 Remaining decisions before executable SQL
+
+- Exact request-hash canonicalization and versioning. The hash must be computed server-side over normalized message, conversation identity, locale, and contract version; never include bearer tokens.
+- Retention and deletion periods for candidate_response/final_response, including user deletion behavior.
+- Whether retryable provider failures are narrowly classified and which failures are final. Ambiguous provider timeouts must not automatically trigger a second provider call unless the provider's execution is known to have terminated.
+- A bounded provider execution deadline and lease duration plus safety margin. Do not select numeric values until Worker and provider timeout behavior is verified.
+- Whether current quota reserve estimates are sufficiently conservative for Cloudlet and how trusted actual usage is measured.
+- Whether quota-denied requests remain terminal for that requestId; this proposal treats them as terminal and expects a fresh requestId for a later user retry.
+- Whether an atomic internal settlement helper should be factored out so Cloudlet lifecycle and quota updates can share a transaction without changing the legacy RPC contract.
+
+No decision above should be silently guessed during migration authoring.
+
+## 13. Current status and next action
 
 No SQL migration, RPC, table, Edge Function, Worker route, or frontend change has been made from this specification. No database tests have been run. The connected Supabase project was previously observed as INACTIVE; no recovery or reactivation has been attempted.
 
