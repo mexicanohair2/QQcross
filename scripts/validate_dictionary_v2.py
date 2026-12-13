@@ -15,7 +15,7 @@ CHECKS = ("word_exists", "orthography", "lemma", "part_of_speech", "meaning", "l
 CYR = re.compile(r"^[А-ЯЁа-яё]+$")
 
 def norm(s: str) -> str:
-    return re.sub(r"\\s+", "", s.strip().lower()).replace("ё", "е")
+    return re.sub(r"\s+", "", s.strip().lower()).replace("ё", "е")
 
 def fail(errors: list[str], where: str, message: str) -> None:
     errors.append(f"{where}: {message}")
