@@ -24,20 +24,11 @@ html[data-qq-theme="plum"]{
   --qq-ui-border:#60445e;--qq-ui-surface:#281a29;--qq-ui-surface-raised:#38243a;
   --qq-ui-text:#f7eff7;--qq-ui-muted:#d1bfd1;
 }
-html[data-qq-theme] body{
-  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-}
 html[data-qq-theme] #app .screen:not(.game-screen){
   width:min(100%,760px);
   padding-left:max(14px,env(safe-area-inset-left));
   padding-right:max(14px,env(safe-area-inset-right));
   padding-bottom:calc(94px + env(safe-area-inset-bottom));
-}
-html[data-qq-theme] #app .screen:not(.game-screen) h1,
-html[data-qq-theme] #app .screen:not(.game-screen) h2,
-html[data-qq-theme] #app .screen:not(.game-screen) h3{
-  letter-spacing:-.025em;line-height:1.18;
 }
 html[data-qq-theme] #app .screen:not(.game-screen) .top{
   min-height:58px;gap:10px;padding-top:max(6px,env(safe-area-inset-top));
