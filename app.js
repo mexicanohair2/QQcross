@@ -95,7 +95,7 @@ function saveAvatarFile(file){
             state.profile.avatar_url=publicUrl;
             localStorage.removeItem(avatarStorageKey());
             if(typeof playerProfileCache!=="undefined"){playerProfileCache.delete(id);playerProfileCache.set(id,{...state.profile});playerProfileCacheAt.set(id,Date.now())}
-            save();render();toast("Аватарка сохранена в QQCross и будет видна в играх.");
+            save();render();toast("Аватарка сохранена в QQcross и будет видна в играх.");
             const oldMatch=oldUrl.match(/\/storage\/v1\/object\/public\/avatars\/(.+)$/);
             if(oldMatch&&decodeURIComponent(oldMatch[1]).startsWith(id+"/"))supabaseClient.storage.from("avatars").remove([decodeURIComponent(oldMatch[1])]).catch(()=>{});
           }catch(error){
@@ -211,7 +211,7 @@ async function openPlayerProfile(userId){
     ];
     const statsHtml=values.map(([value,label])=>'<div class="qq-profile-stat"><b>'+esc(value)+'</b><small>'+esc(label)+'</small></div>').join("");
     const content=overlay.querySelector("#qqRemoteProfileContent");
-    content.innerHTML='<div>'+playerIdentityMarkup(data,{size:"lg",clickable:false})+'</div><p class="qq-player-modal-muted">В QQCross с '+(data.created_at?new Date(data.created_at).toLocaleDateString("ru-RU"):"неизвестной даты")+'</p><div class="qq-profile-dialog__stats">'+statsHtml+'</div>';
+    content.innerHTML='<div>'+playerIdentityMarkup(data,{size:"lg",clickable:false})+'</div><p class="qq-player-modal-muted">В QQcross с '+(data.created_at?new Date(data.created_at).toLocaleDateString("ru-RU"):"неизвестной даты")+'</p><div class="qq-profile-dialog__stats">'+statsHtml+'</div>';
   }catch(error){
     const content=overlay.querySelector("#qqRemoteProfileContent");
     if(content)content.innerHTML='<p class="qq-player-dialog-empty">'+esc(error.message||"Не удалось загрузить профиль.")+'</p>';
@@ -224,7 +224,7 @@ function renderPartyGame(root){
  const game=state.partyGame==="qq-draw"?"qq-draw":"team-word";
  const title=game==="qq-draw"?"QQ Draw":"Team Word";
  const path=game==="qq-draw"?"./games/qq-draw/index.html":"./games/team-word/index.html";
- root.innerHTML='<section class="qq-party-game-screen"><header class="qq-party-game-top"><button class="btn" id="partyGameBack" type="button">← Назад</button><b>'+title+'</b><span style="width:64px"></span></header><p class="qq-party-launch-note">Общий профиль QQCross · единая система комнат · оформление синхронизировано с выбранной темой</p><iframe class="qq-party-game-frame" id="qqPartyGameFrame" title="'+title+'" src="'+path+'?embedded=1" loading="eager" allow="clipboard-read; clipboard-write"></iframe></section>';
+ root.innerHTML='<section class="qq-party-game-screen"><header class="qq-party-game-top"><button class="btn" id="partyGameBack" type="button">← Назад</button><b>'+title+'</b><span style="width:64px"></span></header><p class="qq-party-launch-note">Общий профиль QQcross · единая система комнат · оформление синхронизировано с выбранной темой</p><iframe class="qq-party-game-frame" id="qqPartyGameFrame" title="'+title+'" src="'+path+'?embedded=1" loading="eager" allow="clipboard-read; clipboard-write"></iframe></section>';
  $("#partyGameBack").onclick=()=>{state.screen="";state.partyGame="";render()};
 }
 function renderDaily(root){
@@ -288,7 +288,7 @@ async function applyProgressRewards(){
  return progressRewardApplyPromise;
 }
 function renderWordle(root){if(!window.QQWordle){root.innerHTML='<div class="screen"><p>Не удалось загрузить Wordle.</p><button class="btn" id="wordleBackFallback">Назад</button></div>';$("#wordleBackFallback").onclick=()=>{state.screen="";render()};return}window.QQWordle.mount(root,()=>{state.screen="";render()},{onWin:()=>awardGameLevel("wordle",Math.floor(Date.now()/1000))})}
-function renderRegister(root){root.innerHTML=`<div class="screen register-screen"><div class="splash register-splash"><div class="logo">QQ</div><h1>QQCross</h1><p class="muted">Сканворды для одного, друзей и игры с ChatGPT</p></div><div class="card register-card"><div class="grid2"><button class="btn ${authMode==="signup"?"primary":""}" id="showSignup">Регистрация</button><button class="btn ${authMode==="login"?"primary":""}" id="showLogin">Войти</button></div><h2>${authMode==="signup"?"Создать аккаунт":"Войти в аккаунт"}</h2>${authMode==="signup"?`<label class="small muted">Имя игрока (3–16 символов)</label><input id="username" class="input" maxlength="16" placeholder="Например, wordmaster" autocomplete="username"><h3>Выбери аватарку</h3><div class="avatar-grid">${AVATARS.map((a,i)=>`<button type="button" class="avatar-choice ${i===state.selectedAvatar?"selected":""}" data-avatar="${i}" aria-label="${NAMES[i]}" aria-pressed="${i===state.selectedAvatar}">${a}</button>`).join("")}</div>`: ""}<label class="small muted">Электронная почта</label><input id="email" class="input" type="email" placeholder="name@example.com" autocomplete="email"><label class="small muted">Пароль (минимум 8 символов)</label><input id="password" class="input" type="password" placeholder="Пароль" autocomplete="${authMode==="signup"?"new-password":"current-password"}"><button class="btn primary full" id="authSubmit">${authMode==="signup"?"Создать аккаунт":"Войти"}</button><button class="btn full" type="button" id="guestPlay">Играть без регистрации</button><p class="small muted auth-message" id="authMessage" aria-live="polite">${esc(authNotice)}</p>${authMode==="login"?'<button class="btn full" type="button" id="resendConfirm">Отправить письмо подтверждения повторно</button><button class="btn full" type="button" id="forgotPassword">Забыли пароль?</button>':""}</div></div>`;
+function renderRegister(root){root.innerHTML=`<div class="screen register-screen"><div class="splash register-splash"><div class="logo">QQ</div><h1>QQcross</h1><p class="muted">Сканворды для одного, друзей и игры с ChatGPT</p></div><div class="card register-card"><div class="grid2"><button class="btn ${authMode==="signup"?"primary":""}" id="showSignup">Регистрация</button><button class="btn ${authMode==="login"?"primary":""}" id="showLogin">Войти</button></div><h2>${authMode==="signup"?"Создать аккаунт":"Войти в аккаунт"}</h2>${authMode==="signup"?`<label class="small muted">Имя игрока (3–16 символов)</label><input id="username" class="input" maxlength="16" placeholder="Например, wordmaster" autocomplete="username"><h3>Выбери аватарку</h3><div class="avatar-grid">${AVATARS.map((a,i)=>`<button type="button" class="avatar-choice ${i===state.selectedAvatar?"selected":""}" data-avatar="${i}" aria-label="${NAMES[i]}" aria-pressed="${i===state.selectedAvatar}">${a}</button>`).join("")}</div>`: ""}<label class="small muted">Электронная почта</label><input id="email" class="input" type="email" placeholder="name@example.com" autocomplete="email"><label class="small muted">Пароль (минимум 8 символов)</label><input id="password" class="input" type="password" placeholder="Пароль" autocomplete="${authMode==="signup"?"new-password":"current-password"}"><button class="btn primary full" id="authSubmit">${authMode==="signup"?"Создать аккаунт":"Войти"}</button><button class="btn full" type="button" id="guestPlay">Играть без регистрации</button><p class="small muted auth-message" id="authMessage" aria-live="polite">${esc(authNotice)}</p>${authMode==="login"?'<button class="btn full" type="button" id="resendConfirm">Отправить письмо подтверждения повторно</button><button class="btn full" type="button" id="forgotPassword">Забыли пароль?</button>':""}</div></div>`;
 $("#showSignup").onclick=()=>{authMode="signup";renderRegister(root)};$("#showLogin").onclick=()=>{authMode="login";renderRegister(root)};$("#guestPlay").onclick=()=>{const username="Игрок"+String(Date.now()).slice(-4);state.profile={id:"local-"+Date.now(),username,avatar:state.selectedAvatar,coins:0,wins:0,games:0,points:0,items:defaultItems(),friends:[]};save();render();toast("Ты вошёл в гостевом режиме")};
 root.querySelectorAll("[data-avatar]").forEach(b=>b.onclick=()=>{
   state.selectedAvatar=Number(b.dataset.avatar);
@@ -359,7 +359,7 @@ function gameIcon(name){
 function home(){
  const playerStrip='<section class="qq-daily-profile">'+playerIdentityMarkup(state.profile,{size:"lg",clickable:true})+'<div class="qq-daily-profile__stats"><span>Очки</span><b>'+Number(state.profile.points||0)+'</b><span>Монеты · '+Number(state.profile.coins||0)+' 🪙</span></div></section>';
  const daily='<section class="card qq-daily-entry"><div><span class="pill">КАЖДЫЙ ДЕНЬ</span><h3>Ежедневные испытания</h3><p class="small muted">Сканворд и Wordle · серия прохождений</p></div><button class="btn primary" type="button" data-qq-daily-open data-daily-date="'+(window.QQProgression?.daily?.().date||"")+'">Открыть</button></section>';
- const hero='<section class="card hero home-hero"><div class="home-mark">QQ</div><span class="qq-forest-hat" title="Сенная шляпа" data-qq-straw-hat-trigger>👒</span><h2>QQCross</h2><p class="muted">Сканворды для игры одному и с друзьями</p><button class="btn primary full" id="play-toggle" aria-expanded="'+state.playMenuOpen+'">Играть в сканворд</button>'+(state.playMenuOpen?'<div class="play-options"><button class="btn full" id="practice" '+(scanwordPreparing?'disabled':'')+'>'+(scanwordPreparing?'Готовим поле…':preparedScanword?'Играть одному':'Подготовить поле')+'</button><button class="btn full" id="createParty">Играть с друзьями</button><button class="btn full chatgpt-play-option" id="playChatGPT" aria-expanded="false">Играть с ChatGPT</button></div>':'')+'</section>';
+ const hero='<section class="card hero home-hero"><div class="home-mark">QQ</div><span class="qq-forest-hat" title="Сенная шляпа" data-qq-straw-hat-trigger>👒</span><h2>QQcross</h2><p class="muted">Сканворды для игры одному и с друзьями</p><button class="btn primary full" id="play-toggle" aria-expanded="'+state.playMenuOpen+'">Играть в сканворд</button>'+(state.playMenuOpen?'<div class="play-options"><button class="btn full" id="practice" '+(scanwordPreparing?'disabled':'')+'>'+(scanwordPreparing?'Готовим поле…':preparedScanword?'Играть одному':'Подготовить поле')+'</button><button class="btn full" id="createParty">Играть с друзьями</button><button class="btn full chatgpt-play-option" id="playChatGPT" aria-expanded="false">Играть с ChatGPT</button></div>':'')+'</section>';
  const games='<div class="qq-game-launch-grid"><button class="qq-game-launch" data-extra-game="search"><span class="qq-game-icon">'+gameIcon("search")+'</span><b>Поиск слов</b><small>Найди слова в буквенном поле</small></button><button class="qq-game-launch" id="playWordle"><span class="qq-game-icon">'+gameIcon("wordle")+'</span><b>Wordle</b><small>Угадай слово из пяти букв</small></button><button class="qq-game-launch" data-extra-game="cody"><span class="qq-game-icon">'+gameIcon("cody")+'</span><b>Кроссворды</b><small>Вопросы и секретное слово</small></button><button type="button" class="qq-game-launch" data-party-game="team-word"><span class="qq-game-icon">'+gameIcon("team")+'</span><b>Team Word</b><small>Вместе угадывайте одно слово</small></button><button type="button" class="qq-game-launch" data-party-game="qq-draw"><span class="qq-game-icon">'+gameIcon("draw")+'</span><b>QQ Draw</b><small>Рисуй и угадывай слова</small></button></div>';
  return playerStrip+daily+hero+
   collapsiblePanel("home-games","Другие игры",games,true)+
@@ -771,7 +771,7 @@ async function loadMatchInbox(){
       const title=isTeamWord?"Открыть Team Word":"Открыть QQ Draw";
       const card=b.closest(".qq-party-invite-card");
       if(card)card.innerHTML='<b>Приглашение принято</b><p class="small muted">Ты уже в лобби. Код комнаты не нужен.</p><a class="btn primary full qq-party-open-link" href="'+gameUrl+'?room_id='+encodeURIComponent(data.room_id)+'">'+title+'</a>';
-      toast("Ты присоединился к лобби QQCross.");
+      toast("Ты присоединился к лобби QQcross.");
     }catch(e){
       b.disabled=false;b.textContent="Принять";
       toast(e.message||"Не удалось принять приглашение");
@@ -1071,7 +1071,7 @@ async function loadCloudProfile(userId,generation=null){
   // SELECT on profiles is intentionally column-restricted by the base migration.
   const {data:identity,error:identityError}=await supabaseClient.rpc("get_qqcross_player_profile",{target_user_id:userId});
   if(identityError)throw identityError;
-  if(!identity?.id)throw new Error("Профиль QQCross не найден. Проверь доступ к данным аккаунта.");
+  if(!identity?.id)throw new Error("Профиль QQcross не найден. Проверь доступ к данным аккаунта.");
   const {data:inventory,error:inventoryError}=await supabaseClient.from("inventory").select("item_type,quantity").eq("user_id",userId);
   let saved=null;try{saved=JSON.parse(localStorage.getItem(STORE_KEY)||"null")}catch{}
   const items=defaultItems();items.bulb=0;
@@ -1101,7 +1101,7 @@ async function loadCloudProfile(userId,generation=null){
 }
 
 function renderAuthRestore(root){
-  root.innerHTML='<div class="screen register-screen"><div class="splash register-splash"><div class="logo">QQ</div><h1>QQCross</h1><p class="muted">Не удалось загрузить данные аккаунта</p></div><div class="card register-card"><h2>Аккаунт не потерян</h2><p class="small muted">Сохранённая сессия найдена, но QQCross пока не смог получить профиль с сервера. Не создавай новый аккаунт и не очищай данные сайта — попробуй загрузить профиль ещё раз.</p><p class="small muted" id="authRestoreMessage"></p><button class="btn primary full" id="retryAuthRestore">Повторить загрузку</button></div></div>';
+  root.innerHTML='<div class="screen register-screen"><div class="splash register-splash"><div class="logo">QQ</div><h1>QQcross</h1><p class="muted">Не удалось загрузить данные аккаунта</p></div><div class="card register-card"><h2>Аккаунт не потерян</h2><p class="small muted">Сохранённая сессия найдена, но QQcross пока не смог получить профиль с сервера. Не создавай новый аккаунт и не очищай данные сайта — попробуй загрузить профиль ещё раз.</p><p class="small muted" id="authRestoreMessage"></p><button class="btn primary full" id="retryAuthRestore">Повторить загрузку</button></div></div>';
   const message=$("#authRestoreMessage");
   if(message)message.textContent=authRestoreError||"Неизвестная ошибка восстановления профиля.";
   const button=$("#retryAuthRestore");
