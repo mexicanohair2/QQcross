@@ -3,12 +3,13 @@
 Branch: `dictionary-v2-infrastructure`
 
 ## Why this exists
-The legacy schema/validator can accept a record marked `verified` after checking only basic shape. Dictionary v2 introduces an explicit 15-gate evidence checklist, independent reviewer state, license registry and source-level locators.
+The previous editorial schema/validator could accept a record marked `verified` after checking only basic shape. Dictionary v2 introduces an explicit 15-gate evidence checklist, independent reviewer state, license registry and source-level locators.
 
 ## Files
-- `schemas/dictionary-entry-v2.schema.json`: JSON Schema Draft 2020-12 structure.
+- `schemas/dictionary-entry-v2.schema.json`: JSON Schema Draft 2020-12 structure, including conditional requirements for `verified`.
 - `scripts/validate_dictionary_v2.py`: dependency-free Python validator for JSON and JSONL batches.
-- `tests/test_validate_dictionary_v2.py`: negative and positive certification-gate tests.
+- `tests/test_validate_dictionary_v2.py`: 14 positive and negative certification-gate regression tests.
+- `.github/workflows/dictionary-v2-qa.yml`: GitHub Actions validation.
 
 ## Run
 ```sh
@@ -17,10 +18,16 @@ python3 -m unittest discover -s tests -p 'test_validate_dictionary_v2.py' -v
 ```
 
 ## Verified gate
-A record can pass as `verified` only when all 15 named checks are explicitly `true`, reviewer_status is `independent_approved`, license_status is known, POS and difficulty are assigned, and generator compatibility has been reviewed.
+A record can pass as `verified` only when all 15 named checks are explicitly `true`, reviewer_status is `independent_approved`, license_status and every source license are known, POS and difficulty are assigned, and generator compatibility has been reviewed. The JSON Schema encodes the same verified-state conditions; the Python validator additionally checks source locators, source URL scheme, duplicate IDs/answers and clue/definition consistency.
 
 ## Important limit
-A validator PASS confirms structure and declared evidence only. It does not independently establish a word's meaning, frequency, licensing interpretation, or clue quality. Those require actual sources and editorial review.
+A validator PASS confirms structure and declared evidence only. It does not independently establish a word's meaning, frequency, licensing interpretation, or clue quality. Those require actual sources and editorial review. The schema's `format: uri` and `format: date-time` are annotations unless a consumer enables a format checker.
 
 ## Compatibility and migration
 This branch does not modify production `data/scanword-dictionary.json`, the existing 100k lexical word list, or the live game loader. The v2 format is an editorial master format. A separate, reviewed export adapter is required before any approved entries can be projected into the production scanword JSON format.
+
+## Verification record
+- Local Python regression suite: 14/14 passed.
+- Local JSON Schema behavior: candidate accepted; fully certified record accepted; verified record with failed meaning check rejected.
+- GitHub Actions run #2: passed (schema syntax and regression tests).
+- No production data was migrated or modified.
