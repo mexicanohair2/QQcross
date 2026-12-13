@@ -305,8 +305,11 @@ export function deriveWordSlots(grid, options = {}) {
     }
   }
 
-  const resolvedSlots = resolveOutgoingSlotConflicts(slots);
-  return { slots: resolvedSlots, errors, warnings };
+  // Preserve every geometrically discovered slot. Silently selecting one
+  // orientation for a clue cell can hide a second outgoing answer and orphan
+  // its letters. The independent topology validator must see the complete
+  // candidate set and reject multiple outgoing slots explicitly.
+  return { slots, errors, warnings };
 }
 
 function collectSlotCoverage(slots) {
