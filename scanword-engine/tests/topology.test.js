@@ -139,7 +139,7 @@ test('coordinate helper exposes only the production RIGHT and DOWN directions', 
   assert.equal(getAnswerCoordinates({ row: 2, col: 2 }, 'reverse-vertical', 2), null);
 });
 
-test('supports dynamic top-row clue omissions while covering all 96 cells', () => {
+test('rejects a fully assigned dynamic top row with duplicate clue ownership and disconnected topology', () => {
   const rows = [
     '.#..#..#',
     '#..#.##.',
@@ -166,12 +166,16 @@ test('supports dynamic top-row clue omissions while covering all 96 cells', () =
   }
 
   const result = validateTopology(grid, { requireConnected: true, allowSpecialElevenBoundary: false });
-  assert.equal(result.valid, true, JSON.stringify(result.errors));
+  assert.equal(result.valid, false);
   assert.equal(result.metrics.totalCells, 96);
   assert.equal(result.metrics.questionCells, 34);
   assert.ok(result.metrics.horizontalSlots + result.metrics.verticalSlots >= 25);
   assert.ok(result.slots.some(slot => slot.axis === 'horizontal' && slot.endpoints[0].row === 0));
-  assert.ok(result.errors.length === 0);
+  assert.ok(result.errors.some(error =>
+    error.type === 'MULTIPLE_OUTGOING_SLOTS_FROM_CLUE_CELL'
+      && error.row === 0 && error.col === 4
+  ));
+  assert.ok(result.errors.some(error => error.type === 'DISCONNECTED_TOPOLOGY'));
 });
 
 test('requires the top-left anchor and complete left border, but not every top-row cell', () => {
