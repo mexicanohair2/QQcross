@@ -2,7 +2,7 @@ const SITE_REGISTRY = Object.freeze([
   Object.freeze({ id:"wikipedia-ru", label:"Википедия", category:"reference", domain:"ru.wikipedia.org", readerHosts:Object.freeze(["ru.wikipedia.org"]), homeUrl:"https://ru.wikipedia.org/" }),
   Object.freeze({ id:"wiktionary-ru", label:"Викисловарь", category:"reference", domain:"ru.wiktionary.org", readerHosts:Object.freeze(["ru.wiktionary.org"]), homeUrl:"https://ru.wiktionary.org/" }),
   Object.freeze({ id:"gramota-ru", label:"Грамота.ру", category:"reference", domain:"gramota.ru", readerHosts:Object.freeze(["gramota.ru","www.gramota.ru"]), homeUrl:"https://gramota.ru/" }),
-  Object.freeze({ id:"big-encyclopedia", label:"Большая энциклопедия", category:"reference", domain:"bigenc.ru", readerHosts:Object.freeze(["bigenc.ru","www.bigenc.ru"]), homeUrl:"https://bigenc.ru/" }),
+  Object.freeze({ id:"big-encyclopedia", label:"Большая российская энциклопедия", category:"reference", domain:"bigenc.ru", readerHosts:Object.freeze(["bigenc.ru","www.bigenc.ru"]), homeUrl:"https://bigenc.ru/" }),
   Object.freeze({ id:"khan-academy", label:"Khan Academy", category:"learning", domain:"khanacademy.org", readerHosts:Object.freeze(["khanacademy.org","www.khanacademy.org"]), homeUrl:"https://www.khanacademy.org/" }),
   Object.freeze({ id:"resh-school", label:"Российская электронная школа", category:"learning", domain:"resh.edu.ru", readerHosts:Object.freeze(["resh.edu.ru"]), homeUrl:"https://resh.edu.ru/" }),
   Object.freeze({ id:"internet-urok", label:"ИнтернетУрок", category:"learning", domain:"interneturok.ru", readerHosts:Object.freeze(["interneturok.ru","www.interneturok.ru"]), homeUrl:"https://interneturok.ru/" }),
