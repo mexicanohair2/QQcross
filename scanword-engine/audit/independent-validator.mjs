@@ -511,13 +511,36 @@ export function auditScanwordIndependently(scanword, dictionary) {
         if (word.direction !== expectedDirection || keyOf(word.clue) !== keyOf(first)) return false;
         return normalizedAnswer(word.answer).length === length;
       });
-      if (matches.length !== 1) {
+      if (matches.length === 0) {
+        const firstKey = keyOf(first);
+        const ownedEndpoint = wordsByClue.has(firstKey) || terminalQuestionCells.has(firstKey);
+        let coveredByRegisteredAnswers = ownedEndpoint;
+        for (let offset = 1; coveredByRegisteredAnswers && offset <= length; offset++) {
+          const coordinate = horizontal
+            ? { row: fixedIndex, col: start + offset }
+            : { row: start + offset, col: fixedIndex };
+          const letterKey = keyOf(coordinate);
+          if (
+            grid[coordinate.row][coordinate.col]?.type !== 'letter'
+            || (expectedOwners.get(letterKey)?.size ?? 0) === 0
+          ) coveredByRegisteredAnswers = false;
+        }
+        // Suppressed alternate direction is valid only when the question cell
+        // has an independently established endpoint role and every letter is
+        // already owned by a registered answer.
+        if (!coveredByRegisteredAnswers) {
+          issue(
+            errors,
+            'UNREGISTERED_GEOMETRIC_SLOT',
+            'В сетке найден геометрический слот без зарегистрированного ответа или доказанного покрытия пересечениями.',
+            { axis, first, last, length, wordIds: [] }
+          );
+        }
+      } else if (matches.length > 1) {
         issue(
           errors,
-          matches.length === 0 ? 'UNREGISTERED_GEOMETRIC_SLOT' : 'DUPLICATE_GEOMETRIC_SLOT',
-          matches.length === 0
-            ? 'В сетке найден геометрический слот без ровно одного зарегистрированного ответа RIGHT/DOWN.'
-            : 'Один геометрический слот назначен нескольким ответам.',
+          'DUPLICATE_GEOMETRIC_SLOT',
+          'Один геометрический слот назначен нескольким ответам.',
           { axis, first, last, length, wordIds: matches.map(word => String(word.id)) }
         );
       } else {
