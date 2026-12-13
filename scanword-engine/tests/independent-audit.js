@@ -12,6 +12,122 @@ const normalizeQuestion = value => String(value ?? '').normalize('NFC').toLocale
   .replace(/ё/gu, 'е').replace(/[«»"'“”]/gu, '')
   .replace(/[.,!?;:(){}—–-]+/gu, ' ').replace(/\s+/gu, ' ').trim();
 
+/**
+ * Solves the puzzle from visible clue text, clue image identity, slot geometry,
+ * and the supplied dictionary. Stored answer strings and grid letters are not
+ * used to build candidate domains.
+ */
+export function solveScanwordFromClues(words, questions, dictionary, options = {}) {
+  const maxNodes = Number.isInteger(options.maxNodes) ? options.maxNodes : 50000;
+  const questionByWord = new Map((Array.isArray(questions) ? questions : [])
+    .filter(question => question && question.wordId != null)
+    .map(question => [String(question.wordId), question]));
+  const records = Array.isArray(dictionary) ? dictionary : [];
+  const slots = (Array.isArray(words) ? words : []).map(word => {
+    const question = questionByWord.get(String(word?.id));
+    const clueText = normalizeQuestion(question?.text ?? word?.question);
+    const imageKey = question?.imageKey ?? word?.imageKey ?? null;
+    const candidateMap = new Map();
+    for (const entry of records) {
+      if (!entry || typeof entry !== 'object') continue;
+      const clueForms = [entry.clue, entry.clueShort, entry.question]
+        .filter(value => typeof value === 'string')
+        .map(normalizeQuestion);
+      if (!clueForms.includes(clueText)) continue;
+      if (imageKey ? entry.imageKey !== imageKey : Boolean(entry.imageKey)) continue;
+      const answer = canonicalAnswer(entry.answer);
+      if (!/^[А-ЯЕЁ]+$/u.test(answer) || answer.length !== (word?.coordinates?.length ?? -1)) continue;
+      candidateMap.set(answer, answer);
+    }
+    return {
+      id: String(word?.id ?? ''),
+      storedAnswer: canonicalAnswer(word?.answer),
+      coordinates: Array.isArray(word?.coordinates) ? word.coordinates : [],
+      candidates: [...candidateMap.values()]
+    };
+  });
+
+  const missing = slots.filter(slot => slot.candidates.length === 0).map(slot => slot.id);
+  if (missing.length) {
+    return { status: 'no-candidates', solutionCount: 0, missingWordIds: missing, nodes: 0 };
+  }
+
+  const cellOwners = new Map();
+  slots.forEach((slot, slotIndex) => {
+    slot.coordinates.forEach((point, letterIndex) => {
+      if (!inBounds(point?.row, point?.col)) return;
+      const k = key(point.row, point.col);
+      if (!cellOwners.has(k)) cellOwners.set(k, []);
+      cellOwners.get(k).push({ slotIndex, letterIndex });
+    });
+  });
+  const neighbors = slots.map(() => []);
+  for (const owners of cellOwners.values()) {
+    if (owners.length < 2) continue;
+    for (let i = 0; i < owners.length; i++) {
+      for (let j = i + 1; j < owners.length; j++) {
+        const a = owners[i], b = owners[j];
+        neighbors[a.slotIndex].push({ other: b.slotIndex, ownIndex: a.letterIndex, otherIndex: b.letterIndex });
+        neighbors[b.slotIndex].push({ other: a.slotIndex, ownIndex: b.letterIndex, otherIndex: a.letterIndex });
+      }
+    }
+  }
+
+  const assigned = new Map();
+  const solutions = [];
+  let nodes = 0;
+  let limitReached = false;
+  function compatible(slotIndex, answer) {
+    for (const edge of neighbors[slotIndex]) {
+      const otherAnswer = assigned.get(edge.other);
+      if (otherAnswer && answer[edge.ownIndex] !== otherAnswer[edge.otherIndex]) return false;
+    }
+    return true;
+  }
+  function search() {
+    if (solutions.length >= 2 || limitReached) return;
+    if (assigned.size === slots.length) {
+      solutions.push(new Map(assigned));
+      return;
+    }
+    if (++nodes > maxNodes) {
+      limitReached = true;
+      return;
+    }
+    let chosen = -1;
+    let chosenDomain = null;
+    for (let i = 0; i < slots.length; i++) {
+      if (assigned.has(i)) continue;
+      const domain = slots[i].candidates.filter(answer => compatible(i, answer));
+      if (domain.length === 0) return;
+      if (chosenDomain === null || domain.length < chosenDomain.length) {
+        chosen = i;
+        chosenDomain = domain;
+        if (domain.length === 1) break;
+      }
+    }
+    for (const answer of chosenDomain ?? []) {
+      assigned.set(chosen, answer);
+      search();
+      assigned.delete(chosen);
+      if (solutions.length >= 2 || limitReached) break;
+    }
+  }
+  search();
+  if (limitReached) return { status: 'limit', solutionCount: solutions.length, nodes };
+  if (solutions.length === 0) return { status: 'no-consistent-solution', solutionCount: 0, nodes };
+  const solved = Object.fromEntries([...solutions[0]].map(([index, answer]) => [slots[index].id, answer]));
+  const mismatches = slots.filter(slot => solved[slot.id] !== slot.storedAnswer)
+    .map(slot => ({ wordId: slot.id, expected: solved[slot.id], stored: slot.storedAnswer }));
+  return {
+    status: solutions.length === 1 ? 'unique' : 'ambiguous',
+    solutionCount: solutions.length,
+    nodes,
+    solution: solved,
+    mismatches
+  };
+}
+
 function sameArray(actual, expected) {
   const a = [...new Set(Array.isArray(actual) ? actual : [])].sort();
   const b = [...new Set(expected)].sort();
@@ -60,6 +176,7 @@ export function auditScanwordIndependent(scanword, dictionary = []) {
   const questions = Array.isArray(scanword.questions) ? scanword.questions : [];
   const dictionaryRecords = Array.isArray(dictionary) ? dictionary : [];
   result.metrics.words = words.length;
+  result.metrics.solverSolutionCount = 0;
   const expectedOwners = new Map();
   const expectedLetters = new Map();
   const clueOwner = new Map();
@@ -392,6 +509,33 @@ export function auditScanwordIndependent(scanword, dictionary = []) {
   if (new Set(imageWords.map(word => word.imageKey)).size !== imageWords.length) {
     add('DUPLICATE_IMAGE_KEY', 'Один ключ изображения используется более одного раза.');
   }
+  if (dictionaryRecords.length && words.length && questions.length) {
+    const solving = solveScanwordFromClues(words, questions, dictionaryRecords);
+    result.metrics.solverSolutionCount = solving.solutionCount;
+    result.metrics.solverNodes = solving.nodes;
+    if (solving.status === 'no-candidates') {
+      add('UNSOLVABLE_QUESTION_CLUE', 'Для одного или нескольких вопросов не найден ответ в словаре.', {
+        wordIds: solving.missingWordIds
+      });
+    } else if (solving.status === 'no-consistent-solution') {
+      add('NO_CONSISTENT_SOLUTION', 'Ответы из словаря не образуют согласованное решение по пересечениям.');
+    } else if (solving.status === 'ambiguous') {
+      add('AMBIGUOUS_SCANWORD', 'По вопросам и пересечениям найдено несколько допустимых решений.', {
+        solutionCount: solving.solutionCount
+      });
+    } else if (solving.status === 'limit') {
+      warnings.push({
+        code: 'SOLVER_SEARCH_LIMIT',
+        message: 'Независимый решатель достиг лимита поиска; решаемость не сертифицирована.',
+        nodes: solving.nodes
+      });
+    } else if (solving.status === 'unique' && solving.mismatches.length) {
+      add('STORED_SOLUTION_MISMATCH', 'Сохранённые ответы не совпадают с единственным решением, полученным из вопросов и словаря.', {
+        mismatches: solving.mismatches
+      });
+    }
+  }
+
   result.metrics.crossings = [...expectedOwners.values()].filter(owners => owners.size > 1).length;
   if (result.metrics.letterCells === 0 || words.length === 0) add('EMPTY_PUZZLE', 'Сканворд не содержит ответов или букв.');
   const lengths = words.map(word => String(word?.answer ?? '').length).filter(length => length > 0);
