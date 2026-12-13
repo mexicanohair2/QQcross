@@ -5,7 +5,7 @@ on:
     branches:
       - "cloudlet/**"
     paths:
-      - "cloudflare/quantum-ai-chat-api/**"
+      - "cloudflare/quantum-ai-chat-api/**"\n      - "cloudlet-search.js"\n      - "cloudlet-search.css"\n      - "app.js"\n      - "index.html"
       - ".github/workflows/cloudlet-worker-tests.yml"
   pull_request:
     paths:
@@ -26,6 +26,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run Cloudlet Worker unit tests
+      - name: Check Cloudlet browser scripts\n        run: node --check cloudlet-search.js && node --check app.js\n      - name: Run Cloudlet Worker unit tests
         working-directory: cloudflare/quantum-ai-chat-api
         run: node --test *.test.mjs
