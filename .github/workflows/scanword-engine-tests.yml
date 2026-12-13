@@ -1,0 +1,43 @@
+name: Scanword Engine Verification
+
+on:
+  pull_request:
+    paths:
+      - "scanword-engine/**"
+      - "data/scanword-dictionary.json"
+      - "scripts/verify-scanword.cjs"
+      - "scripts/validate-scanwords.js"
+      - ".github/workflows/scanword-engine-tests.yml"
+  push:
+    branches:
+      - "generator/p0-single-outgoing-center5-20261214"
+    paths:
+      - "scanword-engine/**"
+      - "data/scanword-dictionary.json"
+      - "scripts/verify-scanword.cjs"
+      - "scripts/validate-scanwords.js"
+      - ".github/workflows/scanword-engine-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  scanword-tests:
+    name: Engine tests and 100-board independent gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Run scanword engine unit tests
+        run: npm --prefix scanword-engine test
+
+      - name: Validate dictionary and generate 100 independently checked boards
+        run: npm run test:scanword
