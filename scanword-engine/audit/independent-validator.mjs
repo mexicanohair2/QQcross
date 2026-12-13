@@ -468,10 +468,11 @@ export function auditScanwordIndependently(scanword, dictionary) {
       terminalMarkersExcluded: true
     });
   }
-  if (metrics.centerQuestionCells < 5) {
-    issue(errors, 'INSUFFICIENT_CENTER_QUESTION_CELLS', 'В центральной области должно быть не менее пяти вопросных клеток.', {
-      expected: 5, actual: metrics.centerQuestionCells,
-      region: { rows: [3, 8], cols: [3, 5] }
+  if (metrics.centerActionableClueCells < 5) {
+    issue(errors, 'INSUFFICIENT_CENTER_ACTIONABLE_CLUES', 'В центральной области должно быть не менее пяти активных вопросных клеток; терминальные маркеры не учитываются.', {
+      expected: 5, actual: metrics.centerActionableClueCells,
+      region: { rows: [3, 8], cols: [3, 5] },
+      terminalMarkersExcluded: true
     });
   }
   if (grid[0][WIDTH - 1]?.type !== 'question' || grid[HEIGHT - 1][WIDTH - 1]?.type !== 'question') {
