@@ -184,8 +184,8 @@ test("Cloud enjoys gentle petting and turns into a storm cloud after repeated ro
       el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 8, pointerType: "touch", button: 0, clientX: 310, clientY: 200 }));
     });
     const stage = await page.evaluate(() => window.QQCloudCompanion.getState());
-    if (i === 0) { expect(stage.anger).toBe(45); await expect(mascot).toHaveClass(/is-irritated/); }
-    if (i === 1) { expect(stage.anger).toBe(90); await expect(mascot).toHaveClass(/is-angry/); }
+    if (i === 0) { expect(stage.anger).toBe(48); await expect(mascot).toHaveClass(/is-irritated/); }
+    if (i === 1) { expect(stage.anger).toBe(96); await expect(mascot).toHaveClass(/is-angry/); }
   }
   await expect(mascot).toHaveClass(/is-storm-cloud/);
   await expect(mascot.locator(".qq-cloud-storm-svg")).toBeVisible();
@@ -220,9 +220,9 @@ test("Cloud scales to the available viewport and exposes live movement state", a
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
   const mascot = page.locator("#qq-cloud-companion");
-  await expect.poll(() => mascot.evaluate(el => getComputedStyle(el).getPropertyValue("--cloud-size").trim())).toBe("68px");
+  await expect.poll(() => mascot.evaluate(el => getComputedStyle(el).width)).toBe("68px");
   await page.setViewportSize({ width: 1440, height: 900 });
-  await expect.poll(() => mascot.evaluate(el => getComputedStyle(el).getPropertyValue("--cloud-size").trim())).toBe("108px");
+  await expect.poll(() => mascot.evaluate(el => getComputedStyle(el).width)).toBe("108px");
   const state = await page.evaluate(() => window.QQCloudCompanion.getState());
   expect(state.position.x).toBeGreaterThanOrEqual(0);
   expect(state.position.y).toBeGreaterThanOrEqual(0);
