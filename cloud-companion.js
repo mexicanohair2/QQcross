@@ -22,8 +22,43 @@
   panel.setAttribute("aria-hidden","true");
   panel.innerHTML='<div class="qq-cloud-chat-backdrop" data-cloud-close></div><section class="qq-cloud-chat-panel" role="dialog" aria-modal="true" aria-label="Чат с Облачком"><header class="qq-cloud-chat-top"><span>☁ Облачко</span><button type="button" class="qq-cloud-chat-close" aria-label="Закрыть чат" data-cloud-close>×</button></header><div class="qq-cloud-chat-content"></div></section>';
   document.body.appendChild(panel);
+  const replyBubble=document.createElement("section");
+  replyBubble.id="qq-cloud-reply";
+  replyBubble.className="qq-cloud-reply";
+  replyBubble.hidden=true;
+  replyBubble.setAttribute("role","status");
+  replyBubble.setAttribute("aria-live","polite");
+  replyBubble.innerHTML='<span class="qq-cloud-reply-label">☁ Облачко</span><p class="qq-cloud-reply-text"></p><div class="qq-cloud-reply-sources"></div>';
+  document.body.appendChild(replyBubble);
+  let replyTimer=0;
+  const showReply=(message,sources=[])=>{
+   clearTimeout(replyTimer);
+   panel.hidden=true;panel.setAttribute("aria-hidden","true");
+   replyBubble.hidden=false;
+   const body=replyBubble.querySelector(".qq-cloud-reply-text");
+   const links=replyBubble.querySelector(".qq-cloud-reply-sources");
+   body.textContent="";links.replaceChildren();
+   const chars=Array.from(String(message||""));
+   let index=0;
+   const finish=()=>{
+    for(const source of (Array.isArray(sources)?sources:[]).slice(0,5)){
+     if(!source||!/^https?:\\/\\//i.test(source.url||""))continue;
+     const link=document.createElement("a");
+     link.href=source.url;link.target="_blank";link.rel="noopener noreferrer";
+     link.textContent=source.title||source.url;links.append(link);
+    }
+   };
+   const typeNext=()=>{
+    if(index>=chars.length){finish();return}
+    body.textContent+=chars[index++];
+    replyTimer=setTimeout(typeNext,18);
+   };
+   typeNext();
+  };
+  const hideInput=()=>{panel.hidden=true;panel.setAttribute("aria-hidden","true");};
   const closePanel=()=>{panel.hidden=true;panel.setAttribute("aria-hidden","true");const content=panel.querySelector(".qq-cloud-chat-content");if(content){content.replaceChildren();delete content.dataset.ready;}el.focus({preventScroll:true});resetIdle();};
   const openPanel=(prefillText="")=>{
+   clearTimeout(replyTimer);replyBubble.hidden=true;
    const content=panel.querySelector(".qq-cloud-chat-content");
    if(content&&content.dataset.ready!=="true"){content.innerHTML=window.QQQuantumAI?.markup?.()||'<p class="qq-cloud-chat-unavailable">Не удалось загрузить чат. Обнови игру.</p>';content.dataset.ready="true";}
    panel.hidden=false;panel.setAttribute("aria-hidden","false");
@@ -37,7 +72,7 @@
   panel.addEventListener("keydown",resetIdle);
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)closePanel();});
   el.addEventListener("click",event=>{if(event.detail===0)openPanel();});
-  window.QQCloudCompanion={open:openPanel,close:closePanel,setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed&&!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}};
+  window.QQCloudCompanion={open:openPanel,close:closePanel,hideInput,showReply,setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed&&!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}};
   let idleTimer=0,moveTimer=0,captionTimer=0,drag=null,lastTap=null,petTimer=0;
   const touchReactions=["Хи-хи! Щекотно!","Пух-пух! ☁","Ой, приятно!","Хорошее настроение!","Привет-привет!"];
   function reactToPet(){
@@ -75,7 +110,7 @@
   const wake=(talk=true)=>{el.classList.remove("is-sleeping","is-sleepy","is-thinking","is-worried");el.classList.add("is-awake");el.setAttribute("aria-label","Облачко — коснись, чтобы поиграть");if(talk)say("Привет! ☁");resetIdle()};
   function resetIdle(){clearTimeout(idleTimer);clearTimeout(window.__qqCloudSleepTimer);idleTimer=setTimeout(sleepy,42000)}
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-  function safeSpot(x,y,w,h){const blockers=document.querySelectorAll(".scanword-board,.nav,.clue-popup,.keyboard,.modal,.modal-content,.btn,button:not(#qq-cloud-companion),a,input,textarea,select,[role=button]");for(const node of blockers){const r=node.getBoundingClientRect();if(r.width&&r.height&&x<r.right+8&&x+w>r.left-8&&y<r.bottom+8&&y+h>r.top-8)return false}return true}
+  function safeSpot(x,y,w,h){const blockers=document.querySelectorAll(".scanword-board,.nav,.clue-popup,.keyboard,.modal,.modal-content,.qq-cloud-chat-panel,.qq-cloud-reply,.btn,button:not(#qq-cloud-companion),a,input,textarea,select,[role=button]");for(const node of blockers){const r=node.getBoundingClientRect();if(r.width&&r.height&&x<r.right+8&&x+w>r.left-8&&y<r.bottom+8&&y+h>r.top-8)return false}return true}
   function findSafeSpot(){const w=el.offsetWidth||88,h=el.offsetHeight||76;for(let y=Math.max(72,innerHeight-h-82);y>=72;y-=18){for(let x=Math.max(12,innerWidth-w-12);x>=12;x-=18){if(safeSpot(x,y,w,h))return{x,y}}}return null}
   function relocateSafely(){const spot=findSafeSpot();if(!spot)return;el.style.left=spot.x+"px";el.style.top=spot.y+"px"}
   function wander(){
