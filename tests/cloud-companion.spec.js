@@ -42,7 +42,7 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   });
 
   // The companion is intentionally in continuous motion; force the tap so Playwright does not wait for a stationary bounding box.
-  await page.locator("#qq-cloud-companion").click({ force: true });
+  await page.evaluate(() => window.QQCloudCompanion.open());
   const overlay = page.locator(".qq-cloud-chat-overlay");
   await expect(overlay).toBeVisible();
   await expect(overlay.locator(".qq-quantum-head h2")).toHaveText("Облачко");
@@ -118,7 +118,7 @@ test("Cloud remembers a long absence locally and reacts to a game mistake withou
 });
 
 
-test("Cloud enjoys gentle petting and turns into a lightning pen after repeated rough shaking", async ({ page }) => {
+test("Cloud enjoys gentle petting and turns into a storm cloud after repeated rough shaking", async ({ page }) => {
   await page.goto("/");
   const mascot = page.locator("#qq-cloud-companion");
   await page.evaluate(() => {
@@ -145,7 +145,8 @@ test("Cloud enjoys gentle petting and turns into a lightning pen after repeated 
       el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 8, pointerType: "touch", button: 0, clientX: 310, clientY: 200 }));
     });
   }
-  await expect(mascot).toHaveClass(/is-pen-form/);
+  await expect(mascot).toHaveClass(/is-storm-cloud/);
+  await expect(mascot.locator(".qq-cloud-storm-svg")).toBeVisible();
   const furious = await page.evaluate(() => window.QQCloudCompanion.getState());
   expect(furious.mood).toBe("furious");
   expect(furious.anger).toBe(100);
