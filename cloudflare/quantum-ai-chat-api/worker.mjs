@@ -1,3 +1,6 @@
+import { resolveSiteScopes } from "./site-registry.mjs";
+import { normalizeSearchResponse } from "./search-contract.mjs";
+
 const MODEL = "@cf/qwen/qwen3.8-27b";
 const ALLOWED_ORIGIN = "https://mexicanohair2.github.io";
 const MAX_BODY_CHARS = 2_000_000;
@@ -516,6 +519,23 @@ export async function handleChat(request, env, user) {
   return { ...responseBody, quota };
 }
 
+async function handleCloudletSearch(request) {
+  let body;
+  try { body = await request.json(); } catch { throw new HttpError(400, "Некорректный поисковый запрос."); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) throw new HttpError(400, "Некорректный поисковый запрос.");
+  const query = typeof body.query === "string" ? body.query.trim() : "";
+  if (!query || query.length > 240) throw new HttpError(400, "Запрос должен содержать от 1 до 240 символов.");
+  let scopes;
+  try { scopes = resolveSiteScopes(body.siteIds); } catch { throw new HttpError(400, "Выбран неизвестный сайт."); }
+  const payload = { query, topic: "general", search_depth: "basic", max_results: 10, include_answer: false, include_raw_content: false, safe_search: true, language: "ru", filter_by_language: false, ...(scopes.length ? { include_domains: scopes.map((site) => site.domain) } : {}) };
+  let response;
+  try { response = await fetchWithTimeout("https://api.tavily.com/search", { method: "POST", headers: { "Content-Type": "application/json", "X-Tavily-Access-Mode": "keyless" }, body: JSON.stringify(payload) }, 12000); }
+  catch (error) { if (error?.name === "AbortError") throw new HttpError(503, "Поиск не успел ответить. Попробуй ещё раз."); throw new HttpError(503, "Не удалось связаться с поисковым сервисом."); }
+  if (!response.ok) { if (response.status === 429) throw new HttpError(503, "Поиск временно ограничен. Попробуй позже."); throw new HttpError(503, "Поисковый сервис временно недоступен."); }
+  let raw; try { raw = await response.json(); } catch { throw new HttpError(502, "Поисковый сервис вернул некорректный ответ."); }
+  const normalized = normalizeSearchResponse({ query, results: (Array.isArray(raw.results) ? raw.results : []).map((item) => ({ title: item.title, url: item.url, snippet: item.content, publishedDate: item.published_date })) }, { query, providerId: "tavily", maxResults: 10 });
+  return { ...normalized, safeSearch: true, scopes: scopes.map((site) => site.id) };
+}
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin");
@@ -534,6 +554,11 @@ export default {
         const user = await authenticatePlayer(request, env);
         const quota = await getPlayerNeurons(request, env);
         return json({ quota });
+      }
+
+      if (request.method === "POST" && url.pathname === "/api/companion/search") {
+        await authenticatePlayer(request, env);
+        return json(await handleCloudletSearch(request));
       }
 
       if (request.method === "POST" && url.pathname === "/api/chat") {
