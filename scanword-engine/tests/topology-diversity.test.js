@@ -83,7 +83,8 @@ test('every production scaffold can produce a five-center valid topology', () =>
       seed: 481500 + scaffoldIndex,
       scaffoldIndex,
       includeSpecialEleven: false,
-      maxAttempts: 1
+      maxAttempts: 1,
+      mutationBudget: 1
     });
     assert.equal(result.ok, true, 'scaffoldIndex=' + scaffoldIndex + ' ' + JSON.stringify(result));
     assert.ok(result.topology.metrics.centerQuestionCells >= 5);
