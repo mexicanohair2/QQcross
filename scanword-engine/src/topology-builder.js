@@ -156,6 +156,7 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
       centerQuestionCells,
       letterCells: validation.metrics.letterCells,
       slotCount: derived.slots.length,
+      twoLetterSlots,
       horizontalSlots: validation.metrics.horizontalSlots,
       verticalSlots: validation.metrics.verticalSlots,
       crossingsPotential: validation.metrics.coveredLetters
@@ -198,6 +199,40 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
   let accepted = 0;
   let tried = 0;
 
+  if (includeSpecialEleven) {
+    // The special scaffold has four central clues. Add the fifth by testing
+    // central candidates in a deterministic seeded order, but preserve its
+    // two-short-slot budget exactly; a geometrically valid extra short slot
+    // is not acceptable merely because the validator can fill it.
+    const centralCandidates = [];
+    for (let row = 3; row <= 8; row++) {
+      for (let col = 4; col <= 5; col++) {
+        if (matrix[row][col] === '.') centralCandidates.push({ row, col });
+      }
+    }
+    for (let i = centralCandidates.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [centralCandidates[i], centralCandidates[j]] = [centralCandidates[j], centralCandidates[i]];
+    }
+    const originalShortSlots = candidate.metrics.twoLetterSlots;
+    for (const point of centralCandidates) {
+      tried++;
+      const previous = matrix[point.row][point.col];
+      matrix[point.row][point.col] = '#';
+      const next = inspectCandidate(matrix, true, maxTwoLetterSlots, 6, 5);
+      if (next && next.metrics.twoLetterSlots === originalShortSlots) {
+        candidate = next;
+        accepted = 1;
+        break;
+      }
+      matrix[point.row][point.col] = previous;
+    }
+    if (accepted === 0) {
+      return { candidate: null, accepted, tried, reason: 'NO_CENTER_MUTATION_PRESERVING_SHORT_SLOT_BUDGET' };
+    }
+    return { candidate, accepted, tried };
+  }
+
   for (let attempt = 0; attempt < budget && accepted < targetMutations; attempt++) {
     const row = 1 + Math.floor(random() * (CONFIG.HEIGHT - 1));
     // Columns 1 and 2 stay letters. Special boards also keep column 3 clear.
@@ -211,7 +246,7 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
 
     const previous = matrix[row][col];
     matrix[row][col] = previous === '#' ? '.' : '#';
-    const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6);
+    const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, 5);
 
     if (next) {
       candidate = next;
