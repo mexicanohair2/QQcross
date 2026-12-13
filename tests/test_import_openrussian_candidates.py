@@ -42,7 +42,7 @@ class OpenRussianImportTests(unittest.TestCase):
             ], capture_output=True, text=True)
             self.assertEqual(run.returncode, 0, run.stderr)
             records = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()]
-            self.assertEqual([r["answer"] for r in records], ["кошка", "ёж", "бежать", "синий"])
+            self.assertEqual([r["answer"] for r in records], ["кошка", "ёж", "кошка", "бежать", "синий"])
             self.assertTrue(all(r["verification_status"] == "candidate" for r in records))
             self.assertTrue(all(r["definitions"] == [] and r["clues"] == [] for r in records))
             self.assertTrue(all(r["source_refs"][0]["license"] == "CC-BY-SA-4.0" for r in records))
@@ -50,9 +50,9 @@ class OpenRussianImportTests(unittest.TestCase):
             manifest = json.loads(Path(str(out) + ".manifest.json").read_text(encoding="utf-8"))
             self.assertFalse(manifest["production_imported"])
             self.assertFalse(manifest["semantic_certification"])
-            self.assertEqual(manifest["output_records"], 4)
+            self.assertEqual(manifest["output_records"], 5)
             self.assertEqual(manifest["tables"][0]["rejected_one_letter"], 1)
-            self.assertEqual(manifest["tables"][0]["rejected_duplicate_same_table"], 1)
+            self.assertEqual(manifest["tables"][0]["duplicate_normalized_answers_preserved"], 1)
 
     def test_rejects_missing_bare_column(self):
         with tempfile.TemporaryDirectory() as temp:
