@@ -15,4 +15,4 @@ The experimental pure Companion Core boundary is in `companion-core.mjs`. Its co
 node --test *.test.mjs
 ```
 
-This module is currently isolated and is not wired into the Worker or deployed service.
+The module includes request validation, deterministic routing, and server-injected module orchestration. Search evidence is marked untrusted before Verification; module failures are isolated. It is currently isolated and is not wired into the Worker or deployed service.
