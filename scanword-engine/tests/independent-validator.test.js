@@ -201,6 +201,10 @@ test('independent audit treats only the lower-right word endpoint as a terminal,
       questionIds: [], wordIds: ['w2']
     };
   });
+  scanword.grid[11][7] = {
+    row: 11, col: 7, type: 'question', letter: null,
+    questionIds: [], wordIds: []
+  };
   scanword.words.push({
     id: 'w2', entryId: 'entry2', answer: 'ЛЕС', question: 'Место, покрытое деревьями.',
     clue, direction: 'right', length: 3, coordinates
