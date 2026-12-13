@@ -82,3 +82,25 @@ test("a stale profile response cannot overwrite the next account on a reused vie
   await expect(page.locator("#qqCompanionGreeting")).toHaveText("Искра");
   await expect(page.locator("#qqCompanionName")).toHaveValue("Искра");
 });
+
+test("a failed cloud profile lookup reports a recoverable local state", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const host = document.createElement("main");
+    host.id = "companion-profile-test-host";
+    host.innerHTML = window.QQCompanionProfile.markup();
+    document.body.appendChild(host);
+    const supabase = {
+      from() {
+        return {
+          select() { return this; },
+          eq() { return this; },
+          maybeSingle() { return Promise.reject(new Error("temporary network failure")); }
+        };
+      }
+    };
+    window.QQCompanionProfile.bind({ supabase, userId: "cloud-account" });
+  });
+  await expect(page.locator("#qqCompanionNameStatus"))
+    .toHaveText("Не удалось загрузить имя из аккаунта. Можно сохранить его локально.");
+});
