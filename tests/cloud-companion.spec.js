@@ -116,3 +116,39 @@ test("Cloud remembers a long absence locally and reacts to a game mistake withou
   const bond = await page.evaluate(() => window.QQCloudCompanion.getBond());
   expect(bond.score).toBe(0);
 });
+
+
+test("Cloud enjoys gentle petting and turns into a lightning pen after repeated rough shaking", async ({ page }) => {
+  await page.goto("/");
+  const mascot = page.locator("#qq-cloud-companion");
+  await page.evaluate(() => {
+    const el = document.getElementById("qq-cloud-companion");
+    el.setPointerCapture = () => {};
+    const gesture = (points) => {
+      el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 7, pointerType: "touch", button: 0, clientX: 200, clientY: 200 }));
+      for (const x of points) el.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 7, pointerType: "touch", clientX: x, clientY: 200 }));
+      el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 7, pointerType: "touch", button: 0, clientX: points.at(-1), clientY: 200 }));
+    };
+    gesture([230, 260]);
+  });
+  const petted = await page.evaluate(() => window.QQCloudCompanion.getState());
+  expect(petted.petCount).toBe(1);
+  expect(petted.anger).toBe(0);
+  expect((await page.evaluate(() => window.QQCloudCompanion.getBond())).score).toBe(1);
+
+  for (let i = 0; i < 3; i++) {
+    await page.evaluate(() => {
+      const el = document.getElementById("qq-cloud-companion");
+      const points = [310, 90, 310, 90, 310];
+      el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 8, pointerType: "touch", button: 0, clientX: 200, clientY: 200 }));
+      for (const x of points) el.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 8, pointerType: "touch", clientX: x, clientY: 200 }));
+      el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 8, pointerType: "touch", button: 0, clientX: 310, clientY: 200 }));
+    });
+  }
+  await expect(mascot).toHaveClass(/is-pen-form/);
+  const furious = await page.evaluate(() => window.QQCloudCompanion.getState());
+  expect(furious.mood).toBe("furious");
+  expect(furious.anger).toBe(100);
+  expect(furious.penModeUntil).toBeGreaterThan(Date.now());
+  await expect(page.locator("body")).toHaveClass(/qq-cloud-storming/);
+});
