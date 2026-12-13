@@ -299,3 +299,41 @@ test("Cloud mascot moves away from controls even when reduced motion pauses anim
       mascot.top < control.bottom + 8 && mascot.bottom > control.top - 8);
   }), { timeout: 5000 }).toBe(true);
 });
+
+
+test("Cloud dragging cannot sweep across an interactive control", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const result = await page.evaluate(() => {
+    const cloud = document.querySelector("#qq-cloud-companion");
+    const control = document.createElement("button");
+    control.id = "cloud-drag-path-control";
+    control.textContent = "Keep clickable";
+    control.style.cssText = "position:fixed;left:150px;top:280px;width:120px;height:100px;z-index:200";
+    document.body.append(control);
+    cloud.style.left = "12px";
+    cloud.style.top = "300px";
+    cloud.setPointerCapture = () => {};
+    cloud.dispatchEvent(new PointerEvent("pointerdown", {
+      bubbles: true, pointerId: 77, pointerType: "touch", button: 0,
+      clientX: 30, clientY: 320
+    }));
+    cloud.dispatchEvent(new PointerEvent("pointermove", {
+      bubbles: true, pointerId: 77, pointerType: "touch",
+      clientX: 260, clientY: 320
+    }));
+    const cloudRect = cloud.getBoundingClientRect();
+    const controlRect = control.getBoundingClientRect();
+    const overlaps = cloudRect.left < controlRect.right + 8 &&
+      cloudRect.right > controlRect.left - 8 &&
+      cloudRect.top < controlRect.bottom + 8 &&
+      cloudRect.bottom > controlRect.top - 8;
+    cloud.dispatchEvent(new PointerEvent("pointerup", {
+      bubbles: true, pointerId: 77, pointerType: "touch", button: 0,
+      clientX: 260, clientY: 320
+    }));
+    return { overlaps, left: cloudRect.left, controlLeft: controlRect.left };
+  });
+  expect(result.overlaps).toBe(false);
+  expect(result.left).toBeLessThan(result.controlLeft);
+});
