@@ -1,6 +1,6 @@
 const { test, expect } = require("@playwright/test");
 
-test("Quantum-AI restores the prompt and refreshes the balance after a failed turn", async ({ page }) => {
+test("Cloud chat restores the prompt and refreshes the balance after a failed turn", async ({ page }) => {
   let balanceCalls = 0;
   await page.route("https://quantum-ai-chat-api.qq-ai-cloud.workers.dev/**", async route => {
     const url = new URL(route.request().url());
@@ -50,7 +50,7 @@ test("Quantum-AI restores the prompt and refreshes the balance after a failed tu
   });
 
   await expect(page.locator("#qqQuantumStatus")).toHaveText("В сети");
-  await expect(page.locator(".qq-quantum-quota-note")).toContainText("временно резервируются");
+  await expect(page.locator(".qq-quantum-quota-note")).toContainText("неудачный запрос не списывается");
   await page.locator("#qqQuantumPrompt").fill("Напиши сочинение на тему как я провёл лето.");
   await page.locator("#qqQuantumSend").click();
 

@@ -188,7 +188,7 @@ test("unique level completions cannot be farmed by replaying the same level", as
   expect(result.count).toBe(2);
 });
 
-test("double-tapping a discovered word opens Quantum-AI with the word prompt", async ({ page }) => {
+test("double-tapping a discovered word opens Облачко with the word prompt", async ({ page }) => {
   await enterGuest(page);
   await page.evaluate(() => {
     const word = document.createElement("button");
@@ -247,7 +247,7 @@ test("unclaimed achievement rewards stay queued until explicitly acknowledged", 
   expect(result.removed).toBe(true);
 });
 
-test("double-tapping a discovered word opens Quantum-AI on touch devices", async ({ page }) => {
+test("double-tapping a discovered word opens Облачко on touch devices", async ({ page }) => {
   await enterGuest(page);
   await page.evaluate(() => {
     const word = document.createElement("button");
@@ -298,9 +298,12 @@ test("profile displays match losses and win percentage", async ({ page }) => {
   await expect(page.locator("#qqProgressionStats")).toContainText("процент побед: 0%");
 });
 
-test("the former encyclopedia tab now displays the Quantum-AI chat", async ({ page }) => {
+test("the Cloud tab opens the companion entry and chat", async ({ page }) => {
   await enterGuest(page);
-  await page.locator('[data-tab="ИИ"]').click();
+  await page.locator('[data-tab="Облачко"]').click();
+  await expect(page.locator(".qq-cloud-entry")).toBeVisible();
+  await page.locator("[data-cloud-open]").click();
+  await expect(page.locator(".qq-cloud-chat-overlay")).toBeVisible();
   await expect(page.locator(".qq-quantum-ai")).toBeVisible();
   await expect(page.locator("#qqQuantumPrompt")).toBeVisible();
   await expect(page.locator("#encyclopediaInput")).toHaveCount(0);
