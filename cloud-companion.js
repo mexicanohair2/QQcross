@@ -5,7 +5,7 @@
   if(document.getElementById("qq-cloud-companion"))return;
   const el=document.createElement("button");
   el.id="qq-cloud-companion";el.type="button";el.className="qq-cloud-mascot is-awake";
-  el.setAttribute("aria-label","Облачко — коснись, чтобы поиграть");
+  el.setAttribute("aria-label","Облачко — двойное нажатие, чтобы задать вопрос");
   el.innerHTML='<span class="qq-cloud-aura" aria-hidden="true"></span>'+
    '<svg class="qq-cloud-svg" viewBox="0 0 180 142" aria-hidden="true">'+
    '<defs><linearGradient id="qqCloudBody" x1="0" y1="0" x2=".82" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".48" stop-color="#f8f2ff"/><stop offset="1" stop-color="#d9c9ed"/></linearGradient><linearGradient id="qqCloudShade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#b99bd5" stop-opacity=".4"/></linearGradient><radialGradient id="qqCloudCheek"><stop stop-color="#ef9dbd" stop-opacity=".85"/><stop offset="1" stop-color="#ef9dbd" stop-opacity="0"/></radialGradient><filter id="qqCloudShadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="5"/></filter></defs>'+
@@ -38,7 +38,27 @@
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)closePanel();});
   el.addEventListener("click",event=>{if(event.detail===0)openPanel();});
   window.QQCloudCompanion={open:openPanel,close:closePanel,setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed&&!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}};
-  let idleTimer=0,moveTimer=0,captionTimer=0,drag=null;
+  let idleTimer=0,moveTimer=0,captionTimer=0,drag=null,lastTap=null,petTimer=0;
+  const touchReactions=["Хи-хи! Щекотно!","Пух-пух! ☁","Ой, приятно!","Хорошее настроение!","Привет-привет!"];
+  function reactToPet(){
+   clearTimeout(petTimer);
+   el.classList.remove("is-sleeping","is-sleepy","is-thinking","is-worried");
+   el.classList.add("is-awake","is-happy","is-petted");
+   el.setAttribute("aria-label","Облачко — двойное нажатие, чтобы задать вопрос");
+   say(touchReactions[Math.floor(Math.random()*touchReactions.length)]);
+   petTimer=setTimeout(()=>el.classList.remove("is-happy","is-petted"),1150);
+   resetIdle();
+  }
+  function registerTap(x,y){
+   const now=Date.now();
+   if(lastTap&&now-lastTap.time<=360&&Math.hypot(x-lastTap.x,y-lastTap.y)<=52){
+    lastTap=null;
+    openPanel();
+    return;
+   }
+   lastTap={time:now,x,y};
+   reactToPet();
+  }
   const paused=()=>document.hidden||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const say=s=>{const c=el.querySelector(".qq-cloud-caption");c.textContent=s;c.classList.add("show");clearTimeout(captionTimer);captionTimer=setTimeout(()=>c.classList.remove("show"),1900)};
   let moodTimer=0;
@@ -65,10 +85,10 @@
    for(let i=0;i<12;i++){const nx=clamp(x+(Math.random()-.5)*Math.min(170,innerWidth*.3),pad,maxX),ny=clamp(y+(Math.random()-.5)*Math.min(110,innerHeight*.2),72,maxY);if(safeSpot(nx,ny,w,h)){el.style.left=nx+"px";el.style.top=ny+"px";return}}
   }
   function schedule(){clearInterval(moveTimer);moveTimer=setInterval(wander,11000)}
-  el.addEventListener("pointerdown",e=>{if(e.button!==0&&e.pointerType==="mouse")return;drag={x:e.clientX,y:e.clientY,left:el.offsetLeft,top:el.offsetTop,moved:false};el.setPointerCapture?.(e.pointerId);wake(false)});
-  el.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>7)drag.moved=true;if(drag.moved){el.style.left=clamp(drag.left+dx,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(drag.top+dy,65,innerHeight-el.offsetHeight-70)+"px"}});
-  el.addEventListener("pointerup",()=>{if(!drag)return;const moved=drag.moved;drag=null;if(!moved){el.classList.add("is-happy");say(["Ура!","Приветик!","Пух! ☁","Хи-хи!"][Math.floor(Math.random()*4)]);setTimeout(()=>el.classList.remove("is-happy"),1200);openPanel()}resetIdle()});
-  el.addEventListener("pointercancel",()=>{drag=null;resetIdle()});
+  el.addEventListener("pointerdown",e=>{if(e.button!==0&&e.pointerType==="mouse")return;drag={x:e.clientX,y:e.clientY,left:el.offsetLeft,top:el.offsetTop,moved:false,dragged:false};el.setPointerCapture?.(e.pointerId);wake(false)});
+  el.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,distance=Math.hypot(dx,dy);if(distance>9)drag.moved=true;if(distance>42)drag.dragged=true;if(drag.dragged){el.style.left=clamp(drag.left+dx,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(drag.top+dy,65,innerHeight-el.offsetHeight-70)+"px"}});
+  el.addEventListener("pointerup",e=>{if(!drag)return;const gesture=drag;drag=null;if(gesture.dragged){resetIdle();return}if(gesture.moved){reactToPet();return}registerTap(e.clientX,e.clientY);resetIdle()});
+  el.addEventListener("pointercancel",()=>{drag=null;lastTap=null;resetIdle()});
   document.addEventListener("visibilitychange",()=>{el.classList.toggle("is-paused",document.hidden);if(!document.hidden){schedule();resetIdle()}else clearInterval(moveTimer)});
   window.addEventListener("resize",()=>{el.style.left=clamp(el.offsetLeft,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(el.offsetTop,65,innerHeight-el.offsetHeight-70)+"px"});
   el.style.left=Math.max(10,innerWidth-(el.offsetWidth||90)-22)+"px";el.style.top=Math.max(76,innerHeight-(el.offsetHeight||76)-120)+"px";
