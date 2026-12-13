@@ -9,7 +9,7 @@ const itemIds = [
   "traffic-cap","traffic-vest","traffic-whistle","traffic-baton","mummy-wrap","mummy-bandages","mummy-neck","mummy-loose-bandage"
 ];
 async function mountWardrobe(page, ownedIds, savedLooks = []) {
-  await page.evaluate(({ ownedIds, catalogIds }) => {
+  await page.evaluate(({ ownedIds, catalogIds, savedLooks }) => {
     document.querySelector("#wardrobe-test-host")?.remove();
     const host = document.createElement("main");
     host.id = "wardrobe-test-host";
