@@ -11,7 +11,7 @@ const LICENSE_STATUSES = new Set([
 ]);
 
 function isDateTime(value) {
-  return typeof value === 'string' && /^\\d{4}-\\d{2}-\\d{2}T/.test(value) && Number.isFinite(Date.parse(value));
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value) && Number.isFinite(Date.parse(value));
 }
 
 function nonEmpty(value) {
