@@ -37,3 +37,48 @@ test("companion names stay private to each local account and have no shared defa
   await expect(page.locator("#qqCompanionGreeting")).toHaveText("Пуфи");
   await expect(page.locator("#qqCompanionName")).toHaveValue("Пуфи");
 });
+
+
+test("a stale profile response cannot overwrite the next account on a reused view", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(async () => {
+    const host = document.createElement("main");
+    host.id = "companion-profile-test-host";
+    host.innerHTML = window.QQCompanionProfile.markup();
+    document.body.appendChild(host);
+
+    let resolveFirst;
+    const delayedSupabase = {
+      from() {
+        return {
+          select() { return this; },
+          eq() { return this; },
+          maybeSingle() { return new Promise(resolve => { resolveFirst = resolve; }); }
+        };
+      }
+    };
+    const currentSupabase = {
+      from() {
+        return {
+          select() { return this; },
+          eq() { return this; },
+          maybeSingle() { return Promise.resolve({ data: { companion_name: "Искра" }, error: null }); }
+        };
+      }
+    };
+
+    window.QQCompanionProfile.bind({ supabase: delayedSupabase, userId: "account-a" });
+    window.QQCompanionProfile.bind({ supabase: currentSupabase, userId: "account-b" });
+    await Promise.resolve();
+    await Promise.resolve();
+    if (document.querySelector("#qqCompanionGreeting").textContent !== "Искра") {
+      throw new Error("The current account name did not load");
+    }
+
+    resolveFirst({ data: { companion_name: "Пуфи" }, error: null });
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+  await expect(page.locator("#qqCompanionGreeting")).toHaveText("Искра");
+  await expect(page.locator("#qqCompanionName")).toHaveValue("Искра");
+});
