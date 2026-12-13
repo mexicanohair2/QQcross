@@ -88,8 +88,22 @@ function createScaffold(extraRows) {
   return SCAFFOLD_VARIANTS[variantIndex].map(row => row);
 }
 
+const REGULAR_VARIATION_POINTS = Object.freeze([
+  [2, 5], [3, 6], [7, 4], [7, 6], [10, 4], [11, 5]
+]);
+const REGULAR_VARIATION_MASKS = Object.freeze([
+  0, 1, 2, 4, 5, 6, 8, 12, 16, 17, 18, 20, 21, 22, 24, 28,
+  32, 33, 34, 36, 37, 38, 40, 44, 48, 49, 50, 52, 53, 54, 56, 60
+]);
+const REGULAR_SCAFFOLDS = Object.freeze(REGULAR_VARIATION_MASKS.map(mask => {
+  const rows = STANDARD_SCAFFOLD_VARIANT_3.map(row => [...row]);
+  REGULAR_VARIATION_POINTS.forEach(([row, col], bit) => {
+    if (mask & (1 << bit)) rows[row][col] = '#';
+  });
+  return rows.map(row => row.join(''));
+}));
 const SCAFFOLDS = Object.freeze([
-  ...SCAFFOLD_VARIANTS,
+  ...REGULAR_SCAFFOLDS,
   LOW_SHORT_SCAFFOLD
 ]);
 
@@ -242,7 +256,7 @@ export function generateTopology(options = {}) {
   const maxTwoLetterSlots = Math.max(2, Math.min(5, options.maxTwoLetterSlots ?? 5));
   const requestedScaffoldIndex = Number.isInteger(options.scaffoldIndex)
     && options.scaffoldIndex >= 0
-    && options.scaffoldIndex < SCAFFOLD_VARIANTS.length
+    && options.scaffoldIndex < REGULAR_SCAFFOLDS.length
     ? options.scaffoldIndex
     : null;
   const history = [];
@@ -257,28 +271,23 @@ export function generateTopology(options = {}) {
       : [3, 7, 10];
     const scaffoldIndex = includeSpecialEleven
       ? -1
-      : requestedScaffoldIndex ?? Math.floor(random() * SCAFFOLD_VARIANTS.length);
+      : requestedScaffoldIndex ?? Math.floor(random() * REGULAR_SCAFFOLDS.length);
     const scaffold = includeSpecialEleven
       ? (Array.isArray(options.specialPattern) ? options.specialPattern : createScaffold(specialRows))
-      : SCAFFOLDS[scaffoldIndex];
-    const mutated = mutateValidatedScaffold(
-      scaffold,
-      includeSpecialEleven,
-      random,
-      mutationBudget,
-      maxTwoLetterSlots
-    );
+      : REGULAR_SCAFFOLDS[scaffoldIndex];
+    const mutated = includeSpecialEleven
+      ? mutateValidatedScaffold(scaffold, true, random, mutationBudget, maxTwoLetterSlots)
+      : {
+          candidate: inspectCandidate(cloneRows(scaffold), false, maxTwoLetterSlots),
+          accepted: REGULAR_VARIATION_MASKS[scaffoldIndex].toString(2).replace(/0/g, '').length,
+          tried: 1
+        };
     if (!mutated.candidate) {
       history.push('TOPOLOGY_REJECTED');
       continue;
     }
 
     if (!fallback) fallback = { candidate: mutated.candidate, scaffoldIndex, mutations: mutated.accepted };
-    if (mutated.accepted === 0 && !includeSpecialEleven) {
-      history.push('VALID_SCAFFOLD_WITHOUT_MUTATION');
-      continue;
-    }
-
     return {
       ok: true,
       seed,
