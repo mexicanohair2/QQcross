@@ -47,7 +47,7 @@ function makeSupabase(ownedIds) {
 }
 async function mountWardrobe(page, ownedIds) {
   const mock = makeSupabase(ownedIds);
-  await page.evaluate(({ callsData }) => {
+  await page.evaluate(({ ownedIds, catalogIds }) => {
     const host = document.createElement("main");
     host.id = "wardrobe-test-host";
     host.innerHTML = window.QQCompanionWardrobe.markup();
@@ -55,7 +55,7 @@ async function mountWardrobe(page, ownedIds) {
     const calls = [];
     const bundles = ["deputat","prisoner","thief","samurai","claw-hero","cat","old-man","chicken","traffic-controller","mummy"]
       .map((id, index) => ({ id, title: id, price_coins: 1000, sort_order: index + 1 }));
-    const ids = callsData;
+    const ids = catalogIds;
     const catalog = ids.map((id, index) => ({
       id, bundle_id: ["deputat","prisoner","thief","samurai","claw-hero","cat","old-man","chicken","traffic-controller","mummy"][Math.floor(index / 4)],
       title: id, category: "extra", layer_order: index % 4
@@ -64,7 +64,7 @@ async function mountWardrobe(page, ownedIds) {
     const rows = table => ({
       companion_bundles: bundles,
       companion_catalog_items: catalog,
-      companion_inventory: callsData.map(item_id => ({ item_id })),
+      companion_inventory: ownedIds.map(item_id => ({ item_id })),
       companion_profiles: { equipped_items: [] },
       companion_looks: []
     })[table];
@@ -85,7 +85,7 @@ async function mountWardrobe(page, ownedIds) {
     };
     window.__wardrobeRpcCalls = calls;
     window.QQCompanionWardrobe.bind({ supabase, userId: "8b90b6c7-1e36-4fd5-8a6c-123456789012" });
-  }, { callsData: ownedIds });
+  }, { ownedIds, catalogIds: itemIds });
   await expect(page.locator("#qqWardrobeStatus")).toContainText("10 тематических комплектов");
   await expect(page.locator(".qq-wardrobe-item")).toHaveCount(10);
 }
