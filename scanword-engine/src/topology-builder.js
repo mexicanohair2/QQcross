@@ -66,7 +66,7 @@ const SCAFFOLD_VARIANTS = Object.freeze([
 // the starting geometry pool so mutation search is not trapped in six masks.
 const ADDITIONAL_SCAFFOLD_VARIANTS = Object.freeze([
   [
-    '.#..#..#', '#.....#.', '#.....#.', '#....##..',
+    '.#..#..#', '#.....#.', '#.....#.', '#....##.',
     '#...#...', '#...#...', '#....#..', '#....#..',
     '#.....#.', '#...#...', '#....#..', '#.....##'
   ],
