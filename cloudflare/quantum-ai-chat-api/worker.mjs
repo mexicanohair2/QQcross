@@ -1,5 +1,6 @@
 import { resolveSiteScopes } from "./site-registry.mjs";
 import { normalizeSearchResponse } from "./search-contract.mjs";
+import { validatePageReadRequest, normalizePageExtraction } from "./page-reader.mjs";
 
 const MODEL = "@cf/qwen/qwen3.8-27b";
 const ALLOWED_ORIGIN = "https://mexicanohair2.github.io";
@@ -539,6 +540,46 @@ async function handleCloudletSearch(request) {
   const normalized = normalizeSearchResponse({ query, results: (Array.isArray(raw.results) ? raw.results : []).map((item) => ({ title: item.title, url: item.url, snippet: item.content, publishedDate: item.published_date })) }, { query, providerId: "tavily", maxResults: 10 });
   return { ...normalized, safeSearch: true, scopes: scopes.map((site) => site.id) };
 }
+async function handleCloudletRead(request) {
+  let rawBody;
+  try { rawBody = await request.text(); } catch { throw new HttpError(400, "Некорректный запрос чтения страницы."); }
+  if (rawBody.length > 4096) throw new HttpError(413, "Запрос чтения слишком большой.");
+  let body;
+  try { body = JSON.parse(rawBody); } catch { throw new HttpError(400, "Некорректный запрос чтения страницы."); }
+  let input;
+  try { input = validatePageReadRequest(body); } catch {
+    throw new HttpError(400, "Читать внутри Cloudlet можно только HTTPS-страницы из встроенного списка источников.");
+  }
+  const payload = {
+    urls: [input.url],
+    extract_depth: "basic",
+    format: "text",
+    include_images: false,
+    timeout: 12,
+    ...(input.query ? { query: input.query, chunks_per_source: 5 } : {})
+  };
+  let response;
+  try {
+    response = await fetchWithTimeout("https://api.tavily.com/extract", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Tavily-Access-Mode": "keyless" },
+      body: JSON.stringify(payload)
+    }, 14000);
+  } catch (error) {
+    if (error?.name === "AbortError") throw new HttpError(503, "Чтение страницы заняло слишком много времени.");
+    throw new HttpError(503, "Не удалось связаться с сервисом чтения страниц.");
+  }
+  if (!response.ok) {
+    if (response.status === 429) throw new HttpError(503, "Чтение страниц временно ограничено.");
+    throw new HttpError(503, "Сервис чтения страниц временно недоступен.");
+  }
+  let raw;
+  try { raw = await response.json(); } catch { throw new HttpError(502, "Сервис чтения вернул некорректный ответ."); }
+  const page = normalizePageExtraction(raw, input.url);
+  if (!page.available) throw new HttpError(502, "Не удалось извлечь текст этой страницы.");
+  return { ...page, query: input.query, trustLevel: "untrusted_external_data" };
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin");
@@ -562,6 +603,11 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/companion/search") {
         await authenticatePlayer(request, env);
         return json(await handleCloudletSearch(request));
+      }
+
+      if (request.method === "POST" && url.pathname === "/api/companion/read") {
+        await authenticatePlayer(request, env);
+        return json(await handleCloudletRead(request));
       }
 
       if (request.method === "POST" && url.pathname === "/api/chat") {
