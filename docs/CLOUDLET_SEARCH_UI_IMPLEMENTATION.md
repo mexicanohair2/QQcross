@@ -83,3 +83,12 @@ Latest run should be inspected after the workflow update. Passing unit tests onl
 - Tavily Extract keyless access and live provider SafeSearch behavior remain unverified.
 - No physical Android browser visual test has been performed.
 - No AI-generated page summary or conversational explanation layer has been connected; source text is currently displayed as untrusted text only.
+
+
+## Provider response bounds — verification update (2026-12-13)
+
+- Added streaming JSON response-size limits for upstream search and extraction responses. Search payloads are capped at 1 MB; page extraction responses are capped at 2 MB before JSON parsing.
+- Added a test proving oversized extraction responses are rejected instead of being normalized or displayed.
+- Tightened result normalization to accept HTTPS links only.
+- GitHub Actions run #66, ID `49101250580`, completed successfully: **88 passed, 0 failed, 0 skipped**.
+- The previous run #65 also passed (87 tests) before the final HTTPS test addition.
