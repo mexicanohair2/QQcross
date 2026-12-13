@@ -2,7 +2,7 @@ const { test, expect } = require("@playwright/test");
 
 test("Cloud mascot treats a stroke as play and opens the input only on a double tap", async ({ page }) => {
   await page.goto("/");
-  const mascot = page.locator("#qq-cloud-companion .qq-cloud-svg");
+  const mascot = page.locator("#qq-cloud-companion");
   const overlay = page.locator(".qq-cloud-chat-overlay");
   await expect(mascot).toBeVisible();
   const bounds = await mascot.boundingBox();
