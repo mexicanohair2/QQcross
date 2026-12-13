@@ -277,7 +277,7 @@ test('independent audit rejects a question cell that is not a clue start or regi
   ));
 });
 
-test('independent audit enforces at least six interior question cells', () => {
+test('terminal markers do not count as actionable interior clues', () => {
   const scanword = fixture('right');
   const points = [
     [3, 3], [3, 4], [4, 3], [4, 4], [5, 3]
@@ -290,5 +290,36 @@ test('independent audit enforces at least six interior question cells', () => {
   }
   const result = auditScanwordIndependently(scanword, dictionary);
   assert.equal(result.metrics.interiorQuestionCells, 6);
-  assert.ok(!result.errors.some(error => error.code === 'INSUFFICIENT_INTERIOR_QUESTIONS'));
+  assert.equal(result.metrics.interiorActionableClueCells, 1);
+  assert.ok(result.errors.some(error => error.code === 'INSUFFICIENT_INTERIOR_QUESTIONS'));
+});
+
+
+test('independent audit rejects disconnected answer components', () => {
+  const scanword = fixture('right');
+  const clue = { row: 1, col: 1 };
+  scanword.grid[clue.row][clue.col] = {
+    ...clue, type: 'question', letter: null, questionIds: ['q2'], wordIds: []
+  };
+  const coordinates = [{ row: 1, col: 2 }, { row: 1, col: 3 }, { row: 1, col: 4 }];
+  coordinates.forEach((point, index) => {
+    scanword.grid[point.row][point.col] = {
+      ...point, type: 'letter', letter: 'ЛЕС'[index],
+      questionIds: [], wordIds: ['w2']
+    };
+  });
+  scanword.words.push({
+    id: 'w2', entryId: 'entry2', answer: 'ЛЕС',
+    question: 'Место, покрытое деревьями.', clue,
+    direction: 'right', length: 3, coordinates
+  });
+  scanword.questions.push({
+    id: 'q2', wordId: 'w2', text: 'Место, покрытое деревьями.',
+    clue, direction: 'right', length: 3
+  });
+  const result = auditScanwordIndependently(scanword, [
+    ...dictionary,
+    { id: 'entry2', answer: 'ЛЕС', question: 'Место, покрытое деревьями.' }
+  ]);
+  assert.ok(result.errors.some(error => error.code === 'DISCONNECTED_WORD_GRAPH'));
 });
