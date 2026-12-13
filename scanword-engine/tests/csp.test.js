@@ -229,6 +229,32 @@ test('does not reuse the same normalized clue text for different answers', () =>
   assert.equal(result.reason, 'NO_CSP_SOLUTION');
 });
 
+test('never assigns two outgoing answers to one clue cell, even across RIGHT and DOWN', () => {
+  const sharedClue = { row: 2, col: 2 };
+  const horizontalTerminal = { row: 2, col: 6 };
+  const verticalTerminal = { row: 6, col: 2 };
+  const slots = [
+    slot('same-clue-right', sharedClue, horizontalTerminal, [
+      { row: 2, col: 3 }, { row: 2, col: 4 }, { row: 2, col: 5 }
+    ], 'right'),
+    slot('same-clue-down', sharedClue, verticalTerminal, [
+      { row: 3, col: 2 }, { row: 4, col: 2 }, { row: 5, col: 2 }
+    ], 'down')
+  ];
+  const result = solveSlotsCsp(slots, fourWords, {
+    seed: 777,
+    requiredImageCount: 0,
+    minimumLogicClueCells: 0,
+    requireEveryClueStarts: false,
+    allowedDirections: ['right', 'down'],
+    maxNodes: 500,
+    maxTimeMs: 1000
+  });
+
+  assert.equal(result.ok, false, 'one question cell cannot own both a RIGHT and a DOWN answer');
+  assert.equal(result.reason, 'NO_CSP_SOLUTION');
+});
+
 test('CSP result is deterministic for an identical seed and input', () => {
   const slots = [slot('single', { row: 1, col: 0 }, { row: 1, col: 4 }, [
     { row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }
