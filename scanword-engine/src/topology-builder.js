@@ -110,13 +110,13 @@ function toRoleGrid(matrix) {
   return grid;
 }
 
-function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6) {
+function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6, minimumCenterQuestionCells = 3) {
   if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
   if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
   if (countTopQuestions(matrix) < 3) return null;
   const interiorQuestionCells = countInteriorQuestions(matrix);
   const centerQuestionCells = countCenterQuestions(matrix);
-  if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < 3) return null;
+  if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < minimumCenterQuestionCells) return null;
   // Keep column 3 letter-only for special puzzles: otherwise a left-border
   // crossing can become a short slot dictated by the eleven-letter answer.
   if (includeSpecialEleven && matrix.some(row => row[3] === '#')) return null;
@@ -188,22 +188,43 @@ function countCenterQuestions(matrix) {
  */
 function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget = 96, maxTwoLetterSlots = 8) {
   const matrix = cloneRows(baseRows);
-  let candidate = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots);
+  let candidate = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, 3);
   if (!candidate) return { candidate: null, accepted: 0, tried: 0 };
 
   // The special 11-letter layout keeps its crossing rows intact. Ordinary
   // layouts receive a bounded number of seeded mutations.
-  const targetMutations = includeSpecialEleven ? 0 : 5 + Math.floor(random() * 5);
+  const targetMutations = includeSpecialEleven ? 1 + Math.floor(random() * 2) : 5 + Math.floor(random() * 5);
   const touched = new Set();
   let accepted = 0;
   let tried = 0;
 
   for (let attempt = 0; attempt < budget && accepted < targetMutations; attempt++) {
-    const row = 1 + Math.floor(random() * (CONFIG.HEIGHT - 1));
-    // Columns 1 and 2 stay letters. Special boards also keep column 3 clear.
-    const minMutationColumn = includeSpecialEleven ? 4 : 3;
-    const mutationColumnCount = CONFIG.WIDTH - 1 - minMutationColumn;
-    const col = minMutationColumn + Math.floor(random() * mutationColumnCount);
+    let row;
+    let col;
+    // Reach the five-cell center minimum before allowing mutations that could
+    // remove a central clue. Special-eleven boards keep column 3 letter-only.
+    if ((candidate?.metrics.centerQuestionCells ?? 0) < 5) {
+      const minCenterColumn = includeSpecialEleven ? 4 : 3;
+      const centerCandidates = [];
+      for (let candidateRow = 3; candidateRow <= 8; candidateRow++) {
+        for (let candidateCol = minCenterColumn; candidateCol <= 5; candidateCol++) {
+          const candidateKey = candidateRow + ',' + candidateCol;
+          if (matrix[candidateRow][candidateCol] === '.' && !touched.has(candidateKey)) {
+            centerCandidates.push({ row: candidateRow, col: candidateCol });
+          }
+        }
+      }
+      if (!centerCandidates.length) break;
+      const selected = centerCandidates[Math.floor(random() * centerCandidates.length)];
+      row = selected.row;
+      col = selected.col;
+    } else {
+      row = 1 + Math.floor(random() * (CONFIG.HEIGHT - 1));
+      // Columns 1 and 2 stay letters. Special boards also keep column 3 clear.
+      const minMutationColumn = includeSpecialEleven ? 4 : 3;
+      const mutationColumnCount = CONFIG.WIDTH - 1 - minMutationColumn;
+      col = minMutationColumn + Math.floor(random() * mutationColumnCount);
+    }
     const key = row + ',' + col;
     if (touched.has(key)) continue;
     touched.add(key);
@@ -211,7 +232,7 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
 
     const previous = matrix[row][col];
     matrix[row][col] = previous === '#' ? '.' : '#';
-    const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6);
+    const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, 3);
 
     if (next) {
       candidate = next;
@@ -222,7 +243,9 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
   }
 
   const requiredInterior = 6;
-  if ((candidate?.metrics.interiorQuestionCells ?? 0) < requiredInterior) {
+  const requiredCenter = 5;
+  if ((candidate?.metrics.interiorQuestionCells ?? 0) < requiredInterior
+    || (candidate?.metrics.centerQuestionCells ?? 0) < requiredCenter) {
     return { candidate: null, accepted, tried };
   }
   return { candidate, accepted, tried };
