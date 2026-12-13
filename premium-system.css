@@ -251,6 +251,11 @@ html[data-qq-theme] #app .game-screen .clue-popup{
   border-color:#8f6c8c;border-radius:20px;background:linear-gradient(145deg,#352238,#1c1421);
   box-shadow:0 20px 55px rgba(0,0,0,.62);
 }
+/* Keep playable controls above the floating companion hit target.
+   The companion itself is untouched; only game surfaces win hit-testing where they overlap. */
+html[data-qq-theme] #app .game-screen :is(.game-head,.score-strip,.board-wrap,.letter-area,.items,.timer){
+  position:relative;z-index:91;
+}
 @media(min-width:650px){
   html[data-qq-theme] #app .qq-game-launch-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   html[data-qq-theme] #app .qq-shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
