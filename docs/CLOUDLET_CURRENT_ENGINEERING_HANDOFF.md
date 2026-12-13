@@ -407,3 +407,11 @@ Current implementation branch: `cloudlet/p0-audit-baseline`.
 - Search result URLs now require HTTPS.
 - GitHub Actions run #66 (ID `49101250580`) passed: 88 tests, 0 failures, 0 skipped. The browser JavaScript syntax checks also passed.
 - These tests use mock provider responses and do not validate live provider behavior.
+
+
+## Cloudlet mobile UI refinement and cache validation (2026-12-13)
+
+- Increased touch targets for source chips, reader controls, and local history controls.
+- Updated the source-filter heading to clarify that the chips scope searches.
+- Bumped Cloudlet JS/CSS cache versions in `index.html`.
+- GitHub Actions run #69 (ID `49101375770`) passed: 88 tests, 0 failures, 0 skipped; browser syntax checks passed.
