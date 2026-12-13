@@ -51,6 +51,9 @@ export function auditScanwordIndependently(scanword, dictionary) {
     words: 0,
     crossings: 0,
     centerQuestionCells: 0,
+    actionableClueCells: 0,
+    centerActionableClueCells: 0,
+    interiorActionableClueCells: 0,
     rightColumnQuestionCells: 0,
     interiorQuestionCells: 0,
     terminalQuestionCells: 0,
@@ -436,14 +439,24 @@ export function auditScanwordIndependently(scanword, dictionary) {
       });
     }
   }
-  if (metrics.interiorQuestionCells < 6) {
-    issue(errors, 'INSUFFICIENT_INTERIOR_QUESTIONS', 'Во внутренней области должно быть не менее шести вопросительных клеток.', {
-      expected: 6, actual: metrics.interiorQuestionCells
+  const actionableClueKeys = [...wordsByClue.keys()];
+  metrics.actionableClueCells = actionableClueKeys.length;
+  metrics.centerActionableClueCells = actionableClueKeys.filter(key => {
+    const [row, col] = key.split(',').map(Number);
+    return CENTER_ROWS.has(row) && CENTER_COLS.has(col);
+  }).length;
+  metrics.interiorActionableClueCells = actionableClueKeys.filter(key => {
+    const [row, col] = key.split(',').map(Number);
+    return row > 0 && col > 0 && col < WIDTH - 1;
+  }).length;
+  if (metrics.interiorActionableClueCells < 6) {
+    issue(errors, 'INSUFFICIENT_INTERIOR_QUESTIONS', 'Во внутренней области должно быть не менее шести actionable question cells; терминальные клетки не учитываются.', {
+      expected: 6, actual: metrics.interiorActionableClueCells
     });
   }
-  if (metrics.centerQuestionCells < 5) {
-    issue(errors, 'INSUFFICIENT_CENTER_QUESTIONS', 'В центральной области должно быть не менее пяти вопросительных клеток.', {
-      expected: 5, actual: metrics.centerQuestionCells,
+  if (metrics.centerActionableClueCells < 5) {
+    issue(errors, 'INSUFFICIENT_CENTER_QUESTIONS', 'В центральной области должно быть не менее пяти actionable question cells; терминальные клетки не учитываются.', {
+      expected: 5, actual: metrics.centerActionableClueCells,
       region: { rows: [3, 8], cols: [3, 5] }
     });
   }
@@ -538,5 +551,36 @@ export function auditScanwordIndependently(scanword, dictionary) {
   }
 
   metrics.crossings = [...expectedOwners.values()].filter(owners => owners.size > 1).length;
+
+  // Reconstruct the answer graph from shared letter ownership. A board with
+  // isolated answer components is rejected independently of generator metadata.
+  const wordAdjacency = new Map([...wordsById.keys()].map(id => [id, new Set()]));
+  for (const owners of expectedOwners.values()) {
+    const ids = [...owners];
+    for (let index = 0; index < ids.length; index++) {
+      for (let other = index + 1; other < ids.length; other++) {
+        wordAdjacency.get(ids[index])?.add(ids[other]);
+        wordAdjacency.get(ids[other])?.add(ids[index]);
+      }
+    }
+  }
+  if (wordAdjacency.size > 1) {
+    const first = wordAdjacency.keys().next().value;
+    const visited = new Set([first]);
+    const queue = [first];
+    while (queue.length) {
+      const current = queue.shift();
+      for (const next of wordAdjacency.get(current) ?? []) {
+        if (!visited.has(next)) { visited.add(next); queue.push(next); }
+      }
+    }
+    if (visited.size !== wordAdjacency.size) {
+      issue(errors, 'DISCONNECTED_WORD_GRAPH', 'Все ответы должны быть связаны через реальные пересечения букв.', {
+        connectedWords: visited.size, totalWords: wordAdjacency.size,
+        isolatedWordIds: [...wordAdjacency.keys()].filter(id => !visited.has(id))
+      });
+    }
+  }
+
   return { valid: errors.length === 0, errors, metrics };
 }
