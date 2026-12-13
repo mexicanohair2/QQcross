@@ -19,6 +19,7 @@ async function main() {
     minimumLogicClueCells: 3,
   };
   const runs = [];
+  let firstGeneratedScanword = null;
   const fingerprints = new Set();
   let specialRequested = 0;
   let specialGenerated = 0;
@@ -35,6 +36,7 @@ async function main() {
     }
 
     const independentAudit = auditScanwordIndependent(result.scanword, dictionary);
+    if (firstGeneratedScanword === null) firstGeneratedScanword = result.scanword;
     const validation = validateScanword(result.scanword, dictionary, {
       requiredImageCount: 5,
       minimumLogicClueCells: 3,
@@ -103,6 +105,7 @@ async function main() {
   console.log(JSON.stringify(report, null, 2));
   fs.mkdirSync("artifacts", { recursive: true });
   fs.writeFileSync("artifacts/scanword-20-report.json", JSON.stringify(report, null, 2));
+  if (firstGeneratedScanword) fs.writeFileSync("artifacts/scanword-20-sample.json", JSON.stringify(firstGeneratedScanword, null, 2));
 
   assert.equal(validRuns, true, "The first gate must produce 20/20 independently validated puzzles.");
   assert.equal(specialRequested, 5, "Exactly runs 4, 8, 12, 16 and 20 must request the eleven-letter answer.");
