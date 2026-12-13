@@ -2,6 +2,7 @@
 (()=>{
  "use strict";
  const KEY="qqcross.companion.name.v1.";
+ let bindGeneration=0;
  const $=s=>document.querySelector(s);
  const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const userKey=id=>KEY+(id||"guest");
@@ -30,7 +31,6 @@
   const heading=$("#qqCompanionGreeting"),note=$("#qqCompanionNameNote"),status=$("#qqCompanionNameStatus");
   if(!input||!form)return;
   let current=readLocal(userId);
-  let request=0;
   const paint=(name,source)=>{
    const value=String(name||"").trim();
    if(value){input.value=value;heading.textContent=value;note.textContent="Облачко будет откликаться на это имя в твоём аккаунте."}
@@ -39,10 +39,10 @@
    else if(source==="cloud")status.textContent="Имя синхронизировано с аккаунтом.";
   };
   paint(current);
-  const ticket=++request;
+  const ticket=++bindGeneration;
   if(isCloud){
    supabase.from("companion_profiles").select("companion_name").eq("user_id",userId).maybeSingle().then(({data,error})=>{
-    if(ticket!==request||!root.isConnected)return;
+    if(ticket!==bindGeneration||!root.isConnected)return;
     if(error){status.textContent="Облачная настройка имени станет доступна после обновления сервера.";return}
     const cloudName=String(data?.companion_name||"").trim();
     if(cloudName){current=cloudName;writeLocal(userId,cloudName);paint(cloudName,"cloud")}
@@ -58,8 +58,10 @@
     try{
      const {data,error}=await supabase.rpc("set_companion_name",{p_name:name});
      if(error)throw error;
+     if(ticket!==bindGeneration||!root.isConnected)return;
      current=String(data||name);writeLocal(userId,current);paint(current,"cloud");
     }catch(error){
+     if(ticket!==bindGeneration||!root.isConnected)return;
      current=name;writeLocal(userId,name);paint(name,"local");
      status.textContent=/function|schema cache|does not exist|could not find/i.test(String(error?.message||""))
       ?"Имя сохранено на устройстве. Для облачной синхронизации ещё нужно применить миграцию."
