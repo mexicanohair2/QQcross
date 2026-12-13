@@ -65,17 +65,17 @@
     live.catalog.forEach(item=>{if(!live.bundleItems.has(item.bundle_id))live.bundleItems.set(item.bundle_id,[]);live.bundleItems.get(item.bundle_id).push(item)});
     (bundles.data||[]).forEach(b=>live.bundleTitles.set(b.id,b.title));
     paintMascot();
-    if(live.preview!==null){actions.hidden=false;previewTitle.textContent="Примерка: "+(live.bundleTitles.get(live.previewBundleId)||"Образ");const allOwned=live.preview.every(itemId=>live.owned.has(itemId));previewNote.textContent=allOwned?"Всё готово к сохранению. Пока не подтвердил — прежний образ не изменён.":"Можно рассмотреть комплект. Чтобы надеть его, сначала собери все детали.";confirm.disabled=!allOwned;}else{actions.hidden=true;}
+    if(live.preview!==null){actions.hidden=false;previewTitle.textContent="Примерка: "+(live.bundleTitles.get(live.previewBundleId)||"Образ");const allOwned=live.preview.length>0&&live.preview.every(itemId=>live.owned.has(itemId));previewNote.textContent=!live.preview.length?"Добавь хотя бы одну деталь.":allOwned?"Всё готово к сохранению. Пока не подтвердил — прежний образ не изменён.":"Можно рассмотреть детали. Чтобы сохранить образ, сначала собери выбранные предметы.";confirm.disabled=!allOwned;}else{actions.hidden=true;}
     const rows=bundles.data||[];
     if(!rows.length){status.textContent="Каталог пока пуст.";return}
     status.textContent="10 тематических комплектов · 1000 монет за комплект · надето деталей: "+live.equipped.length;
     grid.innerHTML=rows.map(bundle=>{
      const items=live.bundleItems.get(bundle.id)||[],has=items.length>0&&items.every(item=>live.owned.has(item.id)),wearing=has&&items.every(item=>live.equipped.includes(item.id));
-     return '<article class="qq-wardrobe-item"><div class="qq-wardrobe-item__art">'+cloudArt(items)+'</div><div class="qq-wardrobe-item__copy"><h3>'+esc(bundle.title)+'</h3><ul>'+items.map(item=>'<li>'+esc(item.title)+'</li>').join("")+'</ul><div class="qq-wardrobe-item__foot"><b>🪙 '+Number(bundle.price_coins||1000)+'</b><button class="btn '+(has?"":"primary")+'" type="button" data-wardrobe-buy="'+esc(bundle.id)+'" '+(has?"disabled":"")+'>'+(has?"В коллекции":"Купить")+'</button></div><button class="btn qq-wardrobe-equip" type="button" data-wardrobe-preview="'+esc(bundle.id)+'">'+(wearing?"Примерить снова":"Примерить")+'</button></div></article>';
+     return '<article class="qq-wardrobe-item"><div class="qq-wardrobe-item__art">'+cloudArt(items)+'</div><div class="qq-wardrobe-item__copy"><h3>'+esc(bundle.title)+'</h3><ul>'+items.map(item=>'<li><button class="qq-wardrobe-item-toggle" type="button" data-wardrobe-item="'+esc(item.id)+'" aria-pressed="false">'+esc(item.title)+' <span>＋</span></button></li>').join("")+'</ul><div class="qq-wardrobe-item__foot"><b>🪙 '+Number(bundle.price_coins||1000)+'</b><button class="btn '+(has?"":"primary")+'" type="button" data-wardrobe-buy="'+esc(bundle.id)+'" '+(has?"disabled":"")+'>'+(has?"В коллекции":"Купить")+'</button></div><button class="btn qq-wardrobe-equip" type="button" data-wardrobe-preview="'+esc(bundle.id)+'">'+(wearing?"Примерить снова":"Примерить")+'</button></div></article>';
     }).join("");
     const saved=looks.data||[];
     looksList.innerHTML=saved.length?saved.map(look=>'<div class="qq-wardrobe-look"><span><b>'+esc(look.name)+'</b><small>'+look.item_ids.length+' предметов</small></span><button class="btn" type="button" data-wardrobe-activate="'+esc(look.id)+'">Примерить и надеть</button></div>').join(""):'<p class="muted small">Пока нет сохранённых образов.</p>';
-    grid.querySelectorAll("[data-wardrobe-preview]").forEach(button=>button.addEventListener("click",()=>{
+    grid.querySelectorAll("[data-wardrobe-item]").forEach(button=>button.addEventListener("click",()=>{\n     const id=button.dataset.wardrobeItem,item=live.catalog.find(x=>x.id===id);if(!item)return;\n     const draft=live.preview===null?[...live.equipped]:[...live.preview];\n     const existing=draft.indexOf(id);if(existing>=0)draft.splice(existing,1);else{if(item.category!=="extra"){for(let i=draft.length-1;i>=0;i--){const current=live.catalog.find(x=>x.id===draft[i]);if(current?.category===item.category)draft.splice(i,1)}}draft.push(id)}\n     live.preview=draft;live.previewBundleId="";actions.hidden=false;previewTitle.textContent="Собранный образ";\n     const allOwned=draft.length>0&&draft.every(itemId=>live.owned.has(itemId));previewNote.textContent=!draft.length?"Добавь хотя бы одну деталь.":allOwned?"Выбранные детали есть в коллекции. Можно подтвердить образ.":"Это примерка. Чтобы сохранить образ, сначала собери выбранные предметы.";confirm.disabled=!allOwned;\n     grid.querySelectorAll("[data-wardrobe-item]").forEach(node=>{const selected=draft.includes(node.dataset.wardrobeItem);node.setAttribute("aria-pressed",String(selected));node.querySelector("span").textContent=selected?"✓":"＋"});paintMascot();status.textContent="Детали можно смешивать между комплектами. Изменения ещё не сохранены.";\n    }));\n    grid.querySelectorAll("[data-wardrobe-preview]").forEach(button=>button.addEventListener("click",()=>{
      const id=button.dataset.wardrobePreview;live.previewBundleId=id;live.preview=(live.bundleItems.get(id)||[]).map(x=>x.id);
      actions.hidden=false;previewTitle.textContent="Примерка: "+(live.bundleTitles.get(id)||"Образ");
      const allOwned=live.preview.every(itemId=>live.owned.has(itemId));
@@ -103,7 +103,7 @@
    }
   };
   confirm.onclick=async()=>{
-   const ids=live.preview;if(!Array.isArray(ids)||!ids.length)return;
+   const ids=live.preview;if(!Array.isArray(ids)||!ids.length){previewNote.textContent="Добавь хотя бы одну деталь.";return;}
    if(!ids.every(id=>live.owned.has(id))){previewNote.textContent="Для этого образа нужно собрать весь комплект.";return}
    confirm.disabled=true;confirm.textContent="Сохраняем…";
    try{
