@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { analyzeRequiredBorderFeasibility, deriveWordSlots, getAnswerCoordinates, validateTopology } from '../src/topology.js';
-import { generateTopology } from '../src/topology-builder.js';
+import { generateTopology, getTopologyScaffolds } from '../src/topology-builder.js';
 
 function makeGrid(defaultType = 'letter') {
   return Array.from({ length: 12 }, (_, row) => Array.from({ length: 8 }, (_, col) => ({
@@ -124,41 +124,35 @@ test('coordinate helper obeys the canonical four-direction table', () => {
   assert.equal(getAnswerCoordinates({ row: 0, col: 0 }, 'up', 1), null);
 });
 
-test('supports dynamic top-row clue omissions while covering all 96 cells', () => {
-  const rows = [
-    '.##....#',
-    '#..#.##.',
-    '#..#....',
-    '#......#',
-    '#...#..#',
-    '#...#.##',
-    '#..#..#.',
-    '#....##.',
-    '#..#...#',
-    '#....#..',
-    '#..#..#.',
-    '#......#'
-  ];
-  const grid = makeGrid('letter');
-  for (let row = 0; row < 12; row++) {
-    for (let col = 0; col < 8; col++) {
-      if (row === 0 && col === 0) {
-        grid[row][col] = { row, col, type: 'corner', letter: null, questionIds: [], wordIds: [] };
-      } else if (rows[row][col] === '#') {
-        setQuestion(grid, row, col);
-      }
-    }
-  }
+test('supports the dedicated special top-row layout while covering all 96 cells', () => {
+  const specialPattern = getTopologyScaffolds().at(-1);
+  const result = generateTopology({
+    seed: 481516,
+    includeSpecialEleven: true,
+    specialPattern,
+    maxTwoLetterSlots: 4,
+    maxAttempts: 1
+  });
 
-  const result = validateTopology(grid, { requireConnected: true, allowSpecialElevenBoundary: true });
-  assert.equal(result.valid, true, JSON.stringify(result.errors));
-  assert.equal(result.metrics.totalCells, 96);
-  assert.equal(result.metrics.questionCells, 34);
-  assert.ok(result.metrics.horizontalSlots + result.metrics.verticalSlots >= 25);
-  assert.ok(result.slots.some(slot => slot.axis === 'horizontal' && slot.endpoints[0].row === 0));
-  assert.ok(result.errors.length === 0);
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(result.topology.validation.valid, true);
+  assert.equal(result.topology.metrics.totalCells, 96);
+  assert.equal(result.topology.pattern[0][0], '.');
+  assert.equal(result.topology.pattern[0][1], '#');
+  assert.equal(result.topology.pattern[0][2], '#');
+  assert.equal(result.topology.pattern[0][4], '.');
+  assert.equal(result.topology.slots.some(slot =>
+    slot.axis === 'horizontal'
+    && slot.endpoints[0].row === 0
+    && slot.endpoints[0].col === 1
+  ), false);
+  assert.ok(result.topology.slots.some(slot =>
+    slot.axis === 'horizontal'
+    && slot.endpoints[0].row === 0
+    && slot.endpoints[0].col === 2
+  ));
+  assert.equal(result.topology.slots.filter(slot => slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY').length, 1);
 });
-
 test('requires the top-left anchor and complete left border, but not every top-row cell', () => {
   const grid = makeGrid('letter');
   grid[0][0] = { row: 0, col: 0, type: 'corner', letter: null, questionIds: [], wordIds: [] };
