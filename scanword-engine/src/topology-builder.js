@@ -304,6 +304,30 @@ function getStrictStandardScaffolds() {
     }
   }
 
+  // If one- and two-cell neighborhoods are too constrained by slot
+  // geometry, explore short validator-gated mutation walks from every known
+  // valid seed. This avoids treating the first seven masks as the entire
+  // production topology space. The search is deterministic and bounded.
+  const mutationSources = [...valid];
+  let probeSeed = 730201;
+  for (const scaffold of mutationSources) {
+    if (valid.length >= 24) break;
+    for (let probe = 0; probe < 48 && valid.length < 24; probe++) {
+      const mutated = mutateValidatedScaffold(
+        scaffold,
+        false,
+        createRng(probeSeed++),
+        48,
+        5
+      );
+      if (!mutated.candidate || mutated.candidate.metrics.centerQuestionCells < 5) continue;
+      const key = mutated.candidate.pattern.join('/');
+      if (unique.has(key)) continue;
+      unique.add(key);
+      valid.push(mutated.candidate.pattern);
+    }
+  }
+
   strictStandardScaffoldCache = valid;
   return strictStandardScaffoldCache;
 }
