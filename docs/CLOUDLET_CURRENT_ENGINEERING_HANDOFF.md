@@ -1,0 +1,91 @@
+# Cloudlet — current engineering handoff
+
+Updated: 2026-12-13  
+Repository: `mexicanohair2/QQcross`  
+Working branch: `cloudlet/p0-audit-baseline`  
+Production/main: not modified by this workstream.
+
+## Product scope
+
+This workstream owns Cloudlet, the single QQCross AI companion. It does not own the scanword generator, dictionary, or game infrastructure. Do not revive a separate QQ AI product. Existing Quantum-AI-named Worker/client code is treated as a legacy runtime to audit and potentially adapt behind Cloudlet contracts, not as the final product identity.
+
+## Current target architecture
+
+QQCross mobile UI -> authenticated Cloudlet API -> Companion Core -> optional modules:
+- Dialogue and context
+- Personality policy
+- Memory (separate from history)
+- Search and evidence verification
+- Education
+- Vision
+- server-side model adapter
+
+Supabase stores authenticated conversation history and durable memory with owner-scoped RLS. External content and uploaded documents are untrusted. Cloudlet has no authority to mutate game state, purchases, inventory, ratings, or matches.
+
+## Confirmed work completed
+
+1. Audited the existing Cloudflare Worker snapshot and Supabase quota Edge Function source.
+2. Captured the Worker source on this isolated branch for reproducible review; it is not a deployment artifact.
+3. Added a Node.js unit-test workflow.
+4. Fixed the test request authorization fixture.
+5. Added an explicit untrusted-data boundary for search results before synthesis.
+6. Added 10-second AbortController timeouts for Worker outbound Supabase Auth and quota calls.
+7. Added unit tests for message normalization, reservation estimates, successful chat, web search, refund behavior, malformed images, origin rejection, missing bearer token, unconfirmed accounts, and timeout-signal wiring.
+8. Designed Memory Engine tables and owner-isolation requirements; no migration applied.
+9. Designed Companion Core module contracts.
+10. Defined personality, education, and mobile UI specifications.
+11. Recorded security and reliability findings, including rate-limit separation and reservation accounting risk.
+12. Defined the 15 specialist work roles. All 15 contributed scoped design/review work in this assistant/tool session; no 15 independent model instances were launched.
+
+## Key files
+
+- `docs/CLOUDLET_P0_AUDIT.md`
+- `docs/CLOUDLET_SECURITY_RELIABILITY_REVIEW.md`
+- `docs/CLOUDLET_MULTI_AGENT_OPERATING_MODEL.md`
+- `docs/CLOUDLET_MEMORY_ENGINE_DESIGN.md`
+- `docs/CLOUDLET_COMPANION_CORE_DESIGN.md`
+- `docs/CLOUDLET_PERSONALITY_POLICY.md`
+- `docs/CLOUDLET_EDUCATION_MODULE_DESIGN.md`
+- `docs/CLOUDLET_MOBILE_UI_SPEC.md`
+- `cloudflare/quantum-ai-chat-api/worker.mjs`
+- `cloudflare/quantum-ai-chat-api/worker.test.mjs`
+- `cloudflare/quantum-ai-chat-api/README.md`
+- `cloudflare/quantum-ai-chat-api/TESTING.md`
+- `.github/workflows/cloudlet-worker-tests.yml`
+
+## Verification
+
+- GitHub Actions run #7: Worker tests job succeeded after adding bounded Supabase outbound requests.
+- GitHub Actions run #8: Worker tests job succeeded after adding origin/auth/account-gate tests.
+- Run #9 is checking the additional assertion that Supabase Auth calls receive an AbortSignal; status must be refreshed before relying on it.
+- Unit tests are mocked. No live Supabase, deployed Worker, real model, or production search test has been performed.
+
+## Findings and blockers
+
+1. Connected Supabase project was observed as INACTIVE. Do not restore or mutate it without explicit user authorization. Database introspection and live RLS validation remain blocked.
+2. Existing browser chat client stores up to 80 messages in localStorage and sends the last eight to the Worker. This is neither server-synced history nor durable memory.
+3. Existing hourly turn limiter is used by the game AI Edge Function for game turns and its in-game ask mode. Cloudlet should have a separate limiter to avoid consuming game allowance.
+4. Search returns snippets and metadata; independent source-page verification is not implemented.
+5. Settlement SQL caps charge at reserved neurons. Measure production estimate-versus-actual usage before changing accounting.
+6. Existing browser request timeout is 90 seconds; worst-case server-side call chain may exceed this. Align end-to-end timeouts before rollout.
+7. Live Cloudflare deployment equivalence, secrets, environment configuration, and production DB state have not been verified.
+
+## Exact next tasks
+
+### P0 — finish audit and safeguards
+1. Refresh CI run #9 and resolve any test failure.
+2. Review request timeout budget end-to-end; avoid client abort before server settlement completes.
+3. Design a dedicated Cloudlet request-frequency limiter independent from the game AI limiter and daily neuron ledger.
+4. Add explicit test coverage for retry/idempotency and concurrent reservations.
+
+### P1 — prepare implementation
+5. Once the intended Supabase development project is active and authorized for inspection, inspect live migration inventory and schema.
+6. Reconcile Memory Engine design against actual schema; then add a migration on this branch with RLS and ownership tests.
+7. Build Companion Core as a pure, mockable router before connecting model providers.
+8. Integrate the legacy Worker only through a stable Cloudlet API adapter after contracts and safety tests pass.
+
+## Safety and change-control
+
+- Do not merge to `main`, deploy Worker code, apply Supabase migrations, restore an inactive project, rotate secrets, or modify production without explicit authorization.
+- Do not claim tests passed unless the current CI run confirms it.
+- Do not claim 15 independent agents were launched; report role-based contributions accurately.
