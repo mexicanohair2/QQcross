@@ -51,7 +51,7 @@
   replyBubble.setAttribute("aria-live","polite");
   replyBubble.innerHTML='<span class="qq-cloud-reply-tail" aria-hidden="true"></span><p class="qq-cloud-reply-text"></p><div class="qq-cloud-reply-sources"></div><button type="button" class="qq-cloud-reply-next">Спросить ещё</button>';
   document.body.appendChild(replyBubble);
-  const positionReplyBubble=()=>{if(replyBubble.hidden)return;const r=el.getBoundingClientRect(),b=replyBubble.getBoundingClientRect(),w=b.width||Math.min(440,innerWidth-24),h=replyBubble.offsetHeight||100,x=clamp(r.left+r.width/2,w/2+12,innerWidth-w/2-12),above=r.top>h+24;replyBubble.classList.toggle("is-below",!above);replyBubble.style.left=x+"px";replyBubble.style.top=(above?Math.max(8,r.top-12):Math.min(innerHeight-h-8,r.bottom+12))+"px";};
+  const positionReplyBubble=()=>{if(replyBubble.hidden)return;const r=el.getBoundingClientRect(),w=Math.min(292,innerWidth-20),h=replyBubble.offsetHeight||100,x=clamp(r.left+r.width/2,w/2+10,innerWidth-w/2-10),above=r.top>h+24;replyBubble.classList.toggle("is-below",!above);replyBubble.style.left=x+"px";replyBubble.style.top=(above?Math.max(8,r.top-12):Math.min(innerHeight-h-8,r.bottom+12))+"px";};
   replyBubble.querySelector(".qq-cloud-reply-next").addEventListener("click",()=>openPanel());
   let replyTimer=0;
   const showReply=(message,sources=[])=>{
