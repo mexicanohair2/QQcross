@@ -37,7 +37,7 @@
   panel.addEventListener("input",resetIdle);
   panel.addEventListener("keydown",resetIdle);
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)closePanel();});
-  el.addEventListener("click",event=>{if(event.detail===0)openPanel();});
+  el.addEventListener("click",()=>{if(panel.hidden)openPanel();});
   window.QQCloudCompanion={open:openPanel,close:closePanel,setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed&&!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}};
   let idleTimer=0,moveTimer=0,captionTimer=0,drag=null,raf=0,lastFrame=0,velocityX=0,velocityY=0,targetX=0,targetY=0,wallCooldown=0,emotionTimer=0,ambientTimer=0;
   const paused=()=>document.hidden||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
