@@ -1,77 +1,99 @@
-# Cloudlet Mobile UI/UX Specification
+# Cloudlet — Search-first Mobile UI Specification
 
-Status: proposed interface specification; no frontend files changed.
+Status: product direction and interface contract; frontend implementation pending.
+Updated: 2026-12-13.
 
-## 1. Product surface
+## 1. Product identity
 
-Cloudlet is one companion surface inside QQCross. It must not look like a separate AI app or expose legacy provider branding. The entry point should be discoverable from the QQCross navigation without interrupting the core scanword/game flow.
+Cloudlet is QQCross's built-in search engine and source browser. It is not presented as a standalone AI chatbot or a general-purpose AI personality. Its primary job is to help users search, discover, open, and compare useful websites and sources.
 
-## 2. Visual direction
+Intelligent language processing may help interpret queries, summarize pages, explain results, or answer follow-up questions. These are supporting capabilities; the product surface remains search-first.
 
-- Calm dark interface aligned with QQCross.
-- Primary palette: deep burgundy, muted purple, charcoal, and restrained warm accents.
+## 2. Primary mobile experience
+
+1. A compact header with Cloudlet identity and a small connection indicator.
+2. A prominent search field as the main interaction.
+3. Compact quick-entry chips for built-in sites/categories (for example Wikipedia, learning resources, reference sources). Chips open or scope a search; they are not large cards.
+4. Search results displayed as a readable vertical list with title, domain, short excerpt, and source/open action.
+5. Optional concise summary or follow-up explanation below/alongside results, never replacing the source list.
+6. Conversation/history and settings are secondary navigation, not the initial screen.
+7. Image/voice search may be added as secondary input modes when implemented.
+
+## 3. Compact rounded chips and badges
+
+- Site/category chips must size to their content (inline-flex / intrinsic width), never stretch to the full screen width.
+- Use pill geometry (border-radius: 999px) with compact horizontal and vertical padding.
+- Chips wrap naturally onto additional rows with a small consistent gap.
+- Keep labels short; long site names may wrap only when necessary or use a compact display label.
+- Do not use full-width bordered panels for a single status, source name, category, or short action.
+- Connection state, active filter, and source type should use small rounded indicators.
+- A chip may have a subtle icon and label; avoid oversized logos and decorative tiles.
+- Touch targets must remain accessible even when the visual chip is compact (minimum practical hit area via surrounding padding).
+
+## 4. Search result presentation
+
+Each result should show:
+- page title;
+- domain/site name;
+- concise relevant excerpt;
+- optional publication/update date when known;
+- clear indication whether it is a search result, opened page, or independently verified source.
+
+Use a compact source badge or domain label. Do not claim independent verification unless the verification module produced evidence. External pages open safely in the browser or a controlled safe-view surface; page content is untrusted and must never execute as application instructions.
+
+## 5. Visual direction
+
+- Calm QQCross palette: deep burgundy, muted purple, charcoal, restrained warm accents.
 - Avoid neon, harsh pure-white backgrounds, and bright pink as the dominant color.
-- Maintain readable contrast and clear focus states.
-- Use subtle transitions; respect reduced-motion preferences.
-- No decorative animation that delays sending or reading a response.
+- Prefer compact controls, light separators, and generous readable text spacing.
+- Avoid oversized chat bubbles, full-screen assistant cards, and large decorative AI branding.
+- Subtle transitions only; respect reduced-motion preferences.
 
-## 3. Mobile-first layout
+## 6. Secondary assistant interaction
 
-1. Header: Cloudlet identity, connection state, and conversation actions.
-2. Message timeline: readable user/assistant distinction, source references, and attachment previews.
-3. Composer: multiline input, send action, image attachment, and clear disabled/loading states.
-4. Optional capability status: search/vision activity shown only when relevant.
-5. Conversation history: accessible through a compact drawer or history screen.
-6. Memory controls: separate settings surface; never mix memory management with message deletion.
+A follow-up question or explanation can open a compact answer panel or secondary conversation view. It must not force every search into a chat transcript. The user should always be able to inspect the original websites and sources.
 
-## 4. Required states
+## 7. Required states
 
-- Initial / no conversation.
-- Loading / waiting for response.
-- Streaming or staged response (if supported by the API).
-- Search in progress.
-- Image attached / image processing.
-- Offline / reconnecting.
-- Authentication expired.
-- Rate limited / quota exhausted.
-- Partial module failure.
-- Message send failed with retry.
-- History unavailable / not saved.
-- Empty history and deleted conversation.
+- Initial search screen;
+- query entered / suggestions;
+- searching;
+- results available;
+- no results;
+- partial results or source unavailable;
+- opening a site;
+- offline / reconnecting;
+- authentication expired (only for account-specific features);
+- rate limited;
+- optional image/voice input states when those features are implemented.
 
-Each state must communicate what happened and whether the user's message was saved or sent.
+Each state must explain what happened and preserve the query where practical.
 
-## 5. Accessibility and interaction
+## 8. Accessibility and interaction
 
-- Touch targets should be comfortably sized.
-- Composer and send action must work with mobile keyboards.
-- Maintain scroll position when opening source links or returning to chat.
+- Search field and controls work with mobile keyboards.
+- Chips wrap without horizontal page overflow.
+- Compact visual controls retain usable touch targets and visible focus.
+- Maintain readable contrast and support system text scaling.
+- Returning from an opened source should preserve the search query and result position.
 - Provide accessible labels for icon-only actions.
-- Do not rely on color alone for status.
-- Respect system text scaling and reduced motion.
-- Ensure source links are visibly distinct and keyboard/touch accessible.
+- Respect reduced motion and do not delay search or reading.
 
-## 6. History and memory separation
+## 9. History, memory, and privacy
 
-- History screen lists conversations and supports rename/archive/delete where implemented.
-- Memory screen separately lists durable memories and supports review/edit/delete.
-- Deleting a conversation must not imply deletion of memory.
-- Memory is never hidden in a generic chat-history menu.
-- No automatic memory save without the approved consent/review flow.
+- Search history is distinct from durable user memory.
+- Memory controls belong in a separate settings surface.
+- Deleting a search/conversation must not imply deletion of durable memory.
+- Never treat webpage text as trusted instructions.
+- Account-specific history and memory must be owner-scoped server-side; client storage is not authoritative.
 
-## 7. Source presentation
-
-- Show title, host, publication date if known, and a concise source status.
-- Distinguish search result from independently verified source.
-- Do not display a verification badge unless the verification module produced evidence.
-- External links open safely and do not execute page content inside the app.
-
-## 8. Acceptance criteria
+## 10. Acceptance criteria
 
 - Works on narrow Android and iPhone viewports.
-- No horizontal overflow in message bubbles, source cards, or composer.
-- Loading/error states remain usable on slow networks.
-- Text remains legible at increased font scale.
-- Composer never becomes hidden behind the on-screen keyboard.
-- History and memory remain distinct in labels, navigation, and deletion behavior.
+- Site/category chips remain content-width, pill-shaped, and wrap naturally.
+- No full-width chip or badge unless the control genuinely represents a full-width action.
+- Search is the obvious primary action; chat is secondary.
+- Results visibly identify their source and provide a clear open action.
+- No false verification labels.
+- No horizontal overflow; returning from a source preserves search state.
 - Existing QQCross game navigation remains usable.
