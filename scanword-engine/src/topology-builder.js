@@ -311,20 +311,6 @@ function countCenterQuestions(matrix) {
 function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget = 96, maxTwoLetterSlots = 8) {
   const matrix = cloneRows(baseRows);
 
-  // The ordinary top-row anchor at (0,4) already launches its RIGHT answer.
-  // Any later question in column 4 would make the same cell launch a DOWN
-  // answer as well. Keep that column letter-only below the anchor; when a
-  // row would otherwise lose its only horizontal terminal, relocate that
-  // clue one cell right. The full topology validator still decides whether
-  // the repaired scaffold is usable.
-  if (!includeSpecialEleven) {
-    for (let row = 1; row < CONFIG.HEIGHT; row++) {
-      if (matrix[row][4] !== '#') continue;
-      matrix[row][4] = '.';
-      if (matrix[row][5] !== '#') matrix[row][5] = '#';
-    }
-  }
-
   let candidate = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, includeSpecialEleven ? 4 : 5);
   if (!candidate) return { candidate: null, accepted: 0, tried: 0 };
 
