@@ -198,3 +198,54 @@ test("editing a saved-look preview confirms the edited item selection, not the o
     args: { p_item_ids: ["cat-ears", "cat-whiskers", "cat-bib"] }
   });
 });
+
+test("a pending purchase from the previous account cannot update the next account balance", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const host = document.createElement("main");
+    host.id = "wardrobe-account-switch-test";
+    host.innerHTML = window.QQCompanionWardrobe.markup();
+    document.body.appendChild(host);
+    const tableRows = {
+      companion_bundles: [{ id: "cat", title: "Кот", price_coins: 1000, sort_order: 1 }],
+      companion_catalog_items: [],
+      companion_inventory: [],
+      companion_profiles: null,
+      companion_looks: []
+    };
+    let resolvePurchase;
+    const delayedClient = {
+      from(table) {
+        const result = { data: tableRows[table], error: null };
+        return {
+          select() { return this; },
+          eq() { return this; },
+          order() { return this; },
+          maybeSingle() { return Promise.resolve(result); },
+          then(resolve, reject) { return Promise.resolve(result).then(resolve, reject); }
+        };
+      },
+      rpc(name) {
+        if (name !== "purchase_companion_bundle") throw new Error("Unexpected RPC: " + name);
+        return new Promise(resolve => { resolvePurchase = resolve; });
+      }
+    };
+    window.__previousAccountBalanceUpdates = [];
+    window.__resolvePreviousAccountPurchase = value => resolvePurchase(value);
+    window.QQCompanionWardrobe.bind({
+      supabase: delayedClient,
+      userId: "cloud-account-a",
+      onBalance: balance => window.__previousAccountBalanceUpdates.push(balance)
+    });
+  });
+  const buy = page.locator("#wardrobe-account-switch-test [data-wardrobe-buy='cat']");
+  await expect(buy).toBeVisible();
+  await buy.click();
+  await page.evaluate(() => {
+    window.QQCompanionWardrobe.bind({ supabase: null, userId: "local-account-b" });
+    window.__resolvePreviousAccountPurchase({ data: { balance: 9000 }, error: null });
+  });
+  await expect(page.locator("#wardrobe-account-switch-test #qqWardrobeStatus"))
+    .toHaveText("Гардероб и облачное сохранение доступны после входа в аккаунт.");
+  await expect.poll(() => page.evaluate(() => window.__previousAccountBalanceUpdates)).toEqual([]);
+});
