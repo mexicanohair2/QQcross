@@ -83,7 +83,7 @@ const SCAFFOLD_VARIANTS = Object.freeze([
  * question column.
  */
 const LOW_SHORT_SCAFFOLD = Object.freeze([
-  '.#...###',
+  '.#......',
   '#...#...',
   '#...#...',
   '#...#...',
@@ -102,6 +102,12 @@ function createScaffold(extraRows) {
     ? extraRows.reduce((sum, row) => sum + Number(row || 0), 0) % SCAFFOLD_VARIANTS.length
     : 0;
   return SCAFFOLD_VARIANTS[variantIndex].map(row => row);
+}
+
+function createSpecialScaffold(extraRows) {
+  const rows = createScaffold(extraRows);
+  rows[0] = '.#......';
+  return rows;
 }
 
 const SCAFFOLDS = Object.freeze([
@@ -129,7 +135,8 @@ function toRoleGrid(matrix) {
 function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6) {
   if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
   if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
-  if (countTopQuestions(matrix) < 3) return null;
+  const topQuestionCount = countTopQuestions(matrix);
+  if (includeSpecialEleven ? topQuestionCount !== 1 : topQuestionCount < 3) return null;
   const interiorQuestionCells = countInteriorQuestions(matrix);
   const centerQuestionCells = countCenterQuestions(matrix);
   if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < 5) return null;
@@ -286,7 +293,7 @@ export function generateTopology(options = {}) {
       ? -1
       : requestedScaffoldIndex ?? Math.floor(random() * SCAFFOLD_VARIANTS.length);
     const scaffold = includeSpecialEleven
-      ? (Array.isArray(options.specialPattern) ? options.specialPattern : createScaffold(specialRows))
+      ? (Array.isArray(options.specialPattern) ? options.specialPattern : createSpecialScaffold(specialRows))
       : SCAFFOLDS[scaffoldIndex];
     const mutated = mutateValidatedScaffold(
       scaffold,
