@@ -4,7 +4,7 @@ const bundleIds = ["deputat","prisoner","thief","samurai","claw-hero","cat","old
 const itemIds = [
   "deputat-hat","deputat-suit","deputat-tie","deputat-case","prisoner-cap","prisoner-shirt","prisoner-number","prisoner-chain",
   "thief-mask","thief-shirt","thief-bag","thief-gloves","samurai-helmet","samurai-armor","samurai-sash","samurai-crest",
-  "claw-hero-mask","claw-hero-suit","claw-hero-claws","claw-hero-cape","cat-ears","cat-whiskers","cat-bib","cat-bow",
+  "claw-hero-mask","claw-hero-suit","claw-hero-gloves","claw-hero-cape","cat-ears","cat-whiskers","cat-bib","cat-bow",
   "old-man-hair","old-man-beard","old-man-cardigan","old-man-scarf","chicken-comb","chicken-bib","chicken-bow","chicken-wings",
   "traffic-cap","traffic-vest","traffic-whistle","traffic-baton","mummy-wrap","mummy-bandages","mummy-neck","mummy-loose-bandage"
 ];
