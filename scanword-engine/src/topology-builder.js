@@ -238,6 +238,25 @@ function getStrictStandardScaffolds() {
     }
   }
 
+  // Reordering interior rows keeps the mandatory top/left anchors intact
+  // while exploring different vertical crossing patterns.
+  const rowSwapSources = [...valid];
+  for (const scaffold of rowSwapSources) {
+    if (valid.length >= 24) break;
+    const matrix = cloneRows(scaffold);
+    for (let firstRow = 1; firstRow < CONFIG.HEIGHT - 1 && valid.length < 24; firstRow++) {
+      for (let secondRow = firstRow + 1; secondRow < CONFIG.HEIGHT - 1 && valid.length < 24; secondRow++) {
+        const first = matrix[firstRow];
+        matrix[firstRow] = matrix[secondRow];
+        matrix[secondRow] = first;
+        addIfValid(matrix);
+        const restore = matrix[firstRow];
+        matrix[firstRow] = matrix[secondRow];
+        matrix[secondRow] = restore;
+      }
+    }
+  }
+
   // Single flips yield only a small number of valid masks. Bounded pair swaps
   // preserve clue density and expose substantially more connected layouts.
   const pairSwapSources = [...valid];
