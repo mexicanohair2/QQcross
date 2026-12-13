@@ -131,12 +131,13 @@
   }
   function startAnimation(){if(!paused()&&!raf){lastFrame=0;raf=requestAnimationFrame(animate)}}
   function stopAnimation(){if(raf){cancelAnimationFrame(raf);raf=0}lastFrame=0}
-  const onMotionPreferenceChange=()=>{if(paused())stopAnimation();else startAnimation()};
+  const onMotionPreferenceChange=()=>{if(paused()){stopAnimation();clearInterval(moveTimer);clearTimeout(ambientTimer);clearTimeout(poseTimer)}else{startAnimation();schedule();resetIdle()}};
   if(motionQuery?.addEventListener)motionQuery.addEventListener("change",onMotionPreferenceChange);else motionQuery?.addListener?.(onMotionPreferenceChange);
   let previousAmbientExpression="",previousAmbientPose="";
   const chooseVaried=(items,previous)=>{const choices=items.filter(item=>item!==previous);return choices[Math.floor(Math.random()*choices.length)]||items[0]};
   function ambientExpression(){
    clearTimeout(ambientTimer);
+   if(paused()){ambientTimer=0;return}
    if(!panel.hidden||drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy")){ambientTimer=setTimeout(ambientExpression,4500);return}
    const moods=["is-curious","is-surprised","is-playful","is-love","is-blink","is-shy","is-giggly","is-bored","is-excited"];
    const mood=chooseVaried(moods,previousAmbientExpression);previousAmbientExpression=mood;
@@ -148,6 +149,7 @@
   }
   function ambientPose(){
    clearTimeout(poseTimer);
+   if(paused()){poseTimer=0;return}
    if(panel.hidden&&!drag&&!paused()&&!el.classList.contains("is-sleeping")&&!el.classList.contains("is-sleepy")){
     const poses=["is-stretching","is-dancing","is-peeking","is-hovering"];
     const pose=chooseVaried(poses,previousAmbientPose);previousAmbientPose=pose;
@@ -157,7 +159,7 @@
    }
    poseTimer=setTimeout(ambientPose,11000+Math.random()*8000);
   }
-  function schedule(){clearInterval(moveTimer);moveTimer=setInterval(chooseDestination,7200);setTimeout(chooseDestination,900);clearTimeout(ambientTimer);ambientTimer=setTimeout(ambientExpression,2800);clearTimeout(poseTimer);poseTimer=setTimeout(ambientPose,5600)}
+  function schedule(){clearInterval(moveTimer);clearTimeout(ambientTimer);clearTimeout(poseTimer);if(paused())return;moveTimer=setInterval(chooseDestination,7200);setTimeout(chooseDestination,900);ambientTimer=setTimeout(ambientExpression,2800);poseTimer=setTimeout(ambientPose,5600)}
 
   const petCloud=()=>{
    petCount++;changeAffection(1);el.classList.remove("is-purring","is-love","is-shy");void el.offsetWidth;el.classList.add("is-purring","is-love","is-shy");
