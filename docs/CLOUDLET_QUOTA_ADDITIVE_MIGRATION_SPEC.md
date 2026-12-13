@@ -142,7 +142,7 @@ Do not use a client-supplied provider operation ID or terminal state. These fiel
 | Durable request state | Provider dispatch marker | Duplicate request behavior | May invoke provider? | May release/advance? |
 |---|---|---|---|---|
 | No row | N/A | Atomically claim and reserve | Yes, after durable dispatch marker | No |
-| processing | Not dispatched | Return in-progress while lease valid; if safely recovered, release at zero | Only current lease owner, after dispatch marker commit | Only if dispatch is proven not started |
+| processing | Not dispatched | Return in-progress while lease valid; expired lease transitions to release_pending/not_dispatched | Only current lease owner, after dispatch marker commit | Zero settlement through release_pending, then failed_retryable |
 | processing | Dispatched, no terminal result | Return in-progress/unknown; recovery changes to provider_outcome_unknown | No second call | No |
 | provider_outcome_unknown | Dispatched, no terminal result | Return unknown/in-progress; reconcile existing operation if supported | No | No, until provider terminal state is proven |
 | provider_outcome_unknown | Terminal succeeded, result recoverable | Persist recovered candidate, transition settlement_pending | No | Settle original reservation |
@@ -283,12 +283,12 @@ Run in a disposable, active, authorized development database only:
 23. Active Cloudlet reservation is not released by legacy stale cleanup.
 24. provider_outcome_unknown, release_pending, and settlement_pending Cloudlet reservations are protected from generic stale cleanup.
 25. Expired abandoned Cloudlet request is recovered/released once only after provider termination is proven.
-23. Legacy reservation without Cloudlet link still settles and cleans up as before.
-24. UTC midnight retry reuses the original attempt reservation and usage_date; a genuinely new attempt uses the explicitly defined current-day policy.
-25. Cross-user request IDs/reservation IDs cannot be read or changed.
-26. RLS and function grants deny direct client access.
-27. Lock ordering and concurrent settlement/recovery do not deadlock or double-adjust balances.
-28. Daily cap remains enforced during concurrent mixed legacy and Cloudlet reservations.
+26. Legacy reservation without Cloudlet link still settles and cleans up as before.
+27. UTC midnight retry reuses the original attempt reservation and usage_date; a genuinely new attempt uses the explicitly defined current-day policy.
+28. Cross-user request IDs/reservation IDs cannot be read or changed.
+29. RLS and function grants deny direct client access.
+30. Lock ordering and concurrent settlement/recovery do not deadlock or double-adjust balances.
+31. Daily cap remains enforced during concurrent mixed legacy and Cloudlet reservations.
 
 ## 10. Rollout gates
 
