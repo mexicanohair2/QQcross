@@ -5,6 +5,7 @@ import { generateTopology, getTopologyScaffolds } from '../src/topology-builder.
 test('seeded topology generation produces broad geometric variety while preserving the playable border contract', () => {
   const patterns = new Set();
   const questionCounts = new Set();
+  const generatedDiagnostics = [];
 
   for (let seed = 1; seed <= 64; seed++) {
     const result = generateTopology({
@@ -38,11 +39,12 @@ test('seeded topology generation produces broad geometric variety while preservi
     assert.equal(rows[11][7], '#', 'the lower-right terminal cell must close the long vertical answer');
     patterns.add(rows.join('/'));
     questionCounts.add(result.topology.validation.metrics.questionCells);
+    generatedDiagnostics.push({ seed, scaffoldIndex: result.scaffoldIndex, mutationCount: result.mutationCount, mutationTries: result.mutationTries, questionCells: result.topology.validation.metrics.questionCells });
   }
 
   assert.ok(
     patterns.size >= 12,
-    '64 seeds should generate at least 12 distinct topologies; got ' + patterns.size + ': ' + JSON.stringify([...patterns])
+    '64 seeds should generate at least 12 distinct topologies; got ' + patterns.size + ': ' + JSON.stringify({ patterns: [...patterns], generatedDiagnostics })
   );
   assert.ok(
     questionCounts.size >= 2,
