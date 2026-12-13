@@ -96,6 +96,8 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   await expect(overlay).toBeHidden();
   const replyBubble = page.locator("#qq-cloud-reply");
   await expect(replyBubble).toBeVisible();
+  const firstTypedFrame = await replyBubble.locator(".qq-cloud-reply-text").textContent();
+  expect(firstTypedFrame.length).toBeLessThan("Помню твои предпочтения.".length);
   await expect(replyBubble).toContainText("Помню твои предпочтения.");
   expect(capturedChatBody.messages[0].content).toContain("Предпочитаю короткие объяснения.");
   await page.locator("#qq-cloud-companion .qq-cloud-svg").dblclick();
