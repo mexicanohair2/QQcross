@@ -131,6 +131,17 @@ export function auditScanwordIndependently(scanword, dictionary) {
         wordId, expected: answer.length, actual: word.length
       });
     }
+    if (word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY') {
+      if (answer.length !== 11) {
+        issue(errors, 'INVALID_SPECIAL_ANSWER_LENGTH', 'Специальный ответ должен содержать ровно 11 букв.', {
+          wordId, actual: answer.length
+        });
+      }
+    } else if (answer.length > 5) {
+      issue(errors, 'ORDINARY_ANSWER_TOO_LONG', 'Обычные ответы должны содержать от двух до пяти букв; длинный ответ разрешён только по специальному правилу из 11 букв.', {
+        wordId, actual: answer.length, maximum: 5
+      });
+    }
     if (answerOwners.has(answer)) {
       issue(errors, 'DUPLICATE_ANSWER', 'Один ответ повторяется в одном сканворде.', {
         wordId, otherWordId: answerOwners.get(answer), answer
