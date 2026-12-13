@@ -406,6 +406,19 @@ function repairCenterActionableClues(matrix, initialCandidate, includeSpecialEle
 function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget = 96, maxTwoLetterSlots = 8) {
   const matrix = cloneRows(baseRows);
 
+  // (0,4) already owns the top-row RIGHT answer. A question below it in
+  // column 4 would create a second DOWN answer from the same clue cell.
+  // Relocate that row's terminal marker to the next available cell so the
+  // horizontal answer remains present without reusing the top clue.
+  if (!includeSpecialEleven) {
+    for (let row = 1; row < CONFIG.HEIGHT; row++) {
+      if (matrix[row][4] !== '#') continue;
+      matrix[row][4] = '.';
+      if (matrix[row][5] === '.') matrix[row][5] = '#';
+      else if (matrix[row][6] === '.') matrix[row][6] = '#';
+    }
+  }
+
   let candidate = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, includeSpecialEleven ? 4 : 5, 0);
   if (!candidate) return { candidate: null, accepted: 0, tried: 0 };
 
