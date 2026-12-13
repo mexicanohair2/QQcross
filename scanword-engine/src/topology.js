@@ -120,6 +120,10 @@ export function deriveWordSlots(grid, options = {}) {
     };
   }
 
+  const specialElevenActive = options.allowSpecialElevenBoundary !== false
+    && grid[0][1].type === 'question'
+    && Array.from({ length: 11 }, (_, index) => grid[index + 1][1].type === 'letter').every(Boolean);
+
   function scanLine(axis, fixedIndex) {
     const horizontal = axis === 'horizontal';
     const lineLength = horizontal ? CONFIG.WIDTH : CONFIG.HEIGHT;
@@ -134,6 +138,7 @@ export function deriveWordSlots(grid, options = {}) {
     for (let index = 0; index < questionPositions.length - 1; index++) {
       const from = questionPositions[index];
       const to = questionPositions[index + 1];
+      if (specialElevenActive && horizontal && fixedIndex === 0 && from === 1) continue;
       const length = to - from - 1;
       if (length <= 0) continue;
 
