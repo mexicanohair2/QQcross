@@ -5,7 +5,7 @@
     {id:"wikipedia-ru",label:"Википедия",category:"Справка",url:"https://ru.wikipedia.org/",readerHosts:["ru.wikipedia.org"]},
     {id:"wiktionary-ru",label:"Викисловарь",category:"Справка",url:"https://ru.wiktionary.org/",readerHosts:["ru.wiktionary.org"]},
     {id:"gramota-ru",label:"Грамота.ру",category:"Справка",url:"https://gramota.ru/",readerHosts:["gramota.ru","www.gramota.ru"]},
-    {id:"big-encyclopedia",label:"Большая энциклопедия",category:"Справка",url:"https://bigenc.ru/",readerHosts:["bigenc.ru","www.bigenc.ru"]},
+    {id:"big-encyclopedia",label:"Большая российская энциклопедия",category:"Справка",url:"https://bigenc.ru/",readerHosts:["bigenc.ru","www.bigenc.ru"]},
     {id:"khan-academy",label:"Khan Academy",category:"Обучение",url:"https://www.khanacademy.org/",readerHosts:["khanacademy.org","www.khanacademy.org"]},
     {id:"resh-school",label:"Российская электронная школа",category:"Обучение",url:"https://resh.edu.ru/",readerHosts:["resh.edu.ru"]},
     {id:"internet-urok",label:"ИнтернетУрок",category:"Обучение",url:"https://interneturok.ru/",readerHosts:["interneturok.ru","www.interneturok.ru"]},
