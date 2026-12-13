@@ -17,7 +17,7 @@ function inspect(rows, special = false) {
   const derived = deriveWordSlots(grid, { allowSpecialElevenBoundary: special });
   const counts = new Map();
   for (const slot of derived.slots) {
-    for (const key of new Set(slot.directionOptions.map(o => o.clueCell.row + "," + o.clueCell.col))) {
+    for (const key of new Set(slot.directionOptions.filter(o => o.direction === "right" || o.direction === "down").map(o => o.clueCell.row + "," + o.clueCell.col))) {
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
   }
