@@ -41,7 +41,7 @@ Logical columns:
 - provider_dispatched_at timestamptz null (durable marker written before starting external inference);
 - provider_operation_id text null (only when the selected provider exposes a stable operation ID);
 - provider_terminal_at timestamptz null;
-- provider_terminal_state text null, constrained to succeeded, failed_terminal, cancelled_confirmed;
+- provider_terminal_state text null, constrained to succeeded, failed_terminal, cancelled_confirmed, not_dispatched;
 - candidate_response jsonb null;
 - final_response jsonb null;
 - actual_neurons integer null, check actual_neurons >= 0 when present;
@@ -101,13 +101,13 @@ The RPC must perform lifecycle claim and reservation creation in one database tr
 5. If status is completed, return the stored final response and final quota snapshot; do not reserve or invoke a provider.
 6. If status is settlement_pending, return a resume-settlement disposition and the linked reservation; do not create a new reservation or invoke a provider.
 7. If status is processing and the lease is still valid, return processing; do not reserve or invoke a provider.
-8. If status is processing, the lease expired, and provider_dispatched_at IS NULL, the durable dispatch boundary proves the provider was not called. Atomically release the linked reservation at zero and move to failed_retryable; the next request may claim a new attempt.
+8. If status is processing, the lease expired, and provider_dispatched_at IS NULL, the durable dispatch boundary proves the provider was not called. A dedicated recovery transition records provider_terminal_state=not_dispatched and moves to release_pending; the next request must resume zero settlement and may not claim a new attempt yet.
 9. If status is processing, the lease expired, and provider_dispatched_at IS NOT NULL with no durable terminal result, move to provider_outcome_unknown, retain the reservation, and do not invoke the provider.
 10. If status is provider_outcome_unknown, return unknown/in-progress; do not reserve or invoke a provider. Reconcile only through a documented provider operation/status contract.
 11. If status is settlement_pending, return resume-settlement; do not invoke a provider.
 12. If status is release_pending, return resume-release; do not invoke a provider.
 13. If status is failed_final or quota_denied, return the stable stored outcome; do not silently create another reservation for the same key.
-14. If status is failed_retryable, permit a new attempt only when the previous attempt's reservation is confirmed settled with zero charge and provider terminal failure is durable. Atomically increment current_attempt, acquire a new lease token, reset current-attempt dispatch/terminal/candidate fields, and create one reservation for that attempt. Preserve the same request key and hash.
+14. If status is failed_retryable, permit a new attempt only when the previous attempt's reservation is confirmed settled with zero charge and its durable provider_terminal_state is failed_terminal, cancelled_confirmed, or not_dispatched. Atomically increment current_attempt, acquire a new lease token, reset current-attempt dispatch/terminal/candidate fields, and create one reservation for that attempt. Preserve the same request key and hash.
 15. Ensure the per-user/day usage row exists and lock it FOR UPDATE.
 16. Enforce the existing daily limit using used + reserved + estimate.
 17. If quota is insufficient, persist quota_denied and return the quota view without creating a reservation.
@@ -192,10 +192,11 @@ Requirements:
 
 Use a two-stage, idempotent failure-release flow so a confirmed provider failure is not lost if quota settlement is temporarily unavailable.
 
-First RPC: record_cloudlet_provider_failure.
+First RPC: record_cloudlet_provider_failure (or record confirmed non-execution).
 
-- Require current lease token and processing or provider_outcome_unknown state.
-- Require durable provider_terminal_at and provider_terminal_state IN (failed_terminal, cancelled_confirmed). A local timeout or lease expiry is not sufficient.
+- Require the current lease/fencing token. If recovery is taking over an expired lease, it must first atomically acquire a new recovery token under the lifecycle row; the old token becomes invalid.
+- Require durable provider_terminal_at and provider_terminal_state IN (failed_terminal, cancelled_confirmed), or require provider_dispatched_at IS NULL and set provider_terminal_state=not_dispatched.
+- A local timeout or lease expiry with provider_dispatched_at set is not sufficient.
 - Persist a stable failure classification and transition to release_pending.
 - Do not invoke the provider again while release_pending.
 
@@ -222,7 +223,7 @@ Required compatibility behavior:
 - Narrow the legacy cleanup query to reservations where cloudlet_request_id IS NULL, retaining the current legacy age rule until separately reviewed. This small predicate change is necessary: otherwise the existing function would continue releasing Cloudlet-linked pending reservations based only on age.
 - For Cloudlet-linked reservations, join the request lifecycle table and release only when the request is in an explicitly recoverable abandoned state, its lease is expired, it has no candidate response awaiting settlement, and the cleanup successfully acquires the required row locks.
 - Never release a reservation linked to settlement_pending, release_pending, provider_outcome_unknown, or completed through generic stale cleanup.
-- A dedicated release_pending recovery path may settle zero only when a durable provider_terminal_state confirms failed_terminal or cancelled_confirmed.
+- A dedicated release_pending recovery path may settle zero only when a durable provider_terminal_state confirms failed_terminal, cancelled_confirmed, or not_dispatched; not_dispatched is valid only when provider_dispatched_at IS NULL.
 - Do not infer provider termination from lease expiry alone.
 - Use deterministic lock ordering across request, reservation, and usage rows to reduce deadlock risk.
 - Update request lifecycle and reservation/usage accounting atomically when releasing an abandoned Cloudlet reservation.
@@ -274,13 +275,14 @@ Run in a disposable, active, authorized development database only:
 15. Confirmed retryable failure permits exactly one next attempt; duplicate retry deliveries share one reservation.
 16. Provider dispatch marker is committed before inference; no provider call occurs if that write fails.
 17. Crash after dispatch marker but before the provider call is conservatively classified as provider_outcome_unknown.
-18. Expired processing request with no dispatch marker can release zero safely; one with a dispatch marker cannot.
-19. Provider outcome unknown after local timeout retains reservation and prohibits second inference.
-20. Confirmed provider failure enters release_pending; settlement retry completes zero release without invoking provider.
-21. Provider operation status reconciliation can recover a late result without rerunning inference.
-22. Active Cloudlet reservation is not released by legacy stale cleanup.
-23. provider_outcome_unknown, release_pending, and settlement_pending Cloudlet reservations are protected from generic stale cleanup.
-24. Expired abandoned Cloudlet request is recovered/released once only after provider termination is proven.
+18. Expired processing request with no dispatch marker enters release_pending with not_dispatched; zero settlement must complete before failed_retryable.
+19. Expired processing request with a dispatch marker cannot be released or retried without provider terminal proof.
+20. Provider outcome unknown after local timeout retains reservation and prohibits second inference.
+21. Confirmed provider failure enters release_pending; settlement retry completes zero release without invoking provider.
+22. Provider operation status reconciliation can recover a late result without rerunning inference.
+23. Active Cloudlet reservation is not released by legacy stale cleanup.
+24. provider_outcome_unknown, release_pending, and settlement_pending Cloudlet reservations are protected from generic stale cleanup.
+25. Expired abandoned Cloudlet request is recovered/released once only after provider termination is proven.
 23. Legacy reservation without Cloudlet link still settles and cleans up as before.
 24. UTC midnight retry reuses the original attempt reservation and usage_date; a genuinely new attempt uses the explicitly defined current-day policy.
 25. Cross-user request IDs/reservation IDs cannot be read or changed.
