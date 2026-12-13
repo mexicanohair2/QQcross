@@ -74,3 +74,12 @@ A01-R1/R2/R3 reports also retain all 53 records in `needs_review`; R3 is a mecha
 ## Safety boundary
 
 This audit was committed only to the isolated branch `dictionary-audit-2026-12-13`. The `main` branch, production JSON, and live game data were not modified.
+
+
+## Reconciliation with the earlier engine audit document
+
+The older `docs/QQCROSS_DICTIONARY_AUDIT.md` describes an earlier source snapshot on `feature/qqcross-scanword-engine` and reports 2,287 raw records, 2,032 accepted unique answers, 2,214 valid variants, and 46 picture records. That snapshot is not the current `main` production blob audited above. The current `main` file is 2,289 rows at blob `d675534f649190012fcdcd8ecf114242251073d5`.
+
+The earlier document's engine rules remain useful context: the normalizer retains variants separately from one representative per answer; the CSP restricts two-letter answers to a curated set; and the engine rejects one-letter and over-11-letter entries from playable slots. These rules do not certify lexical correctness. The earlier audit's figures must not be mixed with the current-main baseline or presented as a fresh run against the current blob.
+
+The 2,238 identical `clue`/`clueShort` rows in this audit are field-level duplication, not proof of duplicate answer records. The 46 generic image prompts are expected to repeat when each has a distinct image asset key; actual image asset resolution still requires runtime verification.
