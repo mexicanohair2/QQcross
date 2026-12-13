@@ -521,6 +521,35 @@ export async function handleChat(request, env, user) {
   return { ...responseBody, quota };
 }
 
+async function readRequestTextLimited(request, maxBytes) {
+  const declaredLength = Number(request.headers.get("Content-Length") || 0);
+  if (declaredLength > maxBytes) throw new HttpError(413, "Запрос слишком большой.");
+  const reader = request.body?.getReader();
+  if (!reader) {
+    let text;
+    try { text = await request.text(); } catch { throw new HttpError(400, "Некорректный запрос."); }
+    if (new TextEncoder().encode(text).byteLength > maxBytes) throw new HttpError(413, "Запрос слишком большой.");
+    return text;
+  }
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    let part;
+    try { part = await reader.read(); } catch { throw new HttpError(400, "Некорректный запрос."); }
+    if (part.done) break;
+    total += part.value.byteLength;
+    if (total > maxBytes) {
+      try { await reader.cancel(); } catch {}
+      throw new HttpError(413, "Запрос слишком большой.");
+    }
+    chunks.push(part.value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return new TextDecoder().decode(bytes);
+}
+
 async function readJsonLimited(response, maxBytes) {
   const declaredLength = Number(response.headers.get("Content-Length") || 0);
   if (declaredLength > maxBytes) {
@@ -564,9 +593,7 @@ async function enforceCloudletRateLimit(env, userId) {
 }
 
 async function handleCloudletSearch(request) {
-  let rawBody;
-  try { rawBody = await request.text(); } catch { throw new HttpError(400, "Некорректный поисковый запрос."); }
-  if (rawBody.length > 4096) throw new HttpError(413, "Поисковый запрос слишком большой.");
+  const rawBody = await readRequestTextLimited(request, 4096);
   let body;
   try { body = JSON.parse(rawBody); } catch { throw new HttpError(400, "Некорректный поисковый запрос."); }
   if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some((key) => !["query", "siteIds"].includes(key))) throw new HttpError(400, "Некорректный поисковый запрос.");
@@ -585,9 +612,7 @@ async function handleCloudletSearch(request) {
   return { ...normalized, safeSearch: true, scopes: scopes.map((site) => site.id) };
 }
 async function handleCloudletRead(request) {
-  let rawBody;
-  try { rawBody = await request.text(); } catch { throw new HttpError(400, "Некорректный запрос чтения страницы."); }
-  if (rawBody.length > 4096) throw new HttpError(413, "Запрос чтения слишком большой.");
+  const rawBody = await readRequestTextLimited(request, 4096);
   let body;
   try { body = JSON.parse(rawBody); } catch { throw new HttpError(400, "Некорректный запрос чтения страницы."); }
   let input;
