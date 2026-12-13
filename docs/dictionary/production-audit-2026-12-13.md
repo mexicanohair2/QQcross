@@ -166,3 +166,14 @@ The production audit branch now has:
 4. An explicit reconciliation of all 53 R3 records and their non-verified statuses.
 
 No production data was modified and no candidate status was upgraded.
+
+
+## Source registry linkage
+
+The source-license decision matrix is maintained separately in `docs/dictionary/source-license-registry-2026-12-13.md`. It distinguishes:
+- OpenRussian: promising CC BY-SA source, but exact dump/version, upstream attribution and ShareAlike compatibility remain to be resolved.
+- RuWordNet: quarantined because its official page contains both a non-commercial restriction and a CC BY-SA 4.0 statement.
+- Russian Wiktionary: per-page/source review required because third-party material can have separate terms.
+- Both A01 GitHub source repositories: quarantined due to no license grant found in the inspected repository snapshot.
+
+This separation prevents the candidate acquisition process from accidentally treating all publicly reachable word lists as production-cleared.
