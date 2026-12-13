@@ -5,8 +5,8 @@ const MAX_MESSAGE_CHARS = 4000;
 const MAX_ATTACHMENTS = 3;
 const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
 
-const SEARCH_PATTERN = /(?:^|[^\p{L}\p{N}_])(?:сегодня|сейчас|последн\w*|актуальн\w*|найди|поищи|источник\w*|ссылк\w*|новост\w*|курс валют|погод\w*|кто сейчас|what is the latest|search for|find sources|current price)(?=$|[^\p{L}\p{N}_])/iu;
-const EDUCATION_PATTERN = /(?:^|[^\p{L}\p{N}_])(?:объясни|реши|решение|задач\w*|уравнен\w*|формул\w*|домашн\w*|вычисли|докажи|сочинени\w*|правил\w*|разбер\w*|почему|как работает|explain|solve|homework|equation|formula)(?=$|[^\p{L}\p{N}_])/iu;
+const SEARCH_PATTERN = /(?:^|[^\p{L}\p{N}_])(?:сегодня|сейчас|последн\p{L}*|актуальн\p{L}*|найди|поищи|источник\p{L}*|ссылк\p{L}*|новост\p{L}*|курс валют|погод\p{L}*|кто сейчас|what is the latest|search for|find sources|current price)(?=$|[^\p{L}\p{N}_])/iu;
+const EDUCATION_PATTERN = /(?:^|[^\p{L}\p{N}_])(?:объясни|реши|решение|задач\p{L}*|уравнен\p{L}*|формул\p{L}*|домашн\p{L}*|вычисли|докажи|сочинени\p{L}*|правил\p{L}*|разбер\p{L}*|почему|как работает|explain|solve|homework|equation|formula)(?=$|[^\p{L}\p{N}_])/iu;
 
 function failure(status, code, message) {
   return Object.freeze({ ok: false, status, error: Object.freeze({ code, message }) });
