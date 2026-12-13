@@ -117,3 +117,16 @@ test("validates specialist module result envelopes", () => {
     module: "search", status: "ok", warnings: Array(11).fill("warning")
   }, "search").error.code, "INVALID_MODULE_WARNINGS");
 });
+
+
+test("recognizes inflected Russian search and education terms", () => {
+  const auth = { verified: true, userId: USER_ID };
+  const search = prepareCompanionRequest({
+    auth, message: "Покажи последние публикации по астрономии"
+  });
+  assert.ok(search.context.capabilities.includes("search"));
+  const education = prepareCompanionRequest({
+    auth, message: "Решите уравнение с десятичными дробями"
+  });
+  assert.ok(education.context.capabilities.includes("education"));
+});
