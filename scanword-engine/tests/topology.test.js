@@ -236,9 +236,14 @@ test('generates varied, connected topologies rather than one fixed board layout'
     assert.equal(result.topology.metrics.totalCells, 96);
     assert.equal(result.topology.pattern.length, 12);
     assert.ok(result.topology.slots.length >= 19);
-    assert.ok(result.topology.slots.filter(slot => slot.length === 2).length <= 8);
+    assert.ok(result.topology.slots.filter(slot => slot.length === 2).length <= 5);
     assert.ok(result.topology.metrics.questionCells >= 20);
     assert.ok(result.topology.metrics.centerQuestionCells >= 5);
+    assert.ok(result.topology.metrics.centerActionableClueCells >= 5);
+    assert.ok(result.topology.metrics.interiorActionableClueCells >= 6);
+    assert.ok(result.topology.slots.every(slot =>
+      slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY' || slot.length <= 5
+    ));
     patterns.add(result.topology.pattern.join('/'));
   }
   assert.ok(patterns.size >= 3, 'expected multiple distinct topologies, got ' + patterns.size);
@@ -251,6 +256,13 @@ test('offers the exact optional eleven-letter vertical boundary slot', () => {
   assert.ok(special);
   assert.equal(special.length, 11);
   assert.deepEqual(special.directionOptions.map(item => item.direction), ['down']);
+  assert.ok(result.topology.metrics.centerActionableClueCells >= 5);
+  assert.ok(result.topology.metrics.interiorActionableClueCells >= 6);
+  assert.ok(result.topology.slots
+    .filter(slot => slot.special !== 'ELEVEN_LETTER_BOTTOM_BOUNDARY')
+    .every(slot => slot.length <= 5));
+  assert.ok(result.topology.pattern.every(row => row[3] === '.'));
+  assert.ok(result.topology.pattern.slice(1).every(row => row[1] === '.' && row[2] === '.'));
   assert.deepEqual(special.coordinates[0], { row: 1, col: 1 });
   assert.deepEqual(special.coordinates[10], { row: 11, col: 1 });
 

@@ -424,6 +424,28 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       count: specialCount
     });
   }
+  const actionableClues = new Map();
+  for (const word of words) {
+    if (word?.clue && inBounds(word.clue.row, word.clue.col)) {
+      actionableClues.set(pointKey(word.clue), word.clue);
+    }
+  }
+  const centerActionableClueCells = [...actionableClues.values()].filter(point =>
+    point.row >= 3 && point.row <= 8 && point.col >= 3 && point.col <= 5
+  ).length;
+  const interiorActionableClueCells = [...actionableClues.values()].filter(point =>
+    point.row > 0 && point.col > 0 && point.col < CONFIG.WIDTH - 1
+  ).length;
+  if (centerActionableClueCells < 5) {
+    add('INSUFFICIENT_CENTER_ACTIONABLE_CLUES', 'В центральной зоне должно быть не менее пяти активных вопросных клеток.', {
+      actual: centerActionableClueCells, required: 5
+    });
+  }
+  if (interiorActionableClueCells < 6) {
+    add('INSUFFICIENT_INTERIOR_ACTIONABLE_CLUES', 'Внутри поля должно быть не менее шести активных вопросных клеток.', {
+      actual: interiorActionableClueCells, required: 6
+    });
+  }
   if (leftBoundaryRows.size > 2) {
     add('TOO_MANY_LEFT_BORDER_BOUNDARY_WORDS', 'Допускается не более двух ответов левого граничного исключения.', {
       rows: [...leftBoundaryRows]

@@ -145,6 +145,66 @@ const STANDARD_SCAFFOLD_VARIANT_9 = Object.freeze([
   '#.....##'
 ]);
 
+const STANDARD_SCAFFOLD_VARIANT_10 = Object.freeze([
+  '.#....##',
+  '#....#..',
+  '#...#...',
+  '#..#....',
+  '#.....#.',
+  '#....#..',
+  '#...#..#',
+  '#..#...#',
+  '#...#...',
+  '#....##.',
+  '#.....#.',
+  '#...#..#'
+]);
+
+const STANDARD_SCAFFOLD_VARIANT_11 = Object.freeze([
+  '.#....##',
+  '#....#..',
+  '#...#...',
+  '#..#....',
+  '#.....#.',
+  '#....##.',
+  '#...#..#',
+  '#..#...#',
+  '#...#...',
+  '#....##.',
+  '#.....#.',
+  '#...#..#'
+]);
+
+const STANDARD_SCAFFOLD_VARIANT_12 = Object.freeze([
+  '.#....##',
+  '#....#..',
+  '#...#...',
+  '#..#....',
+  '#.....#.',
+  '#....#..',
+  '#...#..#',
+  '#..#...#',
+  '#...#...',
+  '#....#..',
+  '#.....#.',
+  '#...#..#'
+]);
+
+const STANDARD_SCAFFOLD_VARIANT_13 = Object.freeze([
+  '.#....##',
+  '#....#..',
+  '#...#...',
+  '#..#....',
+  '#.....#.',
+  '#....#..',
+  '#...#..#',
+  '#..#...#',
+  '#...#...',
+  '#....#..',
+  '#....##.',
+  '#...#..#'
+]);
+
 const SCAFFOLD_VARIANTS = Object.freeze([
   STANDARD_SCAFFOLD,
   STANDARD_SCAFFOLD_VARIANT_2,
@@ -154,7 +214,11 @@ const SCAFFOLD_VARIANTS = Object.freeze([
   STANDARD_SCAFFOLD_VARIANT_6,
   STANDARD_SCAFFOLD_VARIANT_7,
   STANDARD_SCAFFOLD_VARIANT_8,
-  STANDARD_SCAFFOLD_VARIANT_9
+  STANDARD_SCAFFOLD_VARIANT_9,
+  STANDARD_SCAFFOLD_VARIANT_10,
+  STANDARD_SCAFFOLD_VARIANT_11,
+  STANDARD_SCAFFOLD_VARIANT_12,
+  STANDARD_SCAFFOLD_VARIANT_13
 ]);
 
 /*
@@ -164,17 +228,17 @@ const SCAFFOLD_VARIANTS = Object.freeze([
  */
 const LOW_SHORT_SCAFFOLD = Object.freeze([
   '.##...##',
+  '#....#..',
+  '#....#..',
+  '#...#..#',
   '#...##..',
-  '#...#...',
-  '#...#...',
-  '#......#',
-  '#....##.',
-  '#...#...',
-  '#...#...',
-  '#......#',
-  '#....##.',
   '#.....#.',
-  '#......#'
+  '#.....#.',
+  '#....#..',
+  '#...#..#',
+  '#...#...',
+  '#...#...',
+  '#....###'
 ]);
 
 function createScaffold(extraRows) {
@@ -235,9 +299,14 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 8, m
   const minimumSlots = 19 + (includeSpecialEleven ? 1 : 0);
   const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
   const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
+  const centerActionableClueCells = countActionableClues(derived.slots, point =>
+    point.row >= 3 && point.row <= 8 && point.col >= 3 && point.col <= 5
+  );
+  const interiorActionableClueCells = countActionableClues(derived.slots, point =>
+    point.row > 0 && point.col > 0 && point.col < CONFIG.WIDTH - 1
+  );
   if (derived.errors.length || derived.slots.length < minimumSlots) return null;
-  // Production uses a cap of four short answers; the low-short scaffold starts
-  // at two and allows seeded, validator-approved mutations for variety.
+  if (centerActionableClueCells < 5 || interiorActionableClueCells < 6) return null;
   if (twoLetterSlots < 2 || twoLetterSlots > maxTwoLetterSlots || longSlots < 12) return null;
 
   return {
@@ -250,6 +319,8 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 8, m
       questionCells: validation.metrics.questionCells,
       interiorQuestionCells,
       centerQuestionCells,
+      centerActionableClueCells,
+      interiorActionableClueCells,
       letterCells: validation.metrics.letterCells,
       slotCount: derived.slots.length,
       twoLetterSlots,
@@ -281,8 +352,16 @@ function diagnoseRejectedScaffold(rows, includeSpecialEleven) {
   ];
   if (countTopQuestions(matrix) < 3) codes.push('TOP_ROW_ANCHORS_BELOW_MINIMUM');
   if (countInteriorQuestions(matrix) < 6) codes.push('INTERIOR_CLUES_BELOW_MINIMUM');
-  if (countCenterQuestions(matrix) < (includeSpecialEleven ? 5 : 5)) codes.push('CENTER_CLUES_BELOW_MINIMUM');
-  return [...new Set(codes)].slice(0, 8);
+  if (countCenterQuestions(matrix) < 5) codes.push('CENTER_CLUES_BELOW_MINIMUM');
+  const centerActionable = countActionableClues(slots.slots, point =>
+    point.row >= 3 && point.row <= 8 && point.col >= 3 && point.col <= 5
+  );
+  const interiorActionable = countActionableClues(slots.slots, point =>
+    point.row > 0 && point.col > 0 && point.col < CONFIG.WIDTH - 1
+  );
+  if (centerActionable < 5) codes.push('CENTER_ACTIONABLE_CLUES_BELOW_MINIMUM');
+  if (interiorActionable < 6) codes.push('INTERIOR_ACTIONABLE_CLUES_BELOW_MINIMUM');
+  return [...new Set(codes)].slice(0, 10);
 }
 
 function countTopQuestions(matrix) {
@@ -301,6 +380,15 @@ function countCenterQuestions(matrix) {
     (total, row) => total + row.slice(3, 6).filter(value => value === '#').length,
     0
   );
+}
+
+function countActionableClues(slots, predicate) {
+  const clues = new Map();
+  for (const slot of slots) {
+    const clue = slot.directionOptions?.[0]?.clueCell;
+    if (clue) clues.set(`${clue.row},${clue.col}`, clue);
+  }
+  return [...clues.values()].filter(predicate).length;
 }
 
 /**
@@ -505,7 +593,9 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
 
   const requiredInterior = 6;
   if ((candidate?.metrics.interiorQuestionCells ?? 0) < requiredInterior
-    || (candidate?.metrics.centerQuestionCells ?? 0) < 5) {
+    || (candidate?.metrics.centerQuestionCells ?? 0) < 5
+    || (candidate?.metrics.centerActionableClueCells ?? 0) < 5
+    || (candidate?.metrics.interiorActionableClueCells ?? 0) < 6) {
     return { candidate: null, accepted, tried };
   }
   return { candidate, accepted, tried };
@@ -522,7 +612,7 @@ export function generateTopology(options = {}) {
   const includeSpecialEleven = options.includeSpecialEleven === true;
   const maxAttempts = Math.max(1, Math.min(512, options.maxAttempts ?? 96));
   const mutationBudget = Math.max(1, Math.min(512, options.mutationBudget ?? 96));
-  const maxTwoLetterSlots = Math.max(2, Math.min(8, options.maxTwoLetterSlots ?? 8));
+  const maxTwoLetterSlots = Math.max(2, Math.min(5, options.maxTwoLetterSlots ?? 5));
   const requestedScaffoldIndex = Number.isInteger(options.scaffoldIndex)
     && options.scaffoldIndex >= 0
     && options.scaffoldIndex < SCAFFOLD_VARIANTS.length
