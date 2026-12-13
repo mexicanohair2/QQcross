@@ -1,148 +1,141 @@
-import { CONFIG } from './config.js';
-import { createEmptyGrid } from './grid.js';
-import { createRng } from './rng.js';
-import { deriveWordSlots, validateTopology } from './topology.js';
-
 /*
- * Production layout: clue starts run across the top and left borders, with
- * several interior clue cells. The former full right-hand clue boundary is
- * replaced by one vertical answer that ends at the lower-right corner.
- * The three regular entries intentionally share this validated seed mask;
- * bounded seeded mutations create the production topology variety.
+ * Each standard seed is independently valid under the single-outgoing-clue
+ * rule. Mutations are applied only after this baseline passes the full
+ * geometry validator, so the generator never starts from an impossible mask.
  */
 const STANDARD_SCAFFOLD = Object.freeze([
   '.#..#..#',
   '#.....#.',
-  '#....#..',
-  '#....#..',
-  '#....#..',
+  '#...##..',
+  '#..#....',
   '#.....#.',
-  '#.....#.',
+  '#...#...',
+  '#...#...',
   '#...#...',
   '#...#...',
   '#....#..',
   '#.....#.',
-  '#......#'
+  '#..#...#'
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_2 = Object.freeze([
   '.#..#..#',
+  '#..#..#.',
+  '#...##..',
+  '#..#....',
   '#.....#.',
-  '#....#..',
-  '#....#..',
   '#...#...',
-  '#.....#.',
-  '#.....#.',
-  '#...#.#.',
+  '#...#...',
+  '#...#...',
   '#...#...',
   '#....#..',
   '#.....#.',
-  '#......#'
+  '#..#...#'
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_3 = Object.freeze([
   '.#..#..#',
   '#.....#.',
+  '#...##..',
+  '#..#....',
   '#.....#.',
-  '#....#..',
+  '#...##..',
   '#...#...',
   '#...#...',
-  '#....#..',
-  '#....#..',
+  '#...#...',
+  '#....##.',
   '#.....#.',
-  '#...#...',
-  '#....#..',
-  '#.....##'
+  '#..#...#'
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_4 = Object.freeze([
   '.#..#..#',
+  '#..#..#.',
+  '#...##..',
+  '#..#....',
   '#.....#.',
-  '#.....#.',
-  '#....#..',
   '#...#...',
   '#...#...',
-  '#....#..',
+  '#...#...',
+  '#...#...',
+  '#...##..',
   '#....##.',
-  '#.....#.',
-  '#...#...',
-  '#....#..',
-  '#.....##'
+  '#..#...#'
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_5 = Object.freeze([
   '.#..#..#',
-  '#....##.',
-  '#....#..',
-  '#....#..',
+  '#.....#.',
+  '#...##..',
+  '#..#....',
+  '#.....#.',
+  '#...##..',
   '#...#...',
   '#...#...',
-  '#....#..',
+  '#...#...',
   '#....#..',
   '#.....#.',
-  '#...#...',
-  '#....#..',
-  '#.....##'
+  '#..#...#'
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_6 = Object.freeze([
   '.#..#..#',
   '#.....#.',
-  '#....#..',
-  '#....#..',
-  '#...#...',
-  '#...#...',
-  '#....#..',
-  '#....##.',
+  '#...##..',
+  '#..#....',
   '#.....#.',
   '#...#...',
-  '#....#..',
-  '#.....##'
+  '#...#...',
+  '#...#...',
+  '#...#...',
+  '#....##.',
+  '#.....#.',
+  '#..#...#'
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_7 = Object.freeze([
   '.#..#..#',
   '#.....#.',
-  '#....#..',
-  '#....#..',
-  '#...#...',
-  '#...#...',
-  '#....#..',
-  '#....#..',
+  '#...##..',
+  '#..#....',
   '#.....#.',
   '#...#...',
+  '#...#...',
+  '#...#...',
+  '#...#...',
   '#....#..',
-  '#.....##'
+  '#.....#.',
+  '#..##..#'
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_8 = Object.freeze([
   '.#..#..#',
+  '#..#..#.',
+  '#...##..',
+  '#..#....',
   '#.....#.',
-  '#.....#.',
+  '#...#...',
+  '#...#...',
+  '#...#...',
+  '#...#...',
+  '#...#...',
   '#....##.',
-  '#...#...',
-  '#...#...',
-  '#....#..',
-  '#....#..',
-  '#.....#.',
-  '#...#...',
-  '#....#..',
-  '#.....##'
+  '#..#...#'
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_9 = Object.freeze([
   '.#..#..#',
   '#.....#.',
-  '#....##.',
-  '#....#..',
+  '#...##..',
+  '#..#....',
+  '#.....#.',
+  '#...#.#.',
   '#...#...',
   '#...#...',
-  '#....#..',
+  '#...#...',
   '#....#..',
   '#.....#.',
-  '#...#...',
-  '#....#..',
-  '#.....##'
+  '#..#...#'
 ]);
 
 const SCAFFOLD_VARIANTS = Object.freeze([
