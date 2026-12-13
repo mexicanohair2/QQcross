@@ -39,3 +39,5 @@ This branch does not modify production `data/scanword-dictionary.json`, the exis
 - [Upstream source licensing audit](QQCROSS_SOURCE_LICENSING_AUDIT_001_2026-12-13.md)
 
 The editorial triage is not independent linguistic approval. The source licensing audit found no GitHub-detected license and no root LICENSE file for either upstream repository recorded in A01; those sources remain `unknown` and blocked from redistribution until permission is established.
+
+- [A01 cross-pool reconciliation](QQCROSS_A01_RECONCILIATION_2026-12-13.md)
