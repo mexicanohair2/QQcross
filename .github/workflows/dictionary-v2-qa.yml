@@ -1,0 +1,29 @@
+name: Dictionary v2 QA
+
+on:
+  push:
+    branches: [main, dictionary-v2-infrastructure]
+    paths:
+      - "scripts/validate_dictionary_v2.py"
+      - "schemas/dictionary-entry-v2.schema.json"
+      - "tests/test_validate_dictionary_v2.py"
+      - ".github/workflows/dictionary-v2-qa.yml"
+  pull_request:
+    paths:
+      - "scripts/validate_dictionary_v2.py"
+      - "schemas/dictionary-entry-v2.schema.json"
+      - "tests/test_validate_dictionary_v2.py"
+      - ".github/workflows/dictionary-v2-qa.yml"
+
+jobs:
+  dictionary-v2-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate JSON Schema syntax
+        run: python -m json.tool schemas/dictionary-entry-v2.schema.json > /dev/null
+      - name: Run Dictionary v2 regression tests
+        run: python -m unittest discover -s tests -p "test_validate_dictionary_v2.py" -v
