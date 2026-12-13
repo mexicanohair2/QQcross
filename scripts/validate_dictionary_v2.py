@@ -44,16 +44,23 @@ def validate_record(r: object, i: int) -> list[str]:
         fail(e, p, "source_refs must contain name, url, license and record_locator for every source")
     if isinstance(r["source_refs"], list):
         for s in r["source_refs"]:
-            if isinstance(s, dict) and s.get("license") not in LICENSES: fail(e, p, "source has unknown/unregistered license; quarantine required")
+            if isinstance(s, dict):
+                if s.get("license") not in LICENSES: fail(e, p, "source has unknown/unregistered license; quarantine required")
+                if not isinstance(s.get("url"), str) or not s["url"].startswith(("https://", "http://")): fail(e, p, "source URL must be http(s)")
     if not isinstance(r["definitions"], list) or not r["definitions"]: fail(e, p, "definitions must be a non-empty array")
     else:
+        sense_ids = set()
         for j, d in enumerate(r["definitions"]):
             if not isinstance(d, dict) or not isinstance(d.get("text"), str) or len(d["text"].strip()) < 8 or not isinstance(d.get("sense_id"), str) or not d["sense_id"].strip(): fail(e, p, f"definition[{j}] requires sense_id and meaningful text")
+            elif d["sense_id"] in sense_ids: fail(e, p, f"duplicate definition sense_id: {d['sense_id']}")
+            else: sense_ids.add(d["sense_id"])
     if not isinstance(r["clues"], list) or not r["clues"]: fail(e, p, "clues must be a non-empty array")
     else:
         for j, c in enumerate(r["clues"]):
             if not isinstance(c, dict) or not isinstance(c.get("text"), str) or not 3 <= len(c["text"].strip()) <= 120: fail(e, p, f"clue[{j}] text must be 3..120 characters")
             elif c["text"].strip().casefold() == a.casefold(): fail(e, p, f"clue[{j}] directly reveals the answer")
+            elif c.get("clue_type") not in {"definition", "synonym", "description", "function", "association", "general_knowledge"}: fail(e, p, f"clue[{j}] has invalid clue_type")
+            elif c.get("difficulty") not in DIFFICULTIES: fail(e, p, f"clue[{j}] has invalid difficulty")
     if not isinstance(r["semantic_notes"], str): fail(e, p, "semantic_notes must be a string")
     if not isinstance(r["generator_compatibility"], dict): fail(e, p, "generator_compatibility must be an object")
     checks = r["verification_checks"]
@@ -66,6 +73,7 @@ def validate_record(r: object, i: int) -> list[str]:
     if r["verification_status"] == "verified":
         if r["reviewer_status"] != "independent_approved": fail(e, p, "verified requires reviewer_status=independent_approved")
         if r["license_status"] == "unknown": fail(e, p, "verified cannot use unknown license")
+        if isinstance(r["source_refs"], list) and any(isinstance(s, dict) and s.get("license") == "unknown" for s in r["source_refs"]): fail(e, p, "verified cannot cite a source with unknown license")
         if r["difficulty"] == "unassigned" or r["part_of_speech"] == "unassigned": fail(e, p, "verified cannot have unassigned difficulty/POS")
         if not isinstance(r["generator_compatibility"], dict) or not r["generator_compatibility"].get("reviewed", False): fail(e, p, "verified requires reviewed generator compatibility")
     if r["verification_status"] == "quarantine" and r["license_status"] != "unknown" and r["reviewer_status"] == "independent_approved":
