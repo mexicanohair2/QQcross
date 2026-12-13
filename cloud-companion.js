@@ -35,6 +35,7 @@
    clearTimeout(replyTimer);
    panel.hidden=true;panel.setAttribute("aria-hidden","true");
    replyBubble.hidden=false;
+   relocateSafely();
    const body=replyBubble.querySelector(".qq-cloud-reply-text");
    const links=replyBubble.querySelector(".qq-cloud-reply-sources");
    body.textContent="";links.replaceChildren();
@@ -55,13 +56,14 @@
    };
    typeNext();
   };
-  const hideInput=()=>{panel.hidden=true;panel.setAttribute("aria-hidden","true");};
+  const hideInput=()=>{if(panel.contains(document.activeElement))document.activeElement.blur();panel.hidden=true;panel.setAttribute("aria-hidden","true");};
   const closePanel=()=>{panel.hidden=true;panel.setAttribute("aria-hidden","true");const content=panel.querySelector(".qq-cloud-chat-content");if(content){content.replaceChildren();delete content.dataset.ready;}el.focus({preventScroll:true});resetIdle();};
   const openPanel=(prefillText="")=>{
    clearTimeout(replyTimer);replyBubble.hidden=true;
    const content=panel.querySelector(".qq-cloud-chat-content");
    if(content&&content.dataset.ready!=="true"){content.innerHTML=window.QQQuantumAI?.markup?.()||'<p class="qq-cloud-chat-unavailable">Не удалось загрузить чат. Обнови игру.</p>';content.dataset.ready="true";}
    panel.hidden=false;panel.setAttribute("aria-hidden","false");
+   relocateSafely();
    if(window.QQQuantumAI){window.QQQuantumAI.bind(context);setTimeout(()=>window.QQQuantumAI.focus?.(),0);if(prefillText)setTimeout(()=>window.QQQuantumAI.prefill(prefillText),0);}
    else{const host=panel.querySelector(".qq-cloud-chat-unavailable");if(host)host.textContent="Не удалось загрузить чат. Обнови игру.";}
    resetIdle();
