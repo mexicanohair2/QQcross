@@ -102,7 +102,7 @@
   let idleTimer=0,moveTimer=0,captionTimer=0,poseTimer=0,drag=null,lastTap=null,spinTimer=0,suppressClick=false,raf=0,lastFrame=0,velocityX=0,velocityY=0,targetX=0,targetY=0,wallCooldown=0,emotionTimer=0,ambientTimer=0;
   const motionQuery=window.matchMedia?.("(prefers-reduced-motion: reduce)")||null;
   const paused=()=>document.hidden||Boolean(motionQuery?.matches);
-  const say=s=>{const c=el.querySelector(".qq-cloud-caption");c.textContent=s;c.classList.add("show");clearTimeout(captionTimer);captionTimer=setTimeout(()=>c.classList.remove("show"),1900)};
+  const say=s=>{const c=el.querySelector(".qq-cloud-caption");c.textContent=s;c.classList.add("show");clearTimeout(captionTimer);captionTimer=setTimeout(()=>c.classList.remove("show"),3600)};
   let moodTimer=0;
   const setMood=mood=>{
    moodState=mood;ambientMood="";activePose="";
@@ -209,7 +209,7 @@
    if(mood==="is-curious")say(["Ой, что это?","Интересно…","Я тут!"][Math.floor(Math.random()*3)]);else if(mood==="is-shy")say("Ой… я смущаюсь ☁");else if(mood==="is-giggly")say("Хи-хи-хи!");else if(mood==="is-bored")say("Мне немножко скучно…");else if(mood==="is-excited")say("Уиии! ☁");else if(mood==="is-love")say("Ты мне нравишься! ♥");
    if(Math.random()<.72){const reply=chooseVaried(ambientReplies,previousAmbientReply);previousAmbientReply=reply;say(reply)}
    setTimeout(()=>{el.classList.remove(mood);if(ambientMood===mood){ambientMood="";moodState="awake"}},mood==="is-playful"?1500:1050);
-   ambientTimer=setTimeout(ambientExpression,5200+Math.random()*5200);
+   ambientTimer=setTimeout(ambientExpression,3800+Math.random()*2600);
   }
   function ambientPose(){
    clearTimeout(poseTimer);
@@ -240,7 +240,7 @@
   };
   const startStormCloud=()=>{
    if(Date.now()<stormCloudUntil)return;
-   anger=100;stormCloudUntil=Date.now()+120000;clearTimeout(angerDecayTimer);
+   anger=100;stormCloudUntil=Date.now()+18000;clearTimeout(angerDecayTimer);
    el.classList.add("is-storm-cloud","is-furious");el.classList.remove("is-irritated","is-angry","is-happy","is-love");
    moodState="furious";ambientMood="furious";activePose="";say("ГР-Р-Р! ГРОЗА! ⚡");document.body.classList.add("qq-cloud-storming");
    velocityX=velocityY=0;targetX=parseFloat(el.style.left)||targetX;targetY=parseFloat(el.style.top)||targetY;
@@ -249,10 +249,10 @@
     el.classList.remove("is-storm-cloud","is-furious");document.body.classList.remove("qq-cloud-storming");
     anger=0;stormCloudUntil=0;moodState="awake";ambientMood="";activePose="";refreshAnger();
     say("Фух… я снова облачко ☁");chooseDestination();
-   },120000);
+   },18000);
   };
   const roughHandle=info=>{
-   if(!info||info.distance<210||info.reversals<3)return false;
+   if(!info||info.distance<130||info.reversals<2)return false;
    anger=Math.min(100,anger+36+Math.min(18,info.reversals*3));refreshAnger();
    say(anger>=55?"Эй! Я уже сержусь!":"Полегче, пожалуйста!");
    el.classList.add("is-shaken");setTimeout(()=>el.classList.remove("is-shaken"),700);
@@ -280,9 +280,9 @@
     el.style.top=clamp(drag.top+dy,65,innerHeight-el.offsetHeight-70)+"px";
     targetX=el.offsetLeft;targetY=el.offsetTop;
     el.classList.add("is-dragging");
-    const stretch=clamp((Math.abs(dx)+Math.abs(dy))*.00055,0,.14);
-    el.style.setProperty("--cloud-squash-x",String(clamp(1-stretch,.84,1)));
-    el.style.setProperty("--cloud-squash-y",String(clamp(1+stretch*.72,1,1.12)));
+    const stretch=clamp((Math.abs(dx)+Math.abs(dy))*.001,0,.28);
+    el.style.setProperty("--cloud-squash-x",String(clamp(1-stretch,.72,1)));
+    el.style.setProperty("--cloud-squash-y",String(clamp(1+stretch*.9,1,1.25)));
     el.style.setProperty("--drag-x",clamp(dx*.16,-12,12)+"deg");
     el.style.setProperty("--drag-y",clamp(dy*.08,-7,7)+"deg");
    }
