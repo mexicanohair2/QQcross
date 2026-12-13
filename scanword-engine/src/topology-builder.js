@@ -64,6 +64,21 @@ const SCAFFOLD_VARIANTS = Object.freeze([
 // Additional independently validated seed masks harvested from deterministic
 // topology probes. They retain the same 8×12 border contract while widening
 // the starting geometry pool so mutation search is not trapped in six masks.
+const UNIQUE_OUTGOING_STANDARD_SCAFFOLD = Object.freeze([
+  '.#..####',
+  '#.......',
+  '#.......',
+  '#....#..',
+  '#....#..',
+  '#...#.#.',
+  '#.....#.',
+  '#...#...',
+  '#...#...',
+  '#....#..',
+  '#.....#.',
+  '#......#'
+]);
+
 const ADDITIONAL_SCAFFOLD_VARIANTS = Object.freeze([
   [
     '.#..#..#', '#.....#.', '#.....#.', '#....##.',
@@ -99,7 +114,8 @@ const ADDITIONAL_SCAFFOLD_VARIANTS = Object.freeze([
 
 const ALL_STANDARD_SCAFFOLD_VARIANTS = Object.freeze([
   ...SCAFFOLD_VARIANTS,
-  ...ADDITIONAL_SCAFFOLD_VARIANTS
+  ...ADDITIONAL_SCAFFOLD_VARIANTS,
+  UNIQUE_OUTGOING_STANDARD_SCAFFOLD
 ]);
 
 /*
@@ -108,11 +124,11 @@ const ALL_STANDARD_SCAFFOLD_VARIANTS = Object.freeze([
  * question column.
  */
 const LOW_SHORT_SCAFFOLD = Object.freeze([
-  '.#...###',
+  '.##..###',
   '#...#...',
   '#...#...',
   '#...#...',
-  '#......#',
+  '#.....#.#',
   '#....##.',
   '#...#...',
   '#...#...',
@@ -126,7 +142,14 @@ function createScaffold(extraRows) {
   const variantIndex = Array.isArray(extraRows)
     ? extraRows.reduce((sum, row) => sum + Number(row || 0), 0) % SCAFFOLD_VARIANTS.length
     : 0;
-  return SCAFFOLD_VARIANTS[variantIndex].map(row => row);
+  const matrix = cloneRows(SCAFFOLD_VARIANTS[variantIndex]);
+  // The special clue at (0,1) owns only the 11-letter DOWN answer. The
+  // adjacent (0,2) clue starts the short top-row RIGHT answer instead.
+  matrix[0] = '.##..###'.split('');
+  matrix[1][6] = '.';
+  matrix[2][5] = '.';
+  matrix[5][5] = '#';
+  return matrix.map(row => row.join(''));
 }
 
 const SCAFFOLDS = Object.freeze([
@@ -182,6 +205,7 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
   const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
   const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
   if (derived.errors.length || derived.slots.length < minimumSlots) return null;
+  if (!hasDistinctOutgoingClueMatching(derived.slots)) return null;
   // Production uses a cap of four short answers; the low-short scaffold starts
   // at two and allows seeded, validator-approved mutations for variety.
   if (twoLetterSlots < 2 || twoLetterSlots > maxTwoLetterSlots || longSlots < 12) return null;
@@ -293,6 +317,28 @@ function getStrictStandardScaffolds() {
 
 export function getStandardTopologyScaffolds() {
   return getStrictStandardScaffolds().map(rows => [...rows]);
+}
+
+function hasDistinctOutgoingClueMatching(slots) {
+  const candidates = slots.map(slot => ({
+    clueKeys: [...new Set(slot.directionOptions.map(option => pointKey(option.clueCell)))]
+  })).sort((left, right) => left.clueKeys.length - right.clueKeys.length);
+  const matchedByClue = new Map();
+
+  function augment(candidate, visited) {
+    for (const clueKey of candidate.clueKeys) {
+      if (visited.has(clueKey)) continue;
+      visited.add(clueKey);
+      const previous = matchedByClue.get(clueKey);
+      if (!previous || augment(previous, visited)) {
+        matchedByClue.set(clueKey, candidate);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  return candidates.every(candidate => candidate.clueKeys.length > 0 && augment(candidate, new Set()));
 }
 
 function countTopQuestions(matrix) {
