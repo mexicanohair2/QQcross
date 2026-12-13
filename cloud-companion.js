@@ -22,7 +22,7 @@
   panel.setAttribute("aria-hidden","true");
   panel.innerHTML='<div class="qq-cloud-chat-backdrop" data-cloud-close></div><section class="qq-cloud-chat-panel" role="dialog" aria-modal="true" aria-label="Чат с Облачком"><header class="qq-cloud-chat-top"><span>☁ Облачко</span><button type="button" class="qq-cloud-chat-close" aria-label="Закрыть чат" data-cloud-close>×</button></header><div class="qq-cloud-chat-content">'+(window.QQQuantumAI?.markup?.()||'<p class="qq-cloud-chat-unavailable">Чат пока загружается. Попробуй открыть его ещё раз.</p>')+'</div></section>';
   document.body.appendChild(panel);
-  const closePanel=()=>{panel.hidden=true;panel.setAttribute("aria-hidden","true");};
+  const closePanel=()=>{panel.hidden=true;panel.setAttribute("aria-hidden","true");el.focus({preventScroll:true});resetIdle();};
   const openPanel=(prefillText="")=>{
    panel.hidden=false;panel.setAttribute("aria-hidden","false");
    if(window.QQQuantumAI){window.QQQuantumAI.bind(context);if(prefillText)setTimeout(()=>window.QQQuantumAI.prefill(prefillText),0);}
@@ -30,12 +30,16 @@
    resetIdle();
   };
   panel.querySelectorAll("[data-cloud-close]").forEach(node=>node.addEventListener("click",closePanel));
+  panel.addEventListener("pointerdown",resetIdle,{passive:true});
+  panel.addEventListener("input",resetIdle);
+  panel.addEventListener("keydown",resetIdle);
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)closePanel();});
-  window.QQCloudCompanion={open:openPanel,close:closePanel,setContext(next){context={supabase:next?.supabase||null,userId:String(next?.userId||"")};if(!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}};
+  el.addEventListener("click",event=>{if(event.detail===0)openPanel();});
+  window.QQCloudCompanion={open:openPanel,close:closePanel,setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed&&!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}};
   let idleTimer=0,moveTimer=0,captionTimer=0,drag=null;
   const paused=()=>document.hidden||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const say=s=>{const c=el.querySelector(".qq-cloud-caption");c.textContent=s;c.classList.add("show");clearTimeout(captionTimer);captionTimer=setTimeout(()=>c.classList.remove("show"),1900)};
-  const sleepy=()=>{el.classList.remove("is-awake");el.classList.add("is-sleepy");say("Пора отдохнуть…");clearTimeout(window.__qqCloudSleepTimer);window.__qqCloudSleepTimer=setTimeout(()=>{el.classList.remove("is-sleepy");el.classList.add("is-sleeping");el.setAttribute("aria-label","Облачко спит")},18000)};
+  const sleepy=()=>{if(!panel.hidden){resetIdle();return}el.classList.remove("is-awake");el.classList.add("is-sleepy");say("Пора отдохнуть…");clearTimeout(window.__qqCloudSleepTimer);window.__qqCloudSleepTimer=setTimeout(()=>{el.classList.remove("is-sleepy");el.classList.add("is-sleeping");el.setAttribute("aria-label","Облачко спит")},18000)};
   const wake=(talk=true)=>{el.classList.remove("is-sleeping","is-sleepy");el.classList.add("is-awake");el.setAttribute("aria-label","Облачко — коснись, чтобы поиграть");if(talk)say("Привет! ☁");resetIdle()};
   function resetIdle(){clearTimeout(idleTimer);clearTimeout(window.__qqCloudSleepTimer);idleTimer=setTimeout(sleepy,42000)}
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
