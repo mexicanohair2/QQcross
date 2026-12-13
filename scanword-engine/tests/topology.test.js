@@ -126,7 +126,7 @@ test('coordinate helper obeys the canonical four-direction table', () => {
 
 test('supports dynamic top-row clue omissions while covering all 96 cells', () => {
   const rows = [
-    '.#..#..#',
+    '.##...##',
     '#..#.##.',
     '#..#....',
     '#......#',
