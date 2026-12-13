@@ -9,7 +9,8 @@ const inBounds = (row, col) => Number.isInteger(row) && Number.isInteger(col)
   && row >= 0 && row < HEIGHT && col >= 0 && col < WIDTH;
 const canonicalAnswer = value => String(value ?? '').normalize('NFC').trim().toLocaleUpperCase('ru-RU').replaceAll('Ё', 'Е');
 const normalizeQuestion = value => String(value ?? '').normalize('NFC').toLocaleLowerCase('ru-RU')
-  .replaceAll('ё', 'е').replace(/[«»"'“”.,!?;:(){}—–-]+/gu, ' ').replace(/\s+/gu, ' ').trim();
+  .replace(/ё/gu, 'е').replace(/[«»"'“”]/gu, '')
+  .replace(/[.,!?;:(){}—–-]+/gu, ' ').replace(/\s+/gu, ' ').trim();
 
 function sameArray(actual, expected) {
   const a = [...new Set(Array.isArray(actual) ? actual : [])].sort();
