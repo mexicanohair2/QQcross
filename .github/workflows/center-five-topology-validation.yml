@@ -1,0 +1,40 @@
+name: Center-five topology validation
+
+on:
+  push:
+    branches:
+      - generator/center-five-topologies
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  center-five-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run scanword engine unit tests
+        working-directory: scanword-engine
+        run: npm test
+      - name: Audit the QQCross dictionary
+        working-directory: scanword-engine
+        run: npm run audit
+      - name: Generate and independently audit 20 boards
+        run: node scripts/verify-scanword-smoke.cjs
+      - name: Preserve the 20-board report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: center-five-20-board-report
+          path: artifacts/scanword-20-report.json
+          if-no-files-found: warn
+          retention-days: 30
