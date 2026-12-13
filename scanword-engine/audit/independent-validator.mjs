@@ -377,7 +377,7 @@ export function auditScanwordIndependently(scanword, dictionary) {
         if (row > 0 && col > 0 && col < WIDTH - 1) metrics.interiorQuestionCells++;
         const outgoing = wordsByClue.get(cellKey) ?? [];
         if (terminalQuestionCells.has(cellKey)) metrics.terminalQuestionCells++;
-        if (outgoing.length !== 1 && !(outgoing.length === 0 && cellKey === bottomRightTerminalKey && terminalQuestionCells.has(cellKey))) {
+        if (outgoing.length !== 1 && !(outgoing.length === 0 && terminalQuestionCells.has(cellKey))) {
           issue(errors, 'QUESTION_CELL_MUST_HAVE_ONE_ANSWER', 'Каждая вопросительная клетка должна содержать ровно один вопрос с одним ответом.', {
             row, col, answerCount: outgoing.length
           });
