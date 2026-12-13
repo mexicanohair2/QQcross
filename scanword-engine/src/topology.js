@@ -217,9 +217,7 @@ export function deriveWordSlots(grid, options = {}) {
   // clue (0,1), direction down, exactly eleven letters at (1,1)..(11,1).
   if (specialElevenEligible) {
     const coordinates = Array.from({ length: 11 }, (_, index) => point(index + 1, 1));
-
-    {
-      slots.push({
+    slots.push({
         id: 'special-eleven:0,1>bottom-boundary',
         axis: 'vertical',
         length: 11,
@@ -234,9 +232,8 @@ export function deriveWordSlots(grid, options = {}) {
           direction: 'down',
           coordinates: coordinates.map(item => ({ ...item }))
         }],
-        special: 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
-      });
-    }
+      special: 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
+    });
   }
 
   // Opt-in exception for the two forced horizontal answers from the left edge.
