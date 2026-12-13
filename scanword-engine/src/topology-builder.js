@@ -199,7 +199,10 @@ function toRoleGrid(matrix) {
     for (let col = 0; col < CONFIG.WIDTH; col++) {
       if (row === 0 && col === 0) continue;
       const cell = grid[row][col];
-      cell.type = matrix[row][col] === '#' ? 'question' : 'letter';
+      const isRightTerminal = col === CONFIG.WIDTH - 1 && row > 0;
+      cell.type = isRightTerminal
+        ? 'terminal'
+        : (matrix[row][col] === '#' ? 'question' : 'letter');
       cell.letter = cell.type === 'letter' ? 'А' : null;
     }
   }
