@@ -481,20 +481,20 @@ test('independent validator rejects a two-letter pronoun filler answer', () => {
 });
 
 
-test('assembler and independent validator reject left/up scanword answers', () => {
+test('assembler and independent validator reject unsupported direction labels', () => {
   const words = [
     {
-      id: 'left-word', entryId: 'cat', answer: 'КОТ',
+      id: 'diagonal-word', entryId: 'cat', answer: 'КОТ',
       question: 'Домашнее животное из семейства кошачьих.',
-      clue: { row: 1, col: 4 }, direction: 'left',
+      clue: { row: 1, col: 4 }, direction: 'diagonal',
       coordinates: [
         { row: 1, col: 3 }, { row: 1, col: 2 }, { row: 1, col: 1 }
       ]
     },
     {
-      id: 'up-word', entryId: 'dog', answer: 'ПЁС',
+      id: 'reverse-word', entryId: 'dog', answer: 'ПЁС',
       question: 'Домашнее животное, которое лает.',
-      clue: { row: 4, col: 6 }, direction: 'up',
+      clue: { row: 4, col: 6 }, direction: 'reverse',
       coordinates: [
         { row: 3, col: 6 }, { row: 2, col: 6 }, { row: 1, col: 6 }
       ]
@@ -503,7 +503,7 @@ test('assembler and independent validator reject left/up scanword answers', () =
   const assembled = assembleScanword({ seed: 1, words });
   assert.equal(assembled.ok, false);
   assert.equal(
-    assembled.errors.filter(error => error.type === 'DISALLOWED_ANSWER_DIRECTION').length,
+    assembled.errors.filter(error => error.type === 'INVALID_WORD_GEOMETRY').length,
     2
   );
 
@@ -540,7 +540,7 @@ test('assembler and independent validator reject left/up scanword answers', () =
     minimumLogicClueCells: 0
   });
   assert.equal(
-    validation.errors.filter(error => error.type === 'DISALLOWED_ANSWER_DIRECTION').length,
+    validation.errors.filter(error => error.type === 'INVALID_DIRECTION').length,
     2,
     JSON.stringify(validation.errors)
   );
