@@ -207,6 +207,8 @@ This is a tested foundation, not a complete orchestration service. It does not y
 
 Added `executeCompanionModules(context, modules)` to the pure Core module.
 
+CI run #22 passed all 28 tests: 17 Companion Core contract/orchestration tests and 11 legacy Worker tests.
+
 - Executes only the allowlisted capabilities selected by the server-side router.
 - Uses a fixed order: Search → Verification → Education → Vision.
 - Does not invoke modules not selected for the request.
