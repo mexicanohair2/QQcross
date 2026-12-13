@@ -396,6 +396,29 @@ export function validateTopology(grid, options = {}) {
 
   const coverage = collectSlotCoverage(derived.slots);
 
+  // A question cell may be the terminal of a previous answer and the start
+  // of one next answer, but it may never start both a RIGHT and a DOWN answer.
+  const outgoingSlotsByClue = new Map();
+  for (const slot of derived.slots) {
+    const clue = slot.directionOptions?.[0]?.clueCell;
+    if (!clue) continue;
+    const clueKey = keyOf(clue);
+    if (!outgoingSlotsByClue.has(clueKey)) outgoingSlotsByClue.set(clueKey, []);
+    outgoingSlotsByClue.get(clueKey).push(slot.id);
+  }
+  for (const [clueKey, slotIds] of outgoingSlotsByClue) {
+    if (slotIds.length > 1) {
+      const [row, col] = clueKey.split(',').map(Number);
+      errors.push({
+        type: 'MULTIPLE_OUTGOING_SLOTS_FROM_CLUE_CELL',
+        message: 'Одна вопросная клетка не может начинать более одного ответа.',
+        row,
+        col,
+        slotIds
+      });
+    }
+  }
+
   for (let row = 0; row < CONFIG.HEIGHT; row++) {
     for (let col = 0; col < CONFIG.WIDTH; col++) {
       const cell = grid[row][col];
