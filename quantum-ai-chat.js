@@ -43,7 +43,7 @@
         <details class="qq-cloud-memory"><summary>Память Облачка · только на этом устройстве</summary><p>Сохраняй здесь короткие сведения, которые Облачко должно учитывать в следующих беседах. Не записывай пароли и секретные данные.</p><textarea id="qqQuantumMemory" rows="2" maxlength="1200" placeholder="Например: предпочитаю короткие объяснения…" disabled></textarea><div><button type="button" class="qq-cloud-memory-save" id="qqQuantumSaveMemory" disabled>Сохранить</button><button type="button" class="qq-cloud-memory-clear" id="qqQuantumClearMemory" disabled>Очистить</button></div><small id="qqQuantumMemoryStatus">Память доступна после входа в аккаунт.</small></details>
         <div class="qq-quantum-messages" id="qqQuantumMessages" aria-live="polite">
           <div class="qq-quantum-welcome">
-            <div class="qq-quantum-mark">Q</div>
+            <div class="qq-quantum-mark">☁</div>
             <b>Привет! Я Облачко.</b>
             <span>Можешь задавать вопросы, обсуждать идеи, просить объяснить тему или прикрепить фотографию.</span>
           </div>
@@ -119,7 +119,7 @@
       welcome.className = "qq-quantum-welcome";
       const mark = document.createElement("div");
       mark.className = "qq-quantum-mark";
-      mark.textContent = "Q";
+      mark.textContent = "☁";
       const title = document.createElement("b");
       title.textContent = "Привет! Я Облачко.";
       const description = document.createElement("span");
