@@ -239,6 +239,7 @@ test('generates varied, connected topologies rather than one fixed board layout'
     assert.ok(result.topology.slots.filter(slot => slot.length === 2).length <= 8);
     assert.ok(result.topology.metrics.questionCells >= 20);
     assert.ok(result.topology.metrics.centerQuestionCells >= 5);
+    assert.ok(result.topology.metrics.centerActionableClueCells >= 5, 'at least five central question cells must launch actual answers');
     patterns.add(result.topology.pattern.join('/'));
   }
   assert.ok(patterns.size >= 3, 'expected multiple distinct topologies, got ' + patterns.size);
@@ -261,6 +262,7 @@ test('offers the exact optional eleven-letter vertical boundary slot', () => {
   );
   assert.equal(outgoingFromSpecialAnchor.length, 1, 'The eleven-letter start must not also launch a horizontal answer.');
   assert.equal(outgoingFromSpecialAnchor[0].special, 'ELEVEN_LETTER_BOTTOM_BOUNDARY');
+  assert.ok(result.topology.metrics.centerActionableClueCells >= 5, 'special boards also need five actionable central clues');
 
   const topHorizontal = result.topology.slots.find(slot =>
     slot.axis === 'horizontal' && slot.endpoints[0].row === 0
