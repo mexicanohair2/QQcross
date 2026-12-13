@@ -113,3 +113,20 @@ These are repository CI results for the baseline commit. They are **not** eviden
 - No Supabase schema or secrets changed.
 - No Cloudflare Worker deployment or settings changed.
 - This document is an audit artifact only.
+
+## Reliability/security follow-up (2026-12-13, later pass)
+
+- Added a shared 10-second AbortController timeout around Worker outbound calls to Supabase Auth and the neuron quota Edge Function.
+- Added a regression assertion that quota requests receive an AbortSignal.
+- Re-fetched the branch files and verified both outbound call sites use the timeout wrapper.
+- GitHub Actions run #7 completed successfully; job `worker-tests` concluded `success`.
+- Added `docs/CLOUDLET_SECURITY_RELIABILITY_REVIEW.md` with confirmed controls, residual risks, and unverified deployment assumptions.
+
+### Newly recorded risks
+- The browser client still uses localStorage for up to 80 messages; this is local chat history, not server-synced history or durable memory.
+- The reviewed Worker path uses daily neuron quotas but does not invoke the existing hourly turn-limit RPC.
+- Search results are snippets and metadata; independent source-page verification is not implemented.
+- SQL settlement caps charges at the reservation amount. Current reservation estimates appear conservative by design, but production usage metadata must be measured before changing accounting.
+- The browser's 90-second timeout may be shorter than a worst-case sequence of two model calls plus auth/quota/search calls; end-to-end timeout alignment remains open.
+
+No production Worker, Supabase function, migration, or database was changed.
