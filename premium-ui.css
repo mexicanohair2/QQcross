@@ -240,17 +240,21 @@ html[data-qq-theme] .toast{
   html[data-qq-theme] .qq-daily-entry .btn{min-width:78px;padding-inline:11px}
 }
 @media(prefers-reduced-motion:reduce){
-  html[data-qq-theme] *,html[data-qq-theme] *::before,html[data-qq-theme] *::after{
+  html[data-qq-theme] body :is(.btn,.nav button,.qq-game-launch,*),
+  html[data-qq-theme] body :is(.btn,.nav button,.qq-game-launch,*)::before,
+  html[data-qq-theme] body :is(.btn,.nav button,.qq-game-launch,*)::after{
     scroll-behavior:auto!important;
-    animation-duration:.01ms!important;
+    animation-duration:.001ms!important;
     animation-iteration-count:1!important;
-    transition-duration:.01ms!important;
+    transition-duration:.001ms!important;
   }
 }
-html[data-qq-reduce-motion="true"] *,html[data-qq-reduce-motion="true"] *::before,html[data-qq-reduce-motion="true"] *::after{
-  animation-duration:.01ms!important;
+html[data-qq-reduce-motion="true"] body :is(.btn,.nav button,.qq-game-launch,*),
+html[data-qq-reduce-motion="true"] body :is(.btn,.nav button,.qq-game-launch,*)::before,
+html[data-qq-reduce-motion="true"] body :is(.btn,.nav button,.qq-game-launch,*)::after{
+  animation-duration:.001ms!important;
   animation-iteration-count:1!important;
-  transition-duration:.01ms!important;
+  transition-duration:.001ms!important;
 }
 
 
