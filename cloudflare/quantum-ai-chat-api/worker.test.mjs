@@ -539,3 +539,19 @@ test("Cloudlet page reader rejects oversized provider responses", async () => {
   }));
   assert.equal(response.status, 502);
 });
+
+test("Cloudlet endpoints reject oversized request bodies while streaming", async () => {
+  const validId = "123e4567-e89b-42d3-a456-426614174000";
+  let providerCalls = 0;
+  const fetchMock = async input => {
+    if (String(input).endsWith("/auth/v1/user")) return new Response(JSON.stringify({ id: validId, is_anonymous: false, email_confirmed_at: "2026-01-01T00:00:00Z" }), { status: 200, headers: { "Content-Type": "application/json" } });
+    providerCalls += 1;
+    throw new Error("Provider must not be called");
+  };
+  const env = { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key", CLOUDLET_RATE_LIMITER: { limit: async () => ({ success: true }) } };
+  const searchResponse = await withFetch(fetchMock, () => Worker.fetch(cloudletSearchRequest({ query: "x".repeat(5000) }), env));
+  const readResponse = await withFetch(fetchMock, () => Worker.fetch(cloudletReadRequest({ url: "https://ru.wikipedia.org/", query: "x".repeat(5000) }), env));
+  assert.equal(searchResponse.status, 413);
+  assert.equal(readResponse.status, 413);
+  assert.equal(providerCalls, 0);
+});
