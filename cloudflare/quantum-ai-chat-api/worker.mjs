@@ -520,11 +520,12 @@ export async function handleChat(request, env, user) {
 }
 
 async function handleCloudletSearch(request) {
-  const declaredLength = Number(request.headers.get("Content-Length") || 0);
-  if (declaredLength > 4096) throw new HttpError(413, "Поисковый запрос слишком большой.");
+  let rawBody;
+  try { rawBody = await request.text(); } catch { throw new HttpError(400, "Некорректный поисковый запрос."); }
+  if (rawBody.length > 4096) throw new HttpError(413, "Поисковый запрос слишком большой.");
   let body;
-  try { body = await request.json(); } catch { throw new HttpError(400, "Некорректный поисковый запрос."); }
-  if (!body || typeof body !== "object" || Array.isArray(body)) throw new HttpError(400, "Некорректный поисковый запрос.");
+  try { body = JSON.parse(rawBody); } catch { throw new HttpError(400, "Некорректный поисковый запрос."); }
+  if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some((key) => !["query", "siteIds"].includes(key))) throw new HttpError(400, "Некорректный поисковый запрос.");
   const query = typeof body.query === "string" ? body.query.trim() : "";
   if (!query || query.length > 240) throw new HttpError(400, "Запрос должен содержать от 1 до 240 символов.");
   let scopes;
