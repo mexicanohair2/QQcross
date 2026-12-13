@@ -14,7 +14,7 @@ function quotaFetchMock({ searchResults = [] } = {}) {
     const url = String(input);
     if (url.endsWith("/functions/v1/qqcross-ai-neuron-quota")) {
       const body = JSON.parse(init.body || "{}");
-      calls.push({ type: "quota", body });
+      calls.push({ type: "quota", body, hasAbortSignal: init.signal instanceof AbortSignal });
       if (body.action === "reserve") {
         return new Response(JSON.stringify({
           allowed: true,
@@ -124,6 +124,7 @@ test("handleChat returns a model reply and settles the reserved quota", async ()
   assert.equal(result.reply, "Привет! Чем могу помочь?");
   assert.deepEqual(result.sources, []);
   assert.equal(mock.calls.filter(call => call.type === "quota").length, 2);
+  assert.equal(mock.calls.filter(call => call.type === "quota").every(call => call.hasAbortSignal), true);
   const settlement = mock.calls.find(call => call.type === "quota" && call.body.action === "settle");
   assert.ok(Number(settlement.body.actualNeurons) > 0);
 });
