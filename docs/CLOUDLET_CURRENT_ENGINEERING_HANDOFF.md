@@ -332,3 +332,13 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - Initial built-in site registry proposal: Wikipedia RU, Wiktionary RU, Khan Academy, PhET, OpenStax, MDN, and GitHub Docs. Site search should use server-side allowlisted IDs/domain scopes; do not invent per-site query templates.
 - No runtime frontend, Worker route, database, Supabase, Cloudflare deployment, production, or main branch changed. Documentation-only; CI was not rerun.
 - Next: implement a pure provider-result normalization/validation module with unit tests, then review the site registry for URL and search-scope correctness. Provider selection and paid activation remain separate decisions.
+
+
+## Search result contract validator (2026-12-13)
+
+- Added cloudflare/quantum-ai-chat-api/search-contract.mjs, a pure provider-neutral normalizer for untrusted search-provider responses.
+- It validates HTTP(S) result and thumbnail URLs, rejects embedded URL credentials and unsupported schemes, derives domains from parsed URLs, strips markup/control characters from display text, caps fields/results/cursors/warnings, de-duplicates URLs, and only retains parseable publication dates.
+- The normalized result deliberately contains no "verified" flag. Search presence alone is not independent verification.
+- Added cloudflare/quantum-ai-chat-api/search-contract.test.mjs with 13 unit tests for normalization, unsafe URLs, credentials, malformed entries, text cleanup, duplicates, limits, dates, thumbnails, cursors/warnings, provider IDs, and malformed payloads.
+- This module is not wired to a provider or Worker route. It does not fetch URLs, verify source content, select a provider, or implement rate limiting.
+- Next: run branch CI and review test logs. Then add registry validation/tests; provider selection remains pending approval and cost/quality evaluation.
