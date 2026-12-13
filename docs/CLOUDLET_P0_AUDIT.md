@@ -147,3 +147,11 @@ No production Worker, Supabase function, migration, or database was changed.
 - Client-supplied capabilities and identity override fields are ignored; unknown attachment fields are discarded.
 - CI now runs every `*.test.mjs` file. Run #16: 23 total tests passed (12 Companion Core + 11 Worker), 0 failed.
 - This module remains isolated and is not wired into the Worker, Supabase, or UI. No production behavior changed.
+
+## Companion Core orchestration update (2026-12-13)
+
+- Added server-selected module execution with a fixed capability allowlist and execution order.
+- Search evidence is passed to Verification only as `untrusted_external_data`.
+- Missing modules, invalid envelopes, and thrown module errors are converted into bounded safe statuses; unrelated selected modules continue.
+- Added regression tests for selection, trust propagation, failure isolation, and invalid module registry.
+- CI run #22 is pending verification at the time of this document update.
