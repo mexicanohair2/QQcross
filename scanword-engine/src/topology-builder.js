@@ -514,7 +514,7 @@ export function generateTopology(options = {}) {
       : [3, 7, 10];
     const scaffoldIndex = includeSpecialEleven
       ? -1
-      : requestedScaffoldIndex ?? (Math.abs(Number(seed) || 0) % SCAFFOLD_VARIANTS.length);
+      : requestedScaffoldIndex ?? ((Math.abs(Number(seed) || 0) + attempt - 1) % SCAFFOLD_VARIANTS.length);
     const scaffold = includeSpecialEleven
       ? (Array.isArray(options.specialPattern) ? options.specialPattern : LOW_SHORT_SCAFFOLD)
       : SCAFFOLDS[scaffoldIndex];
