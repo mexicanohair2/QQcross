@@ -14,6 +14,15 @@ test("Cloud mascot treats a stroke as play and opens the input only on a double 
   await page.mouse.move(x + 18, y + 12, { steps: 2 });
   await page.mouse.up();
   await expect(overlay).toBeHidden();
+  const movedBounds = await mascot.boundingBox();
+  const mx = movedBounds.x + movedBounds.width / 2;
+  const my = movedBounds.y + movedBounds.height / 2;
+  await page.mouse.move(mx, my);
+  await page.mouse.down();
+  await page.mouse.move(mx + 70, my + 35, { steps: 3 });
+  await page.mouse.up();
+  await expect(mascot).toHaveClass(/is-spun/);
+  await expect(overlay).toBeHidden();
   await mascot.click();
   await expect(overlay).toBeHidden();
   await mascot.dblclick();
