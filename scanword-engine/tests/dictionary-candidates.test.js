@@ -6,6 +6,7 @@ const validCandidate = () => ({
   id: 'openru:sample-001',
   answer: 'БЕРЁЗА',
   clue: 'Дерево с белой корой и характерными тёмными отметинами.',
+  clueOrigin: 'independently_authored',
   status: 'candidate',
   source: {
     sourceId: 'openru',
