@@ -92,3 +92,12 @@ Latest run should be inspected after the workflow update. Passing unit tests onl
 - Tightened result normalization to accept HTTPS links only.
 - GitHub Actions run #66, ID `49101250580`, completed successfully: **88 passed, 0 failed, 0 skipped**.
 - The previous run #65 also passed (87 tests) before the final HTTPS test addition.
+
+
+## Mobile touch targets and cache refresh (2026-12-13)
+
+- Source filter chips now have a 40 px minimum height; reader/history actions have larger tap targets.
+- The filter heading now says `Источники для поиска`, which better describes the actual chip behavior.
+- The legacy AI-first JS/CSS remain unloaded from the app shell.
+- Bumped the Cloudlet JS/CSS cache query versions to avoid stale mobile browser assets.
+- GitHub Actions run #69, ID `49101375770`, passed after the final HTML asset-version update: **88 passed, 0 failed, 0 skipped**.
