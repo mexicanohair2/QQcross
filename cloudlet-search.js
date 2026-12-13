@@ -19,7 +19,7 @@
       <form class="qq-cloudlet-form" id="qqCloudletForm" role="search">
         <span aria-hidden="true">⌕</span><input id="qqCloudletQuery" type="search" maxlength="240" autocomplete="off" placeholder="Что хочешь найти?" aria-label="Поисковый запрос"><button type="submit" id="qqCloudletSubmit">Найти</button>
       </form>
-      <div class="qq-cloudlet-label">Быстрый доступ</div><div class="qq-cloudlet-chips" id="qqCloudletChips"></div>
+      <div class="qq-cloudlet-label">Источники для поиска</div><div class="qq-cloudlet-chips" id="qqCloudletChips"></div>
       <div class="qq-cloudlet-label qq-cloudlet-scope-label">Искать только на выбранных сайтах</div>
       <div class="qq-cloudlet-message" id="qqCloudletMessage" role="status">Введи запрос или открой нужный источник.</div>
       <div class="qq-cloudlet-results" id="qqCloudletResults"></div>\n      <section class="qq-cloudlet-reader" id="qqCloudletReader" hidden></section>\n      <section class="qq-cloudlet-history" id="qqCloudletHistory"></section>
