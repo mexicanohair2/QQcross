@@ -112,6 +112,15 @@ Findings:
 - The deployed quota Edge Function sets `verify_jwt=false`, but performs its own Supabase `auth.getUser(token)` check and rejects anonymous/unconfirmed accounts. This is intentional custom authentication, not an unauthenticated endpoint.
 - No additional quota ledger is needed for Companion. A separate Companion request cap may be added later without duplicating neuron balance accounting.
 
+
+### Existing test coverage
+
+- The repository contains `tests/quantum-ai.spec.js`, configured under the root Playwright suite for desktop Chromium and Pixel 7 mobile Chromium.
+- The current test mocks the Cloudflare Worker routes and checks the existing Quantum AI UI behavior when a chat turn returns a timeout/error. It does not call the deployed model or verify live inference, durable memory, consent, cross-user access, or Companion game context.
+- Root `package.json` declares `@playwright/test` 1.65.0 and `test:e2e` / `test:e2e:mobile` scripts. The Playwright web server starts `scripts/serve-static.cjs`.
+- Test files and configuration were inspected; tests were **not executed** in this audit session.
+
+
 ### Important integration caveat
 
 The current Quantum AI quota function requires confirmed, non-anonymous email accounts. This is stricter than the general QQCross guest-game session model. Companion must not silently bypass that requirement. A guest Companion mode, if ever needed, requires an explicit low-risk quota/privacy policy and server-side enforcement.
