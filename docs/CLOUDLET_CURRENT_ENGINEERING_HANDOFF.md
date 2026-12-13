@@ -231,3 +231,11 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - Documented unresolved decisions instead of guessing: request-hash canonicalization, response retention/deletion, timeout ambiguity and lease duration, retryable failure classification, usage estimation, quota-denied retry semantics, and whether settlement needs a shared internal helper.
 - This remains source/design review only. No Postgres execution, SQL, live schema inspection, tests, CI, deployment, Edge Function/Worker/frontend change, or main-branch change.
 - Next: prepare a preflight inspection checklist and an implementation review checklist that can be used once the intended development Supabase project is active and read-only inspection is authorized.
+
+## Supabase preflight checklist prepared (2026-12-13)
+
+- Added `docs/CLOUDLET_SUPABASE_QUOTA_PREFLIGHT_CHECKLIST.md`.
+- Contains read-only SQL for database identity/version, migration history, quota schema/constraints/indexes, RLS/policies/grants, RPC definitions/owners/execute privileges, triggers, and aggregate-only ledger state.
+- Includes repository-to-live-schema reconciliation, implementation PR gates, and explicit stop conditions.
+- Queries are preparation only and have not been executed. No project activation/recovery, live inspection, SQL mutation, migration, or database test occurred.
+- Immediate next step when authorized: confirm the intended development Supabase project is active and read-only inspection is permitted; then execute the checklist against that project only. If it remains inactive, continue independent repository-level design/review and do not attempt recovery.
