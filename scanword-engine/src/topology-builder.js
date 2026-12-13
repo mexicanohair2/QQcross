@@ -123,7 +123,7 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
 
   for (let row = 1; row < CONFIG.HEIGHT; row++) {
     if (matrix[row][0] !== '#') return null;
-    if (matrix[row][1] !== '.' || matrix[row][2] !== '.') return null;
+    if (includeSpecialEleven && (matrix[row][1] !== '.' || matrix[row][2] !== '.')) return null;
   }
 
   const grid = toRoleGrid(matrix);
@@ -242,8 +242,9 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
 
   for (let attempt = 0; attempt < budget && accepted < targetMutations; attempt++) {
     const row = 1 + Math.floor(random() * (CONFIG.HEIGHT - 1));
-    // Columns 1 and 2 stay letters. Special boards also keep column 3 clear.
-    const minMutationColumn = includeSpecialEleven ? 4 : 3;
+    // The uninterrupted column-1 chain is required only by the optional 11-letter answer.
+    // Ordinary boards may use columns 1 and 2 for additional clue topology.
+    const minMutationColumn = includeSpecialEleven ? 4 : 1;
     const mutationColumnCount = CONFIG.WIDTH - 1 - minMutationColumn;
     const col = minMutationColumn + Math.floor(random() * mutationColumnCount);
     const key = row + ',' + col;
@@ -272,7 +273,7 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     const questions = [];
     const letters = [];
     for (let row = 1; row < CONFIG.HEIGHT; row++) {
-      for (let col = 3; col < CONFIG.WIDTH - 1; col++) {
+      for (let col = 1; col < CONFIG.WIDTH - 1; col++) {
         if (touched.has(row + ',' + col)) continue;
         if (matrix[row][col] === '#') questions.push({ row, col });
         else letters.push({ row, col });
@@ -332,10 +333,10 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     const pairKey = Math.min(firstRow, secondRow) + ':' + Math.max(firstRow, secondRow);
     if (triedRowPairs.has(pairKey)) continue;
     triedRowPairs.add(pairKey);
-    const first = matrix[firstRow].slice(3, CONFIG.WIDTH - 1);
-    const second = matrix[secondRow].slice(3, CONFIG.WIDTH - 1);
-    matrix[firstRow].splice(3, CONFIG.WIDTH - 4, ...second);
-    matrix[secondRow].splice(3, CONFIG.WIDTH - 4, ...first);
+    const first = matrix[firstRow].slice(1, CONFIG.WIDTH - 1);
+    const second = matrix[secondRow].slice(1, CONFIG.WIDTH - 1);
+    matrix[firstRow].splice(1, CONFIG.WIDTH - 2, ...second);
+    matrix[secondRow].splice(1, CONFIG.WIDTH - 2, ...first);
     tried++;
     const next = inspectCandidate(matrix, false, maxTwoLetterSlots, 6, 5);
     if (next) {
@@ -343,8 +344,8 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
       acceptedRowSwaps++;
       accepted++;
     } else {
-      matrix[firstRow].splice(3, CONFIG.WIDTH - 4, ...first);
-      matrix[secondRow].splice(3, CONFIG.WIDTH - 4, ...second);
+      matrix[firstRow].splice(1, CONFIG.WIDTH - 2, ...first);
+      matrix[secondRow].splice(1, CONFIG.WIDTH - 2, ...second);
     }
   }
 
