@@ -253,6 +253,7 @@ html[data-qq-theme] #app .game-screen .clue-popup{
 }
 /* Keep playable controls above the floating companion hit target.
    The companion itself is untouched; only game surfaces win hit-testing where they overlap. */
+html[data-qq-theme] #app .game-screen{position:relative;z-index:91;background:transparent!important}
 html[data-qq-theme] #app .game-screen :is(.game-head,.game-tools,.score-strip,.board-wrap,.letter-area,.items,.timer){
   position:relative;z-index:91;
 }
