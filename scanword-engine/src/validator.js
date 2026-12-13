@@ -177,6 +177,17 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
         wordId: word.id, length: answer.length
       });
     }
+    if (word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY') {
+      if (answer.length !== 11) {
+        add('INVALID_SPECIAL_ANSWER_LENGTH', 'Специальный ответ должен содержать ровно 11 букв.', {
+          wordId: word.id, length: answer.length
+        });
+      }
+    } else if (answer.length > 5) {
+      add('ORDINARY_ANSWER_TOO_LONG', 'Обычные ответы должны содержать от двух до пяти букв; длинный ответ разрешён только по специальному правилу из 11 букв.', {
+        wordId: word.id, length: answer.length, maximum: 5
+      });
+    }
     const allowedShortAnswers = new Set((options.allowedShortAnswers ?? [
       'ЁЖ', 'ЯД', 'УМ', 'ЮГ', 'УС'
     ]).map(canonicalAnswerKey));
