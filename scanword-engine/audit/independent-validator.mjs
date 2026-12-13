@@ -415,6 +415,11 @@ export function auditScanwordIndependently(scanword, dictionary) {
       region: { rows: [3, 8], cols: [3, 5] }
     });
   }
+  if (metrics.rightColumnQuestionCells > 0) {
+    issue(errors, 'RIGHT_COLUMN_QUESTION_FORBIDDEN', 'Правая колонка должна оставаться без вопросительных клеток.', {
+      col: WIDTH - 1, actual: metrics.rightColumnQuestionCells
+    });
+  }
 
   // Reconstruct answer slots directly from the role grid, without using the
   // generator's slot list or trusting the serialized word coordinates.
