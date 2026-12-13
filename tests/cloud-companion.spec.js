@@ -228,7 +228,7 @@ test("Cloud cycles through distinct idle expressions and autonomous poses", asyn
   expect(["is-curious", "is-surprised", "is-playful", "is-love", "is-blink", "is-shy", "is-giggly", "is-bored", "is-excited"]).toContain(expression);
   await page.waitForFunction(() => Boolean(window.QQCloudCompanion.getState().pose), { timeout: 14000 });
   const pose = await page.evaluate(() => window.QQCloudCompanion.getState().pose);
-  expect(["is-stretching", "is-dancing", "is-peeking", "is-hovering"]).toContain(pose);
+  expect(["is-stretching", "is-dancing", "is-peeking", "is-hovering", "is-spinning", "is-sneezing", "is-bouncy", "is-wobbling", "is-zooming", "is-curled", "is-orbiting"]).toContain(pose);
 });
 
 
