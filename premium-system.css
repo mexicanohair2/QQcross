@@ -460,3 +460,11 @@ html[data-qq-theme] #app .register-card .auth-message{min-height:18px;line-heigh
 
 /* Keep decorative edge effects from widening the mobile document. */
 html[data-qq-theme] body{overflow-x:clip}
+
+
+/* Keep interactive game controls reachable when the floating companion drifts over the play area.
+   This changes only the game UI stacking context; no companion selectors or styles are overridden. */
+html[data-qq-theme] #app .game-screen .game-tools{
+  position:relative;
+  z-index:91;
+}
