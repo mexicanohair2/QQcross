@@ -2,15 +2,15 @@
 :root{--qq-cloud-ink:#f8f0fb;--qq-cloud-muted:#cdbbd8;--qq-cloud-lilac:#c9afe8;--qq-cloud-line:rgba(215,190,239,.22)}
 html[data-qq-mode="dark"] body{color:var(--qq-cloud-ink)}
 html[data-qq-mode="light"] body{color:#30233b}
-html[data-qq-theme] .card,html[data-qq-theme] .hero,html[data-qq-theme] .notice,html[data-qq-theme] .register-card,html[data-qq-theme] .settings-card,html[data-qq-theme] .clue-popup,html[data-qq-theme] .friend-pick,html[data-qq-theme] .qq-daily-task,html[data-qq-theme] .panel,html[data-qq-theme] .modal-content,html[data-qq-theme] .profile-card,html[data-qq-theme] .friend-card,html[data-qq-theme] .match-card,html[data-qq-theme] .inventory-panel,html[data-qq-theme] .shop-card,html[data-qq-theme] .leaderboard-row{background:linear-gradient(145deg,rgba(64,43,78,.94),rgba(35,24,46,.96))!important;border:1px solid var(--qq-cloud-line)!important;box-shadow:0 12px 30px rgba(5,2,12,.25),inset 0 1px 0 rgba(255,255,255,.055)!important;backdrop-filter:blur(14px)}
-html[data-qq-theme] .btn,html[data-qq-theme] button:not(.qq-cloud-mascot),html[data-qq-theme] .theme-choice,html[data-qq-theme] .background-choice,html[data-qq-theme] .ambience-choice{border-color:var(--qq-cloud-line)!important}
-html[data-qq-theme] .btn.primary,html[data-qq-theme] .btn-primary,html[data-qq-theme] button.primary{background:linear-gradient(135deg,#9876b9,#684a88)!important;color:#fff!important;border:1px solid rgba(232,212,255,.34)!important;box-shadow:0 7px 18px rgba(107,73,137,.25),inset 0 1px 0 #ffffff35!important}
-html[data-qq-theme] .nav{background:rgba(25,17,34,.94)!important;border-color:var(--qq-cloud-line)!important;backdrop-filter:blur(18px)}
-html[data-qq-theme] .scanword-board .scan-cell{border-color:rgba(207,181,226,.24)!important}
-html[data-qq-theme] .scanword-board .scan-cell:not(.scan-clue):not(.scan-empty){background:linear-gradient(145deg,#443052,#30213d)!important}
-html[data-qq-theme] .scanword-board .scan-clue{background:linear-gradient(145deg,#74558c,#4e3865)!important}
-html[data-qq-theme] .logo,html[data-qq-theme] .home-mark{filter:drop-shadow(0 5px 16px rgba(183,145,219,.28))}
-html[data-qq-theme] .input,html[data-qq-theme] input,html[data-qq-theme] textarea{background:rgba(22,14,30,.78)!important;border-color:var(--qq-cloud-line)!important;color:#fff!important}
+html[data-qq-theme]:not([data-qq-theme="light"]) .card,html[data-qq-theme]:not([data-qq-theme="light"]) .hero,html[data-qq-theme]:not([data-qq-theme="light"]) .notice,html[data-qq-theme]:not([data-qq-theme="light"]) .register-card,html[data-qq-theme]:not([data-qq-theme="light"]) .settings-card,html[data-qq-theme]:not([data-qq-theme="light"]) .clue-popup,html[data-qq-theme]:not([data-qq-theme="light"]) .friend-pick,html[data-qq-theme]:not([data-qq-theme="light"]) .qq-daily-task,html[data-qq-theme]:not([data-qq-theme="light"]) .panel,html[data-qq-theme]:not([data-qq-theme="light"]) .modal-content,html[data-qq-theme]:not([data-qq-theme="light"]) .profile-card,html[data-qq-theme]:not([data-qq-theme="light"]) .friend-card,html[data-qq-theme]:not([data-qq-theme="light"]) .match-card,html[data-qq-theme]:not([data-qq-theme="light"]) .inventory-panel,html[data-qq-theme]:not([data-qq-theme="light"]) .shop-card,html[data-qq-theme]:not([data-qq-theme="light"]) .leaderboard-row{background:linear-gradient(145deg,rgba(64,43,78,.94),rgba(35,24,46,.96))!important;border:1px solid var(--qq-cloud-line)!important;box-shadow:0 12px 30px rgba(5,2,12,.25),inset 0 1px 0 rgba(255,255,255,.055)!important;backdrop-filter:blur(14px)}
+html[data-qq-theme]:not([data-qq-theme="light"]) .btn,html[data-qq-theme]:not([data-qq-theme="light"]) button:not(.qq-cloud-mascot),html[data-qq-theme]:not([data-qq-theme="light"]) .theme-choice,html[data-qq-theme]:not([data-qq-theme="light"]) .background-choice,html[data-qq-theme]:not([data-qq-theme="light"]) .ambience-choice{border-color:var(--qq-cloud-line)!important}
+html[data-qq-theme]:not([data-qq-theme="light"]) .btn.primary,html[data-qq-theme]:not([data-qq-theme="light"]) .btn-primary,html[data-qq-theme]:not([data-qq-theme="light"]) button.primary{background:linear-gradient(135deg,#9876b9,#684a88)!important;color:#fff!important;border:1px solid rgba(232,212,255,.34)!important;box-shadow:0 7px 18px rgba(107,73,137,.25),inset 0 1px 0 #ffffff35!important}
+html[data-qq-theme]:not([data-qq-theme="light"]) .nav{background:rgba(25,17,34,.94)!important;border-color:var(--qq-cloud-line)!important;backdrop-filter:blur(18px)}
+html[data-qq-theme]:not([data-qq-theme="light"]) .scanword-board .scan-cell{border-color:rgba(207,181,226,.24)!important}
+html[data-qq-theme]:not([data-qq-theme="light"]) .scanword-board .scan-cell:not(.scan-clue):not(.scan-empty){background:linear-gradient(145deg,#443052,#30213d)!important}
+html[data-qq-theme]:not([data-qq-theme="light"]) .scanword-board .scan-clue{background:linear-gradient(145deg,#74558c,#4e3865)!important}
+html[data-qq-theme]:not([data-qq-theme="light"]) .logo,html[data-qq-theme]:not([data-qq-theme="light"]) .home-mark{filter:drop-shadow(0 5px 16px rgba(183,145,219,.28))}
+html[data-qq-theme]:not([data-qq-theme="light"]) .input,html[data-qq-theme]:not([data-qq-theme="light"]) input,html[data-qq-theme]:not([data-qq-theme="light"]) textarea{background:rgba(22,14,30,.78)!important;border-color:var(--qq-cloud-line)!important;color:#fff!important}
 .qq-cloud-mascot{pointer-events:none;--cloud-size:clamp(82px,8vw,108px);position:fixed;z-index:90;width:calc(var(--cloud-size) + 3px);height:calc((var(--cloud-size) + 3px)*.82);padding:0;border:0!important;background:transparent!important;box-shadow:none!important;cursor:grab;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent;display:grid;place-items:center;overflow:visible;transition:left 4.4s cubic-bezier(.2,.72,.25,1),top 4.4s cubic-bezier(.2,.72,.25,1),filter .5s ease,opacity .8s ease;filter:drop-shadow(0 9px 10px rgba(9,4,16,.22))}
 .qq-cloud-mascot:active{cursor:grabbing}.qq-cloud-svg{pointer-events:auto;width:100%;height:100%;overflow:visible;animation:qq-cloud-hover 4.8s ease-in-out infinite;transform-origin:50% 70%}
 .qq-cloud-svg *{pointer-events:visiblePainted}.qq-cloud-aura{pointer-events:none}
@@ -32,9 +32,9 @@ html[data-qq-theme] .input,html[data-qq-theme] input,html[data-qq-theme] textare
 @media(prefers-reduced-motion:reduce){.qq-cloud-mascot,.qq-cloud-svg,.qq-cloud-body,.qq-cloud-aura,.qq-cloud-feet,.qq-cloud-sparkles,.qq-cloud-eyes{animation:none!important;transition:none!important}}
 
 /* Unified Cloud World details */
-html[data-qq-theme] .section-title,html[data-qq-theme] .screen-title,html[data-qq-theme] .page-title{color:#f7edff!important;text-shadow:0 2px 18px rgba(190,158,222,.18)}
-html[data-qq-theme] .pill,html[data-qq-theme] .coins,html[data-qq-theme] .timer{border-color:rgba(215,190,239,.22)!important;background:rgba(75,53,91,.72)!important}
-html[data-qq-theme] .scanword-board{filter:drop-shadow(0 10px 24px rgba(8,3,14,.2))}
+html[data-qq-theme]:not([data-qq-theme="light"]) .section-title,html[data-qq-theme]:not([data-qq-theme="light"]) .screen-title,html[data-qq-theme]:not([data-qq-theme="light"]) .page-title{color:#f7edff!important;text-shadow:0 2px 18px rgba(190,158,222,.18)}
+html[data-qq-theme]:not([data-qq-theme="light"]) .pill,html[data-qq-theme]:not([data-qq-theme="light"]) .coins,html[data-qq-theme]:not([data-qq-theme="light"]) .timer{border-color:rgba(215,190,239,.22)!important;background:rgba(75,53,91,.72)!important}
+html[data-qq-theme]:not([data-qq-theme="light"]) .scanword-board{filter:drop-shadow(0 10px 24px rgba(8,3,14,.2))}
 
 /* Only the visible cloud artwork receives pointer input; empty transparent space never blocks game controls. */
 .qq-cloud-mascot{pointer-events:none!important}
@@ -78,10 +78,10 @@ html[data-qq-theme] .scanword-board{filter:drop-shadow(0 10px 24px rgba(8,3,14,.
 @keyframes qq-cloud-wave{0%,100%{transform:rotate(0)}30%{transform:rotate(-5deg)}65%{transform:rotate(5deg)}}
 
 /* Keep Cloud World readable in both display modes */
-html[data-qq-theme] .card,html[data-qq-theme] .hero,html[data-qq-theme] .notice,html[data-qq-theme] .register-card,html[data-qq-theme] .settings-card,html[data-qq-theme] .clue-popup,html[data-qq-theme] .friend-pick,html[data-qq-theme] .qq-daily-task,html[data-qq-theme] .panel,html[data-qq-theme] .modal-content,html[data-qq-theme] .profile-card,html[data-qq-theme] .friend-card,html[data-qq-theme] .match-card,html[data-qq-theme] .inventory-panel,html[data-qq-theme] .shop-card,html[data-qq-theme] .leaderboard-row{color:var(--qq-cloud-ink)!important}
-html[data-qq-theme] .nav,html[data-qq-theme] .nav a,html[data-qq-theme] .nav button{color:var(--qq-cloud-ink)!important}
-html[data-qq-theme] .btn:not(.primary),html[data-qq-theme] button:not(.primary):not(#qq-cloud-companion){color:var(--qq-cloud-ink)!important}
-html[data-qq-theme] a{color:#dec5f8}
+html[data-qq-theme]:not([data-qq-theme="light"]) .card,html[data-qq-theme]:not([data-qq-theme="light"]) .hero,html[data-qq-theme]:not([data-qq-theme="light"]) .notice,html[data-qq-theme]:not([data-qq-theme="light"]) .register-card,html[data-qq-theme]:not([data-qq-theme="light"]) .settings-card,html[data-qq-theme]:not([data-qq-theme="light"]) .clue-popup,html[data-qq-theme]:not([data-qq-theme="light"]) .friend-pick,html[data-qq-theme]:not([data-qq-theme="light"]) .qq-daily-task,html[data-qq-theme]:not([data-qq-theme="light"]) .panel,html[data-qq-theme]:not([data-qq-theme="light"]) .modal-content,html[data-qq-theme]:not([data-qq-theme="light"]) .profile-card,html[data-qq-theme]:not([data-qq-theme="light"]) .friend-card,html[data-qq-theme]:not([data-qq-theme="light"]) .match-card,html[data-qq-theme]:not([data-qq-theme="light"]) .inventory-panel,html[data-qq-theme]:not([data-qq-theme="light"]) .shop-card,html[data-qq-theme]:not([data-qq-theme="light"]) .leaderboard-row{color:var(--qq-cloud-ink)!important}
+html[data-qq-theme]:not([data-qq-theme="light"]) .nav,html[data-qq-theme]:not([data-qq-theme="light"]) .nav a,html[data-qq-theme]:not([data-qq-theme="light"]) .nav button{color:var(--qq-cloud-ink)!important}
+html[data-qq-theme]:not([data-qq-theme="light"]) .btn:not(.primary),html[data-qq-theme]:not([data-qq-theme="light"]) button:not(.primary):not(#qq-cloud-companion){color:var(--qq-cloud-ink)!important}
+html[data-qq-theme]:not([data-qq-theme="light"]) a{color:#dec5f8}
 
 /* Gentle tactile feedback: stroking the mascot is play, never a chat shortcut. */
 .qq-cloud-mascot.is-petted .qq-cloud-svg{animation:qq-cloud-pet .42s ease-in-out 2}
