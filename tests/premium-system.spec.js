@@ -134,6 +134,7 @@ test("premium visual rules do not alter the Cloud entry, companion, or chat surf
     };
   });
   const entryBefore = await readEntryStyle();
+  const bodyOverflowBefore = await page.locator("body").evaluate(node => getComputedStyle(node).overflowX);
 
   const mascot = page.locator("#qq-cloud-companion");
   await expect(mascot).toBeAttached({ timeout: 15000 });
@@ -175,6 +176,7 @@ test("premium visual rules do not alter the Cloud entry, companion, or chat surf
   await page.locator('link[href*="premium-system.css"]').evaluate(link => { link.disabled = true; });
   await expect.poll(readEntryStyle).toEqual(entryBefore);
   await expect.poll(readMascotStyle).toEqual(mascotBefore);
+  await expect.poll(() => page.locator("body").evaluate(node => getComputedStyle(node).overflowX)).toBe(bodyOverflowBefore);
   const panelAfter = await panel.evaluate(node => {
     const style = getComputedStyle(node);
     return {
