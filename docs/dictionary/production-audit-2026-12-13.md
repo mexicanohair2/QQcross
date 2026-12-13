@@ -92,3 +92,51 @@ The A01 candidate CSV identifies two upstream repositories:
 - `kseniaherself/russian-dictionary` — GitHub repository metadata reports no declared license (`license: null`); the root listing contains no `LICENSE` file; its README describes generated lexeme/wordform files but grants no reuse terms.
 
 This does not prove that the authors prohibit reuse; it means no explicit license grant was located in the checked repository metadata, root files, or README. Therefore, the A01 records derived from these sources must retain `license_status=unknown` and remain quarantined from production export until permission or a valid license is established. Do not treat public GitHub visibility as a license. The check is limited to repository metadata, root directory listings, and README files; nested files or external author statements were not exhaustively audited.
+
+
+## Independent dictionary-only CI execution — 2026-12-13 16:34 UTC
+
+A dedicated GitHub Actions workflow was added at `.github/workflows/dictionary-audit.yml`. It runs the existing production audit script independently of the full scanword-engine unit suite and uploads a machine-readable artifact. This prevents unrelated topology/CSP failures from suppressing dictionary diagnostics.
+
+- Workflow run: https://github.com/mexicanohair2/QQcross/actions/runs/49134882595
+- Result: **success**
+- Artifact: `qqcross-production-dictionary-audit` (1,872 bytes)
+- Source: `data/scanword-dictionary.json` from the workflow checkout on branch `dictionary-audit-2026-12-13`.
+
+### Runtime validator results
+
+| Metric | Result |
+|---|---:|
+| Raw production records | 2,289 |
+| Valid runtime variants | 2,211 |
+| Playable unique answers | 2,027 |
+| Rejected records | 78 |
+| Duplicate answer groups among valid variants | 161 |
+| Duplicate variant records | 184 |
+| Duplicate question groups across different answers | 1 |
+| Safe shared picture-prompt groups | 1 |
+| Suspicious cross-answer duplicate question groups | 0 |
+| Image records | 46 |
+| Logic-tagged raw records | 709 |
+| Short clues under 15 characters | 266 |
+| Long clues over 110 characters | 13 |
+| Empty answers / clues | 0 / 0 |
+| Invalid answer characters | 0 |
+
+Rejection breakdown:
+- 71 entries outside the runtime 2–11-letter range (32 one-letter and 39 overlength).
+- 6 function-word filler clues.
+- 2 answer-leakage cases.
+
+Runtime warning counts:
+- 184 duplicate answer variants retained as warnings.
+- 0 duplicate question warnings.
+- 265 short-question review warnings.
+
+### Important reconciliation of duplicate metrics
+
+The earlier raw normalization-only count (2,103 distinct keys, 163 duplicate groups, 186 excess rows) includes every raw row before runtime validation. The CI validator count (2,027 playable unique answers, 161 duplicate groups, 184 duplicate variants) excludes invalid records and uses the actual production validator's rules. These are different measurement scopes, not conflicting runs. For playable content, use the CI runtime metrics above.
+
+### What this proves — and does not prove
+
+The dictionary-only workflow completed successfully and its report was uploaded. It proves that the production audit script executes independently and consistently against the branch checkout. It does **not** certify semantic correctness, normative spelling, source licensing, or editorial quality of the 2,027 runtime-accepted answers. No records were promoted to `verified`.
