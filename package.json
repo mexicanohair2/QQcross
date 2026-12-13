@@ -9,7 +9,7 @@
     "test:scanword": "node scripts/validate-scanwords.js && node scripts/verify-scanword.cjs",
     "test:party": "node --check games/qq-draw/app.js && node --check games/team-word/app.js && node --test games/qq-draw/tests/*.test.mjs games/team-word/tests/*.test.mjs",
     "test:identity": "node --test tests/player-identity.test.mjs",
-    "test:companion": "node --test tests/companion-core.test.mjs tests/companion-memory-policy.test.mjs"
+    "test:companion": "node --test tests/companion-core.test.mjs tests/companion-memory-policy.test.mjs tests/companion-dialogue.test.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.0"
