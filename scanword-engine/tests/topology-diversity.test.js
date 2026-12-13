@@ -28,6 +28,19 @@ test('seeded topology generation produces broad geometric variety while preservi
 
     assert.ok(result.topology.slots.length >= 18, 'too few real answer slots on seed=' + seed);
     assert.ok(result.topology.slots.every(slot => slot.length >= 2));
+    const outgoingStarts = new Map();
+    for (const slot of result.topology.slots) {
+      const orientation = slot.directionOptions.find(option =>
+        option.direction === 'right' || option.direction === 'down'
+      );
+      if (!orientation) continue;
+      const key = orientation.clueCell.row + ',' + orientation.clueCell.col;
+      outgoingStarts.set(key, (outgoingStarts.get(key) ?? 0) + 1);
+    }
+    assert.ok(
+      [...outgoingStarts.values()].every(count => count <= 1),
+      'each clue cell may start at most one answer; seed=' + seed
+    );
     assert.ok(result.topology.validation.metrics.letterCells >= 30);
     assert.ok(result.topology.validation.metrics.questionCells >= 20);
     assert.ok(result.topology.metrics.interiorQuestionCells >= 6, 'boards need at least six interior question cells; seed=' + seed);
