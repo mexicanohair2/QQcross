@@ -44,6 +44,7 @@ Supabase stores authenticated conversation history and durable memory with owner
 - `docs/CLOUDLET_MULTI_AGENT_OPERATING_MODEL.md`
 - `docs/CLOUDLET_MEMORY_ENGINE_DESIGN.md`
 - `docs/CLOUDLET_COMPANION_CORE_DESIGN.md`
+- `docs/CLOUDLET_WORKER_CORE_INTEGRATION_CONTRACT.md`
 - `docs/CLOUDLET_PERSONALITY_POLICY.md`
 - `docs/CLOUDLET_EDUCATION_MODULE_DESIGN.md`
 - `docs/CLOUDLET_MOBILE_UI_SPEC.md`
@@ -166,6 +167,17 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - The current Worker route accepts `messages` (a user/assistant history array) and optional inline `imageDataUrl`; it does not currently create attachment records or pass the adapter's expected request shape.
 - Do not pass raw Worker JSON directly to the adapter or bypass existing quota settlement. A dedicated Cloudlet endpoint or an explicit, tested translation layer is required, with clear history ownership, attachment storage/authorization, quota reservation/settlement, request idempotency, and response compatibility.
 - No integration code was changed. The legacy `/api/chat` route and UI remain untouched.
+
+
+## Worker/Core integration contract baseline (2026-12-13)
+
+- Added `docs/CLOUDLET_WORKER_CORE_INTEGRATION_CONTRACT.md` as a design-only contract for a future text-only `POST /api/companion/chat` route.
+- The legacy `POST /api/chat` remains unchanged; do not silently repurpose its `messages`/inline `imageDataUrl` request shape.
+- Contract separates authentication, server-owned history, request idempotency, daily neuron quota, request-frequency limiting, module execution, and attachment storage.
+- First slice is text-only; Vision/attachments remain disabled until private storage ownership checks and signed access are implemented.
+- Core's current capability routing is an intent hint, not a permission grant. Only server-injected module handlers may execute.
+- No Worker/frontend/DB code changed in this stage. No Supabase recovery, migration, production deployment, or `main` modification.
+- Next: design the pure Worker orchestration adapter and test matrix for the text-only endpoint, explicitly preserving the existing neuron reservation/settlement lifecycle. Do not implement the route until idempotency and persistence dependencies are resolved.
 
 
 ## CI verification update (2026-12-13)
