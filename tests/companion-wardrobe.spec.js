@@ -158,3 +158,22 @@ test("saved looks can be previewed, cancelled, and only activated after confirma
   const calls = await page.evaluate(() => window.__wardrobeRpcCalls);
   expect(calls[0]).toEqual({ name: "activate_companion_look", args: { p_look_id: "look-1" } });
 });
+
+test("wardrobe sprite is valid SVG and defines every catalog item exactly once", async ({ page }) => {
+  await page.goto("/");
+  const sprite = await page.evaluate(async () => {
+    const response = await fetch("./assets/companion-wardrobe.svg");
+    const source = await response.text();
+    const documentSvg = new DOMParser().parseFromString(source, "image/svg+xml");
+    return {
+      status: response.status,
+      hasParserError: !!documentSvg.querySelector("parsererror"),
+      ids: [...documentSvg.querySelectorAll("symbol")].map(symbol => symbol.id)
+    };
+  });
+  expect(sprite.status).toBe(200);
+  expect(sprite.hasParserError).toBe(false);
+  expect(sprite.ids).toHaveLength(40);
+  expect(new Set(sprite.ids).size).toBe(40);
+  expect([...sprite.ids].sort()).toEqual([...itemIds].sort());
+});
