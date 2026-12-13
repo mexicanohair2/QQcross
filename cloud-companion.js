@@ -157,8 +157,15 @@
   }
   // Also protect static/reduced-motion mode and screen transitions that happen
   // while the animation loop is paused.
-  const placementObserver=new MutationObserver(()=>{safeBlockerCacheAt=0;ensureSafePlacement()});
-  placementObserver.observe(document.body,{childList:true,subtree:true});
+  const placementObserver=new MutationObserver(records=>{
+   // Ignore the mascot's own animation/style mutations; react to screen
+   // structure and visibility changes that can reveal an interactive control.
+   if(!records.some(record=>!el.contains(record.target))){
+    return;
+   }
+   safeBlockerCacheAt=0;ensureSafePlacement();
+  });
+  placementObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden","style","aria-hidden"]});
   function chooseDestination(blockers=getSafeBlockers()){
    if(paused()||drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy")||Date.now()<stormCloudUntil)return;
    const w=el.offsetWidth||88,h=el.offsetHeight||76,pad=14,maxX=Math.max(pad,innerWidth-w-pad),maxY=Math.max(72,innerHeight-h-84);
