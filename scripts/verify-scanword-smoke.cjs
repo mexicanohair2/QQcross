@@ -23,6 +23,8 @@ async function main() {
   const fingerprints = new Set();
   let specialRequested = 0;
   let specialGenerated = 0;
+  const specialGeneratedIndices = [];
+  let firstSpecialScanword = null;
 
   for (let index = 1; index <= 20; index++) {
     const seed = 510000 + index * 7919;
@@ -49,7 +51,11 @@ async function main() {
     const shortAnswers = words.filter(word => word.length === 2);
     const special = result.scanword.metadata.specialElevenLetterQuestion === true;
     if (result.stats.specialElevenRequested) specialRequested++;
-    if (special) specialGenerated++;
+    if (special) {
+      specialGenerated++;
+      specialGeneratedIndices.push(index);
+      if (firstSpecialScanword === null) firstSpecialScanword = result.scanword;
+    }
 
     const fingerprint = JSON.stringify({
       roles: result.scanword.grid.map(row => row.map(cell => cell.type)),
@@ -91,6 +97,7 @@ async function main() {
     failed: 20 - successful.length,
     specialRequested,
     specialGenerated,
+    specialGeneratedIndices,
     specialMissed: successful.filter(run => run.specialRequested && !run.specialGenerated).length,
     medianMs: times[Math.floor(times.length / 2)],
     p95Ms: times[Math.min(times.length - 1, Math.floor(times.length * 0.95))],
@@ -106,10 +113,13 @@ async function main() {
   fs.mkdirSync("artifacts", { recursive: true });
   fs.writeFileSync("artifacts/scanword-20-report.json", JSON.stringify(report, null, 2));
   if (firstGeneratedScanword) fs.writeFileSync("artifacts/scanword-20-sample.json", JSON.stringify(firstGeneratedScanword, null, 2));
+  if (firstSpecialScanword) fs.writeFileSync("artifacts/scanword-20-special-sample.json", JSON.stringify(firstSpecialScanword, null, 2));
 
   assert.equal(validRuns, true, "The first gate must produce 20/20 independently validated puzzles.");
-  assert.equal(specialRequested, 5, "Exactly runs 4, 8, 12, 16 and 20 must request the eleven-letter answer.");
-  assert.equal(specialGenerated, 5, "Every fourth puzzle must contain the eleven-letter answer.");
+  assert.ok(specialGenerated >= 3 && specialGenerated <= 5, "The 20-puzzle series must respect the 4–6 puzzle interval.");
+  assert.equal(specialRequested, specialGenerated, "Every requested special answer must be generated.");
+  assert.ok(specialGeneratedIndices.length === 0 || specialGeneratedIndices[0] <= 6, "The first special answer must appear within the first six puzzles.");
+  assert.ok(specialGeneratedIndices.every((value, index) => index === 0 || (value - specialGeneratedIndices[index - 1] >= 4 && value - specialGeneratedIndices[index - 1] <= 6)), "Special answers must be spaced 4–6 puzzles apart.");
   assert.ok(successful.every(run => run.musicNoteAnswers.length === 0), "Musical note names must not be used as short-answer fillers.");
   assert.equal(report.specialMissed, 0, "Requested eleven-letter puzzles must not silently fall back.");
   assert.ok(report.maxTwoLetterAnswers <= 6, "Production puzzles must contain at most six two-letter answers.");
