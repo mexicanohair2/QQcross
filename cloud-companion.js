@@ -153,12 +153,29 @@
   function animate(now){
    raf=0;if(paused()){lastFrame=0;return;}raf=requestAnimationFrame(animate);positionReplyBubble();if(!lastFrame)lastFrame=now;const dt=Math.min(.034,(now-lastFrame)/1000);lastFrame=now;
    if(drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy"))return;
-   const x=parseFloat(el.style.left)||targetX,y=parseFloat(el.style.top)||targetY;
-   const dx=targetX-x,dy=targetY-y;
+   let x=parseFloat(el.style.left)||targetX,y=parseFloat(el.style.top)||targetY;
+   const cloudW=el.offsetWidth||88,cloudH=el.offsetHeight||76;
    if(Date.now()<stormCloudUntil){velocityX=velocityY=0;targetX=x;targetY=y;return;}
+   // A screen can change while the Cloud is mid-flight (for example, when a
+   // game action bar appears). Never let its painted SVG cover a live control.
+   if(!safeSpot(x,y,cloudW,cloudH)){
+    const safe=findSafeSpot();
+    velocityX=velocityY=0;
+    if(safe){x=safe.x;y=safe.y;el.style.left=x+"px";el.style.top=y+"px";targetX=x;targetY=y;el.querySelector(".qq-cloud-svg").style.pointerEvents="auto";el.classList.remove("is-obstructed");}
+    else{el.querySelector(".qq-cloud-svg").style.pointerEvents="none";el.classList.add("is-obstructed");return;}
+   }
+   const dx=targetX-x,dy=targetY-y;
    velocityX+=(dx*.12-velocityX*2.4)*dt;velocityY+=(dy*.12-velocityY*2.4)*dt;
    let nx=x+velocityX*dt*60,ny=y+velocityY*dt*60;
-   const maxX=Math.max(8,innerWidth-el.offsetWidth-8),maxY=Math.max(65,innerHeight-el.offsetHeight-70);
+   const maxX=Math.max(8,innerWidth-cloudW-8),maxY=Math.max(65,innerHeight-cloudH-70);
+   if(!safeSpot(nx,ny,cloudW,cloudH)){
+    // Stop before crossing a control and choose another collision-free target.
+    velocityX=velocityY=0;
+    el.querySelector(".qq-cloud-svg").style.pointerEvents="auto";
+    el.classList.remove("is-obstructed");
+    chooseDestination();
+    return;
+   }
    if(nx<8){nx=8;velocityX=Math.abs(velocityX)*.58;hitWall("left")}
    else if(nx<=16&&velocityX<-.45){velocityX=Math.abs(velocityX)*.56;targetX=Math.max(34,targetX+24);hitWall("left")}
    if(nx>maxX){nx=maxX;velocityX=-Math.abs(velocityX)*.58;hitWall("right")}
