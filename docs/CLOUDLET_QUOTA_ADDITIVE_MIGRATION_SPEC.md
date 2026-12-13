@@ -173,8 +173,8 @@ Required compatibility behavior:
 
 - Narrow the legacy cleanup query to reservations where cloudlet_request_id IS NULL, retaining the current legacy age rule until separately reviewed. This small predicate change is necessary: otherwise the existing function would continue releasing Cloudlet-linked pending reservations based only on age.
 - For Cloudlet-linked reservations, join the request lifecycle table and release only when the request is in an explicitly recoverable abandoned state, its lease is expired, it has no candidate response awaiting settlement, and the cleanup successfully acquires the required row locks.
-- Never release a reservation linked to settlement_pending.
-- Never release a reservation linked to completed.
+- Never release a reservation linked to settlement_pending, provider_outcome_unknown, or completed.
+- Do not infer provider termination from lease expiry alone.
 - Use deterministic lock ordering across request, reservation, and usage rows to reduce deadlock risk.
 - Update request lifecycle and reservation/usage accounting atomically when releasing an abandoned Cloudlet reservation.
 - Use FOR UPDATE SKIP LOCKED only as part of a complete transaction that marks the request and reservation consistently.
@@ -199,7 +199,7 @@ Add a separate authenticated action or a dedicated internal endpoint for Cloudle
 - calculate request hash server-side in the Worker, not trust a client hash;
 - never accept a reservation ID for the reserve operation;
 - use only service-role RPC calls from server code;
-- return stable statuses: claimed, processing, completed, settlement_pending, conflict, quota_denied;
+- return stable statuses: claimed, processing, provider_outcome_unknown, completed, settlement_pending, conflict, quota_denied;
 - use no-store responses and avoid logging message text, tokens, or provider data.
 
 The client must not call the privileged RPC directly.
@@ -221,17 +221,19 @@ Run in a disposable, active, authorized development database only:
 11. Candidate response and actual usage persist atomically before settlement.
 12. Settlement outage leaves settlement_pending and retry never invokes provider.
 13. Successful settlement followed by Worker crash before complete is recovered idempotently.
-14. Failure path releases the current attempt's original reservation once.
+14. Failure path releases the current attempt's original reservation once, but only after provider termination is confirmed.
 15. Confirmed retryable failure permits exactly one next attempt; duplicate retry deliveries share one reservation.
-16. Active Cloudlet reservation is not released by legacy stale cleanup.
-17. Settlement_pending Cloudlet reservation is never released by stale cleanup.
-18. Expired abandoned Cloudlet request is recovered/released once.
-19. Legacy reservation without Cloudlet link still settles and cleans up as before.
-20. UTC midnight retry reuses the original attempt reservation and usage_date; a genuinely new attempt uses the explicitly defined current-day policy.
-21. Cross-user request IDs/reservation IDs cannot be read or changed.
-22. RLS and function grants deny direct client access.
-23. Lock ordering and concurrent settlement/recovery do not deadlock or double-adjust balances.
-24. Daily cap remains enforced during concurrent mixed legacy and Cloudlet reservations.
+16. Provider outcome unknown after local timeout retains reservation and prohibits second inference.
+17. Provider operation status reconciliation can recover a late result without rerunning inference.
+18. Active Cloudlet reservation is not released by legacy stale cleanup.
+19. provider_outcome_unknown and settlement_pending Cloudlet reservations are never released by stale cleanup.
+20. Expired abandoned Cloudlet request is recovered/released once only after provider termination is proven.
+21. Legacy reservation without Cloudlet link still settles and cleans up as before.
+22. UTC midnight retry reuses the original attempt reservation and usage_date; a genuinely new attempt uses the explicitly defined current-day policy.
+23. Cross-user request IDs/reservation IDs cannot be read or changed.
+24. RLS and function grants deny direct client access.
+25. Lock ordering and concurrent settlement/recovery do not deadlock or double-adjust balances.
+26. Daily cap remains enforced during concurrent mixed legacy and Cloudlet reservations.
 
 ## 10. Rollout gates
 
