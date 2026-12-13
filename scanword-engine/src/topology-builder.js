@@ -219,38 +219,33 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
   let accepted = 0;
   let tried = 0;
 
-  for (let attempt = 0; attempt < budget && accepted < targetMutations; attempt++) {
-    // Move a clue rather than simply adding/removing one. Paired swaps preserve
-    // clue density while allowing the independent validator to reject any
-    // mutation that disconnects the clue graph or damages a real answer slot.
-    const minMutationColumn = includeSpecialEleven ? 4 : 3;
-    const mutationColumnCount = CONFIG.WIDTH - 1 - minMutationColumn;
-    const pickCell = () => ({
-      row: 1 + Math.floor(random() * (CONFIG.HEIGHT - 1)),
-      col: minMutationColumn + Math.floor(random() * mutationColumnCount)
-    });
-    const first = pickCell();
-    const second = pickCell();
-    const firstKey = first.row + ',' + first.col;
-    const secondKey = second.row + ',' + second.col;
-    if (firstKey === secondKey || touched.has(firstKey) || touched.has(secondKey)) continue;
-    if (matrix[first.row][first.col] === matrix[second.row][second.col]) continue;
-    touched.add(firstKey);
-    touched.add(secondKey);
-    tried++;
+  const minMutationColumn = includeSpecialEleven ? 4 : 3;
+  const mutationColumnCount = CONFIG.WIDTH - 1 - minMutationColumn;
+  const positions = [];
+  for (let row = 1; row < CONFIG.HEIGHT; row++) {
+    for (let col = minMutationColumn; col < minMutationColumn + mutationColumnCount; col++) {
+      positions.push({ row, col });
+    }
+  }
+  // Seeded Fisher–Yates order makes the search reproducible while ensuring
+  // every eligible cell is tested at most once in this mutation pass.
+  for (let index = positions.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(random() * (index + 1));
+    [positions[index], positions[swapIndex]] = [positions[swapIndex], positions[index]];
+  }
 
-    const firstValue = matrix[first.row][first.col];
-    const secondValue = matrix[second.row][second.col];
-    matrix[first.row][first.col] = secondValue;
-    matrix[second.row][second.col] = firstValue;
+  for (const point of positions) {
+    if (accepted >= targetMutations) break;
+    tried++;
+    const previous = matrix[point.row][point.col];
+    matrix[point.row][point.col] = previous === '#' ? '.' : '#';
     const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6);
 
     if (next) {
       candidate = next;
       accepted++;
     } else {
-      matrix[first.row][first.col] = firstValue;
-      matrix[second.row][second.col] = secondValue;
+      matrix[point.row][point.col] = previous;
     }
   }
 
