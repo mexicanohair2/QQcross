@@ -1,5 +1,35 @@
 const { test, expect } = require("@playwright/test");
 
+test("Cloud mascot treats a stroke as play and opens the input only on a double tap", async ({ page }) => {
+  await page.goto("/");
+  const mascot = page.locator("#qq-cloud-companion");
+  const overlay = page.locator(".qq-cloud-chat-overlay");
+  await expect(mascot).toBeVisible();
+  const bounds = await mascot.boundingBox();
+  expect(bounds).not.toBeNull();
+  const x = bounds.x + bounds.width / 2;
+  const y = bounds.y + bounds.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 18, y + 12, { steps: 2 });
+  await page.mouse.up();
+  await expect(overlay).toBeHidden();
+  const movedBounds = await mascot.boundingBox();
+  const mx = movedBounds.x + movedBounds.width / 2;
+  const my = movedBounds.y + movedBounds.height / 2;
+  await page.mouse.move(mx, my);
+  await page.mouse.down();
+  await page.mouse.move(mx + 70, my + 35, { steps: 3 });
+  await page.mouse.up();
+  await expect(mascot).toHaveClass(/is-spun/);
+  await expect(overlay).toBeHidden();
+  await mascot.click();
+  await expect(overlay).toBeHidden();
+  await mascot.dblclick();
+  await expect(overlay).toBeVisible();
+});
+ 
+
 test("Cloud mascot opens a connected companion with memory and search shortcuts", async ({ page }) => {
   let capturedChatBody = null;
   await page.route("https://quantum-ai-chat-api.qq-ai-cloud.workers.dev/**", async route => {
@@ -41,8 +71,11 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
     window.QQCloudCompanion.setContext({ supabase, userId: user.id });
   });
 
-  await page.locator("#qq-cloud-companion .qq-cloud-svg").click();
+  const mascot = page.locator("#qq-cloud-companion .qq-cloud-svg");
   const overlay = page.locator(".qq-cloud-chat-overlay");
+  await mascot.click();
+  await expect(overlay).toBeHidden();
+  await mascot.dblclick();
   await expect(overlay).toBeVisible();
   await expect(overlay.locator(".qq-quantum-head h2")).toHaveText("Облачко");
   await expect(overlay.locator("#qqQuantumStatus")).toHaveText("В сети");
@@ -69,7 +102,15 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   await overlay.locator("#qqQuantumPrompt").fill("Что ты помнишь?");
   await overlay.locator("#qqQuantumSend").click();
   await expect(overlay.locator(".qq-quantum-message.is-assistant").last()).toContainText("Помню твои предпочтения.");
+  await expect(overlay).toBeHidden();
+  const replyBubble = page.locator("#qq-cloud-reply");
+  await expect(replyBubble).toBeVisible();
+  const firstTypedFrame = await replyBubble.locator(".qq-cloud-reply-text").textContent();
+  expect(firstTypedFrame.length).toBeLessThan("Помню твои предпочтения.".length);
+  await expect(replyBubble).toContainText("Помню твои предпочтения.");
   expect(capturedChatBody.messages[0].content).toContain("Предпочитаю короткие объяснения.");
+  await page.locator("#qq-cloud-companion .qq-cloud-svg").dblclick();
+  await expect(overlay).toBeVisible();
   await overlay.locator("#qqQuantumMemorySync").uncheck();
   await expect(overlay.locator("#qqQuantumMemorySync")).not.toBeChecked();
   await expect(overlay.locator("#qqQuantumMemorySync")).toBeEnabled();

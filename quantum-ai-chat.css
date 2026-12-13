@@ -57,3 +57,12 @@
 
 .qq-cloud-memory-sync{display:flex;align-items:center;gap:7px;margin:7px 0;color:var(--text);font-size:11px}
 .qq-cloud-memory-sync input{width:auto;min-width:14px;min-height:14px;margin:0;accent-color:var(--accent)}
+
+/* Compact question input: the answer is displayed in a separate Cloud bubble. */
+.qq-cloud-chat-content .qq-quantum-composer{padding:7px 9px;border-radius:19px}
+.qq-cloud-chat-content .qq-quantum-composer textarea{min-height:42px;max-height:90px;resize:none;padding:7px 8px}
+.qq-cloud-chat-content .qq-quantum-composer-actions{gap:6px;padding-top:6px}
+.qq-cloud-chat-content .qq-quantum-hint{display:none}
+.qq-cloud-chat-content .qq-cloud-tool,.qq-cloud-chat-content .qq-quantum-photo{padding:6px 8px;font-size:10px}
+.qq-cloud-chat-content .qq-quantum-composer-actions .btn{padding:7px 10px;font-size:11px}
+.qq-cloud-chat-content .qq-cloud-memory{margin:0;padding:6px 9px;border-radius:12px}

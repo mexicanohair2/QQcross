@@ -36,13 +36,11 @@
         <header class="qq-quantum-head">
           <div>
             <h2>Облачко</h2>
-            <p>Помощник QQCross · знания, учёба, тексты и поиск</p>
+            <p>Я помогу с вопросами, идеями и учёбой.</p>
           </div>
           <span class="qq-quantum-status" id="qqQuantumStatus" role="status">Проверяем подключение…</span>
         </header>
-        <div class="qq-quantum-quota" id="qqQuantumQuota">Ресурс Облачка: проверяем…</div>
-        <p class="qq-quantum-quota-note">При ошибке или тайм-ауте неудачный запрос не списывается.</p>
-        <details class="qq-cloud-memory"><summary>Память Облачка · только на этом устройстве</summary><p>Сохраняй короткие сведения. По умолчанию они остаются в этом браузере. Облачную синхронизацию можно включить отдельно. Не записывай пароли и секретные данные.</p><label class="qq-cloud-memory-sync"><input type="checkbox" id="qqQuantumMemorySync" disabled> Синхронизировать память с аккаунтом</label><textarea id="qqQuantumMemory" rows="2" maxlength="1200" placeholder="Например: предпочитаю короткие объяснения…" disabled></textarea><div><button type="button" class="qq-cloud-memory-save" id="qqQuantumSaveMemory" disabled>Сохранить</button><button type="button" class="qq-cloud-memory-clear" id="qqQuantumClearMemory" disabled>Очистить</button></div><small id="qqQuantumMemoryStatus">Память доступна после входа в аккаунт.</small></details>
+        <details class="qq-cloud-memory"><summary>Память Облачка</summary><p>Сохраняй предпочтения и заметки, которые помогут мне лучше отвечать. Не записывай пароли и секретные данные.</p><label class="qq-cloud-memory-sync"><input type="checkbox" id="qqQuantumMemorySync" disabled> Сохранять память в аккаунте</label><textarea id="qqQuantumMemory" rows="2" maxlength="1200" placeholder="Например: предпочитаю короткие объяснения…" disabled></textarea><div><button type="button" class="qq-cloud-memory-save" id="qqQuantumSaveMemory" disabled>Сохранить</button><button type="button" class="qq-cloud-memory-clear" id="qqQuantumClearMemory" disabled>Очистить</button></div><small id="qqQuantumMemoryStatus">Память доступна после входа в аккаунт.</small></details>
         <div class="qq-quantum-messages" id="qqQuantumMessages" aria-live="polite">
           <div class="qq-quantum-welcome">
             <div class="qq-quantum-mark">☁</div>
@@ -53,7 +51,7 @@
         <div class="qq-quantum-error" id="qqQuantumError" role="alert" hidden></div>
         <form class="qq-quantum-composer" id="qqQuantumForm">
           <div class="qq-quantum-attachment" id="qqQuantumAttachment" hidden></div>
-          <textarea id="qqQuantumPrompt" rows="2" maxlength="1800" placeholder="Напиши сообщение…" aria-label="Сообщение Облачко" disabled></textarea>
+          <textarea id="qqQuantumPrompt" rows="2" maxlength="1800" placeholder="Спроси меня о чём угодно…" aria-label="Вопрос Облачку" disabled></textarea>
           <div class="qq-quantum-composer-actions">
             <button type="button" class="qq-cloud-tool" id="qqQuantumSearch">Поиск</button><button type="button" class="qq-cloud-tool" id="qqQuantumWiki">Википедия</button><button type="button" class="qq-cloud-tool" id="qqQuantumVoice">🎙 Голос</button>
             <label class="qq-quantum-photo" for="qqQuantumFile">＋ Фото</label>
@@ -90,26 +88,8 @@
     if (send) send.disabled = !enabled || state.busy || (!prompt?.value.trim() && !state.imageDataUrl);
   }
 
-  function formatReset(value) {
-    if (!value) return "00:00 UTC";
-    const date = new Date(value);
-    if (!Number.isFinite(date.getTime())) return "00:00 UTC";
-    return date.toLocaleString("ru-RU", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
-  }
-
   function renderQuota() {
-    const node = byId("qqQuantumQuota");
-    if (!node) return;
-    if (!state.quota) {
-      node.textContent = "Ресурс Облачка: ожидает подключения";
-      return;
-    }
-    const remaining = Math.max(0, Number(state.quota.remaining) || 0);
-    const limit = Math.max(1, Number(state.quota.limit) || 10000);
-    const percent = Math.max(0, Math.min(100, remaining / limit * 100));
-    node.innerHTML = `
-      <div class="qq-quantum-quota-copy"><b>${remaining.toLocaleString("ru-RU")} / ${limit.toLocaleString("ru-RU")} нейронов</b><span>Сброс: ${formatReset(state.quota.resetsAt)}</span></div>
-      <span class="qq-quantum-quota-track"><i style="width:${percent}%"></i></span>`;
+    // Resource accounting remains internal; the companion UI shows no technical quota counters.
   }
 
   function renderMessages() {
@@ -227,7 +207,7 @@
     if (clear) clear.disabled = !enabled || (!state.memory && !hasCloudNote);
     if (sync) { sync.disabled = !enabled; sync.checked = !!state.memoryCloudSync; }
     if (status) status.textContent = !enabled ? "Память доступна после входа в аккаунт." :
-      state.memoryCloudSync ? "Синхронизация с аккаунтом включена." : "Память хранится в этом браузере; облачная синхронизация выключена.";
+      state.memoryCloudSync ? "Синхронизация с аккаунтом включена." : "Память хранится на этом устройстве; сохранение в аккаунте выключено.";
   }
 
   async function saveMemory() {
@@ -278,10 +258,10 @@
     const headers = { ...(options.headers || {}) };
     if (state.supabase && state.userId) {
       const sessionResult = await state.supabase.auth.getSession();
-      if (sessionResult.error) throw new Error("Не удалось обновить сессию QQCross. Войди снова.");
+      if (sessionResult.error) throw new Error("Похоже, нужно снова войти в QQCross.");
       const session = sessionResult.data?.session;
       if (!session?.access_token || session.user?.id !== state.userId) {
-        throw new Error("Сессия QQCross завершилась. Войди снова.");
+        throw new Error("Похоже, нужно снова войти в QQCross.");
       }
       state.token = session.access_token;
     }
@@ -299,13 +279,13 @@
       });
       let data = {};
       try { data = await response.json(); } catch {}
-      if (!response.ok) throw new Error(data.error || "Облачко временно недоступна.");
+      if (!response.ok) throw new Error("Не получилось получить ответ. Попробуй немного позже.");
       return data;
     } catch (error) {
       if (error?.name === "AbortError") {
-        throw new Error("Сервер не ответил за 90 секунд. Запрос остановлен; проверь баланс перед повторной отправкой.");
+        throw new Error("Облачко пока не отвечает. Попробуй немного позже.");
       }
-      if (error instanceof TypeError) throw new Error("Нет соединения с сервером. Проверь интернет и повтори запрос.");
+      if (error instanceof TypeError) throw new Error("Не удалось отправить вопрос. Проверь подключение к интернету и попробуй снова.");
       throw error;
     } finally {
       clearTimeout(timeoutId);
@@ -344,7 +324,7 @@
       state.messages = [];
       renderMessages();
       setStatus("Нужен аккаунт", "warning");
-      setError("Облачко доступна только после входа в QQCross по подтверждённой электронной почте.");
+      setError("Чтобы поговорить с Облачком, войди в аккаунт QQCross.");
       renderQuota();
       setComposerEnabled(false);
       return;
@@ -361,7 +341,7 @@
       state.messages = [];
       renderMessages();
       setStatus("Нет авторизации", "warning");
-      setError("Не удалось проверить вход в QQCross. Войди в аккаунт и попробуй снова.");
+      setError("Не удалось проверить вход. Войди в аккаунт и попробуй снова.");
       setComposerEnabled(false);
       return;
     }
@@ -373,7 +353,7 @@
       state.messages = [];
       renderMessages();
       setStatus("Подтверди почту", "warning");
-      setError("Для Облачко нужен подтверждённый аккаунт QQCross. Гостевой вход не подходит.");
+      setError("Для общения с Облачком нужен аккаунт QQCross с подтверждённой почтой.");
       setComposerEnabled(false);
       return;
     }
@@ -396,11 +376,12 @@
       setError("");
       renderMessages();
       setComposerEnabled(true);
+      if(!document.querySelector(".qq-cloud-chat-overlay")?.hidden)byId("qqQuantumPrompt")?.focus({preventScroll:true});
     } catch {
       if (sequence !== connectSequence) return;
       state.ready = false;
-      setStatus("Сервер не запущен", "warning");
-      setError("Интерфейс уже подключён, но сервер Облачко ещё не опубликован. Пока ответы не генерируются.");
+      setStatus("Облачко отдыхает", "warning");
+      setError("Облачко пока не может ответить. Попробуй немного позже.");
       setComposerEnabled(false);
     }
   }
@@ -474,6 +455,7 @@
     renderMessages();
     if (prompt) prompt.value = "";
     setComposerEnabled(false);
+    window.QQCloudCompanion?.hideInput?.();
     const imageDataUrl = state.imageDataUrl;
     setStatus("Облачко думает…", "loading");
 
@@ -496,6 +478,7 @@
       saveMessages();
       renderMessages();
       renderQuota();
+      window.QQCloudCompanion?.showReply?.(String(data.reply || "Ответ не получен."), data.sources);
       setStatus("В сети", "ready");
       state.imageDataUrl = "";
       state.imageName = "";
@@ -505,7 +488,9 @@
       state.messages.pop();
       renderMessages();
       if (prompt) prompt.value = text;
-      setError(error?.message || "Не удалось получить ответ. Попробуй ещё раз.");
+      const friendlyError = error?.message || "Не удалось получить ответ. Попробуй ещё раз.";
+      setError(friendlyError);
+      window.QQCloudCompanion?.showReply?.(friendlyError);
 
       // A failed turn must not leave a stale reserved balance visible.
       let quotaUpdated = false;
@@ -624,5 +609,5 @@
     setComposerEnabled(state.ready);
   }
 
-  window.QQQuantumAI = { markup, bind, prefill };
+  window.QQQuantumAI = { markup, bind, prefill, focus(){const prompt=byId("qqQuantumPrompt");if(prompt&&!prompt.disabled)prompt.focus({preventScroll:true});} };
 })();
