@@ -72,6 +72,42 @@ test('requires every 11-letter answer to use the single approved special slot', 
   assert.ok(result.errors.some(error => error.code === 'UNMARKED_ELEVEN_LETTER_ANSWER'));
 });
 
+test('rejects question cells in the rightmost column below the top row', () => {
+  const puzzle = emptyPuzzle();
+  puzzle.grid[5][7] = { row: 5, col: 7, type: 'question', letter: null, questionIds: [], wordIds: [] };
+  const result = auditScanwordIndependent(puzzle, []);
+  assert.ok(result.errors.some(error => error.code === 'RIGHT_COLUMN_QUESTION_CELL'));
+});
+
+test('rejects two answers sharing one clue cell', () => {
+  const puzzle = emptyPuzzle();
+  puzzle.grid[0][1] = { row: 0, col: 1, type: 'question', letter: null, questionIds: ['q1', 'q2'], wordIds: [] };
+  puzzle.words = [
+    { id: 'w1', answer: 'КО', question: 'Первый вопрос.', length: 2, clue: { row: 0, col: 1 }, direction: 'right', coordinates: [{ row: 0, col: 2 }, { row: 0, col: 3 }] },
+    { id: 'w2', answer: 'КА', question: 'Второй вопрос.', length: 2, clue: { row: 0, col: 1 }, direction: 'down', coordinates: [{ row: 1, col: 1 }, { row: 2, col: 1 }] }
+  ];
+  puzzle.questions = [
+    { id: 'q1', wordId: 'w1', text: 'Первый вопрос.', clue: { row: 0, col: 1 }, direction: 'right', length: 2 },
+    { id: 'q2', wordId: 'w2', text: 'Второй вопрос.', clue: { row: 0, col: 1 }, direction: 'down', length: 2 }
+  ];
+  const result = auditScanwordIndependent(puzzle, []);
+  assert.ok(result.errors.some(error => error.code === 'MULTIPLE_QUESTIONS_IN_CELL'));
+});
+
+test('rejects repeated clue wording after independent normalization', () => {
+  const puzzle = emptyPuzzle();
+  puzzle.questions = [
+    { id: 'q1', wordId: 'w1', text: 'Столица России.', clue: { row: 0, col: 1 }, direction: 'right', length: 2 },
+    { id: 'q2', wordId: 'w2', text: 'СТОЛИЦА России!', clue: { row: 1, col: 0 }, direction: 'right', length: 2 }
+  ];
+  puzzle.words = [
+    { id: 'w1', answer: 'МО', question: 'Столица России.', length: 2, clue: { row: 0, col: 1 }, direction: 'right', coordinates: [{ row: 0, col: 2 }, { row: 0, col: 3 }] },
+    { id: 'w2', answer: 'МА', question: 'СТОЛИЦА России!', length: 2, clue: { row: 1, col: 0 }, direction: 'right', coordinates: [{ row: 1, col: 1 }, { row: 1, col: 2 }] }
+  ];
+  const result = auditScanwordIndependent(puzzle, []);
+  assert.ok(result.errors.some(error => error.code === 'DUPLICATE_QUESTION_TEXT'));
+});
+
 test('does not trust a forged internal valid flag', () => {
   const puzzle = emptyPuzzle();
   puzzle.metadata.valid = true;
