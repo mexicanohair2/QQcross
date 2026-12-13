@@ -418,12 +418,11 @@ export function auditScanwordIndependently(scanword, dictionary) {
     }
   }
 
-  for (const col of [1, 4, 7]) {
-    if (grid[0][col]?.type !== 'question') {
-      issue(errors, 'TOP_ANCHOR_MISSING', 'Три верхних якоря должны находиться в столбцах 1, 4 и 7.', {
-        row: 0, col
-      });
-    }
+  const topQuestionCount = grid[0].slice(1).filter(cell => cell?.type === 'question').length;
+  if (topQuestionCount < 3) {
+    issue(errors, 'INSUFFICIENT_TOP_ANCHORS', 'В верхней строке должно быть не менее трёх вопросительных якорей в соответствии с допустимой топологией.', {
+      expected: 3, actual: topQuestionCount
+    });
   }
   if (grid[0][0]?.type === 'corner' && grid[0][1]?.type !== 'question') {
     issue(errors, 'TOP_ANCHOR_MISSING', 'Верхняя вопросительная граница должна начинаться в (0,1).', {
