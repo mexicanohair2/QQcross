@@ -55,106 +55,51 @@ const STANDARD_SCAFFOLD_VARIANT_3 = Object.freeze([
   '#.....##'
 ]);
 
-const STANDARD_SCAFFOLD_VARIANT_4 = Object.freeze([
-  '.#..#..#',
-  '#.....#.',
-  '#.....#.',
-  '#....#..',
-  '#...#...',
-  '#...#...',
-  '#....#..',
-  '#....##.',
-  '#.....#.',
-  '#...#...',
-  '#....#..',
-  '#.....##'
-]);
-
-const STANDARD_SCAFFOLD_VARIANT_5 = Object.freeze([
-  '.#..#..#',
-  '#....##.',
-  '#....#..',
-  '#....#..',
-  '#...#...',
-  '#...#...',
-  '#....#..',
-  '#....#..',
-  '#.....#.',
-  '#...#...',
-  '#....#..',
-  '#.....##'
-]);
-
-const STANDARD_SCAFFOLD_VARIANT_6 = Object.freeze([
-  '.#..#..#',
-  '#.....#.',
-  '#....#..',
-  '#....#..',
-  '#...#...',
-  '#...#...',
-  '#....#..',
-  '#....##.',
-  '#.....#.',
-  '#...#...',
-  '#....#..',
-  '#.....##'
-]);
-
-const STANDARD_SCAFFOLD_VARIANT_7 = Object.freeze([
-  '.#..#..#',
-  '#.....#.',
-  '#....#..',
-  '#....#..',
-  '#...#...',
-  '#...#...',
-  '#....#..',
-  '#....#..',
-  '#.....#.',
-  '#...#...',
-  '#....#..',
-  '#.....##'
-]);
-
-const STANDARD_SCAFFOLD_VARIANT_8 = Object.freeze([
-  '.#..#..#',
-  '#.....#.',
-  '#.....#.',
-  '#....##.',
-  '#...#...',
-  '#...#...',
-  '#....#..',
-  '#....#..',
-  '#.....#.',
-  '#...#...',
-  '#....#..',
-  '#.....##'
-]);
-
-const STANDARD_SCAFFOLD_VARIANT_9 = Object.freeze([
-  '.#..#..#',
-  '#.....#.',
-  '#....##.',
-  '#....#..',
-  '#...#...',
-  '#...#...',
-  '#....#..',
-  '#....#..',
-  '#.....#.',
-  '#...#...',
-  '#....#..',
-  '#.....##'
-]);
-
 const SCAFFOLD_VARIANTS = Object.freeze([
   STANDARD_SCAFFOLD,
   STANDARD_SCAFFOLD_VARIANT_2,
-  STANDARD_SCAFFOLD_VARIANT_3,
-  STANDARD_SCAFFOLD_VARIANT_4,
-  STANDARD_SCAFFOLD_VARIANT_5,
-  STANDARD_SCAFFOLD_VARIANT_6,
-  STANDARD_SCAFFOLD_VARIANT_7,
-  STANDARD_SCAFFOLD_VARIANT_8,
-  STANDARD_SCAFFOLD_VARIANT_9
+  STANDARD_SCAFFOLD_VARIANT_3
+]);
+
+// Additional independently validated seed masks harvested from deterministic
+// topology probes. They retain the same 8×12 border contract while widening
+// the starting geometry pool so mutation search is not trapped in six masks.
+const ADDITIONAL_SCAFFOLD_VARIANTS = Object.freeze([
+  [
+    '.#..#..#', '#.....#.', '#.....#.', '#....##.',
+    '#...#...', '#...#...', '#....#..', '#....#..',
+    '#.....#.', '#...#...', '#....#..', '#.....##'
+  ],
+  [
+    '.#..#..#', '#.....#.', '#.....#.', '#....#..',
+    '#...#...', '#...#...', '#....#..', '#....##.',
+    '#.....#.', '#...#...', '#....#..', '#.....##'
+  ],
+  [
+    '.#..#..#', '#.....#.', '#....#..', '#....#..',
+    '#...#...', '#...#...', '#....#..', '#....##.',
+    '#.....#.', '#...#...', '#....#..', '#.....##'
+  ],
+  [
+    '.#..#..#', '#.....#.', '#....##.', '#....#..',
+    '#...#...', '#...#...', '#....#..', '#....#..',
+    '#.....#.', '#...#...', '#....#..', '#.....##'
+  ],
+  [
+    '.#..#..#', '#....##.', '#....#..', '#....#..',
+    '#...#...', '#...#...', '#....#..', '#....#..',
+    '#.....#.', '#...#...', '#....#..', '#.....##'
+  ],
+  [
+    '.#..#..#', '#.....#.', '#....#..', '#....#..',
+    '#...#...', '#...#...', '#....#..', '#....#..',
+    '#.....#.', '#...#...', '#....#..', '#.....##'
+  ]
+]);
+
+const ALL_STANDARD_SCAFFOLD_VARIANTS = Object.freeze([
+  ...SCAFFOLD_VARIANTS,
+  ...ADDITIONAL_SCAFFOLD_VARIANTS
 ]);
 
 /*
@@ -163,8 +108,8 @@ const SCAFFOLD_VARIANTS = Object.freeze([
  * question column.
  */
 const LOW_SHORT_SCAFFOLD = Object.freeze([
-  '.##...##',
-  '#...##..',
+  '.#...###',
+  '#...#...',
   '#...#...',
   '#...#...',
   '#......#',
@@ -186,7 +131,8 @@ function createScaffold(extraRows) {
 
 const SCAFFOLDS = Object.freeze([
   ...SCAFFOLD_VARIANTS,
-  LOW_SHORT_SCAFFOLD
+  LOW_SHORT_SCAFFOLD,
+  ...ADDITIONAL_SCAFFOLD_VARIANTS
 ]);
 
 function cloneRows(rows) {
@@ -206,9 +152,9 @@ function toRoleGrid(matrix) {
   return grid;
 }
 
-function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 8, minimumInteriorQuestionCells = 6, minimumCenterQuestionCells = 5, minimumCenterActionableClueCells = 5) {
+function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6, minimumCenterQuestionCells = 3) {
   if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
-  if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
+  if (matrix[0][0] !== '.' || matrix[0][1] !== '#' || matrix[0][CONFIG.WIDTH - 1] !== '#') return null;
   if (countTopQuestions(matrix) < 3) return null;
   const interiorQuestionCells = countInteriorQuestions(matrix);
   const centerQuestionCells = countCenterQuestions(matrix);
@@ -219,7 +165,7 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 8, m
 
   for (let row = 1; row < CONFIG.HEIGHT; row++) {
     if (matrix[row][0] !== '#') return null;
-    if (includeSpecialEleven && (matrix[row][1] !== '.' || matrix[row][2] !== '.')) return null;
+    if (matrix[row][1] !== '.' || matrix[row][2] !== '.') return null;
   }
 
   const grid = toRoleGrid(matrix);
@@ -232,8 +178,6 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 8, m
   if (validation.metrics.questionCells < 20 || validation.metrics.letterCells < 30) return null;
 
   const derived = deriveWordSlots(grid, { allowSpecialElevenBoundary: includeSpecialEleven });
-  const centerActionableClueCells = countCenterActionableClues(derived.slots);
-  if (centerActionableClueCells < minimumCenterActionableClueCells) return null;
   const minimumSlots = 19 + (includeSpecialEleven ? 1 : 0);
   const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
   const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
@@ -252,10 +196,9 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 8, m
       questionCells: validation.metrics.questionCells,
       interiorQuestionCells,
       centerQuestionCells,
-      centerActionableClueCells,
+      twoLetterSlots,
       letterCells: validation.metrics.letterCells,
       slotCount: derived.slots.length,
-      twoLetterSlots,
       horizontalSlots: validation.metrics.horizontalSlots,
       verticalSlots: validation.metrics.verticalSlots,
       crossingsPotential: validation.metrics.coveredLetters
@@ -263,29 +206,93 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 8, m
   };
 }
 
-function diagnoseRejectedScaffold(rows, includeSpecialEleven) {
-  const matrix = cloneRows(rows);
-  const grid = toRoleGrid(matrix);
-  const options = {
-    requireConnected: true,
-    allowSpecialElevenBoundary: includeSpecialEleven
+let strictStandardScaffoldCache = null;
+
+function getStrictStandardScaffolds() {
+  if (strictStandardScaffoldCache) return strictStandardScaffoldCache;
+
+  const unique = new Set();
+  const valid = [];
+  const addIfValid = matrix => {
+    const candidate = inspectCandidate(matrix, false, 5, 6, 5);
+    if (!candidate) return;
+    const key = candidate.pattern.join('/');
+    if (unique.has(key)) return;
+    unique.add(key);
+    valid.push(candidate.pattern);
   };
-  const topology = validateTopology(grid, options);
-  const slots = deriveWordSlots(grid, { allowSpecialElevenBoundary: includeSpecialEleven });
-  const duplicateStartDetails = topology.errors
-    .filter(error => error.type === 'MULTIPLE_OUTGOING_SLOTS_FROM_CLUE_CELL')
-    .map(error => 'MULTIPLE_OUTGOING_SLOTS_FROM_CLUE_CELL@' + error.row + ',' + error.col);
-  const codes = [
-    ...duplicateStartDetails,
-    ...topology.errors
-      .filter(error => error.type !== 'MULTIPLE_OUTGOING_SLOTS_FROM_CLUE_CELL')
-      .map(error => error.type),
-    ...slots.errors.map(error => error.type)
-  ];
-  if (countTopQuestions(matrix) < 3) codes.push('TOP_ROW_ANCHORS_BELOW_MINIMUM');
-  if (countInteriorQuestions(matrix) < 6) codes.push('INTERIOR_CLUES_BELOW_MINIMUM');
-  if (countCenterQuestions(matrix) < (includeSpecialEleven ? 5 : 5)) codes.push('CENTER_CLUES_BELOW_MINIMUM');
-  return [...new Set(codes)].slice(0, 8);
+
+  // Keep only masks that already satisfy the five-center production contract.
+  // Then enumerate single-cell role changes and retain only independently
+  // validated variants. This produces a deterministic, bounded seed pool.
+  const sourceScaffolds = [...SCAFFOLD_VARIANTS, ...ADDITIONAL_SCAFFOLD_VARIANTS];
+  for (const scaffold of sourceScaffolds) {
+    const matrix = cloneRows(scaffold);
+    addIfValid(matrix);
+    for (let row = 0; row < CONFIG.HEIGHT; row++) {
+      const firstMutableColumn = row === 0 ? 2 : 3;
+      for (let col = firstMutableColumn; col < CONFIG.WIDTH - 1; col++) {
+        matrix[row][col] = matrix[row][col] === '#' ? '.' : '#';
+        addIfValid(matrix);
+        matrix[row][col] = matrix[row][col] === '#' ? '.' : '#';
+      }
+    }
+  }
+
+  // Expand the strict pool with a deterministic, validator-gated breadth-first
+  // search over density-preserving role swaps. Random mutation walks can revisit
+  // the same small neighborhood; this enumerates distinct two-cell exchanges
+  // from every accepted mask and then explores up to three mutation layers.
+  const queue = valid.map(pattern => ({ pattern, depth: 0 }));
+  const mutableCells = [];
+  for (let row = 0; row < CONFIG.HEIGHT; row++) {
+    const firstColumn = row === 0 ? 2 : 3;
+    for (let col = firstColumn; col < CONFIG.WIDTH - 1; col++) {
+      mutableCells.push({ row, col });
+    }
+  }
+
+  let queueIndex = 0;
+  let probes = 0;
+  const maxProbes = 16000;
+  const maxDepth = 3;
+  while (queueIndex < queue.length && valid.length < 24 && probes < maxProbes) {
+    const current = queue[queueIndex++];
+    if (current.depth >= maxDepth) continue;
+    const matrix = cloneRows(current.pattern);
+    const questionCells = [];
+    const letterCells = [];
+    for (const cell of mutableCells) {
+      if (matrix[cell.row][cell.col] === '#') questionCells.push(cell);
+      else letterCells.push(cell);
+    }
+
+    for (const question of questionCells) {
+      for (const letter of letterCells) {
+        if (probes++ >= maxProbes || valid.length >= 24) break;
+        matrix[question.row][question.col] = '.';
+        matrix[letter.row][letter.col] = '#';
+        const candidate = inspectCandidate(matrix, false, 5, 6, 5);
+        matrix[question.row][question.col] = '#';
+        matrix[letter.row][letter.col] = '.';
+        if (!candidate) continue;
+
+        const key = candidate.pattern.join('/');
+        if (unique.has(key)) continue;
+        unique.add(key);
+        valid.push(candidate.pattern);
+        queue.push({ pattern: candidate.pattern, depth: current.depth + 1 });
+      }
+      if (valid.length >= 24 || probes >= maxProbes) break;
+    }
+  }
+
+  strictStandardScaffoldCache = valid;
+  return strictStandardScaffoldCache;
+}
+
+export function getStandardTopologyScaffolds() {
+  return getStrictStandardScaffolds().map(rows => [...rows]);
 }
 
 function countTopQuestions(matrix) {
@@ -306,96 +313,59 @@ function countCenterQuestions(matrix) {
   );
 }
 
-// Count only question cells that actually launch a RIGHT or DOWN answer.
-// A question cell used solely as a terminal marker must not satisfy the
-// central-clue requirement.
-function countCenterActionableClues(slots) {
-  const clueKeys = new Set();
-  for (const slot of slots) {
-    const clue = slot.directionOptions?.[0]?.clueCell;
-    if (clue && clue.row >= 3 && clue.row <= 8 && clue.col >= 3 && clue.col <= 5) {
-      clueKeys.add(clue.row + ',' + clue.col);
-    }
-  }
-  return clueKeys.size;
-}
-
-function shufflePoints(points, random) {
-  for (let index = points.length - 1; index > 0; index--) {
-    const other = Math.floor(random() * (index + 1));
-    [points[index], points[other]] = [points[other], points[index]];
-  }
-  return points;
-}
-
 /**
- * Raise the number of actionable center clues without weakening geometry.
- * Every proposed toggle (or paired toggle) is accepted only when the full
- * topology validator passes, the actionable count strictly increases, and
- * the special board retains its two-short-slot contract.
+ * Replace one non-center question with one center question when a direct
+ * center addition cannot preserve the topology. Both changes are accepted
+ * only after the full geometry validator succeeds.
  */
-function repairCenterActionableClues(matrix, initialCandidate, includeSpecialEleven, random, maxTwoLetterSlots) {
-  let candidate = initialCandidate;
-  let accepted = 0;
-  let tried = 0;
-  const touched = new Set();
-  const minimumRawCenter = includeSpecialEleven ? 4 : 5;
+function tryPairedMutation(matrix, includeSpecialEleven, random, maxTwoLetterSlots, minimumCenterQuestionCells, touched, requireCenterGain = false) {
+  const currentCenter = countCenterQuestions(matrix);
   const minimumColumn = includeSpecialEleven ? 4 : 3;
-  const availablePoints = () => {
-    const points = [];
-    for (let row = 3; row <= 8; row++) {
-      for (let col = minimumColumn; col <= 5; col++) {
-        const key = row + ',' + col;
-        if (!touched.has(key)) points.push({ row, col, key });
-      }
-    }
-    return points;
-  };
-  const tryToggle = points => {
-    const previous = points.map(point => matrix[point.row][point.col]);
-    for (const point of points) matrix[point.row][point.col] = previous[points.indexOf(point)] === '#' ? '.' : '#';
-    tried++;
-    const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, minimumRawCenter, 0);
-    for (let index = 0; index < points.length; index++) matrix[points[index].row][points[index].col] = previous[index];
-    const shortSlotsAllowed = includeSpecialEleven
-      ? next?.metrics.twoLetterSlots === 2
-      : (next?.metrics.twoLetterSlots ?? Infinity) <= maxTwoLetterSlots;
-    if (!next || !shortSlotsAllowed
-      || next.metrics.centerActionableClueCells <= candidate.metrics.centerActionableClueCells) return false;
-    for (const point of points) {
-      matrix[point.row][point.col] = matrix[point.row][point.col] === '#' ? '.' : '#';
-      touched.add(point.key);
-    }
-    candidate = next;
-    accepted++;
-    return true;
-  };
+  const centerLetters = [];
+  const nonCenterQuestions = [];
 
-  for (let step = 0; step < 6 && candidate.metrics.centerActionableClueCells < 5; step++) {
-    const points = shufflePoints(availablePoints(), random);
-    let improved = false;
-    for (const point of points) {
-      if (tryToggle([point])) { improved = true; break; }
+  for (let row = 1; row < CONFIG.HEIGHT; row++) {
+    for (let col = minimumColumn; col < CONFIG.WIDTH - 1; col++) {
+      const key = row + ',' + col;
+      if (touched.has(key)) continue;
+      const isCenter = row >= 3 && row <= 8 && col >= 3 && col <= 5;
+      if (isCenter && matrix[row][col] === '.') centerLetters.push({ row, col, key });
+      else if (!isCenter && matrix[row][col] === '#') nonCenterQuestions.push({ row, col, key });
     }
-    if (!improved) {
-      const pairs = [];
-      for (let left = 0; left < points.length; left++) {
-        for (let right = left + 1; right < points.length; right++) pairs.push([points[left], points[right]]);
-      }
-      shufflePoints(pairs, random);
-      for (const pair of pairs.slice(0, 48)) {
-        if (tryToggle(pair)) { improved = true; break; }
-      }
-    }
-    if (!improved) break;
   }
 
-  return {
-    candidate,
-    accepted,
-    tried,
-    complete: candidate.metrics.centerActionableClueCells >= 5
-  };
+  for (let index = centerLetters.length - 1; index > 0; index--) {
+    const other = Math.floor(random() * (index + 1));
+    [centerLetters[index], centerLetters[other]] = [centerLetters[other], centerLetters[index]];
+  }
+  for (let index = nonCenterQuestions.length - 1; index > 0; index--) {
+    const other = Math.floor(random() * (index + 1));
+    [nonCenterQuestions[index], nonCenterQuestions[other]] = [nonCenterQuestions[other], nonCenterQuestions[index]];
+  }
+
+  let attempts = 0;
+  for (const center of centerLetters) {
+    for (const outside of nonCenterQuestions) {
+      if (attempts++ >= 96) return null;
+      matrix[center.row][center.col] = '#';
+      matrix[outside.row][outside.col] = '.';
+      const next = inspectCandidate(
+        matrix, includeSpecialEleven, maxTwoLetterSlots, 6, minimumCenterQuestionCells
+      );
+      matrix[center.row][center.col] = '.';
+      matrix[outside.row][outside.col] = '#';
+
+      if (!next || next.metrics.twoLetterSlots > maxTwoLetterSlots) continue;
+      if (requireCenterGain && next.metrics.centerQuestionCells <= currentCenter) continue;
+
+      matrix[center.row][center.col] = '#';
+      matrix[outside.row][outside.col] = '.';
+      touched.add(center.key);
+      touched.add(outside.key);
+      return next;
+    }
+  }
+  return null;
 }
 
 /**
@@ -405,188 +375,106 @@ function repairCenterActionableClues(matrix, initialCandidate, includeSpecialEle
  */
 function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget = 96, maxTwoLetterSlots = 8) {
   const matrix = cloneRows(baseRows);
-
-  // (0,4) already owns the top-row RIGHT answer. A question below it in
-  // column 4 would create a second DOWN answer from the same clue cell.
-  // Relocate that row's terminal marker to the next available cell so the
-  // horizontal answer remains present without reusing the top clue.
-  if (!includeSpecialEleven) {
-    for (let row = 1; row < CONFIG.HEIGHT; row++) {
-      if (matrix[row][4] !== '#') continue;
-      matrix[row][4] = '.';
-      if (matrix[row][5] === '.') matrix[row][5] = '#';
-      else if (matrix[row][6] === '.') matrix[row][6] = '#';
-    }
-  }
-
-  let candidate = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, includeSpecialEleven ? 4 : 5, 0);
+  let candidate = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, 3);
   if (!candidate) return { candidate: null, accepted: 0, tried: 0 };
 
   // The special 11-letter layout keeps its crossing rows intact. Ordinary
   // layouts receive a bounded number of seeded mutations.
-  const targetMutations = includeSpecialEleven ? 1 : 5 + Math.floor(random() * 5);
+  const centerMutationsRequired = Math.max(0, 5 - candidate.metrics.centerQuestionCells);
+  const targetMutations = includeSpecialEleven
+    ? centerMutationsRequired + Math.floor(random() * 2)
+    : 5 + Math.floor(random() * 5);
   const touched = new Set();
   let accepted = 0;
   let tried = 0;
 
-  const centerRepair = repairCenterActionableClues(
-    matrix, candidate, includeSpecialEleven, random, maxTwoLetterSlots
-  );
-  candidate = centerRepair.candidate;
-  accepted += centerRepair.accepted;
-  tried += centerRepair.tried;
-  if (!centerRepair.complete) {
-    return {
-      candidate: null, accepted, tried,
-      reason: 'INSUFFICIENT_ACTIONABLE_CENTER_CLUES'
-    };
-  }
-  if (includeSpecialEleven) return { candidate, accepted, tried };
-
   for (let attempt = 0; attempt < budget && accepted < targetMutations; attempt++) {
-    const row = 1 + Math.floor(random() * (CONFIG.HEIGHT - 1));
-    // The uninterrupted column-1 chain is required only by the optional 11-letter answer.
-    // Ordinary boards may use columns 1 and 2 for additional clue topology.
-    const minMutationColumn = includeSpecialEleven ? 4 : 1;
-    const mutationColumnCount = CONFIG.WIDTH - 1 - minMutationColumn;
-    const col = minMutationColumn + Math.floor(random() * mutationColumnCount);
+    let row;
+    let col;
+    // Reach the five-cell center minimum before allowing mutations that could
+    // remove a central clue. Special-eleven boards keep column 3 letter-only.
+    if ((candidate?.metrics.centerQuestionCells ?? 0) < 5) {
+      const minCenterColumn = includeSpecialEleven ? 4 : 3;
+      const centerCandidates = [];
+      const centerCandidatesPreservingShortSlots = [];
+      for (let candidateRow = 3; candidateRow <= 8; candidateRow++) {
+        for (let candidateCol = minCenterColumn; candidateCol <= 5; candidateCol++) {
+          const candidateKey = candidateRow + ',' + candidateCol;
+          if (matrix[candidateRow][candidateCol] !== '.' || touched.has(candidateKey)) continue;
+
+          // Preview the center clue before committing it. Prefer cells that
+          // reach the center minimum without increasing the number of short
+          // answer slots, especially on the dedicated low-short special mask.
+          matrix[candidateRow][candidateCol] = '#';
+          const preview = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, 3);
+          matrix[candidateRow][candidateCol] = '.';
+          if (!preview) continue;
+
+          const option = { row: candidateRow, col: candidateCol };
+          centerCandidates.push(option);
+          if (preview.metrics.twoLetterSlots === candidate.metrics.twoLetterSlots) {
+            centerCandidatesPreservingShortSlots.push(option);
+          }
+        }
+      }
+      const preferredCenterCandidates = centerCandidatesPreservingShortSlots.length
+        ? centerCandidatesPreservingShortSlots
+        : centerCandidates;
+      if (!preferredCenterCandidates.length) {
+        // A center clue may be impossible to add alone because it would create
+        // a short slot or disconnect the role mask. Swap one non-center clue
+        // with one center letter instead: question density stays constant,
+        // while the center count increases by exactly one.
+        const paired = tryPairedMutation(
+          matrix,
+          includeSpecialEleven,
+          random,
+          maxTwoLetterSlots,
+          5,
+          touched,
+          true
+        );
+        if (!paired) break;
+        candidate = paired;
+        accepted++;
+        tried++;
+        continue;
+      }
+      const selected = preferredCenterCandidates[Math.floor(random() * preferredCenterCandidates.length)];
+      row = selected.row;
+      col = selected.col;
+    } else {
+      row = 1 + Math.floor(random() * (CONFIG.HEIGHT - 1));
+      // Columns 1 and 2 stay letters. Special boards also keep column 3 clear.
+      const minMutationColumn = includeSpecialEleven ? 4 : 3;
+      const mutationColumnCount = CONFIG.WIDTH - 1 - minMutationColumn;
+      col = minMutationColumn + Math.floor(random() * mutationColumnCount);
+    }
     const key = row + ',' + col;
     if (touched.has(key)) continue;
+    touched.add(key);
     tried++;
 
     const previous = matrix[row][col];
     matrix[row][col] = previous === '#' ? '.' : '#';
-    const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, 5);
+    // Before five center clues exist, allow a candidate to grow from the
+    // validated scaffold baseline. Once the minimum is reached, preserve it:
+    // subsequent mutations may add clues but may not remove one of the five.
+    const minimumCenterForNext = candidate.metrics.centerQuestionCells >= 5 ? 5 : 3;
+    const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, minimumCenterForNext);
 
     if (next) {
       candidate = next;
-      touched.add(key);
       accepted++;
     } else {
       matrix[row][col] = previous;
     }
   }
 
-  // Batch swaps are validated atomically. Requiring every intermediate
-  // one-swap state to be valid can trap the search in a tiny topology family:
-  // two coordinated swaps may restore connectivity and slot coverage together.
-  const targetSwaps = 2 + Math.floor(random() * 4);
-  let acceptedSwaps = 0;
-  for (let attempt = 0; attempt < budget && acceptedSwaps < targetSwaps; attempt++) {
-    const questions = [];
-    const letters = [];
-    for (let row = 1; row < CONFIG.HEIGHT; row++) {
-      for (let col = 1; col < CONFIG.WIDTH - 1; col++) {
-        if (touched.has(row + ',' + col)) continue;
-        if (matrix[row][col] === '#') questions.push({ row, col });
-        else letters.push({ row, col });
-      }
-    }
-    const pairCount = Math.min(2 + Math.floor(random() * 2), targetSwaps - acceptedSwaps);
-    if (questions.length < pairCount || letters.length < pairCount) break;
-
-    // Sample unique question and letter cells without replacement.
-    const chosenQuestions = [];
-    const chosenLetters = [];
-    while (chosenQuestions.length < pairCount) {
-      const point = questions[Math.floor(random() * questions.length)];
-      if (!chosenQuestions.some(item => item.row === point.row && item.col === point.col)) chosenQuestions.push(point);
-    }
-    while (chosenLetters.length < pairCount) {
-      const point = letters[Math.floor(random() * letters.length)];
-      if (!chosenLetters.some(item => item.row === point.row && item.col === point.col)) chosenLetters.push(point);
-    }
-
-    tried += pairCount;
-    for (let index = 0; index < pairCount; index++) {
-      const question = chosenQuestions[index];
-      const letter = chosenLetters[index];
-      matrix[question.row][question.col] = '.';
-      matrix[letter.row][letter.col] = '#';
-    }
-
-    const next = inspectCandidate(matrix, false, maxTwoLetterSlots, 6, 5);
-    if (next) {
-      candidate = next;
-      for (const point of chosenQuestions) touched.add(point.row + ',' + point.col);
-      for (const point of chosenLetters) touched.add(point.row + ',' + point.col);
-      acceptedSwaps += pairCount;
-      accepted += pairCount;
-    } else {
-      for (let index = 0; index < pairCount; index++) {
-        const question = chosenQuestions[index];
-        const letter = chosenLetters[index];
-        matrix[question.row][question.col] = '#';
-        matrix[letter.row][letter.col] = '.';
-      }
-    }
-  }
-
-  // Row-segment permutations explore a different topology neighborhood
-  // while preserving the mandatory left border, the top anchors, and the
-  // lower-right terminal. Each permutation is accepted only after a full
-  // independent geometry/slot validation.
-  const targetRowSwaps = 1 + Math.floor(random() * 3);
-  const triedRowPairs = new Set();
-  let acceptedRowSwaps = 0;
-  for (let attempt = 0; attempt < budget && acceptedRowSwaps < targetRowSwaps; attempt++) {
-    const firstRow = 1 + Math.floor(random() * (CONFIG.HEIGHT - 1));
-    let secondRow = 1 + Math.floor(random() * (CONFIG.HEIGHT - 1));
-    if (secondRow === firstRow) continue;
-    const pairKey = Math.min(firstRow, secondRow) + ':' + Math.max(firstRow, secondRow);
-    if (triedRowPairs.has(pairKey)) continue;
-    triedRowPairs.add(pairKey);
-    const first = matrix[firstRow].slice(1, CONFIG.WIDTH - 1);
-    const second = matrix[secondRow].slice(1, CONFIG.WIDTH - 1);
-    matrix[firstRow].splice(1, CONFIG.WIDTH - 2, ...second);
-    matrix[secondRow].splice(1, CONFIG.WIDTH - 2, ...first);
-    tried++;
-    const next = inspectCandidate(matrix, false, maxTwoLetterSlots, 6, 5);
-    if (next) {
-      candidate = next;
-      acceptedRowSwaps++;
-      accepted++;
-    } else {
-      matrix[firstRow].splice(1, CONFIG.WIDTH - 2, ...first);
-      matrix[secondRow].splice(1, CONFIG.WIDTH - 2, ...second);
-    }
-  }
-
-  // Multi-cell toggles permit valid topologies whose intermediate
-  // one-cell states are disconnected or contain temporary orphan clues.
-  const targetBatches = 1 + Math.floor(random() * 3);
-  let acceptedBatches = 0;
-  for (let attempt = 0; attempt < budget && acceptedBatches < targetBatches; attempt++) {
-    const available = [];
-    for (let row = 1; row < CONFIG.HEIGHT; row++) {
-      for (let col = 1; col < CONFIG.WIDTH - 1; col++) {
-        const key = row + ',' + col;
-        if (!touched.has(key)) available.push({ row, col, key, previous: matrix[row][col] });
-      }
-    }
-    const batchSize = 2 + Math.floor(random() * 3);
-    if (available.length < batchSize) break;
-    const chosen = [];
-    while (chosen.length < batchSize) {
-      const point = available[Math.floor(random() * available.length)];
-      if (!chosen.some(item => item.key === point.key)) chosen.push(point);
-    }
-    for (const point of chosen) matrix[point.row][point.col] = point.previous === '#' ? '.' : '#';
-    tried += batchSize;
-    const next = inspectCandidate(matrix, false, maxTwoLetterSlots, 6, 5);
-    if (next) {
-      candidate = next;
-      for (const point of chosen) touched.add(point.key);
-      acceptedBatches++;
-      accepted += batchSize;
-    } else {
-      for (const point of chosen) matrix[point.row][point.col] = point.previous;
-    }
-  }
-
   const requiredInterior = 6;
+  const requiredCenter = 5;
   if ((candidate?.metrics.interiorQuestionCells ?? 0) < requiredInterior
-    || (candidate?.metrics.centerQuestionCells ?? 0) < 5) {
+    || (candidate?.metrics.centerQuestionCells ?? 0) < requiredCenter) {
     return { candidate: null, accepted, tried };
   }
   return { candidate, accepted, tried };
@@ -603,10 +491,11 @@ export function generateTopology(options = {}) {
   const includeSpecialEleven = options.includeSpecialEleven === true;
   const maxAttempts = Math.max(1, Math.min(512, options.maxAttempts ?? 96));
   const mutationBudget = Math.max(1, Math.min(512, options.mutationBudget ?? 96));
-  const maxTwoLetterSlots = Math.max(2, Math.min(8, options.maxTwoLetterSlots ?? 8));
+  const maxTwoLetterSlots = Math.max(2, Math.min(5, options.maxTwoLetterSlots ?? 5));
+  const standardScaffolds = getStrictStandardScaffolds();
   const requestedScaffoldIndex = Number.isInteger(options.scaffoldIndex)
     && options.scaffoldIndex >= 0
-    && options.scaffoldIndex < SCAFFOLD_VARIANTS.length
+    && options.scaffoldIndex < standardScaffolds.length
     ? options.scaffoldIndex
     : null;
   const history = [];
@@ -621,10 +510,10 @@ export function generateTopology(options = {}) {
       : [3, 7, 10];
     const scaffoldIndex = includeSpecialEleven
       ? -1
-      : requestedScaffoldIndex ?? ((Math.abs(Number(seed) || 0) + attempt - 1) % SCAFFOLD_VARIANTS.length);
+      : requestedScaffoldIndex ?? Math.floor(random() * standardScaffolds.length);
     const scaffold = includeSpecialEleven
-      ? (Array.isArray(options.specialPattern) ? options.specialPattern : LOW_SHORT_SCAFFOLD)
-      : SCAFFOLDS[scaffoldIndex];
+      ? (Array.isArray(options.specialPattern) ? options.specialPattern : createScaffold(specialRows))
+      : standardScaffolds[scaffoldIndex];
     const mutated = mutateValidatedScaffold(
       scaffold,
       includeSpecialEleven,
@@ -633,12 +522,16 @@ export function generateTopology(options = {}) {
       maxTwoLetterSlots
     );
     if (!mutated.candidate) {
-      const rejectionCodes = diagnoseRejectedScaffold(scaffold, includeSpecialEleven);
-      history.push('TOPOLOGY_REJECTED:' + scaffoldIndex + ':' + (rejectionCodes.join(',') || mutated.reason || 'UNCLASSIFIED'));
+      history.push('TOPOLOGY_REJECTED');
       continue;
     }
 
     if (!fallback) fallback = { candidate: mutated.candidate, scaffoldIndex, mutations: mutated.accepted };
+    if (mutated.accepted === 0 && !includeSpecialEleven) {
+      history.push('VALID_SCAFFOLD_WITHOUT_MUTATION');
+      continue;
+    }
+
     return {
       ok: true,
       seed,
@@ -678,5 +571,5 @@ export function generateTopology(options = {}) {
 }
 
 export function getTopologyScaffolds() {
-  return [...SCAFFOLD_VARIANTS.slice(0, 3), LOW_SHORT_SCAFFOLD].map(rows => [...rows]);
+  return SCAFFOLDS.map(rows => [...rows]);
 }
