@@ -25,7 +25,7 @@ function cleanPageText(value) {
 
 function allowedHost(hostname) {
   const host = hostname.toLowerCase().replace(/\.$/, "");
-  return getBuiltInSites().some(({ domain }) => host === domain || host.endsWith("." + domain));
+  return getBuiltInSites().some(({ readerHosts }) => readerHosts.includes(host));
 }
 
 /**
