@@ -421,8 +421,7 @@ test('keeps image and logic variants for the same answer available to CSP', () =
       { row: 1, col: 2 },
       { row: 1, col: 3 }
     ],
-    'right',
-    'left'
+    'right'
   )];
   const dictionary = [
     { id: 'kot-image', answer: 'КОТ', clue: 'Что изображено на картинке?', imageKey: 'cat' },
@@ -455,16 +454,14 @@ test('CSP cannot place ЕЖ and ЁЖ as two answers in one puzzle', () => {
       { row: 1, col: 0 },
       { row: 1, col: 3 },
       [{ row: 1, col: 1 }, { row: 1, col: 2 }],
-      'right',
-      'left'
+      'right'
     ),
     slot(
       'second',
       { row: 5, col: 0 },
       { row: 5, col: 3 },
       [{ row: 5, col: 1 }, { row: 5, col: 2 }],
-      'right',
-      'left'
+      'right'
     )
   ];
   const dictionary = [
@@ -490,8 +487,7 @@ test('allows only an approved picture-backed two-letter scanword answer', () => 
     { row: 0, col: 1 },
     { row: 0, col: 4 },
     [{ row: 0, col: 2 }, { row: 0, col: 3 }],
-    'right',
-    'left'
+    'right'
   )];
   const dictionary = [
     { id: 'hedgehog', answer: 'ЁЖ', question: 'Что изображено на картинке?', imageKey: 'hedgehog' },
@@ -622,7 +618,7 @@ test('CSP rejects image quotas outside the 0-4 range', () => {
 test('CSP preserves the fixed downward lower-right terminal slot', () => {
   const terminalSlot = slot('v:0,7>11,7', { row: 0, col: 7 }, { row: 4, col: 7 },
     Array.from({ length: 3 }, (_, index) => ({ row: index + 1, col: 7 })),
-    'down', 'up'
+    'down'
   );
   terminalSlot.requiredDirection = 'down';
   const result = solveSlotsCsp([terminalSlot], [
@@ -632,7 +628,7 @@ test('CSP preserves the fixed downward lower-right terminal slot', () => {
     requiredImageCount: 0,
     minimumLogicClueCells: 0,
     requireEveryClueStarts: false,
-    allowedDirections: ['right', 'left', 'down'],
+    allowedDirections: ['right', 'down'],
     maxNodes: 100,
     maxTimeMs: 500
   });
@@ -647,8 +643,7 @@ test('rejects musical-note names as artificial two-letter fillers', () => {
     { row: 1, col: 0 },
     { row: 1, col: 3 },
     [{ row: 1, col: 1 }, { row: 1, col: 2 }],
-    'right',
-    'left'
+    'right'
   );
   const result = solveSlotsCsp([noteSlot], [
     entry('do-note', 'ДО', 'Первая ступень музыкальной гаммы.')
@@ -672,8 +667,7 @@ test('keeps familiar real two-letter answers available', () => {
     { row: 1, col: 0 },
     { row: 1, col: 3 },
     [{ row: 1, col: 1 }, { row: 1, col: 2 }],
-    'right',
-    'left'
+    'right'
   );
   const result = solveSlotsCsp([shortSlot], [
     entry('hedgehog', 'ЁЖ', 'Небольшое животное с колючими иглами на спине.')
