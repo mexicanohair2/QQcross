@@ -98,3 +98,21 @@ test("Cloud mascot opens a connected companion with memory and search shortcuts"
   await overlay.locator(".qq-cloud-chat-close").click();
   await expect(overlay).toBeHidden();
 });
+
+
+test("Cloud remembers a long absence locally and reacts to a game mistake without losing bond", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("qqcross.cloud.presence.v1.guest", String(Date.now() - 7 * 60 * 60 * 1000));
+  });
+  await page.goto("/");
+  const state = await page.evaluate(() => window.QQCloudCompanion.getState());
+  expect(state.awayGreeting).toContain("С возвращением");
+  expect(state.mood).toBe("awake");
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("qqcross:cloud-event", { detail: { type: "wrong" } })));
+  const after = await page.evaluate(() => window.QQCloudCompanion.getState());
+  expect(after.mood).toBe("worried");
+  expect(after.lastGameEvent).toBe("wrong");
+  expect(after.gameEventCount).toBe(1);
+  const bond = await page.evaluate(() => window.QQCloudCompanion.getBond());
+  expect(bond.score).toBe(0);
+});
