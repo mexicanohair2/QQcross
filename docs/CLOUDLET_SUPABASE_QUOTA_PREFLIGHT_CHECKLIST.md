@@ -49,7 +49,7 @@ After locating the actual migration history table, inspect only version/name met
 Example query if the standard Supabase history table is present:
 
 ~~~sql
-select *
+select version, name
 from supabase_migrations.schema_migrations
 order by version;
 ~~~
