@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { generateTopology, getTopologyScaffolds } from '../src/topology-builder.js';
+import { generateTopology, getTopologyScaffolds, getStandardTopologyScaffolds } from '../src/topology-builder.js';
 
 test('seeded topology generation produces broad geometric variety while preserving the playable border contract', () => {
   const patterns = new Set();
@@ -76,12 +76,14 @@ test('topology generation is deterministic for a fixed seed', () => {
 
 
 test('every production scaffold can produce a five-center valid topology', () => {
-  for (let scaffoldIndex = 0; scaffoldIndex < 9; scaffoldIndex++) {
+  const productionScaffolds = getStandardTopologyScaffolds();
+  assert.ok(productionScaffolds.length >= 12, 'expected at least twelve strict production scaffold variants; got ' + productionScaffolds.length);
+  for (let scaffoldIndex = 0; scaffoldIndex < productionScaffolds.length; scaffoldIndex++) {
     const result = generateTopology({
       seed: 481500 + scaffoldIndex,
       scaffoldIndex,
       includeSpecialEleven: false,
-      maxAttempts: 192
+      maxAttempts: 1
     });
     assert.equal(result.ok, true, 'scaffoldIndex=' + scaffoldIndex + ' ' + JSON.stringify(result));
     assert.ok(result.topology.metrics.centerQuestionCells >= 5);
