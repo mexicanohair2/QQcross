@@ -110,6 +110,30 @@ test('propagates crossing letters into positional candidate indexes', () => {
   assert.equal(result.letters.get('2,3'), horizontal.answer[hIndex]);
 });
 
+test('never assigns two outgoing answers to one clue cell in different directions', () => {
+  const clue = { row: 1, col: 1 };
+  const horizontalEnd = { row: 1, col: 5 };
+  const verticalEnd = { row: 5, col: 1 };
+  const slots = [
+    slot('same-clue-right', clue, horizontalEnd, [
+      { row: 1, col: 2 }, { row: 1, col: 3 }, { row: 1, col: 4 }
+    ], 'right', 'left'),
+    slot('same-clue-down', clue, verticalEnd, [
+      { row: 2, col: 1 }, { row: 3, col: 1 }, { row: 4, col: 1 }
+    ], 'down', 'up')
+  ];
+  const result = solveSlotsCsp(slots, fourWords, {
+    seed: 91,
+    requiredImageCount: 0,
+    minimumLogicClueCells: 0,
+    requireEveryClueStarts: false,
+    allowedDirections: ['right', 'down'],
+    maxNodes: 500,
+    maxTimeMs: 1000
+  });
+  assert.equal(result.ok, false, 'one clue cell must not start both RIGHT and DOWN answers');
+});
+
 test('rejects impossible intersections instead of inventing letters', () => {
   const a = { row: 2, col: 1 };
   const b = { row: 2, col: 5 };
