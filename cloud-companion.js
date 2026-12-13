@@ -195,7 +195,8 @@
    const mood=chooseVaried(moods,previousAmbientExpression);previousAmbientExpression=mood;ambientMood=mood;moodState=mood.replace("is-","");
    moods.forEach(name=>el.classList.remove(name));
    el.classList.add(mood);
-   if(mood==="is-curious")say(["Ой, что это?","Интересно…","Я тут!"][Math.floor(Math.random()*3)]);else if(mood==="is-shy")say("Ой… я смущаюсь ☁");else if(mood==="is-giggly")say("Хи-хи-хи!");else if(mood==="is-bored")say("Мне немножко скучно…");else if(mood==="is-excited")say("Уиии! ☁");else if(mood==="is-love")say("Ты мне нравишься! ♥");\n   if(Math.random()<.72){const reply=chooseVaried(ambientReplies,previousAmbientReply);previousAmbientReply=reply;say(reply)}
+   if(mood==="is-curious")say(["Ой, что это?","Интересно…","Я тут!"][Math.floor(Math.random()*3)]);else if(mood==="is-shy")say("Ой… я смущаюсь ☁");else if(mood==="is-giggly")say("Хи-хи-хи!");else if(mood==="is-bored")say("Мне немножко скучно…");else if(mood==="is-excited")say("Уиии! ☁");else if(mood==="is-love")say("Ты мне нравишься! ♥");
+   if(Math.random()<.72){const reply=chooseVaried(ambientReplies,previousAmbientReply);previousAmbientReply=reply;say(reply)}
    setTimeout(()=>{el.classList.remove(mood);if(ambientMood===mood){ambientMood="";moodState="awake"}},mood==="is-playful"?1500:1050);
    ambientTimer=setTimeout(ambientExpression,5200+Math.random()*5200);
   }
