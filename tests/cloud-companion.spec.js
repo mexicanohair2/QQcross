@@ -75,12 +75,25 @@ test("Cloud companion connects, keeps memory automatic, and supports follow-up q
   await expect(overlay).toBeHidden();
   const replyBubble = page.locator("#qq-cloud-reply");
   await expect(replyBubble).toBeVisible();
-  await expect.poll(async()=>{const bubble=await replyBubble.boundingBox(),cloud=await page.locator("#qq-cloud-companion").boundingBox();return !!bubble&&!!cloud&&Math.abs((bubble.x+bubble.width/2)-(cloud.x+cloud.width/2))<8;}).toBe(true);
-  expect(await replyBubble.evaluate(el=>Boolean(el.style.top)&&!el.style.bottom)).toBe(true);
   await expect(page.locator("#qq-cloud-companion")).toHaveClass(/is-speaking/);
+  // Capture the first typewriter frame before the longer geometry polling below.
   const firstTypedFrame = await replyBubble.locator(".qq-cloud-reply-text").textContent();
+  expect(firstTypedFrame.length).toBeGreaterThan(0);
   expect(firstTypedFrame.length).toBeLessThan("Помню твои предпочтения.".length);
   await expect(replyBubble).toContainText("Помню твои предпочтения.");
+  await expect.poll(async()=> {
+    const bubble = await replyBubble.boundingBox();
+    const cloud = await page.locator("#qq-cloud-companion").boundingBox();
+    if (!bubble || !cloud) return false;
+    const bubbleCenter = bubble.x + bubble.width / 2;
+    const cloudCenter = cloud.x + cloud.width / 2;
+    const expectedCenter = Math.min(
+      Math.max(cloudCenter, bubble.width / 2 + 10),
+      window.innerWidth - bubble.width / 2 - 10
+    );
+    return Math.abs(bubbleCenter - expectedCenter) < 2;
+  }).toBe(true);
+  expect(await replyBubble.evaluate(el=>Boolean(el.style.top)&&!el.style.bottom)).toBe(true);
   const automaticWrite = await page.evaluate(() => window.__cloudMemoryWrites.at(-1));
   expect(automaticWrite.memory_enabled).toBe(true);
   expect(automaticWrite.learned_preferences.some(item => item.type === "unrelated_preference")).toBe(true);
