@@ -564,6 +564,41 @@ export function auditScanwordIndependently(scanword, dictionary) {
       }
     }
   }
+
+  // The approved scanword graph also joins answers that meet at a shared
+  // question endpoint. Reconstruct both endpoints from word geometry; do not
+  // rely on the generator's cell.wordIds or topology adjacency metadata.
+  const endpointOwners = new Map();
+  for (const word of words) {
+    if (!inBounds(word.clue)) continue;
+    const endpoints = [word.clue];
+    if (word.special !== 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
+      && word.special !== 'LEFT_BORDER_RIGHT_BOUNDARY') {
+      const vector = DIRECTIONS[word.direction];
+      if (vector) {
+        endpoints.push({
+          row: word.clue.row + vector.dr * (normalizedAnswer(word.answer).length + 1),
+          col: word.clue.col + vector.dc * (normalizedAnswer(word.answer).length + 1)
+        });
+      }
+    }
+    for (const endpoint of endpoints) {
+      if (!inBounds(endpoint)) continue;
+      const key = keyOf(endpoint);
+      if (!endpointOwners.has(key)) endpointOwners.set(key, new Set());
+      endpointOwners.get(key).add(String(word.id));
+    }
+  }
+  for (const owners of endpointOwners.values()) {
+    const ids = [...owners];
+    for (let index = 0; index < ids.length; index++) {
+      for (let other = index + 1; other < ids.length; other++) {
+        wordAdjacency.get(ids[index])?.add(ids[other]);
+        wordAdjacency.get(ids[other])?.add(ids[index]);
+      }
+    }
+  }
+
   if (wordAdjacency.size > 1) {
     const first = wordAdjacency.keys().next().value;
     const visited = new Set([first]);
