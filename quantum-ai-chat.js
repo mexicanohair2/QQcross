@@ -223,7 +223,8 @@
     const enabled = !!state.userId && !!state.token && !state.userId.startsWith("local-");
     if (field) { field.disabled = !enabled; if (field.value !== state.memory) field.value = state.memory; }
     if (save) save.disabled = !enabled;
-    if (clear) clear.disabled = !enabled || !state.memory;
+    const hasCloudNote = state.cloudPreferences.some(item => item && typeof item === "object" && item.type === "qqcross_companion_note");
+    if (clear) clear.disabled = !enabled || (!state.memory && !hasCloudNote);
     if (sync) { sync.disabled = !enabled; sync.checked = !!state.memoryCloudSync; }
     if (status) status.textContent = !enabled ? "Память доступна после входа в аккаунт." :
       state.memoryCloudSync ? "Синхронизация с аккаунтом включена." : "Память хранится в этом браузере; облачная синхронизация выключена.";
@@ -539,9 +540,10 @@
     if (memoryClear) memoryClear.onclick = async () => {
       state.memory = "";
       try { localStorage.removeItem(memoryKey()); } catch {}
-      if (state.memoryCloudSync && state.supabase) {
+      const hasCloudNote = state.cloudPreferences.some(item => item && typeof item === "object" && item.type === "qqcross_companion_note");
+      if (state.supabase && state.token && (state.memoryCloudSync || hasCloudNote)) {
         try {
-          await persistCloudMemory(true, "");
+          await persistCloudMemory(state.memoryCloudSync, "");
         } catch { setError("Не удалось очистить облачную копию памяти."); }
       }
       renderMemory();
@@ -554,6 +556,13 @@
       state.memoryCloudSync = memorySync.checked;
       memorySync.disabled = true;
       try {
+        if (state.memoryCloudSync && !state.memory) {
+          const previousNote = state.cloudPreferences.find(item => item && typeof item === "object" && item.type === "qqcross_companion_note");
+          if (typeof previousNote?.text === "string") {
+            state.memory = previousNote.text.slice(0, 1200);
+            try { localStorage.setItem(memoryKey(), state.memory); } catch {}
+          }
+        }
         await persistCloudMemory(state.memoryCloudSync, state.memory);
         const status = byId("qqQuantumMemoryStatus");
         if (status) status.textContent = state.memoryCloudSync ? "Память синхронизируется с аккаунтом." : "Синхронизация выключена; запись в аккаунте сохранена.";
