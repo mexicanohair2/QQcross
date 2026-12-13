@@ -399,6 +399,15 @@ export function generateScanword(inputDictionary, options = {}) {
       ? sequenceIndex % 4 === 0
       : random() < (options.specialElevenLetterChance ?? CONFIG.SPECIAL_ELEVEN_LETTER_CHANCE)
   );
+  // Successful ordinary boards already benchmark below 500 ms. Bound the
+  // entire generation attempt (not each topology retry) so hard seeds cannot
+  // multiply a 1.2 s CSP limit by sixteen and stall the game worker.
+  const maxGenerationTimeMs = Math.max(
+    100,
+    Number.isFinite(options.maxGenerationTimeMs)
+      ? options.maxGenerationTimeMs
+      : wantsEleven ? 1800 : 500
+  );
   // Build and rank the compatible special plan pool once per puzzle. Re-running
   // the full dictionary/topology arc-consistency pass for every retry was
   // unnecessary work and could consume most of the worker's 16-second limit.
@@ -436,8 +445,26 @@ export function generateScanword(inputDictionary, options = {}) {
   let bestDiagnostic = null;
   const specialElevenPlanDiagnostics = [];
 
+  let generationBudgetExceeded = false;
   for (let attempt = 0; attempt < maxTopologies; attempt++) {
+    const elapsedBeforeAttempt = now() - started;
+    const remainingBudgetMs = maxGenerationTimeMs - elapsedBeforeAttempt;
+    if (remainingBudgetMs <= 0) {
+      generationBudgetExceeded = true;
+      countFailure(rejectedReasons, 'GENERATION_TIME_BUDGET_EXCEEDED');
+      attempts.push({
+        attempt: attempt + 1,
+        reason: 'GENERATION_TIME_BUDGET_EXCEEDED',
+        elapsedMs: Math.round(elapsedBeforeAttempt),
+        budgetMs: maxGenerationTimeMs
+      });
+      break;
+    }
     const useSpecial = wantsEleven && attempt < specialAttempts;
+    const attemptTimeBudgetMs = Math.max(25, Math.min(
+      useSpecial ? specialMaxCspTimeMs : maxCspTimeMs,
+      remainingBudgetMs
+    ));
     const specialPlan = useSpecial ? specialPlanSequence[specialPlanOffset + attempt] ?? null : null;
     if (useSpecial && options.capturePlanDiagnostics) {
       specialElevenPlanDiagnostics.push({
@@ -498,7 +525,7 @@ export function generateScanword(inputDictionary, options = {}) {
       preparedDictionary: prepared,
       indexes,
       maxNodes,
-      maxTimeMs: useSpecialTopology ? specialMaxCspTimeMs : maxCspTimeMs,
+      maxTimeMs: attemptTimeBudgetMs,
       requiredImageCount,
       minimumLogicClueCells,
       requireEveryClueStarts: false,
@@ -513,6 +540,7 @@ export function generateScanword(inputDictionary, options = {}) {
     });
 
     if (!solved.ok) {
+      if (now() - started >= maxGenerationTimeMs) generationBudgetExceeded = true;
       countFailure(rejectedReasons, solved.reason);
       attempts.push({
         attempt: attempt + 1,
@@ -549,6 +577,19 @@ export function generateScanword(inputDictionary, options = {}) {
       });
       bestDiagnostic = assembled;
       continue;
+    }
+
+    if (now() - started > maxGenerationTimeMs) {
+      generationBudgetExceeded = true;
+      countFailure(rejectedReasons, 'GENERATION_TIME_BUDGET_EXCEEDED');
+      attempts.push({
+        attempt: attempt + 1,
+        seed: topologySeed,
+        reason: 'GENERATION_TIME_BUDGET_EXCEEDED',
+        elapsedMs: Math.round(now() - started),
+        budgetMs: maxGenerationTimeMs
+      });
+      break;
     }
 
     const scanword = assembled.scanword;
@@ -623,6 +664,7 @@ export function generateScanword(inputDictionary, options = {}) {
         nodes: solved.nodes,
         deepest: solved.deepest,
         elapsedMs: Math.round(now() - started),
+        generationBudgetMs: maxGenerationTimeMs,
         cspElapsedMs: solved.elapsedMs,
         score,
         specialElevenLetterQuestion: scanword.metadata.specialElevenLetterQuestion,
@@ -637,9 +679,17 @@ export function generateScanword(inputDictionary, options = {}) {
     };
   }
 
-  return fail('NO_VALID_SCANWORD', seed, started, attempts, rejectedReasons, {
-    dictionaryStats: prepared.stats,
-    lastDiagnostic: bestDiagnostic,
-    requestedSpecialEleven: wantsEleven
-  });
+  return fail(
+    generationBudgetExceeded ? 'GENERATION_TIME_BUDGET_EXCEEDED' : 'NO_VALID_SCANWORD',
+    seed,
+    started,
+    attempts,
+    rejectedReasons,
+    {
+      dictionaryStats: prepared.stats,
+      lastDiagnostic: bestDiagnostic,
+      requestedSpecialEleven: wantsEleven,
+      generationBudgetMs: maxGenerationTimeMs
+    }
+  );
 }
