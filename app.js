@@ -327,13 +327,13 @@ function tabIcon(name){
 }
 function renderShell(root){
  applyProgressRewards();
- const tabs=[["Главная","home"],["ИИ","ai"],["История","history"],["Друзья","friends"],["Магазин","shop"],["Профиль","profile"]];
+ const tabs=[["Главная","home"],["Поиск","search"],["История","history"],["Друзья","friends"],["Магазин","shop"],["Профиль","profile"]];
  root.innerHTML=`<div class="screen"><div class="top"><button class="qq-settings-gear" id="qqSettingsGear" type="button" aria-label="Настройки" title="Настройки">${tabIcon("settings")}</button><div class="user">${playerIdentityMarkup(state.profile,{size:"md",compact:true,clickable:true})}</div><button class="qq-header-hat" type="button" data-qq-straw-hat-trigger aria-label="Сенная шляпа">👒</button><div class="coins">🪙 ${state.profile.coins}</div></div>${content()}</div><nav class="nav" aria-label="Основная навигация">${tabs.map(([t,icon])=>`<button type="button" class="${state.tab===t?"active":""}" data-tab="${t}" aria-current="${state.tab===t?"page":"false"}"><span class="ni">${tabIcon(icon)}</span><span class="nav-label">${t}</span></button>`).join("")}</nav>`;
  root.querySelector("#qqSettingsGear").onclick=()=>{state.tab="Настройки";render()};
  root.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;render()});
  wireContent();
 }
-function content(){if(state.tab==="ИИ")return quantumAI();if(state.tab==="История")return matchHistory();if(state.tab==="Друзья")return friends();if(state.tab==="Магазин")return shop();if(state.tab==="Профиль")return profile();if(state.tab==="Настройки")return settings();return home()}
+function content(){if(state.tab==="Поиск")return quantumAI();if(state.tab==="История")return matchHistory();if(state.tab==="Друзья")return friends();if(state.tab==="Магазин")return shop();if(state.tab==="Профиль")return profile();if(state.tab==="Настройки")return settings();return home()}
 function collapsiblePanel(id,title,body,initialOpen=false){
  let open=initialOpen;
  try{const saved=localStorage.getItem("qqcross_settings_section_"+id);if(saved==="collapsed")open=false;else if(saved==="expanded")open=true}catch{}
@@ -504,7 +504,7 @@ function shop(){
   products.map(([key,ico,name,desc])=>'<article class="qq-shop-item"><div class="qq-shop-item-head"><span class="qq-shop-icon">'+ico+'</span><span class="qq-shop-item-copy"><b>'+name+'</b><small>'+desc+'</small></span></div><div class="qq-shop-stock">В наличии: <b>'+(state.profile.items[key]||0)+'</b></div><div class="qq-shop-buy"><button class="btn buy" data-item="'+key+'" data-qty="5">5 · 100 🪙</button><button class="btn primary buy" data-item="'+key+'" data-qty="10">10 · 200 🪙</button></div></article>').join("")+'</div>';
 }
 function quantumAI(){ return window.QQCloudlet?.markup?.()||'<section class="card"><h2>Cloudlet</h2><p class="muted">Не удалось загрузить поиск. Обнови QQCross.</p></section>'; }
-function openWordInfo(word){state.screen="";state.tab="ИИ";render();setTimeout(()=>window.QQQuantumAI?.prefill?.("Расскажи о слове «"+String(word||"").trim()+"»."),0)}
+function openWordInfo(word){state.screen="";state.tab="Поиск";render();setTimeout(()=>window.QQCloudlet?.prefill?.("Расскажи о слове «"+String(word||"").trim()+"»."),0)}
 let qqWordInfoBound=false;
 function bindWordInfo(){
  if(qqWordInfoBound)return;
