@@ -219,3 +219,46 @@ body.qq-cloud-storming.qq-cloud-shake{animation:qq-cloud-screen-tremor .13s line
 @media(prefers-reduced-motion:reduce){.qq-cloud-mascot.is-love .qq-cloud-love-mark,.qq-cloud-mascot.is-love .qq-cloud-hearts{animation:none!important}}
 
 @media(prefers-reduced-motion:reduce){#qq-cloud-companion,#qq-cloud-companion *,#qq-cloud-companion::before,#qq-cloud-companion::after{animation:none!important;transition:none!important}body.qq-cloud-storming.qq-cloud-shake{animation:none!important}}
+
+/* Additional playful Cloud poses */
+.qq-cloud-mascot.is-spinning .qq-cloud-svg{animation:qq-cloud-extra-spin .92s cubic-bezier(.25,.8,.25,1)}
+.qq-cloud-mascot.is-sneezing .qq-cloud-svg{animation:qq-cloud-extra-sneeze .82s ease-in-out}
+.qq-cloud-mascot.is-bouncy .qq-cloud-svg{animation:qq-cloud-extra-bounce 1s cubic-bezier(.3,.8,.3,1)}
+.qq-cloud-mascot.is-wobbling .qq-cloud-svg{animation:qq-cloud-extra-wobble 1.1s ease-in-out}
+.qq-cloud-mascot.is-zooming .qq-cloud-svg{animation:qq-cloud-extra-zoom .9s ease-in-out}
+.qq-cloud-mascot.is-curled .qq-cloud-body{animation:qq-cloud-extra-curl 1.05s ease-in-out}
+.qq-cloud-mascot.is-orbiting .qq-cloud-svg{animation:qq-cloud-extra-orbit 1.2s ease-in-out}
+@keyframes qq-cloud-extra-spin{0%{transform:rotate(0) scale(1)}45%{transform:rotate(185deg) scale(1.13,.88)}100%{transform:rotate(360deg) scale(1)}}
+@keyframes qq-cloud-extra-sneeze{0%,100%{transform:translateX(0) rotate(0)}18%,42%{transform:translateX(-4px) rotate(-5deg)}30%,54%{transform:translateX(5px) rotate(5deg)}68%{transform:scale(1.1,.9)}}
+@keyframes qq-cloud-extra-bounce{0%,100%{transform:translateY(0)}34%{transform:translateY(-19px) scale(1.06,.94)}60%{transform:translateY(2px) scale(.95,1.05)}82%{transform:translateY(-5px)}}
+@keyframes qq-cloud-extra-wobble{0%,100%{transform:rotate(0)}20%{transform:rotate(-10deg)}45%{transform:rotate(9deg)}70%{transform:rotate(-5deg)}}
+@keyframes qq-cloud-extra-zoom{0%,100%{transform:scale(1)}45%{transform:scale(1.2)}72%{transform:scale(.94)}}
+@keyframes qq-cloud-extra-curl{0%,100%{transform:scale(1)}35%{transform:scale(.88,.9) translateY(3px)}68%{transform:scale(1.08,.96) translateY(-2px)}}
+@keyframes qq-cloud-extra-orbit{0%,100%{transform:translateX(0) rotate(0)}30%{transform:translateX(8px) rotate(8deg)}65%{transform:translateX(-8px) rotate(-8deg)}}
+
+/* Lightning strikes leave harmless temporary scorch marks on open screen areas. */
+.qq-cloud-scorch,.qq-cloud-lightning-bolt,.qq-cloud-lightning-flash{position:fixed;pointer-events:none}
+.qq-cloud-scorch{z-index:84;width:72px;height:24px;border-radius:50%;background:radial-gradient(ellipse,rgba(5,5,8,.9) 0%,rgba(13,10,15,.72) 42%,rgba(18,12,19,0) 78%);filter:blur(1.3px);opacity:.9;transform:rotate(-8deg)}
+.qq-cloud-scorch.is-fading{animation:qq-cloud-scorch-fade 4s ease-out forwards}
+.qq-cloud-lightning-bolt{z-index:86;width:48px;height:110px;opacity:0;transform:translateY(-10px) scale(.72);transition:opacity .08s ease,transform .12s ease}
+.qq-cloud-lightning-bolt::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#fffde4,#ffe35d 58%,#e8a52e);clip-path:polygon(55% 0,38% 38%,62% 38%,23% 100%,42% 53%,22% 53%);filter:drop-shadow(0 0 7px #ffe36b) drop-shadow(0 0 16px #fff3a1)}
+.qq-cloud-lightning-bolt.is-active{opacity:1;transform:translateY(0) scale(1);animation:qq-cloud-lightning-strike .62s steps(2,end)}
+.qq-cloud-lightning-flash{z-index:83;inset:0;background:rgba(255,244,190,.16);animation:qq-cloud-lightning-flash .32s ease-out forwards}
+@keyframes qq-cloud-lightning-strike{0%,100%{opacity:1}50%{opacity:.42}}
+@keyframes qq-cloud-lightning-flash{0%{opacity:.85}100%{opacity:0}}
+@keyframes qq-cloud-scorch-fade{to{opacity:0;transform:scale(1.35) rotate(-8deg)}}
+@media(prefers-reduced-motion:reduce){
+ .qq-cloud-mascot.is-spinning .qq-cloud-svg,.qq-cloud-mascot.is-sneezing .qq-cloud-svg,.qq-cloud-mascot.is-bouncy .qq-cloud-svg,.qq-cloud-mascot.is-wobbling .qq-cloud-svg,.qq-cloud-mascot.is-zooming .qq-cloud-svg,.qq-cloud-mascot.is-curled .qq-cloud-body,.qq-cloud-mascot.is-orbiting .qq-cloud-svg,.qq-cloud-lightning-bolt,.qq-cloud-lightning-flash{animation:none!important;transition:none!important}
+}
+
+/* Compact companion entry: the tab should not be dominated by a tall welcome card. */
+.qq-cloud-entry{display:grid!important;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:8px 12px!important;padding:12px 14px!important;margin:0 0 10px!important;text-align:left!important}
+.qq-cloud-entry-mark{grid-column:1;grid-row:1/3;width:50px!important;height:50px!important;border-radius:17px!important;font-size:30px!important}
+.qq-cloud-entry h2{grid-column:2;grid-row:1;margin:0!important;font-size:18px!important;line-height:1.2}
+.qq-cloud-entry p{grid-column:2;grid-row:2;margin:3px 0 0!important;font-size:11px!important;line-height:1.35}
+.qq-cloud-entry .btn{grid-column:3;grid-row:1/3;width:auto!important;min-height:40px!important;padding:8px 12px!important;font-size:11px!important;white-space:nowrap}
+@media(max-width:540px){
+ .qq-cloud-entry{grid-template-columns:44px minmax(0,1fr)!important;gap:8px 10px!important;padding:10px 11px!important}
+ .qq-cloud-entry-mark{width:44px!important;height:44px!important;font-size:26px!important}
+ .qq-cloud-entry .btn{grid-column:2;grid-row:3;justify-self:start;min-height:38px!important}
+}

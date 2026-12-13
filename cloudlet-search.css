@@ -1,0 +1,44 @@
+.qq-cloudlet{display:flex;flex-direction:column;gap:8px;min-height:0;padding-bottom:8px;color:var(--text)}
+.qq-cloudlet-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.qq-cloudlet-head h2{margin:0 0 3px;font-size:23px;letter-spacing:-.03em}
+.qq-cloudlet-head p{margin:0;color:var(--muted);font-size:12px}
+.qq-cloudlet-state{border:1px solid var(--line);border-radius:999px;padding:5px 9px;color:var(--muted);font-size:10px}
+.qq-cloudlet-form{display:flex;align-items:center;gap:8px;min-height:54px;padding:6px 7px 6px 13px;border:1px solid color-mix(in srgb,var(--line) 75%,#9b647e 25%);border-radius:18px;background:var(--panel);box-shadow:0 6px 18px #0002}
+.qq-cloudlet-form>span{font-size:24px;color:var(--muted);line-height:1}
+.qq-cloudlet-form input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:15px}
+.qq-cloudlet-form input::placeholder{color:var(--muted)}
+.qq-cloudlet-form button{border:0;border-radius:13px;padding:10px 14px;background:#70465f;color:#fff;font:inherit;font-size:12px;font-weight:700}
+.qq-cloudlet-form button:disabled{opacity:.55}
+.qq-cloudlet-label{margin:3px 1px -5px;color:var(--muted);font-size:11px;font-weight:700}
+.qq-cloudlet-chips{display:flex;flex-wrap:wrap;gap:7px}
+.qq-cloudlet-chip{width:auto;min-height:40px;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text);font:inherit;font-size:11px;white-space:nowrap}
+.qq-cloudlet-chip.is-selected{border-color:#a47791;background:color-mix(in srgb,#70465f 28%,var(--panel));color:var(--text)}
+.qq-cloudlet-message{padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--muted);font-size:12px;line-height:1.45}
+.qq-cloudlet-message[data-state="warning"]{border-color:#80534b;color:#e5b9ae}
+.qq-cloudlet-message[data-state="ready"]{color:var(--text)}
+.qq-cloudlet-results{display:flex;flex-direction:column;gap:0}
+.qq-cloudlet-result{padding:13px 2px;border-bottom:1px solid var(--line)}
+.qq-cloudlet-result-title{display:block;color:#c6a3db;font-size:15px;font-weight:700;line-height:1.35;text-decoration:none}
+.qq-cloudlet-domain{margin-top:4px;color:var(--muted);font-size:10px}
+.qq-cloudlet-result p{margin:6px 0 0;color:var(--text);font-size:12px;line-height:1.5;opacity:.86}
+.qq-cloudlet-foot{margin-top:auto;padding-top:8px;color:var(--muted);font-size:10px;line-height:1.4}
+@media(prefers-reduced-motion:reduce){.qq-cloudlet *{scroll-behavior:auto!important;transition:none!important}}
+
+.qq-cloudlet-read{display:inline-flex;width:auto;min-height:38px;margin-top:8px;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text);font:inherit;font-size:11px}
+.qq-cloudlet-read:disabled{opacity:.55}
+.qq-cloudlet-reader{margin-top:8px;padding:13px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.qq-cloudlet-reader-head,.qq-cloudlet-history-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--text);font-size:12px}
+.qq-cloudlet-close,.qq-cloudlet-history-head button{width:auto;min-height:36px;padding:7px 9px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11px}
+.qq-cloudlet-reader-content{max-height:52vh;overflow:auto;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text);font:inherit;font-size:12px;line-height:1.6}
+.qq-cloudlet-reader-note{color:var(--muted);font-size:10px;line-height:1.45}
+.qq-cloudlet-reader>a{color:#c6a3db;font-size:11px;text-decoration:none}
+.qq-cloudlet-history{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.qq-cloudlet-history-head{width:100%;margin-bottom:1px}
+.qq-cloudlet-history-item{width:auto;max-width:100%;min-height:36px;padding:7px 11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font:inherit;font-size:10px}
+
+/* Compact mobile-first source browser */
+.qq-cloudlet-head h2{font-size:19px}
+.qq-cloudlet-head p{font-size:11px}
+.qq-cloudlet-form{min-height:48px}
+.qq-cloudlet-label{font-size:10px}
+.qq-cloudlet-chip{min-height:40px;padding:7px 11px;font-size:10px}
