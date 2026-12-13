@@ -8,6 +8,7 @@ on:
       - "scripts/verify-scanword.cjs"
       - "scripts/verify-scanword-smoke.cjs"
       - "scripts/diagnose-scanword-seed.cjs"
+      - "scripts/diagnose-topology-patterns.cjs"
       - "scripts/validate-scanwords.js"
       - ".github/workflows/scanword-engine-tests.yml"
 permissions:
@@ -78,3 +79,6 @@ jobs:
 
       - name: Capture ordinary and special seed search traces
         run: node scripts/diagnose-scanword-seed.cjs
+
+      - name: Inspect candidate topology masks and outgoing clue starts
+        run: node scripts/diagnose-topology-patterns.cjs
