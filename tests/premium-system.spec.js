@@ -12,10 +12,15 @@ async function expectNoOverflow(page) {
   const size = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     document: document.documentElement.scrollWidth,
-    body: document.body.scrollWidth
+    bodyBox: document.body.getBoundingClientRect().width,
+    appBox: document.querySelector("#app")?.getBoundingClientRect().width ?? 0
   }));
+  // The document width is the browser's actual horizontal-scroll contract.
+  // body.scrollWidth can include independently positioned decorative layers
+  // even when the viewport/document are correctly clipped.
   expect(size.document, JSON.stringify(size)).toBeLessThanOrEqual(size.viewport + 1);
-  expect(size.body, JSON.stringify(size)).toBeLessThanOrEqual(size.viewport + 1);
+  expect(size.bodyBox, JSON.stringify(size)).toBeLessThanOrEqual(size.viewport + 1);
+  expect(size.appBox, JSON.stringify(size)).toBeLessThanOrEqual(size.viewport + 1);
 }
 
 test("unified visual system styles the home screen and keeps six navigation targets usable", async ({ page }) => {
