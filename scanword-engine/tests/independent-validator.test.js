@@ -188,8 +188,12 @@ test('independent audit permits the maximum of four image clues', () => {
 });
 
 
-test('independent audit treats only the lower-right word endpoint as a terminal, not a clue', () => {
+test('independent audit recognizes registered terminal endpoints without treating them as clue starts', () => {
   const scanword = fixture('right');
+  scanword.grid[5][6] = {
+    row: 5, col: 6, type: 'question', letter: null,
+    questionIds: [], wordIds: []
+  };
   const clue = { row: 11, col: 3 };
   scanword.grid[clue.row][clue.col] = {
     ...clue, type: 'question', letter: null, questionIds: ['q2'], wordIds: []
@@ -217,11 +221,13 @@ test('independent audit treats only the lower-right word endpoint as a terminal,
     ...dictionary,
     { id: 'entry2', answer: 'ЛЕС', question: 'Место, покрытое деревьями.' }
   ]);
-  assert.ok(!result.errors.some(error =>
-    error.code === 'QUESTION_CELL_MUST_HAVE_ONE_ANSWER'
-    && error.row === 11 && error.col === 7
-  ));
-  assert.equal(result.metrics.terminalQuestionCells, 1);
+  for (const point of [{ row: 5, col: 6 }, { row: 11, col: 7 }]) {
+    assert.ok(!result.errors.some(error =>
+      error.code === 'QUESTION_CELL_MUST_HAVE_ONE_ANSWER'
+      && error.row === point.row && error.col === point.col
+    ));
+  }
+  assert.equal(result.metrics.terminalQuestionCells, 2);
   assert.ok(!result.errors.some(error => error.code === 'BOTTOM_RIGHT_NOT_WORD_TERMINAL'));
 });
 
