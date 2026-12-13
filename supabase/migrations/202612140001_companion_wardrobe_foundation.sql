@@ -357,19 +357,19 @@ grant execute on function private.activate_companion_look(uuid) to authenticated
 
 create or replace function public.set_companion_name(p_name text)
 returns text language sql volatile security invoker set search_path = ''
-as $ select private.set_companion_name($1) $;
+as $$ select private.set_companion_name($1) $$;
 create or replace function public.purchase_companion_bundle(p_bundle_id text)
 returns jsonb language sql volatile security invoker set search_path = ''
-as $ select private.purchase_companion_bundle($1) $;
+as $$ select private.purchase_companion_bundle($1) $$;
 create or replace function public.equip_companion_items(p_item_ids text[])
 returns text[] language sql volatile security invoker set search_path = ''
-as $ select private.equip_companion_items($1) $;
+as $$ select private.equip_companion_items($1) $$;
 create or replace function public.save_companion_look(p_name text, p_item_ids text[])
 returns uuid language sql volatile security invoker set search_path = ''
-as $ select private.save_companion_look($1, $2) $;
+as $$ select private.save_companion_look($1, $2) $$;
 create or replace function public.activate_companion_look(p_look_id uuid)
 returns text[] language sql volatile security invoker set search_path = ''
-as $ select private.activate_companion_look($1) $;
+as $$ select private.activate_companion_look($1) $$;
 
 revoke all on function public.set_companion_name(text) from public, anon;
 revoke all on function public.purchase_companion_bundle(text) from public, anon;
