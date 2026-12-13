@@ -57,8 +57,8 @@ Supabase stores authenticated conversation history and durable memory with owner
 
 - GitHub Actions run #7: Worker tests job succeeded after adding bounded Supabase outbound requests.
 - GitHub Actions run #8: Worker tests job succeeded after adding origin/auth/account-gate tests.
-- Run #9 is checking the additional assertion that Supabase Auth calls receive an AbortSignal; status must be refreshed before relying on it.
-- Unit tests are mocked. No live Supabase, deployed Worker, real model, or production search test has been performed.
+- GitHub Actions run #9: Worker tests job succeeded after adding the assertion that Supabase Auth calls receive an AbortSignal.
+- The current Worker test file contains 11 test cases. Unit tests are mocked. No live Supabase, deployed Worker, real model, or production search test has been performed.
 
 ## Findings and blockers
 
