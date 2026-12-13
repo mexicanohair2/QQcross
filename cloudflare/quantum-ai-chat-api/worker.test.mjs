@@ -403,3 +403,49 @@ test("Worker uses the UUID returned by Supabase Auth and does not accept a clien
     used: 0, reserved: 0, remaining: 10000, limit: 10000, resetsAt: null
   });
 });
+
+function cloudletSearchRequest(body, token = "test-access-token") {
+  return new Request("https://worker.test/api/companion/search", {
+    method: "POST",
+    headers: { Origin: "https://mexicanohair2.github.io", "Content-Type": "application/json", Authorization: "Bearer " + token },
+    body: JSON.stringify(body)
+  });
+}
+
+test("Cloudlet search authenticates the user, enforces SafeSearch, and applies server-owned site scopes", async () => {
+  const validId = "123e4567-e89b-42d3-a456-426614174000";
+  let searchBody = null;
+  const fetchMock = async (input, init = {}) => {
+    if (String(input).endsWith("/auth/v1/user")) return new Response(JSON.stringify({ id: validId, is_anonymous: false, email_confirmed_at: "2026-01-01T00:00:00Z" }), { status: 200, headers: { "Content-Type": "application/json" } });
+    if (String(input) === "https://api.tavily.com/search") {
+      searchBody = JSON.parse(init.body);
+      return new Response(JSON.stringify({ results: [{ title: "Учебный источник", url: "https://ru.wikipedia.org/wiki/Test", content: "Описание источника." }] }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    throw new Error("Unexpected outbound request: " + input);
+  };
+  const response = await withFetch(fetchMock, () => Worker.fetch(cloudletSearchRequest({ query: "тестовый запрос", siteIds: ["wikipedia-ru"] }), { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" }));
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.results.length, 1);
+  assert.equal(data.results[0].domain, "ru.wikipedia.org");
+  assert.equal(searchBody.safe_search, true);
+  assert.deepEqual(searchBody.include_domains, ["ru.wikipedia.org"]);
+  assert.equal(data.safeSearch, true);
+});
+
+test("Cloudlet search rejects unknown site IDs and does not call the provider", async () => {
+  const validId = "123e4567-e89b-42d3-a456-426614174000";
+  let providerCalls = 0;
+  const fetchMock = async input => {
+    if (String(input).endsWith("/auth/v1/user")) return new Response(JSON.stringify({ id: validId, is_anonymous: false, email_confirmed_at: "2026-01-01T00:00:00Z" }), { status: 200, headers: { "Content-Type": "application/json" } });
+    providerCalls += 1; throw new Error("Provider must not be called");
+  };
+  const response = await withFetch(fetchMock, () => Worker.fetch(cloudletSearchRequest({ query: "тест", siteIds: ["untrusted-domain"] }), { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" }));
+  assert.equal(response.status, 400);
+  assert.equal(providerCalls, 0);
+});
+
+test("Cloudlet search rejects missing bearer tokens before outbound requests", async () => {
+  const response = await Worker.fetch(cloudletSearchRequest({ query: "тест" }, ""), { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" });
+  assert.equal(response.status, 401);
+});
