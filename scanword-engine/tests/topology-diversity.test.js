@@ -91,7 +91,7 @@ test('every production scaffold can produce a five-center valid topology', () =>
 
 test('low-short scaffold is accepted only with its mandatory 11-letter crossing chain', () => {
   const scaffolds = getTopologyScaffolds();
-  assert.equal(scaffolds.length, 4);
+  assert.equal(scaffolds.length, 10);
   const specialPattern = scaffolds[3];
   assert.deepEqual(specialPattern, [
     '.#...###',
