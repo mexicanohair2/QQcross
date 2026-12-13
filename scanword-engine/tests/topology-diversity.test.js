@@ -43,7 +43,7 @@ test('seeded topology generation produces broad geometric variety while preservi
 
   assert.ok(
     patterns.size >= 12,
-    '64 seeds should generate at least 12 distinct topologies; got ' + patterns.size
+    '64 seeds should generate at least 12 distinct topologies; got ' + patterns.size + ': ' + [...patterns].join(' | ')
   );
   assert.ok(
     questionCounts.size >= 2,
