@@ -42,7 +42,7 @@
    let index=0;
    const finish=()=>{
     for(const source of (Array.isArray(sources)?sources:[]).slice(0,5)){
-     if(!source||!/^https?:\\/\\//i.test(source.url||""))continue;
+     if(!source||!/^https?:\/\//i.test(source.url||""))continue;
      const link=document.createElement("a");
      link.href=source.url;link.target="_blank";link.rel="noopener noreferrer";
      link.textContent=source.title||source.url;links.append(link);
