@@ -14,7 +14,7 @@ class OpenRussianImportTests(unittest.TestCase):
     def write_tsv(self, path: Path, rows: list[dict]) -> None:
         fields = ["bare", "accented", "translations_en"]
         with path.open("w", encoding="utf-8", newline="") as stream:
-            writer = csv.DictWriter(stream, fieldnames=fields, delimiter="\\t")
+            writer = csv.DictWriter(stream, fieldnames=fields, delimiter="\t")
             writer.writeheader()
             writer.writerows(rows)
 
@@ -58,7 +58,7 @@ class OpenRussianImportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             bad = root / "bad.tsv"
-            bad.write_text("word\\ttranslation\\nслово\\tword\\n", encoding="utf-8")
+            bad.write_text("word\ttranslation\nслово\tword\n", encoding="utf-8")
             with self.assertRaises(ValueError):
                 from import_openrussian_candidates import import_table
                 import_table(bad, "nouns", "2026-12-13")
