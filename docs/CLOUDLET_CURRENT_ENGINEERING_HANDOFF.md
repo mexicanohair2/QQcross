@@ -261,3 +261,14 @@ The existing Supabase INACTIVE blocker and no-production-change rule remain in f
 - Updated the preflight migration-history example to select only version/name metadata.
 - No runtime code, SQL, database, CI, deployment, or main branch changed. The new timeout review is documentation-only; no live provider capability or cancellation semantics were verified.
 - Next: verify the exact Cloudflare Workers AI binding contract for operation IDs/cancellation/status lookup. If there is no reliable operation reconciliation mechanism, Cloudlet must keep uncertain outcomes in a non-retryable unknown state until an operator or bounded provider-specific policy resolves them. Then review lock ordering and the full lifecycle matrix one final time.
+
+## Cloudflare AI provider-contract check (2026-12-13)
+
+- Reviewed Cloudflare's official Workers AI/AI Gateway binding and asynchronous Batch API documentation. The standard env.AI.run() docs expose AI Gateway log IDs and getLog() for observability, but do not document a general synchronous inference operation ID, cancellation acknowledgement, or status-polling contract.
+- Cloudflare has a separate asynchronous Batch API that returns request_id and supports status polling. The documented example is batch embeddings; this does not prove compatibility with the current interactive Qwen chat request and is not adopted.
+- Service-binding cancellation documentation does not prove that cancelling a request cancels an already-dispatched model inference.
+- Conclusion: the current interactive binding has no verified recovery contract in the reviewed docs. Cloudlet must keep uncertain post-dispatch outcomes in provider_outcome_unknown, retain the reservation, and avoid automatic duplicate inference unless a provider-specific terminal status/result can be established.
+- Evidence URLs and scope limitations are recorded in `CLOUDLET_TIMEOUT_AND_RECOVERY_SEMANTICS_REVIEW.md`.
+- Updated the quota migration design so stale cleanup protects provider_outcome_unknown and its response contract includes that state.
+- Public documentation review only; no live Cloudflare account call, Worker deployment, or inference cancellation test was performed.
+- Next: final consistency review of state transitions and cleanup matrix, then prepare a small pure orchestration state-machine model and tests only if its contracts can be specified without inventing provider cancellation behavior.
