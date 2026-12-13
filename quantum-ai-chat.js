@@ -497,6 +497,7 @@
       renderMessages();
       renderQuota();
       setStatus("В сети", "ready");
+      window.QQCloudCompanion?.showReply?.(String(data.reply || "Ответ не получен."), Array.isArray(data.sources) ? data.sources : []);
       state.imageDataUrl = "";
       state.imageName = "";
       renderAttachment();
