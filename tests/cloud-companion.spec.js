@@ -285,10 +285,12 @@ test("Cloud mascot moves away from controls even when reduced motion pauses anim
     control.type = "button";
     control.className = "btn";
     control.textContent = "Тестовая кнопка";
+    control.hidden = true;
     control.style.cssText = "position:fixed;left:40px;top:110px;width:150px;height:64px;z-index:130";
     document.body.append(control);
     mascot.style.left = "40px";
     mascot.style.top = "110px";
+    requestAnimationFrame(() => { control.hidden = false; });
   });
   await expect.poll(() => page.evaluate(() => {
     const mascot = document.querySelector("#qq-cloud-companion").getBoundingClientRect();
