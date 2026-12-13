@@ -406,3 +406,49 @@ html[data-qq-theme] #app .qq-settings-toggle{flex:0 0 40px;color:var(--qq-ui-acc
   html[data-qq-theme] #app .qq-daily-task{gap:9px;padding:12px}
   html[data-qq-theme] #app .qq-daily-task>span:nth-child(2)>b{font-size:13px}
 }
+
+/* Account entry and first-launch surface. */
+html[data-qq-theme] #app .register-screen{
+  width:min(100%,520px);min-height:100dvh;margin:0 auto;
+  display:flex;flex-direction:column;justify-content:center;gap:14px;
+  padding:clamp(16px,5vw,28px) max(14px,env(safe-area-inset-left)) calc(20px + env(safe-area-inset-bottom));
+}
+html[data-qq-theme] #app .register-splash{
+  padding:12px 10px 8px;text-align:center;
+}
+html[data-qq-theme] #app .register-splash .logo{
+  width:68px;height:68px;display:grid;place-items:center;margin:0 auto 12px;
+  border:1px solid #8a6687;border-radius:22px;
+  background:linear-gradient(145deg,#79516f,#452b4a);
+  box-shadow:0 12px 30px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.16);
+  color:#fff5ff;font-size:28px;font-weight:850;letter-spacing:-.06em;
+}
+html[data-qq-theme] #app .register-splash h1{
+  margin:0 0 6px;font-size:clamp(30px,8vw,38px);letter-spacing:-.045em;
+}
+html[data-qq-theme] #app .register-splash p{margin:0 auto;max-width:290px;font-size:13px;line-height:1.5}
+html[data-qq-theme] #app .register-card{
+  padding:clamp(16px,4vw,22px);border:1px solid var(--qq-ui-border,var(--qq-theme-border,#49354e));
+  border-radius:22px;background:linear-gradient(145deg,#302235,#1b141f);
+  box-shadow:0 18px 42px rgba(0,0,0,.27),inset 0 1px 0 rgba(255,255,255,.045);
+}
+html[data-qq-theme] #app .register-card h2{margin:18px 0 14px;font-size:22px}
+html[data-qq-theme] #app .register-card>label{display:block;margin:12px 0 6px}
+html[data-qq-theme] #app .register-card>.input,
+html[data-qq-theme] #app .register-card>input{width:100%;margin-bottom:4px}
+html[data-qq-theme] #app .register-card .avatar-grid{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:10px 0 14px;
+}
+html[data-qq-theme] #app .register-card .avatar-choice{
+  min-width:0;aspect-ratio:1;border:1px solid var(--qq-ui-border,var(--qq-theme-border,#49354e));
+  border-radius:13px;background:var(--qq-ui-surface,var(--qq-theme-panel,#241a2b));font-size:23px;
+}
+html[data-qq-theme] #app .register-card .avatar-choice.selected{
+  border-color:var(--qq-ui-accent,var(--qq-theme-accent,#c7a8c9));
+  background:var(--qq-ui-accent-soft,rgba(190,160,195,.13));
+  box-shadow:inset 0 0 0 1px var(--qq-ui-accent,var(--qq-theme-accent,#c7a8c9));
+}
+html[data-qq-theme] #app .register-card .auth-message{min-height:18px;line-height:1.45}
+@media(max-width:370px){
+  html[data-qq-theme] #app .register-card .avatar-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
