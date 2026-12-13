@@ -4,10 +4,18 @@
   const SITES = [
     {id:"wikipedia-ru",label:"Википедия",category:"Справка",url:"https://ru.wikipedia.org/",readerHosts:["ru.wikipedia.org"]},
     {id:"wiktionary-ru",label:"Викисловарь",category:"Справка",url:"https://ru.wiktionary.org/",readerHosts:["ru.wiktionary.org"]},
+    {id:"gramota-ru",label:"Грамота.ру",category:"Справка",url:"https://gramota.ru/",readerHosts:["gramota.ru","www.gramota.ru"]},
+    {id:"big-encyclopedia",label:"Большая энциклопедия",category:"Справка",url:"https://bigenc.ru/",readerHosts:["bigenc.ru","www.bigenc.ru"]},
     {id:"khan-academy",label:"Khan Academy",category:"Обучение",url:"https://www.khanacademy.org/",readerHosts:["khanacademy.org","www.khanacademy.org"]},
+    {id:"resh-school",label:"Российская электронная школа",category:"Обучение",url:"https://resh.edu.ru/",readerHosts:["resh.edu.ru"]},
+    {id:"internet-urok",label:"ИнтернетУрок",category:"Обучение",url:"https://interneturok.ru/",readerHosts:["interneturok.ru","www.interneturok.ru"]},
+    {id:"stepik",label:"Stepik",category:"Обучение",url:"https://stepik.org/",readerHosts:["stepik.org","www.stepik.org"]},
     {id:"phet",label:"PhET",category:"Обучение",url:"https://phet.colorado.edu/",readerHosts:["phet.colorado.edu"]},
     {id:"openstax",label:"OpenStax",category:"Обучение",url:"https://openstax.org/",readerHosts:["openstax.org","www.openstax.org"]},
+    {id:"britannica",label:"Britannica",category:"Справка",url:"https://www.britannica.com/",readerHosts:["britannica.com","www.britannica.com"]},
+    {id:"nasa",label:"NASA",category:"Наука",url:"https://www.nasa.gov/",readerHosts:["nasa.gov","www.nasa.gov"]},
     {id:"mdn",label:"MDN",category:"Технологии",url:"https://developer.mozilla.org/",readerHosts:["developer.mozilla.org"]},
+    {id:"python-docs",label:"Python Docs",category:"Технологии",url:"https://docs.python.org/3/",readerHosts:["docs.python.org"]},
     {id:"github-docs",label:"GitHub Docs",category:"Технологии",url:"https://docs.github.com/",readerHosts:["docs.github.com"]}
   ];
   const state={supabase:null,userId:"",busy:false,selected:[],query:"",results:[],error:"",searched:false,reader:null,readerBusy:false,history:[]};
