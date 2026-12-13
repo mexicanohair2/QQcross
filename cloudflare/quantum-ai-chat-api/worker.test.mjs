@@ -423,7 +423,7 @@ test("Cloudlet search authenticates the user, enforces SafeSearch, and applies s
     }
     throw new Error("Unexpected outbound request: " + input);
   };
-  const response = await withFetch(fetchMock, () => Worker.fetch(cloudletSearchRequest({ query: "тестовый запрос", siteIds: ["wikipedia-ru"] }), { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" }));
+  const response = await withFetch(fetchMock, () => Worker.fetch(cloudletSearchRequest({ query: "тестовый запрос", siteIds: ["wikipedia-ru"] }), { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key", CLOUDLET_RATE_LIMITER: { limit: async () => ({ success: true }) } }));
   assert.equal(response.status, 200);
   const data = await response.json();
   assert.equal(data.results.length, 1);
@@ -440,13 +440,13 @@ test("Cloudlet search rejects unknown site IDs and does not call the provider", 
     if (String(input).endsWith("/auth/v1/user")) return new Response(JSON.stringify({ id: validId, is_anonymous: false, email_confirmed_at: "2026-01-01T00:00:00Z" }), { status: 200, headers: { "Content-Type": "application/json" } });
     providerCalls += 1; throw new Error("Provider must not be called");
   };
-  const response = await withFetch(fetchMock, () => Worker.fetch(cloudletSearchRequest({ query: "тест", siteIds: ["untrusted-domain"] }), { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" }));
+  const response = await withFetch(fetchMock, () => Worker.fetch(cloudletSearchRequest({ query: "тест", siteIds: ["untrusted-domain"] }), { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key", CLOUDLET_RATE_LIMITER: { limit: async () => ({ success: true }) } }));
   assert.equal(response.status, 400);
   assert.equal(providerCalls, 0);
 });
 
 test("Cloudlet search rejects missing bearer tokens before outbound requests", async () => {
-  const response = await Worker.fetch(cloudletSearchRequest({ query: "тест" }, ""), { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" });
+  const response = await Worker.fetch(cloudletSearchRequest({ query: "тест" }, ""), { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key", CLOUDLET_RATE_LIMITER: { limit: async () => ({ success: true }) } });
   assert.equal(response.status, 401);
 });
 
@@ -469,7 +469,7 @@ test("Cloudlet page reader authenticates and extracts only allowlisted HTTPS pag
     }
     throw new Error("Unexpected outbound request: " + input);
   };
-  const response = await withFetch(fetchMock, () => Worker.fetch(cloudletReadRequest({ url: "https://ru.wikipedia.org/wiki/Test", query: "определение" }), { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" }));
+  const response = await withFetch(fetchMock, () => Worker.fetch(cloudletReadRequest({ url: "https://ru.wikipedia.org/wiki/Test", query: "определение" }), { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key", CLOUDLET_RATE_LIMITER: { limit: async () => ({ success: true }) } }));
   assert.equal(response.status, 200);
   const data = await response.json();
   assert.equal(data.available, true);
@@ -488,12 +488,37 @@ test("Cloudlet page reader rejects arbitrary hosts before calling the extraction
     providerCalls += 1;
     throw new Error("Extraction provider must not be called");
   };
-  const response = await withFetch(fetchMock, () => Worker.fetch(cloudletReadRequest({ url: "https://127.0.0.1/admin" }), { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" }));
+  const response = await withFetch(fetchMock, () => Worker.fetch(cloudletReadRequest({ url: "https://127.0.0.1/admin" }), { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key", CLOUDLET_RATE_LIMITER: { limit: async () => ({ success: true }) } }));
   assert.equal(response.status, 400);
   assert.equal(providerCalls, 0);
 });
 
 test("Cloudlet page reader rejects missing authentication before extraction", async () => {
-  const response = await Worker.fetch(cloudletReadRequest({ url: "https://ru.wikipedia.org/" }, ""), { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" });
+  const response = await Worker.fetch(cloudletReadRequest({ url: "https://ru.wikipedia.org/" }, ""), { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key", CLOUDLET_RATE_LIMITER: { limit: async () => ({ success: true }) } });
   assert.equal(response.status, 401);
+});
+
+test("Cloudlet search fails closed when the rate-limit binding is missing", async () => {
+  const validId = "123e4567-e89b-42d3-a456-426614174000";
+  const fetchMock = async input => {
+    if (String(input).endsWith("/auth/v1/user")) return new Response(JSON.stringify({ id: validId, is_anonymous: false, email_confirmed_at: "2026-01-01T00:00:00Z" }), { status: 200, headers: { "Content-Type": "application/json" } });
+    throw new Error("Provider must not be called");
+  };
+  const response = await withFetch(fetchMock, () => Worker.fetch(cloudletSearchRequest({ query: "тест" }), { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key" }));
+  assert.equal(response.status, 503);
+});
+
+test("Cloudlet search returns 429 when the per-user limiter denies a request", async () => {
+  const validId = "123e4567-e89b-42d3-a456-426614174000";
+  let providerCalls = 0;
+  const fetchMock = async input => {
+    if (String(input).endsWith("/auth/v1/user")) return new Response(JSON.stringify({ id: validId, is_anonymous: false, email_confirmed_at: "2026-01-01T00:00:00Z" }), { status: 200, headers: { "Content-Type": "application/json" } });
+    providerCalls += 1; throw new Error("Provider must not be called");
+  };
+  const response = await withFetch(fetchMock, () => Worker.fetch(cloudletSearchRequest({ query: "обычный запрос" }), {
+    SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key",
+    CLOUDLET_RATE_LIMITER: { limit: async ({ key }) => { assert.equal(key, validId); return { success: false }; } }
+  }));
+  assert.equal(response.status, 429);
+  assert.equal(providerCalls, 0);
 });
