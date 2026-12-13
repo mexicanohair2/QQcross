@@ -1,0 +1,302 @@
+{
+  "dataset_id": "qqcross_scanword_curated_006",
+  "version": "1.0.0",
+  "language": "ru",
+  "minimum_target": 10000,
+  "batch_number": 6,
+  "record_count": 14,
+  "status": "curated_batch_not_final_dictionary",
+  "normalization": "Ответы записаны прописными буквами; Ё сохраняется; длина считается по буквам.",
+  "source_basis": [
+    {
+      "name": "QQCross legacy scanword dictionary and curated batches 001–005",
+      "usage": "Deduplication baseline; existing records are not modified."
+    },
+    {
+      "name": "Manual editorial review",
+      "usage": "Candidate selection, spelling, clue correspondence and scanword suitability review; not an external lexicographic certification."
+    }
+  ],
+  "records": [
+    {
+      "answer": "ГИРЛЯНДА",
+      "clue": "Украшение из соединённых лампочек или декоративных элементов.",
+      "length": 8,
+      "difficulty": "средняя",
+      "category": "украшения",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ДРОВА",
+      "clue": "Поленья, которые используют как топливо для печи или костра.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "топливо",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ЁЛОЧКА",
+      "clue": "Молодое хвойное дерево или небольшая праздничная ель.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "растения",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ЖАЛЮЗИ",
+      "clue": "Оконное покрытие из поворотных пластин для регулировки света.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "дом",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ЗАПИСКА",
+      "clue": "Короткое письменное сообщение, оставленное кому-либо.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "общение",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ИЗБУШКА",
+      "clue": "Небольшой простой деревянный дом в деревне или лесу.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "жилище",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "КАЛИТКА",
+      "clue": "Небольшая дверца в заборе или ограде для прохода людей.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "постройки",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "КЛАДОВКА",
+      "clue": "Небольшое помещение для хранения домашних вещей и запасов.",
+      "length": 8,
+      "difficulty": "средняя",
+      "category": "дом",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "КОПИЛКА",
+      "clue": "Ёмкость, в которой собирают и хранят деньги.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "предметы",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ЛИСИЦА",
+      "clue": "Хищное лесное животное с рыжей шерстью и пушистым хвостом.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ЛИМОНАД",
+      "clue": "Сладкий прохладительный напиток с фруктовым или ягодным вкусом.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "напитки",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "МОРКОВКА",
+      "clue": "Корнеплод оранжевого цвета, который часто добавляют в супы.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "овощи",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ПЕЛЬМЕНЬ",
+      "clue": "Небольшое изделие из теста с мясной начинкой.",
+      "length": 8,
+      "difficulty": "средняя",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ТЕПЛИЦА",
+      "clue": "Сооружение с прозрачными стенами для выращивания растений в тепле.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "садоводство",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    }
+  ]
+}
