@@ -150,10 +150,12 @@
   function relocateSafely(){const spot=findSafeSpot();if(!spot)return;el.style.left=spot.x+"px";el.style.top=spot.y+"px"}
   function ensureSafePlacement(){
    const x=parseFloat(el.style.left)||targetX,y=parseFloat(el.style.top)||targetY,w=el.offsetWidth||88,h=el.offsetHeight||76,blockers=getSafeBlockers(),svg=el.querySelector(".qq-cloud-svg");
-   if(safeSpot(x,y,w,h,blockers)){svg.style.pointerEvents="auto";el.classList.remove("is-obstructed");return true}
+   if(safeSpot(x,y,w,h,blockers)){el.style.pointerEvents="auto";svg.style.pointerEvents="auto";el.classList.remove("is-obstructed");return true}
    const safe=findSafeSpot(blockers);
-   if(safe){el.style.left=safe.x+"px";el.style.top=safe.y+"px";targetX=safe.x;targetY=safe.y;velocityX=velocityY=0;svg.style.pointerEvents="auto";el.classList.remove("is-obstructed");return true}
-   svg.style.pointerEvents="none";el.classList.add("is-obstructed");return false;
+   if(safe){el.style.left=safe.x+"px";el.style.top=safe.y+"px";targetX=safe.x;targetY=safe.y;velocityX=velocityY=0;el.style.pointerEvents="auto";svg.style.pointerEvents="auto";el.classList.remove("is-obstructed");return true}
+   // The mascot root is itself a button; disabling only the SVG still lets
+   // the transparent button box intercept clicks meant for controls below.
+   el.style.pointerEvents="none";svg.style.pointerEvents="none";el.classList.add("is-obstructed");return false;
   }
   // Also protect static/reduced-motion mode and screen transitions that happen
   // while the animation loop is paused.
