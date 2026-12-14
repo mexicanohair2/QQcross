@@ -469,10 +469,11 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
       const j = Math.floor(random() * (i + 1));
       [centralCandidates[i], centralCandidates[j]] = [centralCandidates[j], centralCandidates[i]];
     }
-    const originalShortSlots = 2;
-    if (candidate.metrics.twoLetterSlots !== originalShortSlots) {
-      return { candidate: null, accepted: 0, tried: 0, reason: 'SPECIAL_SCAFFOLD_MUST_START_WITH_TWO_SHORT_SLOTS' };
-    }
+    // Preserve the candidate's actual short-slot count. The special
+    // scaffold currently has five two-letter slots; hard-coding two here
+    // incorrectly rejects every valid one-cell repair that needs a fifth
+    // center clue.
+    const originalShortSlots = candidate.metrics.twoLetterSlots;
     for (const point of centralCandidates) {
       tried++;
       const previous = matrix[point.row][point.col];
