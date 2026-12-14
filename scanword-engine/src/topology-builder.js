@@ -304,18 +304,22 @@ function getStrictStandardScaffolds() {
         if (probes++ >= maxProbes || valid.length >= 24) break;
         matrix[question.row][question.col] = '.';
         matrix[letter.row][letter.col] = '#';
+        const mutatedPattern = matrix.map(row => row.join(''));
         const candidate = inspectCandidate(matrix, false, 8, 6, 5);
         matrix[question.row][question.col] = '#';
         matrix[letter.row][letter.col] = '.';
-        if (!candidate) continue;
 
-        const key = candidate.pattern.join('/');
-        if (unique.has(key)) continue;
-        unique.add(key);
-        valid.push(candidate.pattern);
-        if (!queued.has(key)) {
-          queued.add(key);
-          queue.push({ pattern: candidate.pattern, depth: current.depth + 1 });
+        // Invalid intermediate masks are still explored: a second or third
+        // density-preserving swap may repair connectivity and clue ownership.
+        const key = mutatedPattern.join('/');
+        if (queued.has(key)) continue;
+        queued.add(key);
+        if (candidate && !unique.has(key)) {
+          unique.add(key);
+          valid.push(candidate.pattern);
+        }
+        if (current.depth + 1 < maxDepth) {
+          queue.push({ pattern: mutatedPattern, depth: current.depth + 1 });
         }
       }
       if (valid.length >= 24 || probes >= maxProbes) break;
