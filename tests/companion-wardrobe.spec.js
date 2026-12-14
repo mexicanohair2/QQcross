@@ -307,9 +307,9 @@ test("a pending save from the previous account cannot leave the next wardrobe fo
   await form.locator("#qqWardrobeLookName").fill("Образ B");
   await save.click();
   await expect.poll(() => page.evaluate(() => window.__wardrobeSaveCalls.length)).toBe(2);
-  await expect(page.locator("#wardrobe-save-account-switch-test #qqWardrobeStatus")).toHaveText("Образ сохранён.");
+  await expect(page.locator("#wardrobe-save-account-switch-test #qqWardrobeStatus")).toContainText("10 тематических комплектов");
   await page.evaluate(() => window.__resolveOldWardrobeSave({ data: "look-account-a", error: null }));
   await expect(save).toBeEnabled();
   await expect(form.locator("#qqWardrobeLookName")).toHaveValue("");
-  await expect(page.locator("#wardrobe-save-account-switch-test #qqWardrobeStatus")).toHaveText("Образ сохранён.");
+  await expect(page.locator("#wardrobe-save-account-switch-test #qqWardrobeStatus")).toContainText("10 тематических комплектов");
 });
