@@ -255,22 +255,28 @@ test("premium surfaces follow the selected palette in dark and light appearance"
   const darkPalette = await page.evaluate(() => ({
     expectedBorder: getComputedStyle(document.documentElement).getPropertyValue("--qq-theme-border").trim(),
     expectedText: getComputedStyle(document.documentElement).getPropertyValue("--qq-theme-text").trim(),
+    expectedAccent: getComputedStyle(document.documentElement).getPropertyValue("--qq-theme-accent").trim(),
     heroBorder: getComputedStyle(document.querySelector(".home-hero")).borderTopColor,
-    heroText: getComputedStyle(document.querySelector(".home-hero")).color
+    heroText: getComputedStyle(document.querySelector(".home-hero")).color,
+    primaryBorder: getComputedStyle(document.querySelector("#play-toggle")).borderTopColor,
+    primaryText: getComputedStyle(document.querySelector("#play-toggle")).color
   }));
   expect(darkPalette.heroBorder).toBe(darkPalette.expectedBorder);
   expect(darkPalette.heroText).toBe(darkPalette.expectedText);
+  expect(darkPalette.primaryBorder).toBe(darkPalette.expectedAccent);
 
   await root.evaluate(node => { node.dataset.qqMode = "light"; });
   const lightPalette = await page.evaluate(() => ({
     expectedBorder: getComputedStyle(document.documentElement).getPropertyValue("--qq-theme-border").trim(),
     expectedText: getComputedStyle(document.documentElement).getPropertyValue("--qq-theme-text").trim(),
     heroBorder: getComputedStyle(document.querySelector(".home-hero")).borderTopColor,
+    primaryText: getComputedStyle(document.querySelector("#play-toggle")).color,
     heroText: getComputedStyle(document.querySelector(".home-hero")).color
   }));
   expect(lightPalette.expectedBorder).not.toBe(darkPalette.expectedBorder);
   expect(lightPalette.heroBorder).toBe(lightPalette.expectedBorder);
   expect(lightPalette.heroText).toBe(lightPalette.expectedText);
+  expect(lightPalette.primaryText).toBe("rgb(38, 55, 70)");
 
   await root.evaluate(node => { node.dataset.qqMode = "dark"; node.dataset.qqTheme = "graphite"; });
   await page.locator("#play-toggle").click();
