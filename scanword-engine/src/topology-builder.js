@@ -709,7 +709,7 @@ export function generateTopology(options = {}) {
   const history = [];
   let fallback = null;
   const candidatePool = [];
-  const candidatePoolTarget = includeSpecialEleven || requestedScaffoldIndex !== null ? 1 : 4;
+  const candidatePoolTarget = includeSpecialEleven || requestedScaffoldIndex !== null ? 1 : 8;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const specialRows = Array.isArray(options.specialSplitRows)
