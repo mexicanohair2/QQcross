@@ -403,6 +403,12 @@ function diagnoseRejectedScaffold(rows, includeSpecialEleven) {
   );
   if (centerActionable < 5) codes.push('CENTER_ACTIONABLE_CLUES_BELOW_MINIMUM');
   if (interiorActionable < 6) codes.push('INTERIOR_ACTIONABLE_CLUES_BELOW_MINIMUM');
+  if (slots.slots.length < 20) codes.push('SLOT_COUNT_BELOW_MINIMUM');
+  const twoLetterSlots = slots.slots.filter(slot => slot.length === 2).length;
+  const longSlots = slots.slots.filter(slot => slot.length >= 3).length;
+  if (twoLetterSlots < 2) codes.push('TWO_LETTER_SLOTS_BELOW_MINIMUM');
+  if (twoLetterSlots > 5) codes.push('TWO_LETTER_SLOTS_ABOVE_MAXIMUM');
+  if (longSlots < 12) codes.push('LONG_SLOTS_BELOW_MINIMUM');
   return [...new Set(codes)].slice(0, 10);
 }
 
