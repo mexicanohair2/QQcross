@@ -114,23 +114,66 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
   const normalizeInitial = letter => foldYo && letter === 'Ё' ? 'Е' : letter;
   const requiredImageCount = requirements.requiredImageCount ?? 4;
   const minimumLogicClueCells = requirements.minimumLogicClueCells ?? 3;
-  // The production special topology is currently the independently audited
-  // center-five special scaffold. Do not enumerate 35 split-row labels that all resolve
-  // to the same actual grid; deduplicate geometry before dictionary planning.
+  // Start with the independently audited special scaffold, then explore a
+  // small deterministic family of interior clue/letter exchanges. The
+  // eleven-letter vertical chain (columns 1-3), top anchors and left border
+  // are never touched. Every candidate must pass the same strict topology
+  // validator before dictionary-domain planning begins.
   const centerFiveSpecialPattern = getTopologyScaffolds()[3];
-  const lowShortTopology = generateTopology({
-    seed: 1,
-    includeSpecialEleven: true,
-    specialPattern: centerFiveSpecialPattern,
-    maxAttempts: 1,
-    maxTwoLetterSlots: requirements.maxTwoLetterSlots ?? 5
+  const specialPatterns = [centerFiveSpecialPattern];
+  const seenSpecialPatterns = new Set([centerFiveSpecialPattern.join('/')]);
+  const exchangeCells = [];
+  for (let row = 1; row < centerFiveSpecialPattern.length; row++) {
+    for (let col = 4; col < 7; col++) exchangeCells.push({ row, col });
+  }
+  const exchangePairs = [];
+  for (let left = 0; left < exchangeCells.length; left++) {
+    for (let right = left + 1; right < exchangeCells.length; right++) {
+      const a = exchangeCells[left];
+      const b = exchangeCells[right];
+      if (centerFiveSpecialPattern[a.row][a.col] !== centerFiveSpecialPattern[b.row][b.col]) {
+        exchangePairs.push([a, b]);
+      }
+    }
+  }
+  for (let index = exchangePairs.length - 1; index > 0; index--) {
+    const other = Math.floor(random() * (index + 1));
+    [exchangePairs[index], exchangePairs[other]] = [exchangePairs[other], exchangePairs[index]];
+  }
+  for (const [a, b] of exchangePairs) {
+    if (specialPatterns.length >= 6) break;
+    const rows = centerFiveSpecialPattern.map(row => row.split(''));
+    [rows[a.row][a.col], rows[b.row][b.col]] = [rows[b.row][b.col], rows[a.row][a.col]];
+    const pattern = rows.map(row => row.join(''));
+    const key = pattern.join('/');
+    if (seenSpecialPatterns.has(key)) continue;
+    const candidate = generateTopology({
+      seed: 1,
+      includeSpecialEleven: true,
+      specialPattern: pattern,
+      maxAttempts: 1,
+      maxTwoLetterSlots: requirements.maxTwoLetterSlots ?? 5
+    });
+    if (!candidate.ok) continue;
+    seenSpecialPatterns.add(key);
+    specialPatterns.push(pattern);
+  }
+  const topologies = specialPatterns.flatMap((pattern, index) => {
+    const result = generateTopology({
+      seed: 1,
+      includeSpecialEleven: true,
+      specialPattern: pattern,
+      maxAttempts: 1,
+      maxTwoLetterSlots: requirements.maxTwoLetterSlots ?? 5
+    });
+    return result.ok ? [{
+      rows: [3, 7, 11],
+      patternKey: 'center-five-special',
+      specialPattern: pattern,
+      variantIndex: index,
+      result
+    }] : [];
   });
-  const topologies = lowShortTopology.ok ? [{
-    rows: [3, 7, 11],
-    patternKey: 'center-five-special',
-    specialPattern: centerFiveSpecialPattern,
-    result: lowShortTopology
-  }] : [];
 
   const plans = [];
   const uniqueAnswers = new Set();
