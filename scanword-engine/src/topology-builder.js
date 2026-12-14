@@ -244,6 +244,9 @@ function getStrictStandardScaffolds() {
     for (let row = 0; row < CONFIG.HEIGHT; row++) {
       const firstMutableColumn = row === 0 ? 2 : 3;
       for (let col = firstMutableColumn; col < CONFIG.WIDTH - 1; col++) {
+        // (0,4) owns the top horizontal answer. A question below it would
+        // create a second outgoing DOWN answer from the same clue cell.
+        if (col === 4) continue;
         matrix[row][col] = matrix[row][col] === '#' ? '.' : '#';
         addIfValid(matrix);
         matrix[row][col] = matrix[row][col] === '#' ? '.' : '#';
@@ -260,6 +263,9 @@ function getStrictStandardScaffolds() {
   for (let row = 0; row < CONFIG.HEIGHT; row++) {
     const firstColumn = row === 0 ? 2 : 3;
     for (let col = firstColumn; col < CONFIG.WIDTH - 1; col++) {
+      // Keep column 4 letter-only below the top anchor (0,4): that anchor
+      // already owns the top-row RIGHT slot and cannot launch DOWN as well.
+      if (col === 4) continue;
       mutableCells.push({ row, col });
     }
   }
@@ -350,6 +356,7 @@ function tryPairedMutation(matrix, includeSpecialEleven, random, maxTwoLetterSlo
 
   for (let row = 1; row < CONFIG.HEIGHT; row++) {
     for (let col = minimumColumn; col < CONFIG.WIDTH - 1; col++) {
+      if (!includeSpecialEleven && col === 4) continue;
       const key = row + ',' + col;
       if (touched.has(key)) continue;
       const isCenter = row >= 3 && row <= 8 && col >= 3 && col <= 5;
@@ -470,9 +477,8 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     } else {
       row = 1 + Math.floor(random() * (CONFIG.HEIGHT - 1));
       // Columns 1 and 2 stay letters. Special boards also keep column 3 clear.
-      const minMutationColumn = includeSpecialEleven ? 4 : 3;
-      const mutationColumnCount = CONFIG.WIDTH - 1 - minMutationColumn;
-      col = minMutationColumn + Math.floor(random() * mutationColumnCount);
+      const mutationColumns = includeSpecialEleven ? [4, 5, 6] : [3, 5, 6];
+      col = mutationColumns[Math.floor(random() * mutationColumns.length)];
     }
     const key = row + ',' + col;
     if (touched.has(key)) continue;
