@@ -39,11 +39,14 @@
   const supabase=context.supabase||null,userId=String(context.userId||""),isCloud=!!supabase&&!!userId&&!userId.startsWith("local-");
   const status=$("#qqWardrobeStatus"),grid=$("#qqWardrobeGrid"),looksList=$("#qqWardrobeLooksList"),saveForm=$("#qqWardrobeSaveForm"),saveInput=$("#qqWardrobeLookName");
   const actions=$("#qqWardrobePreviewActions"),previewTitle=$("#qqWardrobePreviewTitle"),previewNote=$("#qqWardrobePreviewNote"),confirm=$("#qqWardrobeConfirmPreview");
+  const saveButton=saveForm?.querySelector("button");
+  if(saveButton){saveButton.disabled=false;saveButton.textContent="Сохранить текущий образ";}
+  if(confirm){confirm.disabled=false;confirm.textContent="Подтвердить образ";}
   const ticket=++generation;
   if(activeUserId!==userId){activeUserId=userId;live.equipped=[];live.preview=null;live.previewBundleId="";live.previewLookId="";paintMascot();}
   const cancelPreview=()=>{live.preview=null;live.previewBundleId="";live.previewLookId="";actions.hidden=true;paintMascot();};
   $("#qqWardrobeCancelPreview")&&( $("#qqWardrobeCancelPreview").onclick=cancelPreview );
-  if(!isCloud){live.equipped=[];live.preview=null;live.previewBundleId="";live.previewLookId="";actions.hidden=true;paintMascot();status.textContent="Гардероб и облачное сохранение доступны после входа в аккаунт.";looksList.textContent="Войди в аккаунт, чтобы сохранять образы.";return}
+  if(!isCloud){live.equipped=[];live.preview=null;live.previewBundleId="";live.previewLookId="";actions.hidden=true;if(saveButton)saveButton.disabled=true;if(confirm)confirm.disabled=true;paintMascot();status.textContent="Гардероб и облачное сохранение доступны после входа в аккаунт.";looksList.textContent="Войди в аккаунт, чтобы сохранять образы.";return}
   const refresh=async()=>{
    status.textContent="Загружаем наборы…";grid.replaceChildren();
    try{
