@@ -166,6 +166,36 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
     [rows[a.row][a.col], rows[b.row][b.col]] = [rows[b.row][b.col], rows[a.row][a.col]];
     addSpecialTopology(rows.map(row => row.join('')));
   }
+
+  // Single-cell exchanges are often rejected because they temporarily create
+  // a dead-end slot. Coordinated segment exchanges between central rows keep
+  // the total center-clue count constant and can move a whole valid crossing
+  // pattern without touching the eleven-letter chain or right boundary.
+  const segmentExchanges = [];
+  for (let firstRow = 3; firstRow <= 8; firstRow++) {
+    for (let secondRow = firstRow + 1; secondRow <= 8; secondRow++) {
+      for (let startCol = 4; startCol <= 6; startCol++) {
+        for (let length = 1; length <= 7 - startCol; length++) {
+          segmentExchanges.push({ firstRow, secondRow, startCol, length });
+        }
+      }
+    }
+  }
+  for (let index = segmentExchanges.length - 1; index > 0; index--) {
+    const other = Math.floor(random() * (index + 1));
+    [segmentExchanges[index], segmentExchanges[other]] = [segmentExchanges[other], segmentExchanges[index]];
+  }
+  const segmentBudget = Math.min(72, segmentExchanges.length);
+  for (let index = 0; index < segmentBudget && specialTopologies.length < 6; index++) {
+    const { firstRow, secondRow, startCol, length } = segmentExchanges[index];
+    const rows = centerFiveSpecialPattern.map(row => row.split(''));
+    const first = rows[firstRow].slice(startCol, startCol + length);
+    const second = rows[secondRow].slice(startCol, startCol + length);
+    rows[firstRow].splice(startCol, length, ...second);
+    rows[secondRow].splice(startCol, length, ...first);
+    addSpecialTopology(rows.map(row => row.join('')));
+  }
+
   const topologies = specialTopologies.map(({ pattern, result }, index) => ({
     rows: [3, 7, 11],
     patternKey: 'center-five-special',
