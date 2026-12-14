@@ -206,6 +206,11 @@ test('diagnostic: report why strict ordinary and special masks are rejected', ()
     strictStandardPool: getStandardTopologyScaffolds().length,
     standard: inspect(standard, false),
     specialSplit: inspect(specialSplit, true),
-    specialLowShort: inspect(specialLowShort, true)
+    specialLowShort: inspect(specialLowShort, true),
+    scaffoldCandidates: getTopologyScaffolds().map((rows, index) => ({
+      index,
+      rows,
+      ...inspect(rows, index === 3)
+    }))
   }));
 });
