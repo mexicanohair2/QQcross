@@ -141,16 +141,11 @@ const LOW_SHORT_SCAFFOLD = Object.freeze([
 ]);
 
 function createScaffold(extraRows) {
-  const variantIndex = Array.isArray(extraRows)
-    ? extraRows.reduce((sum, row) => sum + Number(row || 0), 0) % SCAFFOLD_VARIANTS.length
-    : 0;
-  const matrix = cloneRows(SCAFFOLD_VARIANTS[variantIndex]);
-  // The special clue at (0,1) owns only the 11-letter DOWN answer. The
-  // adjacent (0,2) clue starts the short top-row RIGHT answer instead.
-  matrix[0] = '.##..###'.split('');
-  matrix[1][6] = '.';
-  matrix[2][5] = '.';
-  matrix[5][5] = '#';
+  // Start special boards from the dedicated low-short mask. Ordinary
+  // scaffolds are not interchangeable here: their upper rows can leave
+  // uncovered letters or disconnected clue components once the eleven-cell
+  // boundary answer is enabled.
+  const matrix = cloneRows(LOW_SHORT_SCAFFOLD);
   return matrix.map(row => row.join(''));
 }
 
