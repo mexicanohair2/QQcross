@@ -134,7 +134,10 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
       includeSpecialEleven: true,
       specialPattern: pattern,
       maxAttempts: 1,
-      maxTwoLetterSlots: requirements.maxTwoLetterSlots ?? 5
+      // Special-only fallback: allow one additional two-letter slot
+      // when the strict five-slot topology family has no dictionary-feasible
+      // candidate. The ordinary production limit remains unchanged.
+      maxTwoLetterSlots: Math.min(6, Math.max(5, requirements.maxTwoLetterSlots ?? 5))
     });
     if (!result.ok) {
       specialTopologyCandidateRejected++;
@@ -423,6 +426,7 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
         rows: topology.rows,
         patternKey: topology.patternKey ?? ('split-' + topology.rows.join('-')),
         specialPattern: topology.specialPattern,
+        maxTwoLetterSlots: topology.result.topology.metrics.twoLetterSlots,
         // Preserve the AC-3-pruned dictionary domains so the production CSP
         // does not reopen candidates already proven incompatible at crossings.
         allowedEntryIdsBySlot: new Map(domains.map(domain => [
@@ -621,7 +625,7 @@ export function generateScanword(inputDictionary, options = {}) {
       specialPattern: specialPlan?.specialPattern,
       maxAttempts: options.topologyMutationAttempts ?? 96,
       maxTwoLetterSlots: useSpecialTopology
-        ? (specialPlan?.patternKey === 'center-five-special' ? 5 : options.specialMaxTwoLetterSlots ?? 5)
+        ? (specialPlan?.maxTwoLetterSlots ?? (specialPlan?.patternKey === 'center-five-special' ? 5 : options.specialMaxTwoLetterSlots ?? 5))
         : (options.maxTwoLetterSlots ?? 5)
     });
 
