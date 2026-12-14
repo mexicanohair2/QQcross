@@ -716,7 +716,14 @@ export function generateScanword(inputDictionary, options = {}) {
         specialElevenMissed: wantsEleven && !scanword.metadata.specialElevenLetterQuestion,
         specialElevenAttempted: specialAttempts,
         specialElevenFailureDiagnostics: specialElevenAttemptDiagnostics,
-        ...(options.capturePlanDiagnostics ? { specialElevenPlanDiagnostics } : {}),
+        ...(options.capturePlanDiagnostics ? {
+          specialElevenPlanDiagnostics,
+          specialPlanSearchDiagnostics: {
+            ...specialPlanDiagnostics,
+            candidatePlanCount: specialPlanPool.length,
+            topologyVariantCount: specialPlanDiagnostics.topologiesConsidered ?? 0
+          }
+        } : {}),
         dictionary: prepared.stats,
         rejectedReasons: { ...rejectedReasons }
       }
