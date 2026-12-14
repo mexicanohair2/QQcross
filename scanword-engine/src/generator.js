@@ -122,9 +122,13 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
   const centerFiveSpecialPattern = getTopologyScaffolds()[3];
   const specialTopologies = [];
   const seenSpecialPatterns = new Set();
+  let specialTopologyCandidateAttempts = 0;
+  let specialTopologyCandidateRejected = 0;
+  const specialTopologyRejectionSamples = [];
   const addSpecialTopology = pattern => {
     const key = pattern.join('/');
     if (seenSpecialPatterns.has(key)) return;
+    specialTopologyCandidateAttempts++;
     const result = generateTopology({
       seed: 1,
       includeSpecialEleven: true,
@@ -132,7 +136,17 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
       maxAttempts: 1,
       maxTwoLetterSlots: requirements.maxTwoLetterSlots ?? 5
     });
-    if (!result.ok) return;
+    if (!result.ok) {
+      specialTopologyCandidateRejected++;
+      if (specialTopologyRejectionSamples.length < 8) {
+        specialTopologyRejectionSamples.push({
+          pattern: key,
+          diagnostics: result.diagnostics ?? [],
+          reason: result.reason ?? null
+        });
+      }
+      return;
+    }
     seenSpecialPatterns.add(key);
     specialTopologies.push({ pattern, result });
   };
@@ -242,6 +256,10 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
   const planDiagnostics = {
     elevenLetterAnswers: 0,
     topologiesConsidered: topologies.length,
+    specialTopologyCandidateAttempts,
+    specialTopologyCandidateRejected,
+    specialTopologyCandidateAccepted: specialTopologies.length,
+    specialTopologyRejectionSamples,
     missingSlotDomains: 0,
     arcConsistencyRejected: 0,
     shortAnswerMatchingRejected: 0,
