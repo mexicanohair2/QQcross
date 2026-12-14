@@ -39,6 +39,17 @@ test("unified visual system styles the home screen and keeps six navigation targ
   expect(nav.buttons).toHaveLength(6);
   expect(nav.buttons.every(item => item.width > 0 && item.height >= 49)).toBeTruthy();
   expect(nav.radius).toBe("22px");
+
+  const play = page.locator("#play-toggle");
+  await play.evaluate(node => { node.disabled = true; });
+  const disabled = await play.evaluate(node => ({
+    opacity: getComputedStyle(node).opacity,
+    cursor: getComputedStyle(node).cursor,
+    boxShadow: getComputedStyle(node).boxShadow
+  }));
+  expect(disabled.opacity).toBe("0.48");
+  expect(disabled.cursor).toBe("not-allowed");
+  await play.evaluate(node => { node.disabled = false; });
   await expectNoOverflow(page);
 });
 
