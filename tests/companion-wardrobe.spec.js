@@ -249,3 +249,65 @@ test("a pending purchase from the previous account cannot update the next accoun
     .toHaveText("Гардероб и облачное сохранение доступны после входа в аккаунт.");
   await expect.poll(() => page.evaluate(() => window.__previousAccountBalanceUpdates)).toEqual([]);
 });
+
+
+test("a pending save from the previous account cannot leave the next wardrobe form locked", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const host = document.createElement("main");
+    host.id = "wardrobe-save-account-switch-test";
+    host.innerHTML = window.QQCompanionWardrobe.markup();
+    document.body.appendChild(host);
+    const rows = {
+      companion_bundles: [{ id: "cat", title: "Кот", price_coins: 1000, sort_order: 1 }],
+      companion_catalog_items: [{ id: "cat-ears", bundle_id: "cat", title: "Ушки", category: "headwear", layer_order: 1 }],
+      companion_inventory: [{ item_id: "cat-ears" }],
+      companion_profiles: { equipped_items: ["cat-ears"] },
+      companion_looks: []
+    };
+    window.__wardrobeSaveCalls = [];
+    window.__makeWardrobeAccountClient = delayed => ({
+      from(table) {
+        const result = { data: rows[table], error: null };
+        return {
+          select() { return this; },
+          eq() { return this; },
+          order() { return this; },
+          maybeSingle() { return Promise.resolve(result); },
+          then(resolve, reject) { return Promise.resolve(result).then(resolve, reject); }
+        };
+      },
+      rpc(name, args) {
+        window.__wardrobeSaveCalls.push({ name, args });
+        if (name !== "save_companion_look") throw new Error("Unexpected RPC: " + name);
+        if (delayed) return new Promise(resolve => { window.__resolveOldWardrobeSave = resolve; });
+        return Promise.resolve({ data: "look-account-b", error: null });
+      }
+    });
+    window.QQCompanionWardrobe.bind({
+      supabase: window.__makeWardrobeAccountClient(true),
+      userId: "cloud-account-a"
+    });
+  });
+  const form = page.locator("#wardrobe-save-account-switch-test #qqWardrobeSaveForm");
+  const save = form.locator("button");
+  await form.locator("#qqWardrobeLookName").fill("Образ A");
+  await save.click();
+  await expect(save).toBeDisabled();
+  await page.evaluate(() => {
+    window.QQCompanionWardrobe.bind({
+      supabase: window.__makeWardrobeAccountClient(false),
+      userId: "cloud-account-b"
+    });
+  });
+  await expect(save).toBeEnabled();
+  await expect(save).toHaveText("Сохранить текущий образ");
+  await form.locator("#qqWardrobeLookName").fill("Образ B");
+  await save.click();
+  await expect.poll(() => page.evaluate(() => window.__wardrobeSaveCalls.length)).toBe(2);
+  await expect(page.locator("#wardrobe-save-account-switch-test #qqWardrobeStatus")).toHaveText("Образ сохранён.");
+  await page.evaluate(() => window.__resolveOldWardrobeSave({ data: "look-account-a", error: null }));
+  await expect(save).toBeEnabled();
+  await expect(form.locator("#qqWardrobeLookName")).toHaveValue("");
+  await expect(page.locator("#wardrobe-save-account-switch-test #qqWardrobeStatus")).toHaveText("Образ сохранён.");
+});
