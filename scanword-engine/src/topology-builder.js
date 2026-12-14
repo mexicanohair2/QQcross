@@ -146,7 +146,7 @@ function createScaffold(extraRows) {
 
 const SCAFFOLDS = Object.freeze([
   ...SCAFFOLD_VARIANTS,
-  LOW_SHORT_SCAFFOLD,
+  SPECIAL_ELEVEN_SCAFFOLD,
   ...ADDITIONAL_SCAFFOLD_VARIANTS
 ]);
 
@@ -167,20 +167,24 @@ function toRoleGrid(matrix) {
   return grid;
 }
 
-function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6, minimumCenterQuestionCells = 3, minimumCenterActionableClueCells = 0) {
-  if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
-  if (matrix[0][0] !== '.' || matrix[0][1] !== '#' || matrix[0][CONFIG.WIDTH - 1] !== '#') return null;
-  if (countTopQuestions(matrix) < 3) return null;
+function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6, minimumCenterQuestionCells = 3, minimumCenterActionableClueCells = 0, diagnostics = null) {
+  const reject = reason => {
+    if (diagnostics) diagnostics[reason] = (diagnostics[reason] ?? 0) + 1;
+    return null;
+  };
+  if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return reject('INVALID_SHAPE');
+  if (matrix[0][0] !== '.' || matrix[0][1] !== '#' || matrix[0][CONFIG.WIDTH - 1] !== '#') return reject('ANCHOR_CONTRACT');
+  if (countTopQuestions(matrix) < 3) return reject('TOP_QUESTION_COUNT');
   const interiorQuestionCells = countInteriorQuestions(matrix);
   const centerQuestionCells = countCenterQuestions(matrix);
-  if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < minimumCenterQuestionCells) return null;
+  if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < minimumCenterQuestionCells) return reject('INTERIOR_OR_CENTER_COUNT');
   // Keep column 3 letter-only for special puzzles: otherwise a left-border
   // crossing can become a short slot dictated by the eleven-letter answer.
-  if (includeSpecialEleven && matrix.some(row => row[3] === '#')) return null;
+  if (includeSpecialEleven && matrix.some(row => row[3] === '#')) return reject('SPECIAL_COLUMN_CONFLICT');
 
   for (let row = 1; row < CONFIG.HEIGHT; row++) {
-    if (matrix[row][0] !== '#') return null;
-    if (matrix[row][1] !== '.' || matrix[row][2] !== '.') return null;
+    if (matrix[row][0] !== '#') return reject('LEFT_BORDER_MISSING');
+    if (matrix[row][1] !== '.' || matrix[row][2] !== '.') return reject('LEFT_BORDER_LETTER_CONFLICT');
   }
 
   const grid = toRoleGrid(matrix);
@@ -189,19 +193,25 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
     allowSpecialElevenBoundary: includeSpecialEleven
   };
   const validation = validateTopology(grid, topologyOptions);
-  if (!validation.valid || validation.metrics.totalCells !== CONFIG.TOTAL_CELLS) return null;
-  if (validation.metrics.questionCells < 20 || validation.metrics.letterCells < 30) return null;
+  if (!validation.valid || validation.metrics.totalCells !== CONFIG.TOTAL_CELLS) {
+    if (diagnostics) for (const error of validation.errors) {
+      const key = 'TOPOLOGY_ERROR:' + error.type;
+      diagnostics[key] = (diagnostics[key] ?? 0) + 1;
+    }
+    return reject('VALIDATOR_REJECTED');
+  }
+  if (validation.metrics.questionCells < 20 || validation.metrics.letterCells < 30) return reject('CELL_DENSITY');
 
   const derived = deriveWordSlots(grid, { allowSpecialElevenBoundary: includeSpecialEleven });
   const centerActionableClueCells = countCenterActionableClues(derived.slots);
-  if (centerActionableClueCells < minimumCenterActionableClueCells) return null;
+  if (centerActionableClueCells < minimumCenterActionableClueCells) return reject('ACTIONABLE_CENTER_COUNT');
   const minimumSlots = 19 + (includeSpecialEleven ? 1 : 0);
   const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
   const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
-  if (derived.errors.length || derived.slots.length < minimumSlots) return null;
+  if (derived.errors.length || derived.slots.length < minimumSlots) return reject('SLOT_GEOMETRY');
   // Production uses a cap of four short answers; the low-short scaffold starts
   // at two and allows seeded, validator-approved mutations for variety.
-  if (twoLetterSlots < 2 || twoLetterSlots > maxTwoLetterSlots || longSlots < 12) return null;
+  if (twoLetterSlots < 2 || twoLetterSlots > maxTwoLetterSlots || longSlots < 12) return reject('SLOT_DISTRIBUTION');
 
   return {
     grid,
@@ -225,6 +235,7 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
 }
 
 let strictStandardScaffoldCache = null;
+let strictStandardDiagnostics = null;
 
 function getStrictStandardScaffolds() {
   if (strictStandardScaffoldCache) return strictStandardScaffoldCache;
@@ -232,8 +243,9 @@ function getStrictStandardScaffolds() {
   const unique = new Set();
   const valid = [];
   const searchSeeds = [];
+  const diagnostics = {};
   const addIfValid = matrix => {
-    const candidate = inspectCandidate(matrix, false, 8, 6, 3, 0);
+    const candidate = inspectCandidate(matrix, false, 8, 6, 3, 0, diagnostics);
     if (!candidate) return;
     const key = candidate.pattern.join('/');
     if (unique.has(key)) return;
@@ -320,7 +332,7 @@ function getStrictStandardScaffolds() {
         matrix[question.row][question.col] = '.';
         matrix[letter.row][letter.col] = '#';
         const mutatedPattern = matrix.map(row => row.join(''));
-        const candidate = inspectCandidate(matrix, false, 8, 6, 5);
+        const candidate = inspectCandidate(matrix, false, 8, 6, 5, 0, diagnostics);
         matrix[question.row][question.col] = '#';
         matrix[letter.row][letter.col] = '.';
 
@@ -342,7 +354,13 @@ function getStrictStandardScaffolds() {
   }
 
   strictStandardScaffoldCache = valid;
+  strictStandardDiagnostics = { ...diagnostics, acceptedScaffolds: valid.length, searchSeeds: searchSeeds.length, bfsProbes: probes, queuedPatterns: queued.size };
   return strictStandardScaffoldCache;
+}
+
+export function getStandardTopologyDiagnostics() {
+  getStrictStandardScaffolds();
+  return { ...(strictStandardDiagnostics ?? { acceptedScaffolds: 0 }) };
 }
 
 export function getStandardTopologyScaffolds() {
