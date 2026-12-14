@@ -240,3 +240,54 @@ test("game controls stay above the floating companion without changing its layer
   });
   expect(overlap.controlReceivesHit, JSON.stringify(overlap)).toBe(true);
 });
+
+
+test("premium surfaces follow the selected palette in dark and light appearance", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await enterHome(page);
+  const root = page.locator("html");
+  const hero = page.locator(".home-hero");
+
+  await root.evaluate(node => {
+    node.dataset.qqTheme = "amber";
+    node.dataset.qqMode = "dark";
+  });
+  const darkPalette = await page.evaluate(() => ({
+    expectedBorder: getComputedStyle(document.documentElement).getPropertyValue("--qq-theme-border").trim(),
+    expectedText: getComputedStyle(document.documentElement).getPropertyValue("--qq-theme-text").trim(),
+    heroBorder: getComputedStyle(document.querySelector(".home-hero")).borderTopColor,
+    heroText: getComputedStyle(document.querySelector(".home-hero")).color
+  }));
+  expect(darkPalette.heroBorder).toBe(darkPalette.expectedBorder);
+  expect(darkPalette.heroText).toBe(darkPalette.expectedText);
+
+  await root.evaluate(node => { node.dataset.qqMode = "light"; });
+  const lightPalette = await page.evaluate(() => ({
+    expectedBorder: getComputedStyle(document.documentElement).getPropertyValue("--qq-theme-border").trim(),
+    expectedText: getComputedStyle(document.documentElement).getPropertyValue("--qq-theme-text").trim(),
+    heroBorder: getComputedStyle(document.querySelector(".home-hero")).borderTopColor,
+    heroText: getComputedStyle(document.querySelector(".home-hero")).color
+  }));
+  expect(lightPalette.expectedBorder).not.toBe(darkPalette.expectedBorder);
+  expect(lightPalette.heroBorder).toBe(lightPalette.expectedBorder);
+  expect(lightPalette.heroText).toBe(lightPalette.expectedText);
+
+  await root.evaluate(node => { node.dataset.qqMode = "dark"; node.dataset.qqTheme = "graphite"; });
+  await page.locator("#play-toggle").click();
+  await expect(page.locator("#practice")).toBeEnabled({ timeout: 60000 });
+  await page.locator("#practice").click();
+  const clue = page.locator(".game-screen .scanword-board .scan-clue").first();
+  await expect(clue).toBeVisible({ timeout: 60000 });
+  const cluePalette = await page.evaluate(() => {
+    const rootStyle = getComputedStyle(document.documentElement);
+    const clueStyle = getComputedStyle(document.querySelector(".game-screen .scanword-board .scan-clue"));
+    return {
+      expectedBorder: rootStyle.getPropertyValue("--qq-theme-accent").trim(),
+      expectedText: rootStyle.getPropertyValue("--qq-theme-text").trim(),
+      clueBorder: clueStyle.borderTopColor,
+      clueText: clueStyle.color
+    };
+  });
+  expect(cluePalette.clueBorder).toBe(cluePalette.expectedBorder);
+  expect(cluePalette.clueText).toBe(cluePalette.expectedText);
+});
