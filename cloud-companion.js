@@ -137,9 +137,9 @@
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   const SAFE_BLOCKERS=".scanword-board,.nav,.clue-popup,.keyboard,.modal,.modal-content,.qq-cloud-chat-panel,.qq-cloud-reply,.btn,button:not(#qq-cloud-companion),a,input,textarea,select,[role=button]";
   let safeBlockerCache=[],safeBlockerCacheAt=0;
-  function getSafeBlockers(){
+  function getSafeBlockers(force=false){
    const now=performance.now();
-   if(!safeBlockerCacheAt||now-safeBlockerCacheAt>80){
+   if(force||!safeBlockerCacheAt||now-safeBlockerCacheAt>80){
     safeBlockerCache=Array.from(document.querySelectorAll(SAFE_BLOCKERS),node=>node.getBoundingClientRect()).filter(r=>r.width&&r.height);
     safeBlockerCacheAt=now;
    }
@@ -331,7 +331,7 @@
     drag.lastX=stepX;drag.lastY=stepY;
     const nextLeft=clamp(drag.left+dx,8,innerWidth-el.offsetWidth-8);
     const nextTop=clamp(drag.top+dy,65,innerHeight-el.offsetHeight-70);
-    const blockers=getSafeBlockers(),steps=Math.max(1,Math.ceil(Math.hypot(nextLeft-el.offsetLeft,nextTop-el.offsetTop)/12));
+    const blockers=getSafeBlockers(true),steps=Math.max(1,Math.ceil(Math.hypot(nextLeft-el.offsetLeft,nextTop-el.offsetTop)/12));
     let pathIsSafe=true;
     for(let i=1;i<=steps;i++){
      const progress=i/steps,checkX=el.offsetLeft+(nextLeft-el.offsetLeft)*progress,checkY=el.offsetTop+(nextTop-el.offsetTop)*progress;
