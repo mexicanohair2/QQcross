@@ -41,3 +41,39 @@ test("Cloud World dark palette does not override the independent light appearanc
   expect(colors.card.color).toBe("rgb(38, 55, 70)");
   expect(colors.input.color).toBe("rgb(38, 55, 70)");
 });
+
+test("Cloud World burgundy dark appearance keeps its dark palette", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("qqcross_theme_v1", "burgundy");
+    localStorage.setItem("qqcross_appearance_mode_v1", "dark");
+  });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-qq-theme", "burgundy");
+  await expect(page.locator("html")).toHaveAttribute("data-qq-mode", "dark");
+  await expect(page.locator("#guestPlay")).toBeVisible({ timeout: 15000 });
+  await page.locator("#guestPlay").click();
+
+  const colors = await page.evaluate(() => {
+    const probe = document.createElement("div");
+    probe.innerHTML = `
+      <section class="card" id="cloud-dark-card">Card</section>
+      <input class="input" id="cloud-dark-input" value="Dark appearance">
+      <nav class="nav" id="cloud-dark-nav"></nav>
+    `;
+    document.body.append(probe);
+    const read = selector => {
+      const style = getComputedStyle(document.querySelector(selector));
+      return { background: style.background, color: style.color };
+    };
+    return {
+      card: read("#cloud-dark-card"),
+      input: read("#cloud-dark-input"),
+      nav: read("#cloud-dark-nav")
+    };
+  });
+
+  expect(colors.card.background).toContain("64, 43, 78");
+  expect(colors.card.color).toBe("rgb(248, 240, 251)");
+  expect(colors.input.background).toContain("22, 14, 30");
+  expect(colors.nav.background).toContain("25, 17, 34");
+});
