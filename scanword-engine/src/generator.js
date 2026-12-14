@@ -232,6 +232,19 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
 
         const candidates = [...candidatesById.values()];
         if (!candidates.length) {
+          if (!planDiagnostics.firstMissingSlotDomain) {
+            planDiagnostics.firstMissingSlotDomain = {
+              answer: entry.answer,
+              slotId: slot.id,
+              slotLength: slot.length,
+              requiredDirection: slot.requiredDirection ?? null,
+              constrainedLetters: constraints.map(item => ({
+                position: item.position,
+                letter: item.letter
+              })),
+              candidateOrientationCount: candidatesById.size
+            };
+          }
           valid = false;
           break;
         }
