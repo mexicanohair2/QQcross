@@ -268,10 +268,6 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
               slotId: slot.id,
               slotLength: slot.length,
               requiredDirection: slot.requiredDirection ?? null,
-              constrainedLetters: constraints.map(item => ({
-                position: item.position,
-                letter: item.letter
-              })),
               candidateOrientationCount: candidatesById.size
             };
           }
