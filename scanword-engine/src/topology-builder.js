@@ -462,6 +462,53 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     }
   }
 
+  // Partial row-segment exchanges explore local topology families that
+  // whole-row swaps cannot reach. Only interior columns are touched; every
+  // proposal is accepted atomically after full independent validation.
+  const targetSegmentSwaps = 2 + Math.floor(random() * 4);
+  let acceptedSegmentSwaps = 0;
+  const triedSegments = new Set();
+  for (let attempt = 0; attempt < budget && acceptedSegmentSwaps < targetSegmentSwaps; attempt++) {
+    const firstRow = 1 + Math.floor(random() * (CONFIG.HEIGHT - 1));
+    let secondRow = 1 + Math.floor(random() * (CONFIG.HEIGHT - 1));
+    if (secondRow === firstRow) continue;
+    const startCol = 1 + Math.floor(random() * (CONFIG.WIDTH - 2));
+    const maxLength = CONFIG.WIDTH - 1 - startCol;
+    const segmentLength = 1 + Math.floor(random() * Math.min(3, maxLength));
+    const endCol = startCol + segmentLength;
+    const key = [firstRow, secondRow].sort((a, b) => a - b).join(':') + ':' + startCol + ':' + endCol;
+    if (triedSegments.has(key)) continue;
+    triedSegments.add(key);
+
+    let overlapsTouched = false;
+    for (let col = startCol; col < endCol; col++) {
+      if (touched.has(firstRow + ',' + col) || touched.has(secondRow + ',' + col)) {
+        overlapsTouched = true;
+        break;
+      }
+    }
+    if (overlapsTouched) continue;
+
+    const first = matrix[firstRow].slice(startCol, endCol);
+    const second = matrix[secondRow].slice(startCol, endCol);
+    matrix[firstRow].splice(startCol, segmentLength, ...second);
+    matrix[secondRow].splice(startCol, segmentLength, ...first);
+    tried++;
+    const next = inspectCandidate(matrix, false, maxTwoLetterSlots, 6, 5);
+    if (next) {
+      candidate = next;
+      acceptedSegmentSwaps++;
+      accepted++;
+      for (let col = startCol; col < endCol; col++) {
+        touched.add(firstRow + ',' + col);
+        touched.add(secondRow + ',' + col);
+      }
+    } else {
+      matrix[firstRow].splice(startCol, segmentLength, ...first);
+      matrix[secondRow].splice(startCol, segmentLength, ...second);
+    }
+  }
+
   // Multi-cell toggles permit valid topologies whose intermediate
   // one-cell states are disconnected or contain temporary orphan clues.
   const targetBatches = 1 + Math.floor(random() * 3);
