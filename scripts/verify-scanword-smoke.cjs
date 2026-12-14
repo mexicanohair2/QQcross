@@ -80,7 +80,11 @@ async function main() {
       independentMetrics: independentValidation.metrics,
       topologySignature,
       scanword: result.scanword,
-      ...(index === 4 ? { specialPlanDiagnostics: result.stats.specialElevenPlanDiagnostics ?? null, specialFailureDiagnostics: result.stats.specialElevenFailureDiagnostics ?? null } : {})
+      ...(index === 4 ? {
+        specialPlanDiagnostics: result.stats.specialElevenPlanDiagnostics ?? null,
+        specialPlanSearchDiagnostics: result.stats.specialPlanSearchDiagnostics ?? null,
+        specialFailureDiagnostics: result.stats.specialElevenFailureDiagnostics ?? null
+      } : {})
     });
   }
 
