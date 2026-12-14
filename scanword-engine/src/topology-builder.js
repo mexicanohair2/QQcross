@@ -218,7 +218,7 @@ function getStrictStandardScaffolds() {
   const valid = [];
   const searchSeeds = [];
   const addIfValid = matrix => {
-    const candidate = inspectCandidate(matrix, false, 5, 6, 3, 0);
+    const candidate = inspectCandidate(matrix, false, 8, 6, 3, 0);
     if (!candidate) return;
     const key = candidate.pattern.join('/');
     if (unique.has(key)) return;
@@ -304,7 +304,7 @@ function getStrictStandardScaffolds() {
         if (probes++ >= maxProbes || valid.length >= 24) break;
         matrix[question.row][question.col] = '.';
         matrix[letter.row][letter.col] = '#';
-        const candidate = inspectCandidate(matrix, false, 5, 6, 5);
+        const candidate = inspectCandidate(matrix, false, 8, 6, 5);
         matrix[question.row][question.col] = '#';
         matrix[letter.row][letter.col] = '.';
         if (!candidate) continue;
@@ -423,7 +423,11 @@ function tryPairedMutation(matrix, includeSpecialEleven, random, maxTwoLetterSlo
  */
 function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget = 96, maxTwoLetterSlots = 8) {
   const matrix = cloneRows(baseRows);
-  let candidate = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, 3);
+  // Start from a geometrically valid scaffold even if it temporarily has
+  // up to eight two-letter slots. A targeted repair pass below reduces this
+  // to the production cap without weakening the final acceptance rule.
+  const seedShortSlotCap = Math.max(maxTwoLetterSlots, 8);
+  let candidate = inspectCandidate(matrix, includeSpecialEleven, seedShortSlotCap, 6, 3);
   if (!candidate) return { candidate: null, accepted: 0, tried: 0 };
 
   // The special 11-letter layout keeps its crossing rows intact. Ordinary
@@ -454,7 +458,7 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
           // reach the center minimum without increasing the number of short
           // answer slots, especially on the dedicated low-short special mask.
           matrix[candidateRow][candidateCol] = '#';
-          const preview = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, 3, 0);
+          const preview = inspectCandidate(matrix, includeSpecialEleven, seedShortSlotCap, 6, 3, 0);
           matrix[candidateRow][candidateCol] = '.';
           if (!preview || preview.metrics.centerActionableClueCells <= candidate.metrics.centerActionableClueCells) continue;
 
@@ -477,7 +481,7 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
           matrix,
           includeSpecialEleven,
           random,
-          maxTwoLetterSlots,
+          seedShortSlotCap,
           5,
           touched,
           true
@@ -509,7 +513,7 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     // subsequent mutations may add clues but may not remove one of the five.
     const minimumCenterForNext = candidate.metrics.centerQuestionCells >= 5 ? 5 : 3;
     const minimumActionableCenterForNext = candidate.metrics.centerActionableClueCells >= 5 ? 5 : 0;
-    const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, minimumCenterForNext, minimumActionableCenterForNext);
+    const next = inspectCandidate(matrix, includeSpecialEleven, seedShortSlotCap, 6, minimumCenterForNext, minimumActionableCenterForNext);
 
     if (next) {
       candidate = next;
@@ -517,6 +521,34 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     } else {
       matrix[row][col] = previous;
     }
+  }
+
+  // Reduce excess two-letter answers deliberately rather than relying on
+  // random role flips. Every trial still passes the complete independent
+  // topology validator and must preserve five actionable center clues.
+  while (candidate.metrics.twoLetterSlots > maxTwoLetterSlots) {
+    let best = null;
+    const firstColumn = includeSpecialEleven ? 4 : 3;
+    for (let candidateRow = 1; candidateRow < CONFIG.HEIGHT; candidateRow++) {
+      for (let candidateCol = firstColumn; candidateCol < CONFIG.WIDTH - 1; candidateCol++) {
+        if (matrix[candidateRow][candidateCol] !== '#') continue;
+        matrix[candidateRow][candidateCol] = '.';
+        const preview = inspectCandidate(
+          matrix, includeSpecialEleven, seedShortSlotCap, 6, 5, 5
+        );
+        matrix[candidateRow][candidateCol] = '#';
+        if (!preview || preview.metrics.twoLetterSlots >= candidate.metrics.twoLetterSlots) continue;
+        if (!best || preview.metrics.twoLetterSlots < best.candidate.metrics.twoLetterSlots) {
+          best = { row: candidateRow, col: candidateCol, candidate: preview };
+        }
+      }
+    }
+    if (!best) return { candidate: null, accepted, tried };
+    matrix[best.row][best.col] = '.';
+    candidate = best.candidate;
+    touched.add(best.row + ',' + best.col);
+    accepted++;
+    tried++;
   }
 
   const requiredInterior = 6;
