@@ -477,3 +477,21 @@ html[data-qq-theme] #app .game-screen .game-tools{
   position:relative;
   z-index:91;
 }
+
+
+/* Clear, consistent interaction states for disabled controls and keyboard navigation. */
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .btn:disabled,
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .btn[aria-disabled="true"]{
+  opacity:.48;cursor:not-allowed;filter:saturate(.55);box-shadow:none;transform:none;
+}
+html[data-qq-theme] #app .game-screen .scanword-board .scan-cell:focus-visible{
+  position:relative;z-index:2;outline:2px solid #e1c4df;outline-offset:1px;
+  box-shadow:0 0 0 3px rgba(197,157,194,.2);
+}
+@media(hover:hover) and (pointer:fine){
+  html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .btn:not(:disabled):hover,
+  html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-game-launch:hover,
+  html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-shop-item:hover{
+    border-color:color-mix(in srgb,var(--qq-ui-accent,#c7a8c9) 58%,var(--qq-ui-border,#49354e));
+  }
+}
