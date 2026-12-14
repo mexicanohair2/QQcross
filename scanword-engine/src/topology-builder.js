@@ -237,8 +237,13 @@ function getStrictStandardScaffolds() {
     for (let row = 1; row < CONFIG.HEIGHT; row++) {
       if (matrix[row][4] !== '#') continue;
       matrix[row][4] = '.';
-      if (matrix[row][5] === '.') matrix[row][5] = '#';
-      else if (matrix[row][6] === '.') matrix[row][6] = '#';
+      // Move the row's terminal to column 5 only when it will not sit
+      // directly beside an existing column-6 terminal. If column 6 is
+      // already a question, it remains the row terminal and the resulting
+      // answer simply grows by one letter (still within the five-letter cap).
+      if (matrix[row][5] === '.' && matrix[row][6] !== '#') {
+        matrix[row][5] = '#';
+      }
     }
     addIfValid(matrix);
     for (let row = 0; row < CONFIG.HEIGHT; row++) {
@@ -525,6 +530,17 @@ export function generateTopology(options = {}) {
   const mutationBudget = Math.max(1, Math.min(512, options.mutationBudget ?? 96));
   const maxTwoLetterSlots = Math.max(2, Math.min(5, options.maxTwoLetterSlots ?? 5));
   const standardScaffolds = getStrictStandardScaffolds();
+  if (!includeSpecialEleven && standardScaffolds.length === 0) {
+    return {
+      ok: false,
+      reason: 'NO_VALID_STANDARD_SCAFFOLDS',
+      seed,
+      attempts: 0,
+      rejectedAttempts: 0,
+      diagnostics: ['STRICT_SCAFFOLD_POOL_EMPTY'],
+      message: 'Не найдено ни одной стартовой топологии, прошедшей независимую проверку.'
+    };
+  }
   const requestedScaffoldIndex = Number.isInteger(options.scaffoldIndex)
     && options.scaffoldIndex >= 0
     && options.scaffoldIndex < standardScaffolds.length
