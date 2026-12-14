@@ -502,6 +502,11 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
         ? centerCandidatesPreservingShortSlots
         : centerCandidates;
       if (!preferredCenterCandidates.length) {
+        // The dedicated eleven-letter scaffold is deliberately low-short.
+        // Never trade its two validated short slots for a different geometry:
+        // if no center addition preserves that slot count, keep the seed intact.
+        if (includeSpecialEleven) break;
+
         // A center clue may be impossible to add alone because it would create
         // a short slot or disconnect the role mask. Swap one non-center clue
         // with one center letter instead: question density stays constant,
