@@ -1,8 +1,9 @@
 async function main() {
-  const { getTopologyScaffolds } = await import("../scanword-engine/src/topology-builder.js");
+  const { getTopologyScaffolds, getStandardTopologyDiagnostics } = await import("../scanword-engine/src/topology-builder.js");
   const { createEmptyGrid } = await import("../scanword-engine/src/grid.js");
   const { validateTopology } = await import("../scanword-engine/src/topology.js");
   const scaffolds = getTopologyScaffolds();
+  console.log("STANDARD_SCAFFOLD_SEARCH_DIAGNOSTICS", JSON.stringify(getStandardTopologyDiagnostics(), null, 2));
   const results = scaffolds.map((rows, index) => {
     const grid = createEmptyGrid();
     for (let row = 0; row < 12; row++) {
