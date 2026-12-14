@@ -369,3 +369,38 @@ test('accepts curated batch 009 with unique answers and clues across legacy and 
   assert.ok(curatedBatch.records.every(item => item.category && item.validation?.status === 'editorial_reviewed'));
   assert.ok(curatedBatch.records.every(item => item.clue.replace(/[^А-Яа-яЁё]/g, '').length >= 18));
 });
+
+
+test('accepts curated batch 010 with unique answers and clues across legacy and prior curated batches', () => {
+  const curatedBatch = JSON.parse(
+    readFileSync(resolve(here, '../../data/scanword-curated-batch-010.json'), 'utf8')
+  );
+  const priorBatches = Array.from({ length: 9 }, (_, index) => {
+    const number = String(index + 1).padStart(3, '0');
+    return JSON.parse(
+      readFileSync(resolve(here, `../../data/scanword-curated-batch-${number}.json`), 'utf8')
+    ).records;
+  }).flat();
+  const priorRecords = [...productionDictionary, ...priorBatches];
+  const answerKey = value => normalizeAnswer(value);
+  const clueKey = value => String(value ?? '').toUpperCase().replace(/Ё/g, 'Е').replace(/[^А-Я]/g, '');
+  const priorAnswers = new Set(priorRecords.map(item => answerKey(item.answer)));
+  const priorClues = new Set(priorRecords.map(item => clueKey(item.clue)));
+  const prepared = prepareDictionary(curatedBatch.records);
+
+  assert.equal(curatedBatch.record_count, 14);
+  assert.equal(prepared.entries.length, 14);
+  assert.equal(prepared.stats.rejected, 0);
+  assert.equal(prepared.stats.duplicateAnswerRecords, 0);
+  assert.equal(prepared.stats.duplicateQuestionWarnings, 0);
+  assert.equal(prepared.stats.shortQuestionWarnings, 0);
+  assert.equal(new Set(curatedBatch.records.map(item => answerKey(item.answer))).size, 14);
+  assert.equal(new Set(curatedBatch.records.map(item => clueKey(item.clue))).size, 14);
+  assert.ok(curatedBatch.records.every(item => !priorAnswers.has(answerKey(item.answer))));
+  assert.ok(curatedBatch.records.every(item => !priorClues.has(clueKey(item.clue))));
+  assert.ok(curatedBatch.records.every(item => /^[А-ЯЁ]{2,12}$/.test(item.answer)));
+  assert.ok(curatedBatch.records.every(item => item.length === item.answer.length));
+  assert.ok(curatedBatch.records.every(item => ['лёгкая', 'средняя', 'сложная'].includes(item.difficulty)));
+  assert.ok(curatedBatch.records.every(item => item.category && item.validation?.status === 'editorial_reviewed'));
+  assert.ok(curatedBatch.records.every(item => item.clue.replace(/[^А-Яа-яЁё]/g, '').length >= 18));
+});
