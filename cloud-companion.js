@@ -191,8 +191,8 @@
    if(!safeSpot(x,y,cloudW,cloudH,blockers)){
     const safe=findSafeSpot(blockers);
     velocityX=velocityY=0;
-    if(safe){x=safe.x;y=safe.y;el.style.left=x+"px";el.style.top=y+"px";targetX=x;targetY=y;el.querySelector(".qq-cloud-svg").style.pointerEvents="auto";el.classList.remove("is-obstructed");}
-    else{el.querySelector(".qq-cloud-svg").style.pointerEvents="none";el.classList.add("is-obstructed");return;}
+    if(safe){x=safe.x;y=safe.y;el.style.left=x+"px";el.style.top=y+"px";targetX=x;targetY=y;el.style.pointerEvents="auto";el.querySelector(".qq-cloud-svg").style.pointerEvents="auto";el.classList.remove("is-obstructed");}
+    else{el.style.pointerEvents="none";el.querySelector(".qq-cloud-svg").style.pointerEvents="none";el.classList.add("is-obstructed");return;}
    }
    const dx=targetX-x,dy=targetY-y;
    velocityX+=(dx*.12-velocityX*2.4)*dt;velocityY+=(dy*.12-velocityY*2.4)*dt;
