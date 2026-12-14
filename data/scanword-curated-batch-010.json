@@ -1,0 +1,287 @@
+{
+  "batch_id": "010",
+  "language": "ru",
+  "record_count": 14,
+  "records": [
+    {
+      "answer": "ВЫДРА",
+      "clue": "Полуводное хищное животное с вытянутым телом, которое хорошо плавает.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ГОЛЬФЫ",
+      "clue": "Длинные носки, которые доходят почти до колена.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "одежда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ДРОЖЖИ",
+      "clue": "Микроскопические организмы, которые помогают тесту подниматься при выпечке.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ЗАПАС",
+      "clue": "Количество чего-либо, сохранённое на будущее использование.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "понятия",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ИНЖИР",
+      "clue": "Сладкий плод южного дерева с мягкой мякотью и множеством мелких семян.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "КАПЮШОН",
+      "clue": "Деталь верхней одежды, которая закрывает голову от ветра и дождя.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "одежда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "КОЛБАСА",
+      "clue": "Пищевой продукт из измельчённого мяса, приготовленного в оболочке.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "СЛИВА",
+      "clue": "Косточковый плод с сочной мякотью и гладкой кожицей.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "УЗОР",
+      "clue": "Рисунок из повторяющихся линий, фигур или других декоративных элементов.",
+      "length": 4,
+      "difficulty": "лёгкая",
+      "category": "искусство",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "УПАКОВКА",
+      "clue": "Материал или оболочка, в которую помещают товар для хранения и перевозки.",
+      "length": 8,
+      "difficulty": "средняя",
+      "category": "предметы",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ФИАЛКА",
+      "clue": "Невысокое растение с нежными цветками, часто выращиваемое на подоконнике.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "растения",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ЧУДО",
+      "clue": "Необычное событие или явление, которое кажется удивительным и необъяснимым.",
+      "length": 4,
+      "difficulty": "средняя",
+      "category": "понятия",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ШКАТУЛКА",
+      "clue": "Небольшая коробочка с крышкой для хранения украшений и памятных мелочей.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "предметы",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ШКОЛЬНИК",
+      "clue": "Ученик, который посещает общеобразовательную школу и изучает разные предметы.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "школа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    }
+  ]
+}
