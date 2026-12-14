@@ -211,7 +211,7 @@ test("a pending purchase from the previous account cannot update the next accoun
       companion_catalog_items: [],
       companion_inventory: [],
       companion_profiles: null,
-      companion_looks: []
+      companion_looks: [{ id: "private-look", name: "Private old look", item_ids: [], created_at: "2026-12-14T00:00:00Z" }]
     };
     let resolvePurchase;
     const delayedClient = {
@@ -247,6 +247,8 @@ test("a pending purchase from the previous account cannot update the next accoun
   });
   await expect(page.locator("#wardrobe-account-switch-test #qqWardrobeStatus"))
     .toHaveText("Гардероб и облачное сохранение доступны после входа в аккаунт.");
+  await expect(page.locator("#wardrobe-account-switch-test .qq-wardrobe-item")).toHaveCount(0);
+  await expect(page.locator("#wardrobe-account-switch-test #qqWardrobeLooksList")).not.toContainText("Private old look");
   await expect.poll(() => page.evaluate(() => window.__previousAccountBalanceUpdates)).toEqual([]);
 });
 
