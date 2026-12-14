@@ -51,7 +51,7 @@
   replyBubble.setAttribute("aria-live","polite");
   replyBubble.innerHTML='<span class="qq-cloud-reply-tail" aria-hidden="true"></span><p class="qq-cloud-reply-text"></p><div class="qq-cloud-reply-sources"></div><button type="button" class="qq-cloud-reply-next">Спросить ещё</button>';
   document.body.appendChild(replyBubble);
-  const positionReplyBubble=()=>{if(replyBubble.hidden)return;const r=el.getBoundingClientRect(),w=Math.min(292,innerWidth-20),h=replyBubble.offsetHeight||100,x=clamp(r.left+r.width/2,w/2+10,innerWidth-w/2-10),above=r.top>h+24;replyBubble.classList.toggle("is-below",!above);replyBubble.style.left=x+"px";replyBubble.style.top=(above?Math.max(8,r.top-12):Math.min(innerHeight-h-8,r.bottom+12))+"px";};
+  const positionReplyBubble=()=>{if(replyBubble.hidden)return;const r=el.getBoundingClientRect(),center=r.left+r.width/2,sideSpace=Math.max(0,Math.min(center-10,innerWidth-center-10)),w=Math.max(80,Math.min(292,innerWidth-20,sideSpace*2)),h=replyBubble.offsetHeight||100,above=r.top>h+24;replyBubble.style.width=w+"px";replyBubble.classList.toggle("is-below",!above);replyBubble.style.left=center+"px";replyBubble.style.top=(above?Math.max(8,r.top-12):Math.min(innerHeight-h-8,r.bottom+12))+"px";};
   replyBubble.querySelector(".qq-cloud-reply-next").addEventListener("click",()=>openPanel());
   let replyTimer=0;
   const showReply=(message,sources=[])=>{
@@ -167,6 +167,12 @@
    else if(ny<=73&&velocityY<-.45){velocityY=Math.abs(velocityY)*.56;targetY=Math.max(88,targetY+24);hitWall("top")}
    if(ny>maxY){ny=maxY;velocityY=-Math.abs(velocityY)*.58;hitWall("bottom")}
    else if(ny>=maxY-8&&velocityY>.45){velocityY=-Math.abs(velocityY)*.56;targetY=Math.min(maxY-34,targetY-24);hitWall("bottom")}
+   if(!safeSpot(nx,ny,el.offsetWidth||88,el.offsetHeight||76)){
+    const safe=findSafeSpot();
+    velocityX=velocityY=0;
+    if(safe){nx=safe.x;ny=safe.y;targetX=nx;targetY=ny;}
+    else{targetX=x;targetY=y;return;}
+   }
    el.style.left=nx+"px";el.style.top=ny+"px";
    el.style.setProperty("--flight-lean",clamp(velocityX*.11,-13,13)+"deg");
    el.style.setProperty("--flight-squash",String(clamp(1-Math.abs(velocityY)*.0007,.91,1.02)));
