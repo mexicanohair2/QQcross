@@ -313,8 +313,12 @@ function getStrictStandardScaffolds() {
 
   let queueIndex = 0;
   let probes = 0;
-  const maxProbes = 16000;
-  const maxDepth = 3;
+  // Normalized seeds clear column 4 below the top anchor, so they can start
+  // several markers short of the five-center requirement. A depth-three search
+  // cannot reach a valid mask when four or five coordinated swaps are needed.
+  // Keep the search deterministic and bounded while allowing that repair path.
+  const maxProbes = 60000;
+  const maxDepth = 5;
   while (queueIndex < queue.length && valid.length < 24 && probes < maxProbes) {
     const current = queue[queueIndex++];
     if (current.depth >= maxDepth) continue;
