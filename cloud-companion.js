@@ -194,6 +194,9 @@
     if(safe){x=safe.x;y=safe.y;el.style.left=x+"px";el.style.top=y+"px";targetX=x;targetY=y;el.style.pointerEvents="auto";el.querySelector(".qq-cloud-svg").style.pointerEvents="auto";el.classList.remove("is-obstructed");}
     else{el.style.pointerEvents="none";el.querySelector(".qq-cloud-svg").style.pointerEvents="none";el.classList.add("is-obstructed");return;}
    }
+   // A blocker can move away through CSS/layout without a DOM mutation.
+   // Restore hit-testing as soon as the current position becomes safe again.
+   if(el.classList.contains("is-obstructed")){el.style.pointerEvents="auto";el.querySelector(".qq-cloud-svg").style.pointerEvents="auto";el.classList.remove("is-obstructed");}
    const dx=targetX-x,dy=targetY-y;
    velocityX+=(dx*.12-velocityX*2.4)*dt;velocityY+=(dy*.12-velocityY*2.4)*dt;
    let nx=x+velocityX*dt*60,ny=y+velocityY*dt*60;
