@@ -708,6 +708,8 @@ export function generateTopology(options = {}) {
     : null;
   const history = [];
   let fallback = null;
+  const candidatePool = [];
+  const candidatePoolTarget = includeSpecialEleven || requestedScaffoldIndex !== null ? 1 : 4;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const specialRows = Array.isArray(options.specialSplitRows)
@@ -736,15 +738,37 @@ export function generateTopology(options = {}) {
     }
 
     if (!fallback) fallback = { candidate: mutated.candidate, scaffoldIndex, mutations: mutated.accepted };
+    candidatePool.push({ candidate: mutated.candidate, scaffoldIndex, mutations: mutated.accepted, tries: mutated.tried, attempt });
+    if (candidatePool.length >= candidatePoolTarget) {
+      // Do not stop at the first valid mask: several neighboring scaffold
+      // families may all be valid, and selecting among them materially
+      // improves seeded variety without relaxing any geometry constraint.
+      const selected = candidatePool[Math.floor(random() * candidatePool.length)];
+      return {
+        ok: true,
+        seed,
+        attempts: selected.attempt,
+        scaffoldIndex: selected.scaffoldIndex,
+        mutationCount: selected.mutations,
+        mutationTries: selected.tries,
+        topology: selected.candidate,
+        rejectedAttempts: selected.attempt - candidatePool.length,
+        diagnostics: history.slice(-8)
+      };
+    }
+  }
+
+  if (candidatePool.length > 0) {
+    const selected = candidatePool[Math.floor(random() * candidatePool.length)];
     return {
       ok: true,
       seed,
-      attempts: attempt,
-      scaffoldIndex,
-      mutationCount: mutated.accepted,
-      mutationTries: mutated.tried,
-      topology: mutated.candidate,
-      rejectedAttempts: attempt - 1,
+      attempts: selected.attempt,
+      scaffoldIndex: selected.scaffoldIndex,
+      mutationCount: selected.mutations,
+      mutationTries: selected.tries,
+      topology: selected.candidate,
+      rejectedAttempts: selected.attempt - candidatePool.length,
       diagnostics: history.slice(-8)
     };
   }
