@@ -307,8 +307,8 @@ function getStrictStandardScaffolds() {
 
   let queueIndex = 0;
   let probes = 0;
-  const maxProbes = 16000;
-  const maxDepth = 3;
+  const maxProbes = 60000;
+  const maxDepth = 4;
   while (queueIndex < queue.length && valid.length < 24 && probes < maxProbes) {
     const current = queue[queueIndex++];
     if (current.depth >= maxDepth) continue;
