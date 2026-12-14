@@ -216,6 +216,7 @@ function getStrictStandardScaffolds() {
 
   const unique = new Set();
   const valid = [];
+  const searchSeeds = [];
   const addIfValid = matrix => {
     const candidate = inspectCandidate(matrix, false, 5, 6, 3, 0);
     if (!candidate) return;
@@ -245,6 +246,7 @@ function getStrictStandardScaffolds() {
         matrix[row][5] = '#';
       }
     }
+    searchSeeds.push(matrix.map(row => row.join('')));
     addIfValid(matrix);
     for (let row = 0; row < CONFIG.HEIGHT; row++) {
       const firstMutableColumn = row === 0 ? 2 : 3;
@@ -263,7 +265,14 @@ function getStrictStandardScaffolds() {
   // search over density-preserving role swaps. Random mutation walks can revisit
   // the same small neighborhood; this enumerates distinct two-cell exchanges
   // from every accepted mask and then explores up to three mutation layers.
-  const queue = valid.map(pattern => ({ pattern, depth: 0 }));
+  const queue = [];
+  const queued = new Set();
+  for (const pattern of [...valid, ...searchSeeds]) {
+    const key = pattern.join('/');
+    if (queued.has(key)) continue;
+    queued.add(key);
+    queue.push({ pattern, depth: 0 });
+  }
   const mutableCells = [];
   for (let row = 0; row < CONFIG.HEIGHT; row++) {
     const firstColumn = row === 0 ? 2 : 3;
@@ -304,7 +313,10 @@ function getStrictStandardScaffolds() {
         if (unique.has(key)) continue;
         unique.add(key);
         valid.push(candidate.pattern);
-        queue.push({ pattern: candidate.pattern, depth: current.depth + 1 });
+        if (!queued.has(key)) {
+          queued.add(key);
+          queue.push({ pattern: candidate.pattern, depth: current.depth + 1 });
+        }
       }
       if (valid.length >= 24 || probes >= maxProbes) break;
     }
