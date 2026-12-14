@@ -166,6 +166,10 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
       { row: 5, col: 4, value: '#' }
     ],
     [
+      { row: 4, col: 4, value: '.' },
+      { row: 5, col: 5, value: '#' }
+    ],
+    [
       { row: 6, col: 4, value: '#' }
     ],
     [
