@@ -120,8 +120,27 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
   // are never touched. Every candidate must pass the same strict topology
   // validator before dictionary-domain planning begins.
   const centerFiveSpecialPattern = getTopologyScaffolds()[3];
-  const specialPatterns = [centerFiveSpecialPattern];
-  const seenSpecialPatterns = new Set([centerFiveSpecialPattern.join('/')]);
+  const specialTopologies = [];
+  const seenSpecialPatterns = new Set();
+  const addSpecialTopology = pattern => {
+    const key = pattern.join('/');
+    if (seenSpecialPatterns.has(key)) return;
+    const result = generateTopology({
+      seed: 1,
+      includeSpecialEleven: true,
+      specialPattern: pattern,
+      maxAttempts: 1,
+      maxTwoLetterSlots: requirements.maxTwoLetterSlots ?? 5
+    });
+    if (!result.ok) return;
+    seenSpecialPatterns.add(key);
+    specialTopologies.push({ pattern, result });
+  };
+  addSpecialTopology(centerFiveSpecialPattern);
+
+  // Explore a bounded, seeded sample of clue/letter exchanges. The long
+  // answer's crossing chain (columns 1-3), top anchors and left border remain
+  // fixed. Cache each validated topology so it is never rebuilt twice.
   const exchangeCells = [];
   for (let row = 1; row < centerFiveSpecialPattern.length; row++) {
     for (let col = 4; col < 7; col++) exchangeCells.push({ row, col });
@@ -140,40 +159,20 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
     const other = Math.floor(random() * (index + 1));
     [exchangePairs[index], exchangePairs[other]] = [exchangePairs[other], exchangePairs[index]];
   }
-  for (const [a, b] of exchangePairs) {
-    if (specialPatterns.length >= 6) break;
+  const exchangeBudget = Math.min(64, exchangePairs.length);
+  for (let index = 0; index < exchangeBudget && specialTopologies.length < 6; index++) {
+    const [a, b] = exchangePairs[index];
     const rows = centerFiveSpecialPattern.map(row => row.split(''));
     [rows[a.row][a.col], rows[b.row][b.col]] = [rows[b.row][b.col], rows[a.row][a.col]];
-    const pattern = rows.map(row => row.join(''));
-    const key = pattern.join('/');
-    if (seenSpecialPatterns.has(key)) continue;
-    const candidate = generateTopology({
-      seed: 1,
-      includeSpecialEleven: true,
-      specialPattern: pattern,
-      maxAttempts: 1,
-      maxTwoLetterSlots: requirements.maxTwoLetterSlots ?? 5
-    });
-    if (!candidate.ok) continue;
-    seenSpecialPatterns.add(key);
-    specialPatterns.push(pattern);
+    addSpecialTopology(rows.map(row => row.join('')));
   }
-  const topologies = specialPatterns.flatMap((pattern, index) => {
-    const result = generateTopology({
-      seed: 1,
-      includeSpecialEleven: true,
-      specialPattern: pattern,
-      maxAttempts: 1,
-      maxTwoLetterSlots: requirements.maxTwoLetterSlots ?? 5
-    });
-    return result.ok ? [{
-      rows: [3, 7, 11],
-      patternKey: 'center-five-special',
-      specialPattern: pattern,
-      variantIndex: index,
-      result
-    }] : [];
-  });
+  const topologies = specialTopologies.map(({ pattern, result }, index) => ({
+    rows: [3, 7, 11],
+    patternKey: 'center-five-special',
+    specialPattern: pattern,
+    variantIndex: index,
+    result
+  }));
 
   const plans = [];
   const uniqueAnswers = new Set();
