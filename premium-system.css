@@ -573,3 +573,31 @@ html[data-qq-theme] #app .game-screen .letter{
   color:var(--qq-theme-text)!important;box-shadow:0 3px 0 color-mix(in srgb,var(--qq-theme-border) 82%,black),0 5px 12px rgba(0,0,0,.16)!important;
 }
 html[data-qq-theme] #app .game-screen .clue-popup{border-color:var(--qq-theme-accent)!important;background:var(--qq-theme-card)!important}
+
+
+/* Theme-aware controls and secondary surfaces. */
+html[data-qq-theme] #app .nav{
+  border-color:var(--qq-theme-border)!important;background:var(--qq-theme-panel)!important;
+}
+html[data-qq-theme] #app .nav button.active{
+  border-color:color-mix(in srgb,var(--qq-theme-accent) 42%,var(--qq-theme-border))!important;
+  background:var(--qq-theme-chip)!important;color:var(--qq-theme-accent)!important;
+}
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .btn.primary,
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .btn.blue{
+  border-color:var(--qq-theme-accent)!important;background:var(--qq-theme-panel-strong)!important;color:#fff!important;
+}
+html[data-qq-mode="light"] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .btn.primary,
+html[data-qq-mode="light"] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .btn.blue{
+  color:#263746!important;
+}
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-daily-hero,
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-daily-task{
+  border-color:var(--qq-theme-border)!important;background:var(--qq-theme-card)!important;color:var(--qq-theme-text)!important;
+}
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-daily-task-icon{
+  border-color:var(--qq-theme-border)!important;background:var(--qq-theme-chip)!important;color:var(--qq-theme-accent)!important;
+}
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-shop-item .qq-shop-buy .btn{
+  border-color:var(--qq-theme-border)!important;
+}
