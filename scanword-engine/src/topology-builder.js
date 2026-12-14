@@ -173,7 +173,7 @@ function toRoleGrid(matrix) {
   return grid;
 }
 
-function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6, minimumCenterQuestionCells = 3) {
+function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6, minimumCenterQuestionCells = 3, requireUniqueOutgoing = true) {
   if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
   if (matrix[0][0] !== '.' || matrix[0][1] !== '#' || matrix[0][CONFIG.WIDTH - 1] !== '#') return null;
   if (countTopQuestions(matrix) < 3) return null;
@@ -203,7 +203,7 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
   const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
   const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
   if (derived.errors.length || derived.slots.length < minimumSlots) return null;
-  if (!hasDistinctOutgoingClueMatching(derived.slots)) return null;
+  if (requireUniqueOutgoing && !hasDistinctOutgoingClueMatching(derived.slots)) return null;
   // Production uses a cap of four short answers; the low-short scaffold starts
   // at two and allows seeded, validator-approved mutations for variety.
   if (twoLetterSlots < 2 || twoLetterSlots > maxTwoLetterSlots || longSlots < 12) return null;
@@ -266,12 +266,42 @@ function getStrictStandardScaffolds() {
   // search over density-preserving role swaps. Random mutation walks can revisit
   // the same small neighborhood; this enumerates distinct two-cell exchanges
   // from every accepted mask and then explores up to three mutation layers.
-  const queue = valid.map(pattern => ({ pattern, depth: 0 }));
+  const queue = [];
+  const explored = new Set();
   const mutableCells = [];
   for (let row = 0; row < CONFIG.HEIGHT; row++) {
     const firstColumn = row === 0 ? 2 : 3;
     for (let col = firstColumn; col < CONFIG.WIDTH - 1; col++) {
       mutableCells.push({ row, col });
+    }
+  }
+
+  // Existing production masks can be geometrically valid yet fail only the
+  // single-outgoing-clue rule. Keep those as search origins instead of
+  // discarding the entire neighborhood before it can be repaired.
+  const enqueueExploration = (matrix, depth = 0) => {
+    const candidate = inspectCandidate(matrix, false, 5, 6, 3, false);
+    if (!candidate) return;
+    const key = candidate.pattern.join('/');
+    if (explored.has(key)) return;
+    explored.add(key);
+    queue.push({ pattern: candidate.pattern, depth });
+    if (hasDistinctOutgoingClueMatching(candidate.slots)
+      && candidate.metrics.centerQuestionCells >= 5
+      && !unique.has(key)) {
+      unique.add(key);
+      valid.push(candidate.pattern);
+    }
+  };
+
+  for (const scaffold of sourceScaffolds) {
+    const matrix = cloneRows(scaffold);
+    enqueueExploration(matrix);
+    for (const cell of mutableCells) {
+      const previous = matrix[cell.row][cell.col];
+      matrix[cell.row][cell.col] = previous === '#' ? '.' : '#';
+      enqueueExploration(matrix);
+      matrix[cell.row][cell.col] = previous;
     }
   }
 
@@ -295,16 +325,22 @@ function getStrictStandardScaffolds() {
         if (probes++ >= maxProbes || valid.length >= 24) break;
         matrix[question.row][question.col] = '.';
         matrix[letter.row][letter.col] = '#';
-        const candidate = inspectCandidate(matrix, false, 5, 6, 5);
+        const candidate = inspectCandidate(matrix, false, 5, 6, 3, false);
         matrix[question.row][question.col] = '#';
         matrix[letter.row][letter.col] = '.';
         if (!candidate) continue;
 
         const key = candidate.pattern.join('/');
-        if (unique.has(key)) continue;
-        unique.add(key);
-        valid.push(candidate.pattern);
+        if (explored.has(key)) continue;
+        explored.add(key);
         queue.push({ pattern: candidate.pattern, depth: current.depth + 1 });
+
+        if (candidate.metrics.centerQuestionCells >= 5
+          && hasDistinctOutgoingClueMatching(candidate.slots)
+          && !unique.has(key)) {
+          unique.add(key);
+          valid.push(candidate.pattern);
+        }
       }
       if (valid.length >= 24 || probes >= maxProbes) break;
     }
