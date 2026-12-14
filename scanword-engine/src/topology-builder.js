@@ -122,11 +122,26 @@ const LOW_SHORT_SCAFFOLD = Object.freeze([
   '#......#'
 ]);
 
+const SPECIAL_ELEVEN_SCAFFOLD = Object.freeze([
+  '.##...##',
+  '#...##..',
+  '#...#...',
+  '#...#...',
+  '#......#',
+  '#....##.',
+  '#...#...',
+  '#...#...',
+  '#......#',
+  '#....##.',
+  '#.....#.',
+  '#......#'
+]);
+
 function createScaffold(extraRows) {
-  const variantIndex = Array.isArray(extraRows)
-    ? extraRows.reduce((sum, row) => sum + Number(row || 0), 0) % SCAFFOLD_VARIANTS.length
-    : 0;
-  return SCAFFOLD_VARIANTS[variantIndex].map(row => row);
+  // The split rows remain part of the seeded mutation input, but the
+  // mandatory eleven-letter column needs its own proven crossing scaffold.
+  // Never reuse an ordinary top-anchor mask for this special layout.
+  return SPECIAL_ELEVEN_SCAFFOLD.map(row => row);
 }
 
 const SCAFFOLDS = Object.freeze([
