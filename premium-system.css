@@ -495,3 +495,81 @@ html[data-qq-theme] #app .game-screen .scanword-board .scan-cell:focus-visible{
     border-color:color-mix(in srgb,var(--qq-ui-accent,#c7a8c9) 58%,var(--qq-ui-border,#49354e));
   }
 }
+
+
+/* Theme-aware premium surfaces: preserve every existing palette and light appearance. */
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .home-hero{
+  border-color:var(--qq-theme-border)!important;
+  background:
+    radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--qq-theme-accent) 20%,transparent),transparent 68%),
+    var(--qq-theme-card)!important;
+}
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .home-hero:before{
+  border-color:color-mix(in srgb,var(--qq-theme-accent) 28%,transparent);
+  box-shadow:0 0 0 22px color-mix(in srgb,var(--qq-theme-accent) 5%,transparent),0 0 0 48px color-mix(in srgb,var(--qq-theme-accent) 3%,transparent);
+}
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .home-mark,
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-game-icon{
+  border-color:color-mix(in srgb,var(--qq-theme-accent) 48%,var(--qq-theme-border));
+  background:var(--qq-theme-chip)!important;color:var(--qq-theme-accent)!important;
+}
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-daily-profile,
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-game-launch,
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-frame-product,
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-shop-item,
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .friend-pick,
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) #matchInvites>.card,
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) #myOnlineMatches>.card,
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) #friendSearchResults>.card,
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-party-invite-card{
+  border-color:var(--qq-theme-border)!important;
+  background:var(--qq-theme-card)!important;
+  color:var(--qq-theme-text)!important;
+}
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-profile-avatar-card,
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-profile-cosmetics,
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) #qqProgressionStats .grid2>div{
+  border-color:var(--qq-theme-border)!important;background:var(--qq-theme-panel)!important;color:var(--qq-theme-text)!important;
+}
+html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-title-chip.is-unlocked{
+  border-color:var(--qq-theme-accent)!important;background:var(--qq-theme-chip)!important;color:var(--qq-theme-text)!important;
+}
+html[data-qq-theme] #app .game-screen .board-wrap{
+  border-color:var(--qq-theme-border)!important;background:var(--qq-theme-card)!important;
+}
+html[data-qq-theme] #app .game-screen .scanword-board .scan-clue{
+  border-color:var(--qq-theme-accent)!important;background:var(--qq-theme-clue)!important;
+  color:var(--qq-theme-text)!important;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--qq-theme-text) 12%,transparent),0 2px 5px rgba(0,0,0,.2);
+}
+html[data-qq-theme] #app .game-screen .scanword-board .scan-clue-text{color:var(--qq-theme-text)!important;text-shadow:none!important}
+html[data-qq-theme] #app .game-screen .scanword-board .scan-cell.cell{
+  border-color:var(--qq-theme-border)!important;background:var(--qq-theme-cell)!important;color:var(--qq-theme-text)!important;
+}
+html[data-qq-theme] #app .game-screen .scanword-board .scan-cell.cell.filled{
+  border-color:var(--qq-theme-accent)!important;background:var(--qq-theme-filled)!important;
+}
+html[data-qq-theme] #app .game-screen .scanword-board .scan-cell.cell.pending-cell{
+  border-color:var(--qq-theme-accent)!important;background:var(--qq-theme-pending)!important;
+}
+html[data-qq-theme] #app .game-screen .scanword-board .scan-cell.cell.active-word-cell{
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--qq-theme-accent) 70%,transparent)!important;
+}
+html[data-qq-theme] #app .game-screen .scanword-board .scan-cell.scan-boundary{
+  border-color:var(--qq-theme-border)!important;background:var(--qq-theme-block)!important;
+}
+html[data-qq-theme] #app .game-screen .score-strip,
+html[data-qq-theme] #app .game-screen .score-strip>.qq-player-card,
+html[data-qq-theme] #app .game-screen .letter-area,
+html[data-qq-theme] #app .game-screen .items,
+html[data-qq-theme] #app .game-screen .item,
+html[data-qq-theme] #app .game-screen .clue-popup{
+  border-color:var(--qq-theme-border)!important;background:var(--qq-theme-panel)!important;color:var(--qq-theme-text)!important;
+}
+html[data-qq-theme] #app .game-screen .score-strip>.qq-player-card.is-active{
+  border-color:var(--qq-theme-accent)!important;background:var(--qq-theme-chip)!important;
+}
+html[data-qq-theme] #app .game-screen .letter{
+  border-color:var(--qq-theme-border)!important;background:var(--qq-theme-card)!important;
+  color:var(--qq-theme-text)!important;box-shadow:0 3px 0 color-mix(in srgb,var(--qq-theme-border) 82%,black),0 5px 12px rgba(0,0,0,.16)!important;
+}
+html[data-qq-theme] #app .game-screen .clue-popup{border-color:var(--qq-theme-accent)!important;background:var(--qq-theme-card)!important}
