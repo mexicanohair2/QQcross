@@ -336,7 +336,9 @@ function getStrictStandardScaffolds() {
         matrix[question.row][question.col] = '.';
         matrix[letter.row][letter.col] = '#';
         const mutatedPattern = matrix.map(row => row.join(''));
-        const candidate = inspectCandidate(matrix, false, 8, 6, 5, 0, diagnostics);
+        // Seed scaffolds may begin with three center clues; the production mutation
+        // stage is responsible for raising the final board to five actionable clues.
+        const candidate = inspectCandidate(matrix, false, 8, 6, 3, 0, diagnostics);
         matrix[question.row][question.col] = '#';
         matrix[letter.row][letter.col] = '.';
 
