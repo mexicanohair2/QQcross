@@ -138,6 +138,39 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
   };
   addSpecialTopology(centerFiveSpecialPattern);
 
+  // Target known dictionary-domain bottlenecks in the special scaffold:
+  // a three-letter left-border slot beginning with Г and a five-letter
+  // crossing row can eliminate otherwise valid eleven-letter answers.
+  // Shift one central stop by one cell while compensating in another central
+  // row; keep the eleven-letter column and all border anchors unchanged.
+  const targetedSpecialEdits = [
+    [
+      { row: 4, col: 4, value: '.' },
+      { row: 5, col: 4, value: '#' }
+    ],
+    [
+      { row: 6, col: 4, value: '#' }
+    ],
+    [
+      { row: 6, col: 5, value: '#' }
+    ],
+    [
+      { row: 4, col: 4, value: '.' },
+      { row: 5, col: 4, value: '#' },
+      { row: 6, col: 4, value: '#' }
+    ],
+    [
+      { row: 4, col: 4, value: '.' },
+      { row: 5, col: 4, value: '#' },
+      { row: 6, col: 5, value: '#' }
+    ]
+  ];
+  for (const edits of targetedSpecialEdits) {
+    const rows = centerFiveSpecialPattern.map(row => row.split(''));
+    for (const edit of edits) rows[edit.row][edit.col] = edit.value;
+    addSpecialTopology(rows.map(row => row.join('')));
+  }
+
   // Explore a bounded, seeded sample of clue/letter exchanges. The long
   // answer's crossing chain (columns 1-3), top anchors and left border remain
   // fixed. Cache each validated topology so it is never rebuilt twice.
