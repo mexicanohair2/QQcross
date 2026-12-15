@@ -277,6 +277,7 @@ test("a delayed cloud wardrobe response from account A cannot expose its saved l
           select() { return this; },
           eq() { return this; },
           order() { return this; },
+          maybeSingle() { return Promise.resolve(result); },
           then(resolve, reject) {
             return (table === "companion_looks" && delayed ? accountAResponse : Promise.resolve(result))
               .then(resolve, reject);
