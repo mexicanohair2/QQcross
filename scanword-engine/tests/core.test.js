@@ -129,6 +129,43 @@ test('validator rejects duplicate clue directions and non-contiguous coordinates
   assert.ok(result.errors.some(item => item.type === 'NON_CONTIGUOUS_WORD'));
 });
 
+test('validator rejects two outgoing answers from one clue cell in different directions', () => {
+  const grid = createEmptyGrid().map(row => row.map(cell => ({ ...cell, questionIds: [], wordIds: [] })));
+  grid[0][0].type = 'corner';
+  grid[1][0] = { row: 1, col: 0, type: 'question', letter: null, questionIds: ['q1', 'q2'], wordIds: [] };
+  const words = [
+    {
+      id: 'w1', entryId: 'e1', answer: 'КОТ', question: 'Домашнее животное.',
+      clue: { row: 1, col: 0 }, direction: 'right', length: 3,
+      coordinates: [{ row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }]
+    },
+    {
+      id: 'w2', entryId: 'e2', answer: 'ПЁС', question: 'Животное, которое охраняет дом.',
+      clue: { row: 1, col: 0 }, direction: 'down', length: 3,
+      coordinates: [{ row: 2, col: 0 }, { row: 3, col: 0 }, { row: 4, col: 0 }]
+    }
+  ];
+  const questions = words.map((word, index) => ({
+    id: 'q' + (index + 1), wordId: word.id, text: word.question,
+    clue: word.clue, direction: word.direction, length: word.length
+  }));
+  for (const word of words) {
+    word.coordinates.forEach((point, index) => {
+      grid[point.row][point.col] = {
+        ...grid[point.row][point.col], row: point.row, col: point.col,
+        type: 'letter', letter: word.answer[index], questionIds: [], wordIds: [word.id]
+      };
+    });
+  }
+  grid[1][0] = { row: 1, col: 0, type: 'question', letter: null, questionIds: ['q1', 'q2'], wordIds: [] };
+
+  const result = validateScanword({
+    width: 8, height: 12, grid, words, questions
+  }, [], { requireBorderClues: false, requireConnected: false });
+
+  assert.ok(result.errors.some(item => item.type === 'MULTIPLE_OUTGOING_ANSWERS_FROM_CLUE'));
+});
+
 test('dictionary normalization makes punctuation and spacing variants comparable', () => {
   assert.equal(
     normalizeQuestion('  «Домашнее   животное!» '),
