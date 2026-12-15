@@ -129,11 +129,30 @@ const STANDARD_FROM_LOW_SHORT_SCAFFOLD = Object.freeze([
   '#......#'
 ]);
 
+// This seed uses the two explicit left-border right-boundary answers on
+// rows 1 and 2. They connect the upper-right vertical spine to the main
+// horizontal network without adding clue cells to the rightmost column.
+const BORDER_BOUNDARY_STANDARD_SCAFFOLD = Object.freeze([
+  '.#..####',
+  '#.......',
+  '#.......',
+  '#....#..',
+  '#....#..',
+  '#...###.',
+  '#.....#.',
+  '#...#...',
+  '#...#...',
+  '#....#..',
+  '#.....#.',
+  '#......#'
+]);
+
 const ALL_STANDARD_SCAFFOLD_VARIANTS = Object.freeze([
   ...SCAFFOLD_VARIANTS,
   ...ADDITIONAL_SCAFFOLD_VARIANTS,
   UNIQUE_OUTGOING_STANDARD_SCAFFOLD,
-  STANDARD_FROM_LOW_SHORT_SCAFFOLD
+  STANDARD_FROM_LOW_SHORT_SCAFFOLD,
+  BORDER_BOUNDARY_STANDARD_SCAFFOLD
 ]);
 
 /*
