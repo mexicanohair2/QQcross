@@ -78,11 +78,16 @@ def validate_record(r: object, i: int) -> list[str]:
                     parsed_url = None
                 if not parsed_url or parsed_url.scheme not in {"https", "http"} or not parsed_url.netloc:
                     fail(e, p, "source URL must be an absolute http(s) URL")
+                if "attribution" in s and not isinstance(s["attribution"], str):
+                    fail(e, p, "source attribution must be a string")
+                if "commercial_use" in s and not isinstance(s["commercial_use"], bool):
+                    fail(e, p, "source commercial_use must be a boolean")
     if not isinstance(r["definitions"], list) or not r["definitions"]: fail(e, p, "definitions must be a non-empty array")
     else:
         sense_ids = set()
         for j, d in enumerate(r["definitions"]):
             if not isinstance(d, dict) or not isinstance(d.get("text"), str) or len(d["text"].strip()) < 8 or not isinstance(d.get("sense_id"), str) or not d["sense_id"].strip(): fail(e, p, f"definition[{j}] requires sense_id and meaningful text")
+            elif "source_ref" in d and d["source_ref"] is not None and not isinstance(d["source_ref"], str): fail(e, p, f"definition[{j}] source_ref must be a string or null")
             elif answer_is_valid and contains_answer_token(d["text"], a): fail(e, p, f"definition[{j}] directly reveals the answer")
             elif d["sense_id"] in sense_ids: fail(e, p, f"duplicate definition sense_id: {d['sense_id']}")
             else: sense_ids.add(d["sense_id"])
