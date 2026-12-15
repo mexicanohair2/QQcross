@@ -458,7 +458,7 @@ test('dictionary rejects answer leakage even when the clue uses the Е spelling 
 });
 
 
-test('connects answers that terminate at the same shared question cell', () => {
+test('rejects answers that only terminate at the same question cell without letter crossings', () => {
   const assembled = assembleScanword({
     seed: 71,
     words: [
@@ -488,9 +488,8 @@ test('connects answers that terminate at the same shared question cell', () => {
     requiredImageCount: 0,
     minimumLogicClueCells: 0
   });
-  assert.equal(
+  assert.ok(
     validation.errors.some(item => item.type === 'DISCONNECTED_WORD_GRAPH'),
-    false,
     JSON.stringify(validation.errors)
   );
 });
