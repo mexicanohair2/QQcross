@@ -147,7 +147,7 @@
   }
   function safeSpot(x,y,w,h,blockers=getSafeBlockers()){for(const r of blockers){if(x<r.right+8&&x+w>r.left-8&&y<r.bottom+8&&y+h>r.top-8)return false}return true}
   function findSafeSpot(blockers=getSafeBlockers()){const w=el.offsetWidth||88,h=el.offsetHeight||76;for(let y=Math.max(72,innerHeight-h-82);y>=72;y-=18){for(let x=Math.max(12,innerWidth-w-12);x>=12;x-=18){if(safeSpot(x,y,w,h,blockers))return{x,y}}}return null}
-  function relocateSafely(){const spot=findSafeSpot();if(!spot)return;el.style.left=spot.x+"px";el.style.top=spot.y+"px"}
+  function relocateSafely(){const spot=findSafeSpot();if(!spot)return;el.style.left=spot.x+"px";el.style.top=spot.y+"px";targetX=spot.x;targetY=spot.y;velocityX=velocityY=0}
   function ensureSafePlacement(){
    const x=parseFloat(el.style.left)||targetX,y=parseFloat(el.style.top)||targetY,w=el.offsetWidth||88,h=el.offsetHeight||76,blockers=getSafeBlockers(),svg=el.querySelector(".qq-cloud-svg");
    if(safeSpot(x,y,w,h,blockers)){el.style.pointerEvents="auto";svg.style.pointerEvents="auto";el.classList.remove("is-obstructed");return true}
