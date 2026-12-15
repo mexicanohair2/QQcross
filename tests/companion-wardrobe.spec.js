@@ -57,6 +57,7 @@ async function mountWardrobe(page, ownedIds, savedLooks = []) {
         return { data: name === "equip_companion_items" ? args.p_item_ids : { ok: true, balance: 9000 }, error: null };
       }
     };
+    window.__wardrobeTestSupabase = supabase;
     window.__wardrobeRpcCalls = calls;
     window.__wardrobeBalanceUpdates = [];
     window.QQCompanionWardrobe.bind({ supabase, userId: "8b90b6c7-1e36-4fd5-8a6c-123456789012", onBalance: balance => window.__wardrobeBalanceUpdates.push(balance) });
@@ -312,4 +313,27 @@ test("a pending save from the previous account cannot leave the next wardrobe fo
   await expect(save).toBeEnabled();
   await expect(form.locator("#qqWardrobeLookName")).toHaveValue("");
   await expect(page.locator("#wardrobe-save-account-switch-test #qqWardrobeStatus")).toContainText("10 тематических комплектов");
+});
+
+
+test("switching accounts clears the previous account's preview and unsaved look name", async ({ page }) => {
+  await page.goto("/");
+  await mountWardrobe(page, itemIds);
+  const host = page.locator("#wardrobe-test-host");
+  await host.locator('[data-wardrobe-preview="cat"]').click();
+  await expect(host.locator("#qqWardrobePreviewActions")).toBeVisible();
+  await host.locator("#qqWardrobeLookName").fill("Черновик аккаунта A");
+
+  await page.evaluate(() => {
+    window.QQCompanionWardrobe.bind({
+      supabase: window.__wardrobeTestSupabase,
+      userId: "another-cloud-account"
+    });
+  });
+
+  await expect(host.locator("#qqWardrobePreviewActions")).toBeHidden();
+  await expect(host.locator("#qqWardrobeLookName")).toHaveValue("");
+  await expect(host.locator("#qqWardrobeConfirmPreview")).toBeDisabled();
+  await expect(host.locator("#qqWardrobeStatus")).toContainText("10 тематических комплектов");
+  await expect(page.locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(0);
 });
