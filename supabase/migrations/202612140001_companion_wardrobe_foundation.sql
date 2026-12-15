@@ -349,7 +349,7 @@ returns boolean
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_user_id uuid := auth.uid();
   v_name text := btrim(coalesce(p_name, ''));
@@ -362,14 +362,14 @@ begin
   if not found then raise exception 'look_not_found'; end if;
   return true;
 end;
-$;
+$$;
 
 create or replace function private.delete_companion_look(p_look_id uuid)
 returns boolean
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_user_id uuid := auth.uid();
 begin
@@ -379,7 +379,7 @@ begin
   if not found then raise exception 'look_not_found'; end if;
   return true;
 end;
-$;
+$$;
 
 revoke all on function private.set_companion_name(text) from public, anon;
 revoke all on function private.purchase_companion_bundle(text) from public, anon;
@@ -410,13 +410,13 @@ returns uuid language sql volatile security invoker set search_path = ''
 as $$ select private.save_companion_look($1, $2) $$;
 create or replace function public.activate_companion_look(p_look_id uuid)
 returns text[] language sql volatile security invoker set search_path = ''
-as $ select private.activate_companion_look($1) $;
+as $$ select private.activate_companion_look($1) $$;
 create or replace function public.rename_companion_look(p_look_id uuid, p_name text)
 returns boolean language sql volatile security invoker set search_path = ''
-as $ select private.rename_companion_look($1, $2) $;
+as $$ select private.rename_companion_look($1, $2) $$;
 create or replace function public.delete_companion_look(p_look_id uuid)
 returns boolean language sql volatile security invoker set search_path = ''
-as $ select private.delete_companion_look($1) $;
+as $$ select private.delete_companion_look($1) $$;
 
 revoke all on function public.set_companion_name(text) from public, anon;
 revoke all on function public.purchase_companion_bundle(text) from public, anon;
