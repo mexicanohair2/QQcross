@@ -601,3 +601,16 @@ html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .q
 html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-shop-item .qq-shop-buy .btn{
   border-color:var(--qq-theme-border)!important;
 }
+
+
+/* Keyboard focus remains visible across app controls without styling the Cloud surface. */
+html[data-qq-theme] #app .screen:not(:has(.qq-cloud-entry)) :where(button,a[href],input,select,textarea,[tabindex]):focus-visible,
+html[data-qq-theme] #app .game-screen :where(button,a[href],input,select,textarea,[tabindex]):focus-visible{
+  outline:2px solid var(--qq-theme-accent,#c7a8c9)!important;
+  outline-offset:3px!important;
+}
+html[data-qq-theme] #app .screen:not(:has(.qq-cloud-entry)) :where(input,select,textarea):focus-visible,
+html[data-qq-theme] #app .game-screen :where(input,select,textarea):focus-visible{
+  border-color:var(--qq-theme-accent,#c7a8c9)!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--qq-theme-accent,#c7a8c9) 22%,transparent)!important;
+}
