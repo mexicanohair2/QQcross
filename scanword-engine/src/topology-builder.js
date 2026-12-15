@@ -208,14 +208,18 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
   const grid = toRoleGrid(matrix);
   const topologyOptions = {
     requireConnected: true,
-    allowSpecialElevenBoundary: includeSpecialEleven
+    allowSpecialElevenBoundary: includeSpecialEleven,
+    // The first two left-border clues may own rightward answers ending at
+    // the board edge when no interior terminal exists. These are explicit
+    // RIGHT answers; the rightmost column remains letter-only.
+    allowLeftBorderRightBoundary: !includeSpecialEleven
   };
   const validation = validateTopology(grid, topologyOptions);
   if (!validation.valid || validation.metrics.totalCells !== CONFIG.TOTAL_CELLS) return null;
   if (validation.metrics.questionCells < 20 || validation.metrics.letterCells < 30) return null;
 
-  const derived = deriveWordSlots(grid, { allowSpecialElevenBoundary: includeSpecialEleven });
-  const minimumSlots = 19 + (includeSpecialEleven ? 1 : 0);
+  const derived = deriveWordSlots(grid, topologyOptions);
+  const minimumSlots = 18 + (includeSpecialEleven ? 2 : 0);
   const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
   const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
   if (derived.errors.length || derived.slots.length < minimumSlots) return null;
