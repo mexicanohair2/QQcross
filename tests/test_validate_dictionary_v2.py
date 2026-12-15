@@ -106,4 +106,13 @@ class GateTests(unittest.TestCase):
         r=row()
         r["definitions"][0]["text"]="Ёлочные ветви используют в праздничном декоре."
         self.assertFalse(any("definition[0] directly reveals the answer" in x for x in v.validate_record(r,1)))
+    def test_optional_nested_schema_fields_are_type_checked(self):
+        r=row()
+        r["definitions"][0]["source_ref"]=[]
+        r["source_refs"][0]["attribution"]=[]
+        r["source_refs"][0]["commercial_use"]="yes"
+        errors=v.validate_record(r,1)
+        self.assertTrue(any("source_ref must be a string or null" in x for x in errors))
+        self.assertTrue(any("source attribution must be a string" in x for x in errors))
+        self.assertTrue(any("source commercial_use must be a boolean" in x for x in errors))
 if __name__=="__main__": unittest.main()
