@@ -11,6 +11,12 @@ const root = resolve(here, '../../');
 const sourcePath = resolve(root, 'data/scanword-dictionary.json');
 const auditPath = resolve(root, 'scanword-engine/scripts/audit-production-dictionary.mjs');
 
+test('canonical lexical identity folds Е/Ё and keeps empty input empty', () => {
+  assert.equal(canonicalAnswerKey('ЁЛКА'), 'ЕЛКА');
+  assert.equal(canonicalAnswerKey('ЕЛКА'), 'ЕЛКА');
+  assert.equal(canonicalAnswerKey(''), '');
+});
+
 test('production audit counts lexical duplicates using Е/Ё identity and excludes empty answers', () => {
   const source = JSON.parse(readFileSync(sourcePath, 'utf8'));
   const normalized = source
