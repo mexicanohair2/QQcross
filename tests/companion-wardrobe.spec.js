@@ -456,3 +456,100 @@ test("wardrobe migration uses valid PostgreSQL dollar-quoted function bodies", (
   });
   expect(invalidDelimiters).toEqual([]);
 });
+
+
+test("saved looks persist independently when switching A to B and back", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const host = document.createElement("main");
+    host.id = "wardrobe-persistent-account-switch-test";
+    host.innerHTML = window.QQCompanionWardrobe.markup();
+    document.body.appendChild(host);
+
+    const stores = {
+      "cloud-account-a": { equipped: ["cat-ears"], inventory: ["cat-ears"], looks: [] },
+      "cloud-account-b": { equipped: ["cat-ears"], inventory: ["cat-ears"], looks: [] }
+    };
+    let nextLookId = 0;
+    const bundles = [{ id: "cat", title: "Кот", price_coins: 1000, sort_order: 1 }];
+    const catalog = [{
+      id: "cat-ears", bundle_id: "cat", title: "Ушки",
+      category: "headwear", layer_order: 1, visual_key: "cat/ears"
+    }];
+
+    const makeClient = userId => ({
+      from(table) {
+        const data = () => {
+          const account = stores[userId];
+          if (table === "companion_bundles") return bundles;
+          if (table === "companion_catalog_items") return catalog;
+          if (table === "companion_inventory") return account.inventory.map(item_id => ({ item_id }));
+          if (table === "companion_profiles") return { equipped_items: [...account.equipped] };
+          if (table === "companion_looks") return account.looks.map(look => ({ ...look, item_ids: [...look.item_ids] }));
+          return [];
+        };
+        return {
+          select() { return this; },
+          eq() { return this; },
+          order() { return this; },
+          maybeSingle() { return Promise.resolve({ data: data(), error: null }); },
+          then(resolve, reject) { return Promise.resolve({ data: data(), error: null }).then(resolve, reject); }
+        };
+      },
+      async rpc(name, args) {
+        const account = stores[userId];
+        if (name === "save_companion_look") {
+          const id = "look-" + (++nextLookId);
+          account.looks.push({
+            id, name: args.p_name, item_ids: [...args.p_item_ids],
+            created_at: new Date(2026, 11, 14, 0, 0, nextLookId).toISOString()
+          });
+          return { data: id, error: null };
+        }
+        if (name === "equip_companion_items") {
+          account.equipped = [...args.p_item_ids];
+          return { data: [...account.equipped], error: null };
+        }
+        return { data: null, error: { message: "unexpected_rpc_" + name } };
+      }
+    });
+
+    window.__wardrobePersistentStores = stores;
+    window.__bindPersistentWardrobeAccount = userId => {
+      window.QQCompanionWardrobe.bind({ supabase: makeClient(userId), userId });
+    };
+    window.__bindPersistentWardrobeAccount("cloud-account-a");
+  });
+
+  const host = page.locator("#wardrobe-persistent-account-switch-test");
+  const saveForm = host.locator("#qqWardrobeSaveForm");
+  const savedNames = host.locator("#qqWardrobeLooksList [data-wardrobe-look-name]");
+
+  await expect(host.locator("#qqWardrobeStatus")).toContainText("10 тематических комплектов");
+  await saveForm.locator("#qqWardrobeLookName").fill("Образ A");
+  await saveForm.locator("button").click();
+  await expect(savedNames).toHaveValue("Образ A");
+
+  await page.evaluate(() => window.__bindPersistentWardrobeAccount("cloud-account-b"));
+  await expect(host.locator("#qqWardrobeStatus")).toContainText("10 тематических комплектов");
+  await expect(savedNames).toHaveCount(0);
+  await expect(host.locator("#qqWardrobeLooksList")).toContainText("Пока нет сохранённых образов.");
+
+  await saveForm.locator("#qqWardrobeLookName").fill("Образ B");
+  await saveForm.locator("button").click();
+  await expect(savedNames).toHaveValue("Образ B");
+
+  await page.evaluate(() => window.__bindPersistentWardrobeAccount("cloud-account-a"));
+  await expect(host.locator("#qqWardrobeStatus")).toContainText("10 тематических комплектов");
+  await expect(savedNames).toHaveValue("Образ A");
+  await expect(savedNames).not.toHaveValue("Образ B");
+
+  await page.evaluate(() => window.__bindPersistentWardrobeAccount("cloud-account-b"));
+  await expect(host.locator("#qqWardrobeStatus")).toContainText("10 тематических комплектов");
+  await expect(savedNames).toHaveValue("Образ B");
+  await expect(savedNames).not.toHaveValue("Образ A");
+
+  const stores = await page.evaluate(() => window.__wardrobePersistentStores);
+  expect(stores["cloud-account-a"].looks.map(look => look.name)).toEqual(["Образ A"]);
+  expect(stores["cloud-account-b"].looks.map(look => look.name)).toEqual(["Образ B"]);
+});
