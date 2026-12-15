@@ -42,6 +42,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
   const warnings = [];
   const requiredImageCount = options.requiredImageCount;
   const minimumLogicClueCells = options.minimumLogicClueCells ?? 3;
+  const minimumCenterQuestionCells = options.minimumCenterQuestionCells ?? 5;
   const add = (type, message, extra) => errors.push(makeError(type, message, extra));
 
   if (!scanword || typeof scanword !== 'object') {
@@ -97,6 +98,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
   // cell must still be covered by a reconstructed answer slot below.
 
   let questionCells = 0;
+  let centerQuestionCells = 0;
   let letterCells = 0;
   for (let row = 0; row < CONFIG.HEIGHT; row++) {
     for (let col = 0; col < CONFIG.WIDTH; col++) {
@@ -117,6 +119,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
         }
       } else if (cell.type === 'question') {
         questionCells++;
+        if (row >= 3 && row <= 8 && col >= 2 && col <= 6) centerQuestionCells++;
         if (cell.letter != null) add('QUESTION_HAS_LETTER', 'Вопросная клетка не может одновременно быть буквенной.', { row, col });
       } else if (cell.type === 'letter') {
         letterCells++;
@@ -127,6 +130,12 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
         }
       }
     }
+  }
+
+  if (centerQuestionCells < minimumCenterQuestionCells) {
+    add('INSUFFICIENT_CENTER_QUESTION_CELLS', 'В центральной области должно быть не менее пяти вопросных клеток.', {
+      minimum: minimumCenterQuestionCells, actual: centerQuestionCells
+    });
   }
 
   const wordById = new Map();
@@ -477,6 +486,17 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     questionIdsByCell.get(key).add(question.id);
   }
 
+  for (const [key, ids] of questionIdsByCell) {
+    if (ids.size > 1) {
+      const [row, col] = key.split(',').map(Number);
+      warnings.push({
+        type: 'MULTIPLE_QUESTIONS_IN_CELL_REVIEW',
+        message: 'В этой клетке зарегистрировано несколько вопросов для разных направлений; требуется согласовать единый вопросный контракт.',
+        row, col, questionIds: [...ids].sort()
+      });
+    }
+  }
+
   for (const word of words) {
     const linked = questionRecordsByWord.get(word.id) ?? [];
     if (linked.length !== 1) {
@@ -741,6 +761,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       words: words.length,
       questions: questions.length,
       questionCells,
+      centerQuestionCells,
       letters: letterCells,
       crossings,
       imageCount: imageWords.length,

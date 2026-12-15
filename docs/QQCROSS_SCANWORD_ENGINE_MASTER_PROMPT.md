@@ -35,11 +35,11 @@ Cell types:
 - question: exactly one explicitly linked clue record;
 - letter: exactly one normalized letter and complete references to every word crossing the cell.
 
-Every clue has a stable id, clue text, answer/word id, clue coordinate, direction, answer length and exact answer coordinates. A clue cell contains exactly one question and starts at most one answer. Never assign two answers or two question records to the same clue cell.
+Every clue has a stable id, clue text, answer/word id, clue coordinate, direction, answer length and exact answer coordinates. A clue cell contains exactly one question record. If one cell legitimately starts multiple answer directions, every answer must reference the same shared clue ID and text; separate question records in one cell are forbidden.
 
 Supported production answer directions: RIGHT and DOWN only. UP and LEFT must be rejected by CSP production settings, assembler and independent validator.
 
-Question cells are part of the grid, not a separate detached list. Additional question cells must be distributed across the center and vary between boards; do not use a single rigid template.
+Question cells are part of the grid, not a separate detached list. At least five question cells must lie in the central region (rows 3–8, columns 3–5). Additional question cells must vary between boards; do not use a single rigid template.
 
 ## 3. Eleven-letter mechanic and geometry
 
@@ -163,7 +163,7 @@ Test:
 2. valid top-row question anchors, complete left-column clues and empty corner;
 3. central clues in multiple quadrants;
 4. RIGHT/DOWN only; reject UP/LEFT;
-5. exactly one question per clue cell; reject multiple outgoing answers from one clue cell;
+5. exactly one shared question record per clue cell; reject separate question records for different directions from the same cell;
 6. no same-direction conflict;
 7. exact intersections and complete word references;
 8. no orphan/unassigned cells;

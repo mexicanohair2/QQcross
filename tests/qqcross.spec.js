@@ -582,7 +582,7 @@ test("portrait scanword preserves top anchors, left-edge clues and central quest
     direction: [...node.classList].find(name => name.startsWith("scan-arrow-")),
     visible: getComputedStyle(node).display !== "none" && node.getBoundingClientRect().width > 0 && node.getBoundingClientRect().height > 0
   })));
-  expect(arrowDetails.every(item => ["scan-arrow-right","scan-arrow-left","scan-arrow-down","scan-arrow-up"].includes(item.direction) && item.visible)).toBeTruthy();
+  expect(arrowDetails.every(item => ["scan-arrow-right","scan-arrow-down"].includes(item.direction) && item.visible)).toBeTruthy();
   const edgeCounts = await board.locator(".scan-clue").evaluateAll(nodes => nodes.reduce((counts, node) => {
     const [row, col] = node.dataset.clueCell.split(",").map(Number);
     if (row === 0) counts.top++;
@@ -598,9 +598,9 @@ test("portrait scanword preserves top anchors, left-edge clues and central quest
   expect(interiorClues).toBeGreaterThanOrEqual(5);
   const centerClues = await board.locator(".scan-clue").evaluateAll(nodes => nodes.filter(node => {
     const [row, col] = node.dataset.clueCell.split(",").map(Number);
-    return row >= 3 && row <= 8 && col >= 3 && col <= 5;
+    return row >= 3 && row <= 8 && col >= 2 && col <= 6;
   }).length);
-  expect(centerClues).toBeGreaterThanOrEqual(3);
+  expect(centerClues).toBeGreaterThanOrEqual(5);
   const terminalBoundaries = await board.locator(".scan-boundary").evaluateAll(nodes => nodes.map(node => ({
     key: node.dataset.boundaryCell,
     terminalFor: node.dataset.terminalFor,

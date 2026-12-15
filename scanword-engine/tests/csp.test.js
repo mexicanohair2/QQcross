@@ -619,6 +619,7 @@ test('CSP respects the production RIGHT/DOWN allowlist', () => {
   assert.equal(['right', 'down'].includes(downOnly.words[0].direction), true);
 });
 
+
 test('CSP rejects image quotas outside the 0-4 range', () => {
   const result = solveSlotsCsp([], fourWords, {
     requiredImageCount: 5,

@@ -8,6 +8,8 @@ The scanword engine is the only production path for creating scanword boards in 
 - The upper-left cell (0,0) is the only reserved blank corner.
 - The left border (rows 1–11, column 0) contains question/end cells.
 - (0,1) is the required top-left anchor.
+- The central region (rows 3–8, columns 3–5) contains at least five question cells.
+- The active contract is one visible clue per question cell. If multiple answer directions share a cell, they must reference one shared clue record; the current legacy word-question model emits a validator warning until that grouping is implemented.
 - Other top-row cells may be question cells or letters, but every letter must belong to a complete horizontal answer slot between question cells.
 - Question cells may start an answer, terminate one, or do both. Terminal-only question cells remain associated with their incoming answer and are validated independently.
 - Horizontal answers run right; vertical answers run down. Reverse directions are disabled in the production generator.
@@ -18,7 +20,7 @@ The scanword engine is the only production path for creating scanword boards in 
 1. dictionary.js normalizes Russian answers and questions, rejects malformed records and answer leakage, preserves meaningful clue variants, and builds positional-letter indexes.
 2. topology-builder.js generates a seeded role mask from multiple validated geometric seeds, applies randomized transforms and cell mutations, and independently rejects masks with uncovered letters, question cells without slots, or disconnected geometry.
 3. topology.js derives every horizontal and vertical slot from consecutive question cells. It checks actual 8×12 geometry rather than forcing a complete top row.
-4. csp.js assigns dictionary entries to all slots using positional indexes, crossing propagation, MRV, degree tie-breaking, bounded backtracking, unique answers/questions, zero to four distinct image assets (four by default) and at least three distinct logic-clue cells.
+4. csp.js assigns dictionary entries to all slots using positional indexes, crossing propagation, MRV, degree tie-breaking, bounded backtracking, unique answers/questions, one clue per question cell, zero to four distinct image assets (four by default) and at least three distinct logic-clue cells; multi-direction question cells are surfaced as review warnings.
 5. assembler.js reconstructs the cell grid and word/question links.
 6. validator.js independently reconstructs all answer paths and geometric slots, verifies every one of the 96 cell roles, checks crossing letters, unique answer/question ownership, question/answer links, dictionary metadata, picture metadata, connectedness and the optional 11-letter exception.
 7. scoring.js evaluates completeness, crossings, clue length/clarity proxies, direction variety, answer-length variety, theme diversity, picture count and logic clues. A score never overrides a validation failure.
