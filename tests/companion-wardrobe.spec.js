@@ -426,3 +426,19 @@ test("saved looks can be deleted after explicit confirmation", async ({ page }) 
     args: { p_look_id: "look-1" }
   });
 });
+
+
+test("deleting the look currently being previewed clears the stale preview", async ({ page }) => {
+  await page.goto("/");
+  await mountWardrobe(page, itemIds, [{
+    id: "look-1", name: "Предпросмотр", item_ids: ["cat-ears"], created_at: "2026-12-14T00:00:00Z"
+  }]);
+  const host = page.locator("#wardrobe-test-host");
+  await host.locator('[data-wardrobe-activate="look-1"]').click();
+  await expect(host.locator("#qqWardrobePreviewActions")).toBeVisible();
+  await expect(page.locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(1);
+  page.on("dialog", dialog => dialog.accept());
+  await host.locator('[data-wardrobe-delete="look-1"]').click();
+  await expect(host.locator("#qqWardrobePreviewActions")).toBeHidden();
+  await expect(page.locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(0);
+});

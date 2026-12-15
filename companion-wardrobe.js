@@ -120,7 +120,7 @@
      const id=button.dataset.wardrobeDelete,look=(looks.data||[]).find(x=>x.id===id);if(!look)return;
      if(!window.confirm("Удалить сохранённый образ «"+String(look.name||"")+"»?"))return;
      button.disabled=true;button.textContent="Удаляем…";
-     try{const {error}=await supabase.rpc("delete_companion_look",{p_look_id:id});if(error)throw error;if(ticket!==generation||!root.isConnected)return;status.textContent="Сохранённый образ удалён.";await refresh()}
+     try{const {error}=await supabase.rpc("delete_companion_look",{p_look_id:id});if(error)throw error;if(ticket!==generation||!root.isConnected)return;if(live.previewLookId===id){live.preview=null;live.previewLookId="";live.previewBundleId="";actions.hidden=true;paintMascot()}status.textContent="Сохранённый образ удалён.";await refresh()}
      catch(error){if(ticket!==generation||!root.isConnected)return;status.textContent=error?.message||"Не удалось удалить образ.";button.disabled=false;button.textContent="Удалить"}
     }));
    }catch(error){
