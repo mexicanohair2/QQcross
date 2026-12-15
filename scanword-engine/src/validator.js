@@ -73,6 +73,18 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
   const grid = scanword.grid;
   const words = Array.isArray(scanword.words) ? scanword.words : [];
   const questions = Array.isArray(scanword.questions) ? scanword.questions : [];
+  // The two explicit left-border boundary answers are self-describing in a
+  // serialized board. Infer the opt-in only when both required rows are
+  // present; each word is still checked below for exact direction/geometry.
+  const boundaryRows = words
+    .filter(word => word?.special === 'LEFT_BORDER_RIGHT_BOUNDARY')
+    .map(word => word.clue?.row)
+    .sort((a, b) => a - b);
+  const allowLeftBorderRightBoundary = allowLeftBorderRightBoundary
+    || (options.allowLeftBorderRightBoundary !== false
+      && boundaryRows.length === 2
+      && boundaryRows[0] === 1
+      && boundaryRows[1] === 2);
   const prepared = prepareDictionary(dictionary, { foldYo: options.foldYo === true });
   warnings.push(...prepared.warnings);
   const dictionaryById = new Map(prepared.variants.map(entry => [entry.id, entry]));
@@ -337,7 +349,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       const exactCoordinates = word.coordinates.every((coordinate, index) =>
         coordinate.row === clue.row && coordinate.col === index + 1
       );
-      const validException = options.allowLeftBorderRightBoundary === true
+      const validException = allowLeftBorderRightBoundary
         && answer.length === CONFIG.WIDTH - 1
         && [1, 2].includes(clue.row)
         && clue.col === 0
@@ -348,7 +360,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       if (!validException) {
         add('INVALID_LEFT_BORDER_BOUNDARY_WORD', 'Исключение правой границы разрешено только по явному параметру для ответов из 7 букв от (1,0) или (2,0) вправо.', {
           wordId: word.id, answer, clue, direction: word.direction, terminal,
-          enabled: options.allowLeftBorderRightBoundary === true
+          enabled: allowLeftBorderRightBoundary
         });
       } else if (leftBoundaryRows.has(clue.row)) {
         add('DUPLICATE_LEFT_BORDER_BOUNDARY_ROW', 'В одной строке нельзя использовать два ответа левого граничного исключения.', {
@@ -421,7 +433,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       rows: [...leftBoundaryRows]
     });
   }
-  if (options.allowLeftBorderRightBoundary === true
+  if (allowLeftBorderRightBoundary
     && options.requireBorderClues !== false
     && (leftBoundaryRows.size !== 2 || !leftBoundaryRows.has(1) || !leftBoundaryRows.has(2))) {
     add('INCOMPLETE_LEFT_BORDER_BOUNDARY_EXCEPTIONS', 'При включённом исключении должны быть закрыты оба обязательных вопроса левого края: строки 1 и 2.', {
