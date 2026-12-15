@@ -255,11 +255,12 @@ function getStrictStandardScaffolds() {
   const diagnostics = {};
   const addIfValid = matrix => {
     const candidate = inspectCandidate(matrix, false, 8, 6, 3, 0, diagnostics);
-    if (!candidate) return;
+    if (!candidate) return null;
     const key = candidate.pattern.join('/');
-    if (unique.has(key)) return;
+    if (unique.has(key)) return null;
     unique.add(key);
     valid.push(candidate.pattern);
+    return candidate.pattern;
   };
 
   // Keep only masks that already satisfy the five-center production contract.
@@ -331,7 +332,8 @@ function getStrictStandardScaffolds() {
     if (queued.has(key)) continue;
     queued.add(key);
     searchSeeds.push(matrix.map(row => row.join('')));
-    addIfValid(matrix);
+    const acceptedPattern = addIfValid(matrix);
+    if (acceptedPattern) queue.push({ pattern: acceptedPattern, depth: 0 });
   }
 
   let queueIndex = 0;
