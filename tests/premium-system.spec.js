@@ -244,6 +244,10 @@ test("game controls stay above the floating companion without changing its layer
 
 test("premium surfaces follow the selected palette in dark and light appearance", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    localStorage.setItem("qqcross_theme_v1", "amber");
+    localStorage.setItem("qqcross_appearance_mode_v1", "dark");
+  });
   await enterHome(page);
   const root = page.locator("html");
   const hero = page.locator(".home-hero");
@@ -275,7 +279,10 @@ test("premium surfaces follow the selected palette in dark and light appearance"
   expect(darkPalette.heroText).toBe(darkPalette.expectedText);
   expect(darkPalette.primaryBorder).toBe(darkPalette.expectedAccent);
 
-  await root.evaluate(node => { node.dataset.qqMode = "light"; });
+  await root.evaluate(node => {
+    localStorage.setItem("qqcross_appearance_mode_v1", "light");
+    node.dataset.qqMode = "light";
+  });
   const lightPalette = await page.evaluate(() => {
     const resolveToken = token => {
       const probe = document.createElement("span");
