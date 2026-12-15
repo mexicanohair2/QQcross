@@ -233,6 +233,15 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       clueDirectionUse.set(directionKey, word.id);
     }
 
+    const clueKey = pointKey(clue);
+    if (clueOutgoingUse.has(clueKey)) {
+      add('MULTIPLE_OUTGOING_ANSWERS_FROM_CLUE', 'Одна вопросная клетка может начинать не более одного ответа.', {
+        wordId: word.id, otherWordId: clueOutgoingUse.get(clueKey), row: clue.row, col: clue.col
+      });
+    } else {
+      clueOutgoingUse.set(clueKey, word.id);
+    }
+
     if (!Array.isArray(word.coordinates) || word.coordinates.length !== answer.length) {
       add('COORDINATE_COUNT_MISMATCH', 'Число координат не совпадает с длиной ответа.', {
         wordId: word.id, expected: answer.length, actual: word.coordinates?.length ?? null
