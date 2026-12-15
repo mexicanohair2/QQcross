@@ -262,6 +262,53 @@ export function deriveWordSlots(grid, options = {}) {
     }
   }
 
+  // A final clue in an interior column may start a RIGHT answer that reaches
+  // the board edge. The rightmost column remains letters, never clue cells.
+  // The strict topology matcher rejects this slot if the same clue also
+  // starts a DOWN answer.
+  if (options.allowRightEdgeBoundary === true) {
+    for (let row = 0; row < CONFIG.HEIGHT; row++) {
+      let lastQuestionCol = -1;
+      for (let col = 1; col < CONFIG.WIDTH; col++) {
+        if (grid[row][col].type === 'question') lastQuestionCol = col;
+      }
+      if (lastQuestionCol <= 0 || lastQuestionCol >= CONFIG.WIDTH - 2) continue;
+
+      const clue = point(row, lastQuestionCol);
+      const alreadyStartsDown = slots.some(slot => slot.directionOptions.some(option =>
+        option.direction === 'down'
+        && option.clueCell.row === clue.row
+        && option.clueCell.col === clue.col
+      ));
+      if (alreadyStartsDown) continue;
+
+      const coordinates = Array.from(
+        { length: CONFIG.WIDTH - lastQuestionCol - 1 },
+        (_, index) => point(row, lastQuestionCol + index + 1)
+      );
+      if (coordinates.length < MIN_ANSWER_LENGTH
+        || !coordinates.every(item => grid[item.row][item.col].type === 'letter')) continue;
+      const alreadyCovered = new Set(slots.flatMap(slot =>
+        slot.coordinates.map(item => keyOf(item))
+      ));
+      if (coordinates.every(item => alreadyCovered.has(keyOf(item)))) continue;
+      slots.push({
+        id: 'special-right-edge:' + keyOf(clue) + '>right-boundary',
+        axis: 'horizontal',
+        length: coordinates.length,
+        endpoints: [clue, { row, col: CONFIG.WIDTH, boundary: true }],
+        coordinates,
+        directionOptions: [{
+          clueCell: clue,
+          terminalCell: { row, col: CONFIG.WIDTH, boundary: true },
+          direction: 'right',
+          coordinates: coordinates.map(item => ({ ...item }))
+        }],
+        special: 'RIGHT_EDGE_BOUNDARY'
+      });
+    }
+  }
+
   return { slots, errors, warnings };
 }
 
@@ -492,7 +539,8 @@ export function validateTopology(grid, options = {}) {
         type: 'DISCONNECTED_TOPOLOGY',
         message: 'Вопросные клетки не образуют единую связанную структуру.',
         connectedQuestionCells: reached.size,
-        totalQuestionCells: questionKeys.length
+        totalQuestionCells: questionKeys.length,
+        disconnectedQuestionCells: questionKeys.filter(key => !reached.has(key))
       });
     }
   }

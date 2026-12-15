@@ -1,0 +1,23 @@
+name: QQCross topology diagnostic
+
+on:
+  push:
+    branches:
+      - generator/p0-single-outgoing-center5-20261214
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-topology:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Inspect standard and special topology candidates
+        run: node scripts/diagnose-topology-patterns.cjs

@@ -108,7 +108,30 @@ test('validator rejects an ordinary answer ending at the board boundary', () => 
   assert.ok(result.errors.some(item => item.type === 'ORDINARY_WORD_ENDS_AT_BOUNDARY'));
 });
 
-test('validator rejects duplicate clue directions and non-contiguous coordinates', () => {
+test('production validator requires at least five central question cells', () => {
+  const grid = createEmptyGrid();
+  for (let row = 0; row < CONFIG.HEIGHT; row++) {
+    for (let col = 0; col < CONFIG.WIDTH; col++) {
+      if (row === 0 && col === 0) continue;
+      grid[row][col] = {
+        row, col, type: 'letter', letter: 'А', questionIds: [], wordIds: []
+      };
+    }
+  }
+  const result = validateScanword({
+    width: 8, height: 12, grid, words: [], questions: []
+  }, [], {
+    requireTopAnchor: false,
+    requireBorderClues: false,
+    requireConnected: false,
+    minimumLogicClueCells: 0,
+    requiredImageCount: 0
+  });
+  assert.ok(result.errors.some(error => error.type === 'INSUFFICIENT_CENTER_QUESTIONS'));
+  assert.equal(result.metrics.centerQuestionCells, 0);
+});
+
+test('validator rejects multiple outgoing answers from one clue in different directions', () => {
   const grid = createEmptyGrid().map(row => row.map(cell => ({ ...cell, questionIds: [], wordIds: [] })));
   grid[0][0].type = 'corner';
   grid[1][0] = { row: 1, col: 0, type: 'question', letter: null, questionIds: [], wordIds: [] };
@@ -119,14 +142,16 @@ test('validator rejects duplicate clue directions and non-contiguous coordinates
     coordinates: [{ row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }]
   };
   const second = {
-    ...word, id: 'w2', entryId: 'e2',
-    coordinates: [{ row: 2, col: 1 }, { row: 2, col: 2 }, { row: 2, col: 3 }]
+    ...word, id: 'w2', entryId: 'e2', direction: 'down',
+    coordinates: [{ row: 2, col: 0 }, { row: 3, col: 0 }, { row: 4, col: 0 }]
   };
+  for (let row = 2; row <= 4; row++) {
+    grid[row][0] = { row, col: 0, type: 'letter', letter: 'КОТ'[row - 2], questionIds: [], wordIds: ['w2'] };
+  }
   const result = validateScanword({
     width: 8, height: 12, grid, words: [word, second], questions: []
   }, [], { requireBorderClues: false, requireConnected: false });
-  assert.ok(result.errors.some(item => item.type === 'DUPLICATE_CLUE_DIRECTION'));
-  assert.ok(result.errors.some(item => item.type === 'NON_CONTIGUOUS_WORD'));
+  assert.ok(result.errors.some(item => item.type === 'MULTIPLE_OUTGOING_ANSWERS_FROM_CLUE'));
 });
 
 test('dictionary normalization makes punctuation and spacing variants comparable', () => {

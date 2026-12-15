@@ -1,0 +1,86 @@
+name: Scanword Engine Verification
+
+on:
+  push:
+    branches:
+      - generator/p0-single-outgoing-center5-20261214
+    paths:
+      - "scanword-engine/**"
+      - "data/scanword-dictionary.json"
+      - "scripts/verify-scanword.cjs"
+      - "scripts/verify-scanword-smoke.cjs"
+      - "scripts/diagnose-scanword-seed.cjs"
+      - "scripts/diagnose-topology-patterns.cjs"
+      - "scripts/validate-scanwords.js"
+      - ".github/workflows/scanword-engine-tests.yml"
+permissions:
+  contents: read
+
+concurrency:
+  group: scanword-generator-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scanword-tests:
+    name: Engine tests and 100-board independent gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run scanword engine unit tests
+        run: npm --prefix scanword-engine test
+
+      - name: Validate dictionary and generate 100 independently checked boards
+        run: npm run test:scanword
+
+
+  independent-20-board-audit:
+    name: Independent 20-board production audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run independent serialized-board audit
+        run: node scripts/verify-scanword-smoke.cjs
+
+      - name: Preserve independent audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-scanword-audit
+          path: artifacts/scanword-20-report.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  csp-diagnostic:
+    name: Deterministic CSP dead-end diagnostic
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Inspect candidate topology masks and outgoing clue starts
+        run: node scripts/diagnose-topology-patterns.cjs
+
+      - name: Capture ordinary and special seed search traces
+        run: node scripts/diagnose-scanword-seed.cjs

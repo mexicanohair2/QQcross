@@ -80,6 +80,37 @@ function validateSlotGeometry(slot) {
     );
   }
 
+  if (slot.special === 'RIGHT_EDGE_BOUNDARY') {
+    const clue = slot.endpoints[0];
+    const terminal = slot.endpoints[1];
+    if (
+      slot.directionOptions.length !== 1
+      || !Number.isInteger(clue?.row)
+      || !Number.isInteger(clue?.col)
+      || clue.row < 0 || clue.row >= CONFIG.HEIGHT
+      || clue.col <= 0 || clue.col >= CONFIG.WIDTH - 2
+      || terminal?.row !== clue.row
+      || terminal?.col !== CONFIG.WIDTH
+      || terminal?.boundary !== true
+      || slot.length !== CONFIG.WIDTH - clue.col - 1
+    ) return false;
+    const option = slot.directionOptions[0];
+    if (
+      pointKey(option.clueCell) !== pointKey(clue)
+      || option.direction !== 'right'
+      || !option.terminalCell?.boundary
+      || option.terminalCell.row !== clue.row
+      || option.terminalCell.col !== CONFIG.WIDTH
+      || option.coordinates.length !== slot.length
+    ) return false;
+    return option.coordinates.every((coordinate, index) =>
+      coordinate.row === clue.row
+      && coordinate.col === clue.col + index + 1
+      && slot.coordinates[index]?.row === coordinate.row
+      && slot.coordinates[index]?.col === coordinate.col
+    );
+  }
+
   if (
     slot.endpoints.some(endpoint =>
       endpoint.boundary
@@ -179,6 +210,35 @@ function hasUnassignedOutgoingOption(questionKeys, unassignedSlots, directionUse
   return true;
 }
 
+function hasDistinctOutgoingClueMatching(unassignedSlots, directionUse, allowedDirections = null) {
+  const candidates = unassignedSlots.map(slot => ({
+    slotId: slot.id,
+    clueKeys: [...new Set(slot.directionOptions
+      .filter(option => !allowedDirections || allowedDirections.has(option.direction))
+      .map(option => pointKey(option.clueCell))
+      .filter(key => (directionUse.get(key)?.size ?? 0) === 0))]
+  })).sort((left, right) => left.clueKeys.length - right.clueKeys.length);
+
+  const matchedByClue = new Map();
+  function augment(candidate, visited) {
+    for (const clueKey of candidate.clueKeys) {
+      if (visited.has(clueKey)) continue;
+      visited.add(clueKey);
+      const previous = matchedByClue.get(clueKey);
+      if (!previous || augment(previous, visited)) {
+        matchedByClue.set(clueKey, candidate);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  for (const candidate of candidates) {
+    if (!candidate.clueKeys.length || !augment(candidate, new Set())) return false;
+  }
+  return true;
+}
+
 function hasEnoughContentCapacity(unassignedCount, usedImages, usedLogicClues, requiredImageCount, minimumLogicClueCells) {
   if (requiredImageCount - usedImages.size > unassignedCount) return false;
   if (minimumLogicClueCells - usedLogicClues.size > unassignedCount) return false;
@@ -254,7 +314,8 @@ function makePlacementCandidates(slot, state, indexes, options, random) {
     if (options.allowedDirections instanceof Set && !options.allowedDirections.has(orientation.direction)) continue;
     const clueKey = pointKey(orientation.clueCell);
     const usedDirections = state.directionUse.get(clueKey);
-    if (usedDirections?.has(orientation.direction)) continue;
+    // A clue cell may start at most one answer, regardless of orientation.
+    if (usedDirections?.size > 0) continue;
 
     const constraints = crossingConstraints(orientation, state.letters);
     const candidates = findCandidates(indexes, slot.length, constraints);
@@ -524,6 +585,10 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
     deepest = Math.max(deepest, state.assignments.size);
 
     if (remainingShortSlots.length === 0) return search();
+    if (!hasDistinctOutgoingClueMatching(remainingShortSlots, state.directionUse, allowedDirections)) {
+      recordDeadEnd({ reason: 'SPECIAL_SHORT_CLUE_START_MATCHING_IMPOSSIBLE', openSlots: remainingShortSlots.length });
+      return false;
+    }
 
     let chosenSlot = null;
     let chosenCandidates = null;
@@ -620,6 +685,10 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
     }
 
     const unassigned = slots.filter(slot => !state.assignments.has(slot.id));
+    if (!hasDistinctOutgoingClueMatching(unassigned, state.directionUse, allowedDirections)) {
+      recordDeadEnd({ reason: 'CLUE_START_MATCHING_IMPOSSIBLE', openSlots: unassigned.length });
+      return false;
+    }
     if (!hasEnoughContentCapacity(
       unassigned.length,
       state.usedImages,

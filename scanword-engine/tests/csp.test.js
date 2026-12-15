@@ -68,6 +68,32 @@ test('solves a cyclic four-clue topology and assigns all clue cells an outgoing 
   }
 });
 
+test('does not assign two outgoing answers to the same clue cell', () => {
+  const clue = { row: 1, col: 1 };
+  const horizontalEnd = { row: 1, col: 5 };
+  const verticalEnd = { row: 5, col: 1 };
+  const slots = [
+    slot('horizontal-from-shared-clue', clue, horizontalEnd, [
+      { row: 1, col: 2 }, { row: 1, col: 3 }, { row: 1, col: 4 }
+    ], 'right', 'left'),
+    slot('vertical-from-shared-clue', clue, verticalEnd, [
+      { row: 2, col: 1 }, { row: 3, col: 1 }, { row: 4, col: 1 }
+    ], 'down', 'up')
+  ];
+
+  const result = solveSlotsCsp(slots, fourWords, {
+    seed: 19,
+    requiredImageCount: 0,
+    minimumLogicClueCells: 0,
+    requireEveryClueStarts: false,
+    allowedDirections: ['right', 'down'],
+    maxNodes: 1000,
+    maxTimeMs: 1000
+  });
+
+  assert.equal(result.ok, false, 'a clue cell cannot own both a RIGHT and a DOWN answer');
+});
+
 test('propagates crossing letters into positional candidate indexes', () => {
   const horizontalA = { row: 2, col: 1 };
   const horizontalB = { row: 2, col: 5 };
@@ -698,4 +724,82 @@ test('keeps familiar real two-letter answers available', () => {
 
   assert.equal(result.ok, true, result.message);
   assert.equal(result.words[0].answer, 'ЁЖ');
+});
+
+
+test('accepts a rightward answer ending at the board edge', () => {
+  const coordinates = [
+    { row: 3, col: 5 },
+    { row: 3, col: 6 },
+    { row: 3, col: 7 }
+  ];
+  const boundarySlot = {
+    id: 'special-right-edge:3,4>right-boundary',
+    axis: 'horizontal',
+    length: 3,
+    endpoints: [
+      { row: 3, col: 4 },
+      { row: 3, col: 8, boundary: true }
+    ],
+    coordinates,
+    directionOptions: [{
+      clueCell: { row: 3, col: 4 },
+      terminalCell: { row: 3, col: 8, boundary: true },
+      direction: 'right',
+      coordinates
+    }],
+    special: 'RIGHT_EDGE_BOUNDARY'
+  };
+  const result = solveSlotsCsp([boundarySlot], [
+    entry('cat', 'КОТ', 'Домашнее животное из семейства кошачьих.')
+  ], {
+    seed: 27,
+    requiredImageCount: 0,
+    minimumLogicClueCells: 0,
+    allowedDirections: ['right'],
+    maxNodes: 100,
+    maxTimeMs: 500
+  });
+
+  assert.equal(result.ok, true, result.message);
+  assert.equal(result.words[0].direction, 'right');
+  assert.equal(result.words[0].special, 'RIGHT_EDGE_BOUNDARY');
+});
+
+test('rejects malformed right-edge boundary geometry', () => {
+  const coordinates = [
+    { row: 3, col: 5 },
+    { row: 3, col: 6 },
+    { row: 3, col: 7 }
+  ];
+  const malformed = {
+    id: 'special-right-edge:3,4>right-boundary',
+    axis: 'horizontal',
+    length: 3,
+    endpoints: [
+      { row: 3, col: 4 },
+      { row: 3, col: 8, boundary: true }
+    ],
+    coordinates,
+    directionOptions: [{
+      clueCell: { row: 3, col: 4 },
+      terminalCell: { row: 3, col: 8, boundary: true },
+      direction: 'down',
+      coordinates
+    }],
+    special: 'RIGHT_EDGE_BOUNDARY'
+  };
+  const result = solveSlotsCsp([malformed], [
+    entry('cat', 'КОТ', 'Домашнее животное из семейства кошачьих.')
+  ], {
+    seed: 28,
+    requiredImageCount: 0,
+    minimumLogicClueCells: 0,
+    allowedDirections: ['right', 'down'],
+    maxNodes: 100,
+    maxTimeMs: 500
+  });
+
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'INVALID_SLOT');
 });

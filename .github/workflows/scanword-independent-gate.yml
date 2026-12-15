@@ -1,0 +1,44 @@
+name: Scanword independent gate
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "scanword-engine/**"
+      - "scripts/verify-scanword-smoke.cjs"
+      - "scripts/diagnose-topology-patterns.cjs"
+      - "data/scanword-dictionary.json"
+      - ".github/workflows/scanword-independent-gate.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scanword-independent-\${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scanword-independent:
+    name: Independent 20-board production audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Inspect standard and special topology candidates
+        run: node scripts/diagnose-topology-patterns.cjs
+      - name: Run 20 independently validated production puzzles
+        run: node scripts/verify-scanword-smoke.cjs
+      - name: Preserve independent audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-scanword-audit
+          path: artifacts/scanword-20-report.json
+          if-no-files-found: warn
+          retention-days: 30
