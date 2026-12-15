@@ -56,7 +56,8 @@ The current Unified Generator prompt supplied in chat instead requires exactly o
 
 A concrete rejected scaffold demonstrates the contradiction:
 - Keeping `(0,1)` as the 11-letter DOWN clue forces columns 1 and 2 below the top row to remain letters so every left-border clue can launch a RIGHT answer of at least two letters.
-- If `(0,2)` is also a top-row clue, it has no legal outgoing slot: its downward run cannot be terminated without breaking a left-border answer, and it cannot launch a horizontal answer because that would either be a one-letter slot or add another answer from `(0,1)`.
+- A candidate pattern can make `(0,2)` launch RIGHT without reusing `(0,1)`, but the resulting top-row answer has no letter intersections with any other answer: the only letters in that run are in the top row, and no vertical answer can cross them without a question cell in that same row. The independent connectivity validator therefore rejects the topology as `DISCONNECTED_TOPOLOGY`.
+- Adding a top-row question inside that run either splits it into a one-letter slot, leaves a passive question, or requires a column/question placement that breaks a left-border answer of at least two letters.
 - If `(0,2)` is changed to a letter, it is covered horizontally by the left-border words but the full-top-row clue requirement is broken.
 - The previous pattern `.#...###` created a horizontal slot from `(0,1)` as well as the special DOWN slot, violating one-outgoing ownership.
 
