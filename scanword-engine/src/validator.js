@@ -642,40 +642,6 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       }
     }
 
-    // A question cell is a shared junction whether a word starts there,
-    // ends there, or several words terminate there. The topology validator
-    // treats all endpoint pairs symmetrically, so the independent word-graph
-    // validator must do the same instead of connecting only terminal→start.
-    const ownersByQuestionCell = new Map();
-    for (const word of words) {
-      const endpoints = [word.clue];
-      if (word.special !== 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
-        && word.special !== 'LEFT_BORDER_RIGHT_BOUNDARY') {
-        const vector = DIRECTIONS[word.direction];
-        if (vector) {
-          endpoints.push({
-            row: word.clue.row + vector.dr * (word.answer.length + 1),
-            col: word.clue.col + vector.dc * (word.answer.length + 1)
-          });
-        }
-      }
-      for (const endpoint of endpoints) {
-        if (!inBounds(endpoint?.row, endpoint?.col)) continue;
-        const key = pointKey(endpoint);
-        if (!ownersByQuestionCell.has(key)) ownersByQuestionCell.set(key, new Set());
-        ownersByQuestionCell.get(key).add(word.id);
-      }
-    }
-    for (const owners of ownersByQuestionCell.values()) {
-      const ids = [...owners];
-      for (let i = 0; i < ids.length; i++) {
-        for (let j = i + 1; j < ids.length; j++) {
-          adjacency.get(ids[i])?.add(ids[j]);
-          adjacency.get(ids[j])?.add(ids[i]);
-        }
-      }
-    }
-
     const firstId = words[0]?.id;
     const reached = new Set(firstId ? [firstId] : []);
     const queue = firstId ? [firstId] : [];
