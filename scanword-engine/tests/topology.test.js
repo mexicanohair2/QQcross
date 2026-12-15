@@ -25,7 +25,7 @@ function setQuestion(grid, row, col) {
   };
 }
 
-test('derives horizontal slots and both horizontal orientations', () => {
+test('derives a single RIGHT orientation for horizontal slots', () => {
   const grid = makeGrid();
   setQuestion(grid, 2, 0);
   setQuestion(grid, 2, 4);
@@ -35,20 +35,15 @@ test('derives horizontal slots and both horizontal orientations', () => {
 
   assert.ok(slot);
   assert.equal(slot.length, 3);
-  assert.deepEqual(slot.directionOptions.map(item => item.direction), ['right', 'left']);
+  assert.deepEqual(slot.directionOptions.map(item => item.direction), ['right']);
   assert.deepEqual(slot.directionOptions[0].coordinates, [
     { row: 2, col: 1 },
     { row: 2, col: 2 },
     { row: 2, col: 3 }
   ]);
-  assert.deepEqual(slot.directionOptions[1].coordinates, [
-    { row: 2, col: 3 },
-    { row: 2, col: 2 },
-    { row: 2, col: 1 }
-  ]);
 });
 
-test('derives vertical slots and both vertical orientations', () => {
+test('derives a single DOWN orientation for vertical slots', () => {
   const grid = makeGrid();
   setQuestion(grid, 0, 4);
   setQuestion(grid, 5, 4);
@@ -58,7 +53,32 @@ test('derives vertical slots and both vertical orientations', () => {
 
   assert.ok(slot);
   assert.equal(slot.length, 4);
-  assert.deepEqual(slot.directionOptions.map(item => item.direction), ['down', 'up']);
+  assert.deepEqual(slot.directionOptions.map(item => item.direction), ['down']);
+});
+
+test('rejects a dual geometric start instead of silently suppressing one answer', () => {
+  const grid = makeGrid('letter');
+  setQuestion(grid, 0, 1);
+  setQuestion(grid, 0, 4);
+  setQuestion(grid, 0, 7);
+  setQuestion(grid, 4, 4);
+
+  const result = deriveWordSlots(grid, { allowSpecialElevenBoundary: false });
+  const outgoing = result.slots.filter(slot =>
+    slot.directionOptions[0].clueCell.row === 0
+      && slot.directionOptions[0].clueCell.col === 4
+  );
+  assert.equal(outgoing.length, 2);
+  assert.deepEqual(
+    outgoing.map(slot => slot.directionOptions[0].direction).sort(),
+    ['down', 'right']
+  );
+
+  const validation = validateTopology(grid, { allowSpecialElevenBoundary: false });
+  assert.ok(validation.errors.some(error =>
+    error.type === 'MULTIPLE_OUTGOING_SLOTS_FROM_CLUE_CELL'
+      && error.row === 0 && error.col === 4
+  ));
 });
 
 test('does not turn a one-letter gap into an answer', () => {
@@ -85,6 +105,26 @@ test('recognizes only the exact eleven-letter bottom boundary exception', () => 
   assert.deepEqual(special.directionOptions.map(item => item.direction), ['down']);
 });
 
+test('the eleven-letter anchor does not also start a horizontal top-row answer', () => {
+  const grid = makeGrid();
+  setQuestion(grid, 0, 1);
+  setQuestion(grid, 0, 4);
+  setQuestion(grid, 0, 7);
+
+  const result = deriveWordSlots(grid);
+  const outgoing = result.slots.filter(slot =>
+    slot.directionOptions[0].clueCell.row === 0
+      && slot.directionOptions[0].clueCell.col === 1
+  );
+  assert.equal(outgoing.length, 1);
+  assert.equal(outgoing[0].special, 'ELEVEN_LETTER_BOTTOM_BOUNDARY');
+  assert.equal(outgoing[0].directionOptions[0].direction, 'down');
+  assert.ok(result.slots.some(slot =>
+    slot.axis === 'horizontal' && slot.directionOptions[0].clueCell.row === 0
+      && slot.directionOptions[0].clueCell.col === 4
+  ));
+});
+
 test('does not grant the boundary exception when an intermediate cell is a clue', () => {
   const grid = makeGrid();
   setQuestion(grid, 0, 1);
@@ -108,23 +148,18 @@ test('validates borders and reports unassigned and orphan cells independently', 
   assert.equal(result.metrics.totalCells, 96);
 });
 
-test('coordinate helper obeys the canonical four-direction table', () => {
+test('coordinate helper exposes only the production RIGHT and DOWN directions', () => {
   assert.deepEqual(getAnswerCoordinates({ row: 2, col: 2 }, 'right', 2), [
     { row: 2, col: 3 }, { row: 2, col: 4 }
-  ]);
-  assert.deepEqual(getAnswerCoordinates({ row: 2, col: 2 }, 'left', 2), [
-    { row: 2, col: 1 }, { row: 2, col: 0 }
   ]);
   assert.deepEqual(getAnswerCoordinates({ row: 2, col: 2 }, 'down', 2), [
     { row: 3, col: 2 }, { row: 4, col: 2 }
   ]);
-  assert.deepEqual(getAnswerCoordinates({ row: 2, col: 2 }, 'up', 2), [
-    { row: 1, col: 2 }, { row: 0, col: 2 }
-  ]);
-  assert.equal(getAnswerCoordinates({ row: 0, col: 0 }, 'up', 1), null);
+  assert.equal(getAnswerCoordinates({ row: 2, col: 2 }, 'reverse-horizontal', 2), null);
+  assert.equal(getAnswerCoordinates({ row: 2, col: 2 }, 'reverse-vertical', 2), null);
 });
 
-test('supports dynamic top-row clue omissions while covering all 96 cells', () => {
+test('rejects a fully assigned dynamic top row with duplicate clue ownership and disconnected topology', () => {
   const rows = [
     '.#..#..#',
     '#..#.##.',
@@ -150,13 +185,17 @@ test('supports dynamic top-row clue omissions while covering all 96 cells', () =
     }
   }
 
-  const result = validateTopology(grid, { requireConnected: true });
-  assert.equal(result.valid, true, JSON.stringify(result.errors));
+  const result = validateTopology(grid, { requireConnected: true, allowSpecialElevenBoundary: false });
+  assert.equal(result.valid, false);
   assert.equal(result.metrics.totalCells, 96);
   assert.equal(result.metrics.questionCells, 34);
   assert.ok(result.metrics.horizontalSlots + result.metrics.verticalSlots >= 25);
   assert.ok(result.slots.some(slot => slot.axis === 'horizontal' && slot.endpoints[0].row === 0));
-  assert.ok(result.errors.length === 0);
+  assert.ok(result.errors.some(error =>
+    error.type === 'MULTIPLE_OUTGOING_SLOTS_FROM_CLUE_CELL'
+      && error.row === 0 && error.col === 4
+  ));
+  assert.ok(result.errors.some(error => error.type === 'DISCONNECTED_TOPOLOGY'));
 });
 
 test('requires the top-left anchor and complete left border, but not every top-row cell', () => {
@@ -199,7 +238,8 @@ test('generates varied, connected topologies rather than one fixed board layout'
     assert.ok(result.topology.slots.length >= 19);
     assert.ok(result.topology.slots.filter(slot => slot.length === 2).length <= 8);
     assert.ok(result.topology.metrics.questionCells >= 20);
-    assert.ok(result.topology.metrics.centerQuestionCells >= 3);
+    assert.ok(result.topology.metrics.centerQuestionCells >= 5);
+    assert.ok(result.topology.metrics.centerActionableClueCells >= 5, 'at least five central question cells must launch actual answers');
     patterns.add(result.topology.pattern.join('/'));
   }
   assert.ok(patterns.size >= 3, 'expected multiple distinct topologies, got ' + patterns.size);
@@ -214,6 +254,21 @@ test('offers the exact optional eleven-letter vertical boundary slot', () => {
   assert.deepEqual(special.directionOptions.map(item => item.direction), ['down']);
   assert.deepEqual(special.coordinates[0], { row: 1, col: 1 });
   assert.deepEqual(special.coordinates[10], { row: 11, col: 1 });
+
+  const outgoingFromSpecialAnchor = result.topology.slots.filter(slot =>
+    slot.directionOptions.some(option =>
+      option.clueCell.row === 0 && option.clueCell.col === 1
+    )
+  );
+  assert.equal(outgoingFromSpecialAnchor.length, 1, 'The eleven-letter start must not also launch a horizontal answer.');
+  assert.equal(outgoingFromSpecialAnchor[0].special, 'ELEVEN_LETTER_BOTTOM_BOUNDARY');
+  assert.ok(result.topology.metrics.centerActionableClueCells >= 5, 'special boards also need five actionable central clues');
+
+  const topHorizontal = result.topology.slots.find(slot =>
+    slot.axis === 'horizontal' && slot.endpoints[0].row === 0
+  );
+  assert.ok(topHorizontal);
+  assert.equal(topHorizontal.directionOptions[0].clueCell.col, 2);
 });
 
 

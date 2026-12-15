@@ -129,9 +129,21 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     }
   }
 
+  const interiorQuestionCells = grid.slice(1).reduce((total, row) =>
+    total + row.slice(1, CONFIG.WIDTH - 1).filter(cell => cell?.type === 'question').length, 0);
+  const centerQuestionCells = grid.slice(3, 9).reduce((total, row) =>
+    total + row.slice(3, 6).filter(cell => cell?.type === 'question').length, 0);
+  if (interiorQuestionCells < 6) {
+    add('INSUFFICIENT_INTERIOR_QUESTION_CELLS', 'Внутри поля должно быть не менее шести вопросных клеток.', { actual: interiorQuestionCells, required: 6 });
+  }
+  if (centerQuestionCells < 5) {
+    add('INSUFFICIENT_CENTER_QUESTION_CELLS', 'В центральной зоне должно быть не менее пяти вопросных клеток.', { actual: centerQuestionCells, required: 5 });
+  }
+
   const wordById = new Map();
   const answerOwners = new Map();
   const clueDirectionUse = new Map();
+  const clueStartUse = new Map();
   const expectedWordIds = new Map();
   const expectedLetters = new Map();
   const questionRecordsByWord = new Map();
@@ -163,6 +175,17 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     if (answer.length < 2 || answer.length > CONFIG.MAX_WORD_LENGTH) {
       add('ANSWER_LENGTH_OUT_OF_RANGE', 'Длина ответа должна быть от 2 до 11 букв.', {
         wordId: word.id, length: answer.length
+      });
+    }
+    if (word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY') {
+      if (answer.length !== 11) {
+        add('INVALID_SPECIAL_ANSWER_LENGTH', 'Специальный ответ должен содержать ровно 11 букв.', {
+          wordId: word.id, length: answer.length
+        });
+      }
+    } else if (answer.length > 5) {
+      add('ORDINARY_ANSWER_TOO_LONG', 'Обычные ответы должны содержать от двух до пяти букв; длинный ответ разрешён только по специальному правилу из 11 букв.', {
+        wordId: word.id, length: answer.length, maximum: 5
       });
     }
     const allowedShortAnswers = new Set((options.allowedShortAnswers ?? [
@@ -221,6 +244,15 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       add('WORD_START_NOT_QUESTION', 'Ответ должен начинаться из вопросной клетки.', {
         wordId: word.id, row: clue.row, col: clue.col
       });
+    }
+
+    const clueStartKey = pointKey(clue);
+    if (clueStartUse.has(clueStartKey)) {
+      add('MULTIPLE_OUTGOING_ANSWERS_FROM_CLUE', 'Одна вопросная клетка может запускать не более одного ответа независимо от направления.', {
+        wordId: word.id, otherWordId: clueStartUse.get(clueStartKey), row: clue.row, col: clue.col
+      });
+    } else {
+      clueStartUse.set(clueStartKey, word.id);
     }
 
     const directionKey = pointKey(clue) + '|' + word.direction;
@@ -290,11 +322,6 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       row: clue.row + vector.dr * (answer.length + 1),
       col: clue.col + vector.dc * (answer.length + 1)
     };
-    if (word.direction === 'up' && terminal.row === 0 && terminal.col === CONFIG.WIDTH - 1) {
-      add('INVALID_LOWER_RIGHT_TERMINAL_DIRECTION', 'Верхняя правая вопросная клетка должна быть началом вертикального ответа вниз.', {
-        wordId: word.id, clue, direction: word.direction, terminal
-      });
-    }
 
     if (word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY') {
       specialCount++;
@@ -527,12 +554,34 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
           && word.answer.length === length;
       });
 
-      if (matches.length !== 1) {
+      if (matches.length === 0) {
+        const firstKey = pointKey(first);
+        const ownedEndpoint = clueStartUse.has(firstKey) || terminalQuestionKeys.has(firstKey);
+        let coveredByRegisteredAnswers = ownedEndpoint;
+        for (let offset = 1; coveredByRegisteredAnswers && offset <= length; offset++) {
+          const coordinate = horizontal
+            ? { row: fixedIndex, col: start + offset }
+            : { row: start + offset, col: fixedIndex };
+          const letterKey = pointKey(coordinate);
+          if (
+            grid[coordinate.row][coordinate.col]?.type !== 'letter'
+            || (expectedWordIds.get(letterKey)?.size ?? 0) === 0
+          ) coveredByRegisteredAnswers = false;
+        }
+        // A geometric RIGHT/DOWN alternative is not an answer when its
+        // question cell already owns another direction and every letter is
+        // independently covered by registered crossing answers.
+        if (!coveredByRegisteredAnswers) {
+          add(
+            'UNREGISTERED_ANSWER_SLOT',
+            'Между вопросными клетками найден ответный слот без зарегистрированного слова.',
+            { axis, first, last, length, wordIds: [] }
+          );
+        }
+      } else if (matches.length > 1) {
         add(
-          matches.length === 0 ? 'UNREGISTERED_ANSWER_SLOT' : 'DUPLICATE_ANSWER_SLOT',
-          matches.length === 0
-            ? 'Между вопросными клетками найден ответный слот без зарегистрированного слова.'
-            : 'Один геометрический слот назначен нескольким ответам.',
+          'DUPLICATE_ANSWER_SLOT',
+          'Один геометрический слот назначен нескольким ответам.',
           { axis, first, last, length, wordIds: matches.map(word => word.id) }
         );
       } else {

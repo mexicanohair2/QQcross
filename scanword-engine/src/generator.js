@@ -114,48 +114,23 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
   const normalizeInitial = letter => foldYo && letter === 'Ё' ? 'Е' : letter;
   const requiredImageCount = requirements.requiredImageCount ?? 4;
   const minimumLogicClueCells = requirements.minimumLogicClueCells ?? 3;
-  const rowPatterns = [];
-
-  for (let first = 3; first <= 5; first++) {
-    for (let second = first + 3; second <= 8; second++) {
-      for (let third = second + 3; third <= 11; third++) {
-        rowPatterns.push([first, second, third]);
-      }
-    }
-  }
-
-  const topologies = rowPatterns.map(rows => ({
-    rows,
-    patternKey: 'split-' + rows.join('-'),
-    specialPattern: null,
-    result: generateTopology({
-      seed: 1,
-      includeSpecialEleven: true,
-      specialSplitRows: rows,
-      maxAttempts: 1,
-      maxTwoLetterSlots: requirements.maxTwoLetterSlots ?? 5
-    })
-  })).filter(item => item.result.ok);
-
-  // The independently audited two-short-slot layout is valid only when its
-  // eleven-letter boundary answer is present. Keep it as a dedicated CSP
-  // candidate instead of trying to use it for ordinary disconnected boards.
+  // The production special topology is currently the independently audited
+  // low-short scaffold. Do not enumerate 35 split-row labels that all resolve
+  // to the same actual grid; deduplicate geometry before dictionary planning.
   const lowShortPattern = getTopologyScaffolds()[3];
   const lowShortTopology = generateTopology({
     seed: 1,
     includeSpecialEleven: true,
     specialPattern: lowShortPattern,
     maxAttempts: 1,
-    maxTwoLetterSlots: 4
+    maxTwoLetterSlots: requirements.maxTwoLetterSlots ?? 5
   });
-  if (lowShortTopology.ok) {
-    topologies.push({
-      rows: [3, 7, 11],
-      patternKey: 'low-short',
-      specialPattern: lowShortPattern,
-      result: lowShortTopology
-    });
-  }
+  const topologies = lowShortTopology.ok ? [{
+    rows: [3, 7, 11],
+    patternKey: 'low-short',
+    specialPattern: lowShortPattern,
+    result: lowShortTopology
+  }] : [];
 
   const plans = [];
   const uniqueAnswers = new Set();
@@ -165,6 +140,7 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
     missingSlotDomains: 0,
     arcConsistencyRejected: 0,
     shortAnswerMatchingRejected: 0,
+    answerMatchingRejected: 0,
     contentRequirementsRejected: 0,
     viablePlans: 0
   };
@@ -235,6 +211,26 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
             answer: entry.answer,
             rows: topology.rows,
             ...arcDiagnostics
+          };
+        }
+        continue;
+      }
+
+      const allAnswerDomains = domains.map(domain => new Set(domain.options.map(option =>
+        canonicalAnswerKey(option.entry.answer, { foldYo })
+      )));
+      if (!canAssignDistinctShortAnswers(allAnswerDomains)) {
+        planDiagnostics.answerMatchingRejected++;
+        if (!planDiagnostics.firstAnswerMatchingFailure) {
+          planDiagnostics.firstAnswerMatchingFailure = {
+            answer: entry.answer,
+            rows: topology.rows,
+            domains: domains.map(domain => ({
+              slotId: domain.slot.id,
+              length: domain.slot.length,
+              candidateCount: domain.options.length,
+              firstAnswers: domain.options.slice(0, 8).map(option => option.entry.answer)
+            }))
           };
         }
         continue;
@@ -403,25 +399,33 @@ export function generateScanword(inputDictionary, options = {}) {
       ? sequenceIndex % 4 === 0
       : random() < (options.specialElevenLetterChance ?? CONFIG.SPECIAL_ELEVEN_LETTER_CHANCE)
   );
+  // Successful ordinary boards already benchmark below 500 ms. Bound the
+  // entire generation attempt (not each topology retry) so hard seeds cannot
+  // multiply a 1.2 s CSP limit by sixteen and stall the game worker.
+  const maxGenerationTimeMs = Math.max(
+    100,
+    Number.isFinite(options.maxGenerationTimeMs)
+      ? options.maxGenerationTimeMs
+      : wantsEleven ? 1800 : 500
+  );
   // Build and rank the compatible special plan pool once per puzzle. Re-running
   // the full dictionary/topology arc-consistency pass for every retry was
   // unnecessary work and could consume most of the worker's 16-second limit.
   const specialPlanDiagnostics = {};
-  const specialPlanPool = wantsEleven
+  const specialPlanPool = (wantsEleven
     ? chooseSpecialElevenPlan(prepared.entries, random, options.foldYo === true, indexes, {
         ...options,
         returnAllPlans: true,
         planDiagnostics: options.capturePlanDiagnostics ? specialPlanDiagnostics : null
       })
-    : [];
+    : []) ?? [];
 
   // Prefer exactly one low-short topology attempt when it has a compatible
   // dictionary/CSP domain, then retain the best conventional topology as the
   // bounded fallback. Do not spend both retries on near-identical templates.
   const firstLowShortPlan = specialPlanPool.find(plan => plan.patternKey === 'low-short');
-  const conventionalSpecialPlans = specialPlanPool.filter(plan => plan.patternKey !== 'low-short');
   const specialPlanSequence = firstLowShortPlan
-    ? [firstLowShortPlan, ...conventionalSpecialPlans]
+    ? [firstLowShortPlan, ...specialPlanPool.filter(plan => plan !== firstLowShortPlan)]
     : specialPlanPool;
   if (options.capturePlanDiagnostics) {
     specialPlanDiagnostics.lowShortViablePlans = specialPlanPool.filter(plan => plan.patternKey === 'low-short').length;
@@ -441,8 +445,26 @@ export function generateScanword(inputDictionary, options = {}) {
   let bestDiagnostic = null;
   const specialElevenPlanDiagnostics = [];
 
+  let generationBudgetExceeded = false;
   for (let attempt = 0; attempt < maxTopologies; attempt++) {
+    const elapsedBeforeAttempt = now() - started;
+    const remainingBudgetMs = maxGenerationTimeMs - elapsedBeforeAttempt;
+    if (remainingBudgetMs <= 0) {
+      generationBudgetExceeded = true;
+      countFailure(rejectedReasons, 'GENERATION_TIME_BUDGET_EXCEEDED');
+      attempts.push({
+        attempt: attempt + 1,
+        reason: 'GENERATION_TIME_BUDGET_EXCEEDED',
+        elapsedMs: Math.round(elapsedBeforeAttempt),
+        budgetMs: maxGenerationTimeMs
+      });
+      break;
+    }
     const useSpecial = wantsEleven && attempt < specialAttempts;
+    const attemptTimeBudgetMs = Math.max(1, Math.min(
+      useSpecial ? specialMaxCspTimeMs : maxCspTimeMs,
+      remainingBudgetMs
+    ));
     const specialPlan = useSpecial ? specialPlanSequence[specialPlanOffset + attempt] ?? null : null;
     if (useSpecial && options.capturePlanDiagnostics) {
       specialElevenPlanDiagnostics.push({
@@ -477,7 +499,8 @@ export function generateScanword(inputDictionary, options = {}) {
         attempt: attempt + 1,
         seed: topologySeed,
         reason: topologyResult.reason,
-        topologyAttempts: topologyResult.attempts
+        topologyAttempts: topologyResult.attempts,
+        topologyDiagnostics: topologyResult.diagnostics ?? []
       });
       bestDiagnostic = topologyResult;
       continue;
@@ -503,7 +526,7 @@ export function generateScanword(inputDictionary, options = {}) {
       preparedDictionary: prepared,
       indexes,
       maxNodes,
-      maxTimeMs: useSpecialTopology ? specialMaxCspTimeMs : maxCspTimeMs,
+      maxTimeMs: attemptTimeBudgetMs,
       requiredImageCount,
       minimumLogicClueCells,
       requireEveryClueStarts: false,
@@ -518,6 +541,7 @@ export function generateScanword(inputDictionary, options = {}) {
     });
 
     if (!solved.ok) {
+      if (now() - started >= maxGenerationTimeMs) generationBudgetExceeded = true;
       countFailure(rejectedReasons, solved.reason);
       attempts.push({
         attempt: attempt + 1,
@@ -554,6 +578,19 @@ export function generateScanword(inputDictionary, options = {}) {
       });
       bestDiagnostic = assembled;
       continue;
+    }
+
+    if (now() - started > maxGenerationTimeMs) {
+      generationBudgetExceeded = true;
+      countFailure(rejectedReasons, 'GENERATION_TIME_BUDGET_EXCEEDED');
+      attempts.push({
+        attempt: attempt + 1,
+        seed: topologySeed,
+        reason: 'GENERATION_TIME_BUDGET_EXCEEDED',
+        elapsedMs: Math.round(now() - started),
+        budgetMs: maxGenerationTimeMs
+      });
+      break;
     }
 
     const scanword = assembled.scanword;
@@ -628,6 +665,7 @@ export function generateScanword(inputDictionary, options = {}) {
         nodes: solved.nodes,
         deepest: solved.deepest,
         elapsedMs: Math.round(now() - started),
+        generationBudgetMs: maxGenerationTimeMs,
         cspElapsedMs: solved.elapsedMs,
         score,
         specialElevenLetterQuestion: scanword.metadata.specialElevenLetterQuestion,
@@ -642,9 +680,17 @@ export function generateScanword(inputDictionary, options = {}) {
     };
   }
 
-  return fail('NO_VALID_SCANWORD', seed, started, attempts, rejectedReasons, {
-    dictionaryStats: prepared.stats,
-    lastDiagnostic: bestDiagnostic,
-    requestedSpecialEleven: wantsEleven
-  });
+  return fail(
+    generationBudgetExceeded ? 'GENERATION_TIME_BUDGET_EXCEEDED' : 'NO_VALID_SCANWORD',
+    seed,
+    started,
+    attempts,
+    rejectedReasons,
+    {
+      dictionaryStats: prepared.stats,
+      lastDiagnostic: bestDiagnostic,
+      requestedSpecialEleven: wantsEleven,
+      generationBudgetMs: maxGenerationTimeMs
+    }
+  );
 }

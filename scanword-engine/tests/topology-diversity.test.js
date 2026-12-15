@@ -5,6 +5,7 @@ import { generateTopology, getTopologyScaffolds } from '../src/topology-builder.
 test('seeded topology generation produces broad geometric variety while preserving the playable border contract', () => {
   const patterns = new Set();
   const questionCounts = new Set();
+  const patternsByScaffold = new Map();
 
   for (let seed = 1; seed <= 64; seed++) {
     const result = generateTopology({
@@ -31,18 +32,23 @@ test('seeded topology generation produces broad geometric variety while preservi
     assert.ok(result.topology.validation.metrics.letterCells >= 30);
     assert.ok(result.topology.validation.metrics.questionCells >= 20);
     assert.ok(result.topology.metrics.interiorQuestionCells >= 6, 'boards need at least six interior question cells; seed=' + seed);
+    assert.ok(result.topology.metrics.centerQuestionCells >= 5, 'boards need at least five central question cells; seed=' + seed);
+    assert.ok(result.topology.metrics.centerActionableClueCells >= 5, 'boards need at least five central actionable clues; seed=' + seed);
     assert.equal(rows[0].slice(1).split('').filter(cell => cell === '#').length, 3, 'top row must carry the three main clue anchors');
     for (let row = 1; row < 11; row++) {
       assert.equal(rows[row][7], '.', 'the right edge must not remain a full clue column; row=' + row + ', seed=' + seed);
     }
     assert.equal(rows[11][7], '#', 'the lower-right terminal cell must close the long vertical answer');
-    patterns.add(rows.join('/'));
+    const pattern = rows.join('/');
+    patterns.add(pattern);
+    if (!patternsByScaffold.has(result.scaffoldIndex)) patternsByScaffold.set(result.scaffoldIndex, new Set());
+    patternsByScaffold.get(result.scaffoldIndex).add(pattern);
     questionCounts.add(result.topology.validation.metrics.questionCells);
   }
 
   assert.ok(
     patterns.size >= 12,
-    '64 seeds should generate at least 12 distinct topologies; got ' + patterns.size
+    '64 seeds should generate at least 12 distinct topologies; got ' + patterns.size + '; per scaffold=' + JSON.stringify([...patternsByScaffold].map(([index, values]) => [index, values.size])) + ': ' + [...patterns].join(' | ')
   );
   assert.ok(
     questionCounts.size >= 2,
@@ -73,11 +79,11 @@ test('topology generation is deterministic for a fixed seed', () => {
 
 test('low-short scaffold is accepted only with its mandatory 11-letter crossing chain', () => {
   const scaffolds = getTopologyScaffolds();
-  assert.equal(scaffolds.length, 4);
+  assert.equal(scaffolds.length, 10);
   const specialPattern = scaffolds[3];
   assert.deepEqual(specialPattern, [
-    '.#...###',
-    '#...#...',
+    '.##...##',
+    '#...##..',
     '#...#...',
     '#...#...',
     '#......#',
@@ -100,7 +106,9 @@ test('low-short scaffold is accepted only with its mandatory 11-letter crossing 
 
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(result.topology.validation.valid, true);
-  assert.ok(result.topology.metrics.interiorQuestionCells >= 3);
+  assert.ok(result.topology.metrics.interiorQuestionCells >= 6);
+  assert.ok(result.topology.metrics.centerQuestionCells >= 5);
+  assert.ok(result.topology.metrics.centerActionableClueCells >= 5);
   assert.equal(result.topology.metrics.totalCells, 96);
   assert.equal(result.topology.pattern.length, 12);
   assert.ok(result.topology.pattern.every(row => row.length === 8));

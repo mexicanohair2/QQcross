@@ -50,9 +50,7 @@ function hasValidShape(grid) {
 function makeSlot(axis, first, last, coordinates) {
   const horizontal = axis === 'horizontal';
   const forwardDirection = horizontal ? 'right' : 'down';
-  const reverseDirection = horizontal ? 'left' : 'up';
   const forward = coordinates.map(item => ({ ...item }));
-  const reverse = [...coordinates].reverse().map(item => ({ ...item }));
 
   const endsAtRightEdge = horizontal && last.col === CONFIG.WIDTH - 1;
   const endsAtBottomEdge = last.row === CONFIG.HEIGHT - 1;
@@ -68,20 +66,12 @@ function makeSlot(axis, first, last, coordinates) {
     length: coordinates.length,
     endpoints: [{ ...first }, { ...last }],
     coordinates: forward,
-    directionOptions: [
-      {
-        clueCell: { ...first },
-        terminalCell: { ...last },
-        direction: forwardDirection,
-        coordinates: forward.map(item => ({ ...item }))
-      },
-      {
-        clueCell: { ...last },
-        terminalCell: { ...first },
-        direction: reverseDirection,
-        coordinates: reverse.map(item => ({ ...item }))
-      }
-    ],
+    directionOptions: [{
+      clueCell: { ...first },
+      terminalCell: { ...last },
+      direction: forwardDirection,
+      coordinates: forward.map(item => ({ ...item }))
+    }],
     special: null
   };
 }
@@ -108,8 +98,9 @@ export function getAnswerCoordinates(clueCell, direction, length) {
  * Derives geometric candidate slots from a role grid.
  *
  * A normal answer slot is a run of at least two letter cells between two
- * consecutive question cells on one row or column. Both endpoint orientations
- * are retained, allowing the CSP stage to choose right/left/down/up.
+ * consecutive question cells on one row or column. The first endpoint is the
+ * actionable clue and the second is a terminal marker; only RIGHT and DOWN
+ * are emitted, so terminal markers are never promoted to reverse clue starts.
  *
  * One-letter gaps are intentionally not promoted to answers.
  */
@@ -129,6 +120,10 @@ export function deriveWordSlots(grid, options = {}) {
     };
   }
 
+  const specialElevenActive = options.allowSpecialElevenBoundary !== false
+    && grid[0][1].type === 'question'
+    && Array.from({ length: 11 }, (_, index) => grid[index + 1][1].type === 'letter').every(Boolean);
+
   function scanLine(axis, fixedIndex) {
     const horizontal = axis === 'horizontal';
     const lineLength = horizontal ? CONFIG.WIDTH : CONFIG.HEIGHT;
@@ -143,6 +138,7 @@ export function deriveWordSlots(grid, options = {}) {
     for (let index = 0; index < questionPositions.length - 1; index++) {
       const from = questionPositions[index];
       const to = questionPositions[index + 1];
+      if (specialElevenActive && horizontal && fixedIndex === 0 && from === 1) continue;
       const length = to - from - 1;
       if (length <= 0) continue;
 
@@ -262,6 +258,9 @@ export function deriveWordSlots(grid, options = {}) {
     }
   }
 
+  // Preserve all geometric candidates. Selecting one direction here can
+  // conceal a second outgoing answer and orphan the suppressed slot's letters.
+  // Let validateTopology reject duplicate starts as a hard geometry error.
   return { slots, errors, warnings };
 }
 
@@ -404,6 +403,29 @@ export function validateTopology(grid, options = {}) {
   warnings.push(...derived.warnings);
 
   const coverage = collectSlotCoverage(derived.slots);
+
+  // A question cell may be the terminal of a previous answer and the start
+  // of one next answer, but it may never start both a RIGHT and a DOWN answer.
+  const outgoingSlotsByClue = new Map();
+  for (const slot of derived.slots) {
+    const clue = slot.directionOptions?.[0]?.clueCell;
+    if (!clue) continue;
+    const clueKey = keyOf(clue);
+    if (!outgoingSlotsByClue.has(clueKey)) outgoingSlotsByClue.set(clueKey, []);
+    outgoingSlotsByClue.get(clueKey).push(slot.id);
+  }
+  for (const [clueKey, slotIds] of outgoingSlotsByClue) {
+    if (slotIds.length > 1) {
+      const [row, col] = clueKey.split(',').map(Number);
+      errors.push({
+        type: 'MULTIPLE_OUTGOING_SLOTS_FROM_CLUE_CELL',
+        message: 'Одна вопросная клетка не может начинать более одного ответа.',
+        row,
+        col,
+        slotIds
+      });
+    }
+  }
 
   for (let row = 0; row < CONFIG.HEIGHT; row++) {
     for (let col = 0; col < CONFIG.WIDTH; col++) {

@@ -88,7 +88,7 @@ function validateSlotGeometry(slot) {
       || endpoint.row < 0 || endpoint.row >= CONFIG.HEIGHT
       || endpoint.col < 0 || endpoint.col >= CONFIG.WIDTH
     )
-    || slot.directionOptions.length !== 2
+    || slot.directionOptions.length !== 1
   ) return false;
 
   const [start, end] = slot.endpoints;
@@ -111,43 +111,30 @@ function validateSlotGeometry(slot) {
     ) return false;
   }
 
-  const expectedDirections = horizontal ? new Set(['right', 'left']) : new Set(['down', 'up']);
-  if (
-    slot.directionOptions.length !== expectedDirections.size
-    || slot.directionOptions.some(option => !expectedDirections.has(option.direction))
-  ) return false;
-
-  for (const option of slot.directionOptions ?? []) {
-    const vector = DIRECTIONS[option.direction];
-    if (!vector || !option.clueCell || !option.terminalCell) return false;
-
-    const clueKey = pointKey(option.clueCell);
-    const terminalKey = pointKey(option.terminalCell);
-    if (!(
-      (clueKey === firstKey && terminalKey === lastKey)
-      || (clueKey === lastKey && terminalKey === firstKey)
-    )) return false;
-
-    if (!Array.isArray(option.coordinates) || option.coordinates.length !== slot.length) return false;
-    const baseCoordinates = new Set(slot.coordinates.map(pointKey));
-    if (option.coordinates.some(coordinate => !baseCoordinates.has(pointKey(coordinate)))) return false;
-    for (let index = 0; index < option.coordinates.length; index++) {
-      const expectedRow = option.clueCell.row + vector.dr * (index + 1);
-      const expectedCol = option.clueCell.col + vector.dc * (index + 1);
-      if (
-        option.coordinates[index].row !== expectedRow
-        || option.coordinates[index].col !== expectedCol
-        || expectedRow < 0
-        || expectedCol < 0
-        || expectedRow >= CONFIG.HEIGHT
-        || expectedCol >= CONFIG.WIDTH
-      ) return false;
-    }
-    const last = option.coordinates[option.coordinates.length - 1];
-    const terminalRow = last.row + vector.dr;
-    const terminalCol = last.col + vector.dc;
-    if (terminalRow !== option.terminalCell.row || terminalCol !== option.terminalCell.col) return false;
+  const expectedDirection = horizontal ? 'right' : 'down';
+  const option = slot.directionOptions[0];
+  if (option.direction !== expectedDirection) return false;
+  const vector = DIRECTIONS[option.direction];
+  if (!vector || !option.clueCell || !option.terminalCell) return false;
+  if (pointKey(option.clueCell) !== firstKey || pointKey(option.terminalCell) !== lastKey) return false;
+  if (!Array.isArray(option.coordinates) || option.coordinates.length !== slot.length) return false;
+  for (let index = 0; index < option.coordinates.length; index++) {
+    const expectedRow = option.clueCell.row + vector.dr * (index + 1);
+    const expectedCol = option.clueCell.col + vector.dc * (index + 1);
+    if (
+      option.coordinates[index].row !== expectedRow
+      || option.coordinates[index].col !== expectedCol
+      || expectedRow < 0
+      || expectedCol < 0
+      || expectedRow >= CONFIG.HEIGHT
+      || expectedCol >= CONFIG.WIDTH
+      || pointKey(option.coordinates[index]) !== pointKey(slot.coordinates[index])
+    ) return false;
   }
+  const last = option.coordinates[option.coordinates.length - 1];
+  const terminalRow = last.row + vector.dr;
+  const terminalCol = last.col + vector.dc;
+  if (terminalRow !== option.terminalCell.row || terminalCol !== option.terminalCell.col) return false;
 
   return slot.directionOptions.length > 0;
 }
@@ -162,6 +149,88 @@ function calculateSlotDegrees(slots) {
     }
     return degree;
   });
+}
+
+function placementKey(candidate) {
+  return String(candidate.entry.id) + '|' + pointKey(candidate.clueCell) + '|' + candidate.direction;
+}
+
+function candidateCrossingSignature(candidate, sharedKeys) {
+  const letters = new Map(candidate.coordinates.map((point, index) => [
+    pointKey(point),
+    candidate.entry.answer[index]
+  ]));
+  return sharedKeys.map(key => letters.get(key) ?? '').join('|');
+}
+
+function enforceSlotArcConsistency(slots, domains) {
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (let leftIndex = 0; leftIndex < slots.length; leftIndex++) {
+      const left = slots[leftIndex];
+      for (let rightIndex = leftIndex + 1; rightIndex < slots.length; rightIndex++) {
+        const right = slots[rightIndex];
+        const rightCells = new Set(right.coordinates.map(pointKey));
+        const sharedKeys = left.coordinates.map(pointKey).filter(key => rightCells.has(key));
+        if (!sharedKeys.length) continue;
+
+        const leftDomain = domains.get(left.id) ?? [];
+        const rightDomain = domains.get(right.id) ?? [];
+        const rightSignatures = new Set(rightDomain.map(candidate =>
+          candidateCrossingSignature(candidate, sharedKeys)
+        ));
+        const filteredLeft = leftDomain.filter(candidate =>
+          rightSignatures.has(candidateCrossingSignature(candidate, sharedKeys))
+        );
+        if (filteredLeft.length !== leftDomain.length) {
+          domains.set(left.id, filteredLeft);
+          changed = true;
+          if (!filteredLeft.length) return { ok: false, slotId: left.id, otherSlotId: right.id };
+        }
+
+        const leftSignatures = new Set(filteredLeft.map(candidate =>
+          candidateCrossingSignature(candidate, sharedKeys)
+        ));
+        const filteredRight = rightDomain.filter(candidate =>
+          leftSignatures.has(candidateCrossingSignature(candidate, sharedKeys))
+        );
+        if (filteredRight.length !== rightDomain.length) {
+          domains.set(right.id, filteredRight);
+          changed = true;
+          if (!filteredRight.length) return { ok: false, slotId: right.id, otherSlotId: left.id };
+        }
+      }
+    }
+  }
+  return { ok: true };
+}
+
+function canAssignDistinctAnswers(domains) {
+  const answerDomains = [...domains.values()]
+    .map(candidates => [...new Set(candidates.map(candidate =>
+      canonicalAnswerKey(candidate.entry.answer)
+    ))])
+    .sort((left, right) => left.length - right.length);
+  const ownerByAnswer = new Map();
+
+  function augment(domainIndex, visited) {
+    for (const answer of answerDomains[domainIndex]) {
+      if (visited.has(answer)) continue;
+      visited.add(answer);
+      const previous = ownerByAnswer.get(answer);
+      if (previous === undefined || augment(previous, visited)) {
+        ownerByAnswer.set(answer, domainIndex);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  for (let index = 0; index < answerDomains.length; index++) {
+    if (!answerDomains[index].length || !augment(index, new Set())) return false;
+  }
+  return true;
 }
 
 function hasUnassignedOutgoingOption(questionKeys, unassignedSlots, directionUse) {
@@ -254,7 +323,7 @@ function makePlacementCandidates(slot, state, indexes, options, random) {
     if (options.allowedDirections instanceof Set && !options.allowedDirections.has(orientation.direction)) continue;
     const clueKey = pointKey(orientation.clueCell);
     const usedDirections = state.directionUse.get(clueKey);
-    if (usedDirections?.has(orientation.direction)) continue;
+    if (usedDirections?.size > 0) continue;
 
     const constraints = crossingConstraints(orientation, state.letters);
     const candidates = findCandidates(indexes, slot.length, constraints);
@@ -399,8 +468,10 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
     }))
   }));
 
+  // Only directional starts are actionable clues. The second endpoint is
+  // a terminal marker and must not be required to launch another answer.
   const questionKeys = [...new Set(slots.flatMap(slot =>
-    slot.endpoints.filter(point => !point.boundary).map(pointKey)
+    slot.directionOptions.map(option => pointKey(option.clueCell))
   ))];
 
   const state = {
@@ -424,6 +495,7 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
   let deepestDeadEnd = null;
   let deepestDeadEndAt = -1;
   const searchTrace = [];
+  let rootAllowedPlacements = null;
 
   function recordDeadEnd(info) {
     const depth = state.assignments.size;
@@ -705,8 +777,8 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
         return false;
       }
     } else {
-      const selectionOrder = shuffle(unassigned, random);
-      for (const slot of selectionOrder) {
+      const candidateDomains = new Map();
+      for (const slot of unassigned) {
         const candidates = makePlacementCandidates(slot, state, indexes, {
           requiredImageCount,
           minimumLogicClueCells,
@@ -716,12 +788,51 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
           repeatQuestionPenalty: options.repeatQuestionPenalty,
           allowedEntryIdsBySlot: options.allowedEntryIdsBySlot
         }, random);
-
         if (candidates.length === 0) {
           recordDeadEnd({ reason: 'EMPTY_CANDIDATE_DOMAIN', slotId: slot.id, slotLength: slot.length });
           return false;
         }
+        candidateDomains.set(slot.id, candidates);
+      }
 
+      if (!specialElevenSlot && rootAllowedPlacements === null) {
+        // Normal puzzles run AC-3 once at the root. Special 11-letter plans
+        // already carry independently arc-consistent domains from plan preflight.
+        const arcResult = enforceSlotArcConsistency(unassigned, candidateDomains);
+        if (!arcResult.ok) {
+          recordDeadEnd({
+            reason: 'CROSSING_ARC_CONSISTENCY_EMPTY_DOMAIN',
+            slotId: arcResult.slotId,
+            otherSlotId: arcResult.otherSlotId
+          });
+          return false;
+        }
+        rootAllowedPlacements = new Map([...candidateDomains].map(([slotId, candidates]) =>
+          [slotId, new Set(candidates.map(placementKey))]
+        ));
+      } else if (!specialElevenSlot && rootAllowedPlacements !== null) {
+        for (const slot of unassigned) {
+          const allowed = rootAllowedPlacements.get(slot.id);
+          if (!allowed) continue;
+          candidateDomains.set(slot.id, (candidateDomains.get(slot.id) ?? []).filter(candidate =>
+            allowed.has(placementKey(candidate))
+          ));
+          if (!candidateDomains.get(slot.id).length) {
+            recordDeadEnd({ reason: 'ROOT_ARC_DOMAIN_EXHAUSTED', slotId: slot.id });
+            return false;
+          }
+        }
+      }
+      if (!canAssignDistinctAnswers(candidateDomains)) {
+        recordDeadEnd({
+          reason: 'ALL_DIFFERENT_ANSWER_MATCHING_UNREACHABLE',
+          openSlots: unassigned.length
+        });
+        return false;
+      }
+
+      for (const slot of unassigned) {
+        const candidates = candidateDomains.get(slot.id) ?? [];
         const slotDegree = degrees[slots.findIndex(item => item.id === slot.id)] ?? 0;
         if (
           chosenCandidates === null
