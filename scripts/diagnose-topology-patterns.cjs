@@ -34,6 +34,12 @@ function inspect(rows, special = false) {
     slots: derived.slots.length,
     slotErrors: derived.errors,
     twoLetterSlots: derived.slots.filter(s => s.length === 2).length,
+    shortSlotEndpoints: derived.slots.filter(s => s.length === 2).map(slot => ({
+      id: slot.id,
+      starts: slot.directionOptions
+        .filter(option => option.direction === 'right' || option.direction === 'down')
+        .map(option => option.clueCell.row + ',' + option.clueCell.col)
+    })),
     longSlots: derived.slots.filter(s => s.length >= 3).length,
     questionCells: topology.metrics.questionCells,
     centerQuestionCells: rows.slice(3, 9).reduce((n, r) => n + [...r.slice(3, 6)].filter(x => x === "#").length, 0),
