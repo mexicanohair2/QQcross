@@ -161,11 +161,11 @@ const ALL_STANDARD_SCAFFOLD_VARIANTS = Object.freeze([
  * question column.
  */
 const LOW_SHORT_SCAFFOLD = Object.freeze([
-  '.##..###',
+  '.##...##',
+  '#....#..',
   '#...#...',
   '#...#...',
-  '#...#...',
-  '#....#.#',
+  '#......#',
   '#....##.',
   '#...#...',
   '#...#...',
