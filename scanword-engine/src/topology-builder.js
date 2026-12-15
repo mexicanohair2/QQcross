@@ -197,6 +197,10 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
     if (diagnostics) for (const error of validation.errors) {
       const key = 'TOPOLOGY_ERROR:' + error.type;
       diagnostics[key] = (diagnostics[key] ?? 0) + 1;
+      if (Number.isInteger(error.row) && Number.isInteger(error.col)) {
+        const coordinateKey = key + '@' + error.row + ',' + error.col;
+        diagnostics[coordinateKey] = (diagnostics[coordinateKey] ?? 0) + 1;
+      }
     }
     return reject('VALIDATOR_REJECTED');
   }
