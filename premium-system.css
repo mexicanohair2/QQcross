@@ -498,40 +498,40 @@ html[data-qq-theme] #app .game-screen .scanword-board .scan-cell:focus-visible{
 
 
 /* Theme-aware premium surfaces: preserve every existing palette and light appearance. */
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .home-hero{
+html[data-qq-theme] #app .screen:not(.game-screen) .home-hero{
   border-color:var(--qq-theme-border)!important;
   background:
     radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--qq-theme-accent) 20%,transparent),transparent 68%),
     var(--qq-theme-card)!important;
 }
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .home-hero:before{
+html[data-qq-theme] #app .screen:not(.game-screen) .home-hero:before{
   border-color:color-mix(in srgb,var(--qq-theme-accent) 28%,transparent);
   box-shadow:0 0 0 22px color-mix(in srgb,var(--qq-theme-accent) 5%,transparent),0 0 0 48px color-mix(in srgb,var(--qq-theme-accent) 3%,transparent);
 }
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .home-mark,
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-game-icon{
+html[data-qq-theme] #app .screen:not(.game-screen) .home-mark,
+html[data-qq-theme] #app .screen:not(.game-screen) .qq-game-icon{
   border-color:color-mix(in srgb,var(--qq-theme-accent) 48%,var(--qq-theme-border));
   background:var(--qq-theme-chip)!important;color:var(--qq-theme-accent)!important;
 }
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-daily-profile,
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-game-launch,
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-frame-product,
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-shop-item,
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .friend-pick,
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) #matchInvites>.card,
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) #myOnlineMatches>.card,
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) #friendSearchResults>.card,
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-party-invite-card{
+html[data-qq-theme] #app .screen:not(.game-screen) .qq-daily-profile,
+html[data-qq-theme] #app .screen:not(.game-screen) .qq-game-launch,
+html[data-qq-theme] #app .screen:not(.game-screen) .qq-frame-product,
+html[data-qq-theme] #app .screen:not(.game-screen) .qq-shop-item,
+html[data-qq-theme] #app .screen:not(.game-screen) .friend-pick,
+html[data-qq-theme] #app .screen:not(.game-screen) #matchInvites>.card,
+html[data-qq-theme] #app .screen:not(.game-screen) #myOnlineMatches>.card,
+html[data-qq-theme] #app .screen:not(.game-screen) #friendSearchResults>.card,
+html[data-qq-theme] #app .screen:not(.game-screen) .qq-party-invite-card{
   border-color:var(--qq-theme-border)!important;
   background:var(--qq-theme-card)!important;
   color:var(--qq-theme-text)!important;
 }
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-profile-avatar-card,
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-profile-cosmetics,
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) #qqProgressionStats .grid2>div{
+html[data-qq-theme] #app .screen:not(.game-screen) .qq-profile-avatar-card,
+html[data-qq-theme] #app .screen:not(.game-screen) .qq-profile-cosmetics,
+html[data-qq-theme] #app .screen:not(.game-screen) #qqProgressionStats .grid2>div{
   border-color:var(--qq-theme-border)!important;background:var(--qq-theme-panel)!important;color:var(--qq-theme-text)!important;
 }
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-title-chip.is-unlocked{
+html[data-qq-theme] #app .screen:not(.game-screen) .qq-title-chip.is-unlocked{
   border-color:var(--qq-theme-accent)!important;background:var(--qq-theme-chip)!important;color:var(--qq-theme-text)!important;
 }
 html[data-qq-theme] #app .game-screen .board-wrap{
@@ -583,22 +583,22 @@ html[data-qq-theme] #app .nav button.active{
   border-color:color-mix(in srgb,var(--qq-theme-accent) 42%,var(--qq-theme-border))!important;
   background:var(--qq-theme-chip)!important;color:var(--qq-theme-accent)!important;
 }
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .btn.primary,
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .btn.blue{
+html[data-qq-theme] #app .screen:not(.game-screen) .btn.primary,
+html[data-qq-theme] #app .screen:not(.game-screen) .btn.blue{
   border-color:var(--qq-theme-accent)!important;background:var(--qq-theme-panel-strong)!important;color:#fff!important;
 }
-html[data-qq-mode="light"] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .btn.primary,
-html[data-qq-mode="light"] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .btn.blue{
+html[data-qq-mode="light"] #app .screen:not(.game-screen) .btn.primary,
+html[data-qq-mode="light"] #app .screen:not(.game-screen) .btn.blue{
   color:#263746!important;
 }
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-daily-hero,
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-daily-task{
+html[data-qq-theme] #app .screen:not(.game-screen) .qq-daily-hero,
+html[data-qq-theme] #app .screen:not(.game-screen) .qq-daily-task{
   border-color:var(--qq-theme-border)!important;background:var(--qq-theme-card)!important;color:var(--qq-theme-text)!important;
 }
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-daily-task-icon{
+html[data-qq-theme] #app .screen:not(.game-screen) .qq-daily-task-icon{
   border-color:var(--qq-theme-border)!important;background:var(--qq-theme-chip)!important;color:var(--qq-theme-accent)!important;
 }
-html[data-qq-theme] #app .screen:not(.game-screen):not(:has(.qq-cloud-entry)) .qq-shop-item .qq-shop-buy .btn{
+html[data-qq-theme] #app .screen:not(.game-screen) .qq-shop-item .qq-shop-buy .btn{
   border-color:var(--qq-theme-border)!important;
 }
 
