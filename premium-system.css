@@ -468,3 +468,89 @@ html[data-qq-theme] #app .game-screen .game-tools{
   position:relative;
   z-index:91;
 }
+
+
+/* Light appearance must win over the premium dark surfaces above.
+   Keep the selected palette from styles.css; do not force Burgundy in light mode. */
+html[data-qq-mode="light"] #app .home-hero,
+html[data-qq-mode="light"] #app .qq-game-launch,
+html[data-qq-mode="light"] #app .qq-frame-product,
+html[data-qq-mode="light"] #app .qq-shop-item,
+html[data-qq-mode="light"] #app .qq-daily-profile,
+html[data-qq-mode="light"] #app .qq-daily-hero,
+html[data-qq-mode="light"] #app .qq-daily-task,
+html[data-qq-mode="light"] #app .match-history-card,
+html[data-qq-mode="light"] #app .qq-party-game-top,
+html[data-qq-mode="light"] #app .qq-party-game-frame,
+html[data-qq-mode="light"] #app .screen:has(#lobbyFriends) > .card,
+html[data-qq-mode="light"] #app .screen:has(#partyStatus) > .card,
+html[data-qq-mode="light"] #app .register-splash .logo,
+html[data-qq-mode="light"] #app .register-card {
+  background:var(--qq-theme-card)!important;
+  border-color:var(--qq-theme-border)!important;
+  color:var(--qq-theme-text)!important;
+  box-shadow:0 8px 22px rgba(30,35,42,.08)!important;
+}
+html[data-qq-mode="light"] #app .home-hero:before{display:none}
+html[data-qq-mode="light"] #app .home-hero :is(h1,h2,h3,p,small,b,strong),
+html[data-qq-mode="light"] #app .qq-game-launch :is(b,small),
+html[data-qq-mode="light"] #app .qq-shop-item :is(b,small,p),
+html[data-qq-mode="light"] #app .qq-frame-product :is(b,small,p),
+html[data-qq-mode="light"] #app .qq-daily-hero :is(h1,h2,h3,p,small,b,strong),
+html[data-qq-mode="light"] #app .qq-daily-task,
+html[data-qq-mode="light"] #app .qq-party-game-top,
+html[data-qq-mode="light"] #app .match-history-card {
+  color:var(--qq-theme-text)!important;
+}
+html[data-qq-mode="light"] #app .qq-game-icon,
+html[data-qq-mode="light"] #app .qq-daily-task-icon,
+html[data-qq-mode="light"] #app .qq-settings-toggle,
+html[data-qq-mode="light"] #app .qq-settings-gear,
+html[data-qq-mode="light"] #app .qq-header-hat,
+html[data-qq-mode="light"] #app .coins {
+  background:var(--qq-theme-panel)!important;
+  border-color:var(--qq-theme-border)!important;
+  color:var(--qq-theme-accent)!important;
+}
+html[data-qq-mode="light"] #app .game-screen .board-wrap,
+html[data-qq-mode="light"] #app .game-screen .letter-area,
+html[data-qq-mode="light"] #app .game-screen .items,
+html[data-qq-mode="light"] #app .game-screen .score-strip,
+html[data-qq-mode="light"] #app .game-screen .clue-popup {
+  background:var(--qq-theme-card)!important;
+  border-color:var(--qq-theme-border)!important;
+  color:var(--qq-theme-text)!important;
+  box-shadow:0 8px 22px rgba(30,35,42,.08)!important;
+}
+html[data-qq-mode="light"] #app .game-screen .scanword-board .scan-cell.cell {
+  background:var(--qq-theme-cell)!important;
+  border-color:var(--qq-theme-border)!important;
+  color:var(--qq-theme-text)!important;
+}
+html[data-qq-mode="light"] #app .game-screen .scanword-board .scan-cell.cell.filled {
+  background:var(--qq-theme-filled)!important;
+}
+html[data-qq-mode="light"] #app .game-screen .scanword-board .scan-cell.cell.pending-cell {
+  background:var(--qq-theme-pending)!important;
+}
+html[data-qq-mode="light"] #app .game-screen .scanword-board .scan-clue {
+  background:var(--qq-theme-clue)!important;
+  border-color:var(--qq-theme-border)!important;
+  color:var(--qq-theme-text)!important;
+  text-shadow:none!important;
+}
+html[data-qq-mode="light"] #app .game-screen .scanword-board .scan-clue-text {
+  color:var(--qq-theme-text)!important;
+  text-shadow:none!important;
+}
+html[data-qq-mode="light"] #app .game-screen .letter {
+  background:var(--qq-theme-cell)!important;
+  border-color:var(--qq-theme-border)!important;
+  color:var(--qq-theme-text)!important;
+  box-shadow:0 3px 0 var(--qq-theme-border)!important;
+}
+html[data-qq-mode="light"] #app .game-screen .item {
+  background:var(--qq-theme-panel)!important;
+  border-color:var(--qq-theme-border)!important;
+  color:var(--qq-theme-text)!important;
+}
