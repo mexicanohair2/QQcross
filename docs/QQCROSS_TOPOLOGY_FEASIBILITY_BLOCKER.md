@@ -48,6 +48,20 @@ Both start at `(0,1)`. The 11-letter plan therefore asks one question cell to ow
 
 This is not a dictionary shortage or a search-budget issue. The special topology must be redesigned so the 11-letter start has exactly one outgoing slot, while all 95 non-corner cells remain assigned and the full border requirements remain satisfied. The existing full-top-row/full-left-border proof above also means the 11-letter path becomes mandatory on every board under those rules, conflicting with the approximately 1-in-4 frequency requirement. Until that specification conflict is resolved, do not merge a change that silently disables the special answer or weakens clue ownership.
 
+## Specification conflict confirmed against the current v2.3 etalon
+
+The current library copy of `QQCross_SCANWORD_ETALON_v2.3.txt` states that the entire top row and entire left column are question cells, every question cell must launch exactly one answer, every letter must belong to a real word, and answers must be at least two letters long. It explicitly derives that the first two top-row clues, `(0,1)` and `(0,2)`, necessarily launch two separate 11-letter DOWN answers in every board.
+
+The current Unified Generator prompt supplied in chat instead requires exactly one 11-letter answer at `(0,1)`, no more than one such answer per board, with an approximately 25% frequency. These two requirements cannot both hold while retaining the v2.3 full-top-row/full-left-column contract.
+
+A concrete rejected scaffold demonstrates the contradiction:
+- Keeping `(0,1)` as the 11-letter DOWN clue forces columns 1 and 2 below the top row to remain letters so every left-border clue can launch a RIGHT answer of at least two letters.
+- If `(0,2)` is also a top-row clue, it has no legal outgoing slot: its downward run cannot be terminated without breaking a left-border answer, and it cannot launch a horizontal answer because that would either be a one-letter slot or add another answer from `(0,1)`.
+- If `(0,2)` is changed to a letter, it is covered horizontally by the left-border words but the full-top-row clue requirement is broken.
+- The previous pattern `.#...###` created a horizontal slot from `(0,1)` as well as the special DOWN slot, violating one-outgoing ownership.
+
+Therefore no code-side workaround is acceptable. The implementation must follow one canonical specification: either preserve v2.3 (two mandatory 11-letter vertical answers on every board, with the 25% concept represented only as a separate thematic/bonus marker), or formally supersede the full top-row/full left-column requirements to support the newer one-special-answer/25% rule. Until that is resolved, keep the special topology unmerged and do not weaken ownership, slot-length, coverage, or independent-validation rules.
+
 ## Validation requirements
 
 - Derive answer slots from the actual question/letter role grid.
