@@ -70,8 +70,8 @@ const ordinaryFromLowShort = [
 ];
 const boundaryStandard = [
   ".#..####", "#.......", "#.......", "#....#..", "#....#..",
-  "#...###.", "#.....#.", "#...#...", "#...#...", "#....#..",
-  "#.....#.", "#......#"
+  "#....#..", "#..#..#.", "#...#...", "#.....#.", "#.....#.",
+  "#....#..", "#......#"
 ];
 const standardResult = generateTopology({ seed: 1, scaffoldIndex: 0, includeSpecialEleven: false, maxAttempts: 1 });
 const specialResult = generateTopology({ seed: 1, includeSpecialEleven: true, specialPattern: special, maxAttempts: 1, maxTwoLetterSlots: 4 });
