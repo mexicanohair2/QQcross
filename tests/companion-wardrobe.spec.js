@@ -305,6 +305,7 @@ test("a pending save from the previous account cannot leave the next wardrobe fo
   });
   await expect(save).toBeEnabled();
   await expect(save).toHaveText("Сохранить текущий образ");
+  await expect(form.locator("#qqWardrobeLookName")).toHaveValue("");
   await form.locator("#qqWardrobeLookName").fill("Образ B");
   await save.click();
   await expect.poll(() => page.evaluate(() => window.__wardrobeSaveCalls.length)).toBe(2);
