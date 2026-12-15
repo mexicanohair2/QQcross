@@ -62,6 +62,11 @@ const ordinaryFromLowShort = [
   "#....##.", "#...#...", "#...#...", "#.....#.", "#....##.",
   "#.....#.", "#......#"
 ];
+const boundaryStandard = [
+  ".#..####", "#.......", "#.......", "#....#..", "#....#..",
+  "#...###.", "#.....#.", "#...#...", "#...#...", "#....#..",
+  "#.....#.", "#......#"
+];
 const standardResult = generateTopology({ seed: 1, scaffoldIndex: 0, includeSpecialEleven: false, maxAttempts: 1 });
 const specialResult = generateTopology({ seed: 1, includeSpecialEleven: true, specialPattern: special, maxAttempts: 1, maxTwoLetterSlots: 4 });
 console.log(JSON.stringify({
@@ -69,6 +74,7 @@ console.log(JSON.stringify({
   standardCandidate: inspect(standard, false),
   specialLowShortCandidate: inspect(special, true),
   ordinaryFromLowShortCandidate: inspect(ordinaryFromLowShort, false),
+  boundaryStandardCandidate: inspect(boundaryStandard, false),
   specialSplitCandidate: inspect(generatedSpecial, true),
   standardGeneration: { ok: standardResult.ok, reason: standardResult.reason, metrics: standardResult.topology?.metrics },
   specialGeneration: { ok: specialResult.ok, reason: specialResult.reason, metrics: specialResult.topology?.metrics }
