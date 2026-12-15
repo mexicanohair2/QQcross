@@ -87,6 +87,8 @@ test("a stale profile response cannot overwrite the next account on a reused vie
   });
   await expect(page.locator("#qqCompanionGreeting")).toHaveText("Искра");
   await expect(page.locator("#qqCompanionName")).toHaveValue("Искра");
+  await expect(page.locator("#qq-cloud-companion")).toHaveAttribute("aria-label", "Искра — коснись, чтобы поиграть");
+  await expect(page.locator(".qq-cloud-chat-name")).toHaveText("Искра");
 });
 
 test("a failed cloud profile lookup reports a recoverable local state", async ({ page }) => {
