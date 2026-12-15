@@ -379,7 +379,7 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 8, m
   };
 }
 
-function diagnoseRejectedScaffold(rows, includeSpecialEleven) {
+function diagnoseRejectedScaffold(rows, includeSpecialEleven, maxTwoLetterSlots = 5) {
   const matrix = cloneRows(rows);
   const grid = toRoleGrid(matrix);
   const options = {
@@ -407,7 +407,7 @@ function diagnoseRejectedScaffold(rows, includeSpecialEleven) {
   const twoLetterSlots = slots.slots.filter(slot => slot.length === 2).length;
   const longSlots = slots.slots.filter(slot => slot.length >= 3).length;
   if (twoLetterSlots < 2) codes.push('TWO_LETTER_SLOTS_BELOW_MINIMUM');
-  if (twoLetterSlots > 5) codes.push('TWO_LETTER_SLOTS_ABOVE_MAXIMUM');
+  if (twoLetterSlots > maxTwoLetterSlots) codes.push('TWO_LETTER_SLOTS_ABOVE_MAXIMUM');
   if (longSlots < 12) codes.push('LONG_SLOTS_BELOW_MINIMUM');
   return [...new Set(codes)].slice(0, 10);
 }
@@ -739,7 +739,7 @@ export function generateTopology(options = {}) {
       maxTwoLetterSlots
     );
     if (!mutated.candidate) {
-      const rejectionCodes = diagnoseRejectedScaffold(scaffold, includeSpecialEleven);
+      const rejectionCodes = diagnoseRejectedScaffold(scaffold, includeSpecialEleven, maxTwoLetterSlots);
       history.push('TOPOLOGY_REJECTED:' + scaffoldIndex + ':' + (rejectionCodes.join(',') || mutated.reason || 'UNCLASSIFIED'));
       continue;
     }
