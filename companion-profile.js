@@ -22,10 +22,10 @@
    '</form></div></section>';
  }
  function bind(context={}){
-  const root=$(".qq-companion-identity");
-  if(!root)return;
-  const supabase=context.supabase||null;
   const userId=String(context.userId||"");
+  const root=$(".qq-companion-identity");
+  if(!root){window.QQCloudCompanion?.setName?.(readLocal(userId));return;}
+  const supabase=context.supabase||null;
   const isCloud=!!supabase&&!!userId&&!userId.startsWith("local-");
   const input=$("#qqCompanionName"),form=$("#qqCompanionNameForm"),save=$("#qqCompanionNameSave");
   const heading=$("#qqCompanionGreeting"),note=$("#qqCompanionNameNote"),status=$("#qqCompanionNameStatus");
