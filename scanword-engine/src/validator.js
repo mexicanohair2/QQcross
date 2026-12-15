@@ -80,7 +80,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     .filter(word => word?.special === 'LEFT_BORDER_RIGHT_BOUNDARY')
     .map(word => word.clue?.row)
     .sort((a, b) => a - b);
-  const allowLeftBorderRightBoundary = allowLeftBorderRightBoundary
+  const allowLeftBorderRightBoundary = options.allowLeftBorderRightBoundary === true
     || (options.allowLeftBorderRightBoundary !== false
       && boundaryRows.length === 2
       && boundaryRows[0] === 1
