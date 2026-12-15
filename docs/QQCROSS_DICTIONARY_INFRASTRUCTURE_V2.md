@@ -50,3 +50,26 @@ The editorial triage is not independent linguistic approval. The source licensin
 OpenRussian is conditionally admissible for lexical/morphological metadata under CC BY-SA 4.0, with attribution and ShareAlike obligations. It is not a Russian clue-definition source. Do not treat its English/German translations as Russian definitions, and do not ingest the stale repository CSV snapshots as a current production batch.
 
 - OpenRussian intake adapter: `scripts/import_openrussian_candidates.py` (quarantined JSONL + SHA-256 manifest; tested in CI).
+
+## Latest verified QA run — 2026-12-15
+
+GitHub Actions run **49670436038** completed with conclusion **success**.
+
+- JSON Schema syntax check: passed.
+- Python regression suite: **21 passed** (19 Dictionary v2 gate tests and 2 OpenRussian intake tests).
+- Node scanword-engine suite: **89 passed, 0 failed**.
+- Production dictionary audit: passed.
+
+Audit snapshot from the unchanged production source (`data/scanword-dictionary.json`):
+
+- 2,289 raw records.
+- 2,211 valid variants.
+- 2,027 unique playable entries after current engine validation and deduplication.
+- 78 rejected records. The rejection-code total is 79 because at least one record has more than one rejection reason.
+- 163 raw duplicate-answer groups and 186 extra duplicate records.
+- One repeated generic image prompt group, classified as safe because each answer has its own image asset; zero suspicious duplicate-question groups.
+- 266 clues shorter than 15 characters and 13 clues longer than 110 characters.
+- 46 image records; 709 raw records marked as logic.
+- Zero empty answers, zero empty clues, and zero invalid answer characters.
+
+The 2,103 unique normalized-answer inventory count in the reconciliation report is a raw lexical count, not the playable count. The current engine accepts 2,027 unique entries; 76 raw unique answer keys have no accepted playable entry in this audit snapshot. Historical audit counts remain dated snapshots and must not be mixed with this run.
