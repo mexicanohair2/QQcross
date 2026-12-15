@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateTopology, getTopologyScaffolds } from '../src/topology-builder.js';
+import { createEmptyGrid } from '../src/grid.js';
+import { validateTopology } from '../src/topology.js';
 
 test('seeded topology generation produces broad geometric variety while preserving the playable border contract', () => {
   const patterns = new Set();
@@ -77,8 +79,6 @@ test('rejects the single-eleven low-short scaffold when its second top clue has 
   const specialPattern = scaffolds[3];
   assert.equal(specialPattern[0], '.##...##');
 
-  const { createEmptyGrid } = require('../src/grid.js');
-  const { validateTopology } = require('../src/topology.js');
   const grid = createEmptyGrid();
   for (let row = 0; row < 12; row++) {
     for (let col = 0; col < 8; col++) {
