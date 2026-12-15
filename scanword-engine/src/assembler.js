@@ -185,6 +185,23 @@ export function assembleScanword(assignments, options = {}) {
           wordId: sourceWord.id, terminal, enabled
         });
       }
+    } else if (sourceWord.special === 'RIGHT_EDGE_BOUNDARY') {
+      const exactCoordinates = sourceWord.coordinates.every((point, index) =>
+        point.row === clue.row && point.col === clue.col + index + 1
+      );
+      if (
+        clue.col <= 0
+        || clue.col >= CONFIG.WIDTH - 2
+        || answer.length !== CONFIG.WIDTH - clue.col - 1
+        || sourceWord.direction !== 'right'
+        || !exactCoordinates
+        || terminal.row !== clue.row
+        || terminal.col !== CONFIG.WIDTH
+      ) {
+        fail('INVALID_SPECIAL_BOUNDARY_WORD', 'Ответ до правой границы должен идти вправо от последней внутренней вопросной клетки.', {
+          wordId: sourceWord.id, terminal
+        });
+      }
     } else {
       if (sourceWord.special != null) {
         fail('UNKNOWN_SPECIAL_RULE', 'Указан неизвестный тип специального ответа.', {
