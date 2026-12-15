@@ -73,7 +73,7 @@ test('topology generation is deterministic for a fixed seed', () => {
 });
 
 
-test('rejects the single-eleven low-short scaffold when its second top clue has no legal answer', () => {
+test('rejects the single-eleven special scaffold with orphan letter cells', () => {
   const scaffolds = getTopologyScaffolds();
   assert.equal(scaffolds.length, 4);
   const specialPattern = scaffolds[3];
