@@ -297,3 +297,20 @@ test("premium surfaces follow the selected palette in dark and light appearance"
   expect(cluePalette.clueBorder).toBe(cluePalette.expectedBorder);
   expect(cluePalette.clueText).toBe(cluePalette.expectedText);
 });
+
+
+test("keyboard focus is visible on primary controls and follows the selected theme", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await enterHome(page);
+  await page.locator("html").evaluate(node => { node.dataset.qqTheme = "plum"; });
+  const focus = await page.locator("#play-toggle").evaluate(node => {
+    node.focus({ focusVisible: true });
+    const style = getComputedStyle(node);
+    return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth, outlineColor: style.outlineColor,
+      expected: getComputedStyle(document.documentElement).getPropertyValue("--qq-theme-accent").trim() };
+  });
+  expect(focus.outlineStyle).toBe("solid");
+  expect(focus.outlineWidth).toBe("2px");
+  expect(focus.outlineColor).toBe(focus.expected);
+  await expectNoOverflow(page);
+});
