@@ -174,3 +174,18 @@ test("a pending save from the previous account cannot lock the next account form
   await expect(page.locator("#qqCompanionNameSave")).toBeEnabled();
   await expect(page.locator("#qqCompanionName")).toHaveValue("");
 });
+
+
+test("mascot identity resets when the profile container exists before its form is mounted", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem("qqcross.companion.name.v1.local-account-a", "Пуфи");
+    const host = document.createElement("main");
+    host.innerHTML = '<section class="qq-companion-identity"></section>';
+    document.body.appendChild(host);
+    window.QQCompanionProfile.bind({ supabase: null, userId: "local-account-b" });
+  });
+  await expect(page.locator("#qq-cloud-companion"))
+    .toHaveAttribute("aria-label", "Облачко — коснись, чтобы поиграть");
+  await expect(page.locator(".qq-cloud-chat-name")).toHaveText("Облачко");
+});
