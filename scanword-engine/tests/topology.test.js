@@ -71,6 +71,26 @@ test('does not turn a one-letter gap into an answer', () => {
   assert.ok(result.warnings.some(item => item.type === 'SINGLE_LETTER_GAP'));
 });
 
+test('rejects topology components that touch only at a question cell without letter crossings', () => {
+  const grid = makeGrid();
+  grid[0][0] = {
+    row: 0, col: 0, type: 'corner', letter: null, questionIds: [], wordIds: []
+  };
+  setQuestion(grid, 4, 0);
+  setQuestion(grid, 4, 4);
+  setQuestion(grid, 0, 4);
+
+  const result = validateTopology(grid, {
+    requireConnected: true,
+    allowSpecialElevenBoundary: false
+  });
+  const disconnected = result.errors.find(error => error.type === 'DISCONNECTED_TOPOLOGY');
+
+  assert.ok(disconnected, JSON.stringify(result.errors));
+  assert.equal(disconnected.totalSlots, 2);
+  assert.equal(disconnected.connectedSlots, 1);
+});
+
 test('recognizes only the exact eleven-letter bottom boundary exception', () => {
   const grid = makeGrid();
   setQuestion(grid, 0, 1);
