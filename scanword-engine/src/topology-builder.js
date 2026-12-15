@@ -231,7 +231,8 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
     // The first two left-border clues may own rightward answers ending at
     // the board edge when no interior terminal exists. These are explicit
     // RIGHT answers; the rightmost column remains letter-only.
-    allowLeftBorderRightBoundary: !includeSpecialEleven
+    allowLeftBorderRightBoundary: !includeSpecialEleven,
+    allowRightEdgeBoundary: true
   };
   const validation = validateTopology(grid, topologyOptions);
   if (!validation.valid || validation.metrics.totalCells !== CONFIG.TOTAL_CELLS) return null;
