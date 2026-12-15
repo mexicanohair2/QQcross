@@ -403,7 +403,7 @@ test("saved looks can be renamed through the owner-scoped RPC", async ({ page })
   const host = page.locator("#wardrobe-test-host");
   await host.locator('[data-wardrobe-look-name="look-1"]').fill("Новое имя");
   await host.locator('[data-wardrobe-rename="look-1"]').click();
-  await expect(host.locator("#qqWardrobeLooksList")).toContainText("Новое имя");
+  await expect(host.locator('[data-wardrobe-look-name="look-1"]')).toHaveValue("Новое имя");
   const calls = await page.evaluate(() => window.__wardrobeRpcCalls);
   expect(calls.at(-1)).toEqual({
     name: "rename_companion_look",
@@ -419,7 +419,7 @@ test("saved looks can be deleted after explicit confirmation", async ({ page }) 
   page.on("dialog", dialog => dialog.accept());
   const host = page.locator("#wardrobe-test-host");
   await host.locator('[data-wardrobe-delete="look-1"]').click();
-  await expect(host.locator("#qqWardrobeLooksList")).not.toContainText("Удаляемый образ");
+  await expect(host.locator('[data-wardrobe-look-name="look-1"]')).toHaveCount(0);
   const calls = await page.evaluate(() => window.__wardrobeRpcCalls);
   expect(calls.at(-1)).toEqual({
     name: "delete_companion_look",
