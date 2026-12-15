@@ -268,7 +268,8 @@ test("a delayed cloud wardrobe response from account A cannot expose its saved l
       companion_inventory: [],
       companion_profiles: { equipped_items: [] }
     };
-    let resolveAccountA;
+    let releaseAccountA;
+    const accountAResponse = new Promise(resolve => { releaseAccountA = resolve; });
     const client = (looks, delayed = false) => ({
       from(table) {
         const result = { data: table === "companion_looks" ? looks : baseRows[table], error: null };
@@ -277,10 +278,8 @@ test("a delayed cloud wardrobe response from account A cannot expose its saved l
           eq() { return this; },
           order() { return this; },
           then(resolve, reject) {
-            if (table === "companion_looks" && delayed) {
-              return new Promise(resolveResult => { resolveAccountA = () => resolveResult(result); }).then(resolve, reject);
-            }
-            return Promise.resolve(result).then(resolve, reject);
+            return (table === "companion_looks" && delayed ? accountAResponse : Promise.resolve(result))
+              .then(resolve, reject);
           }
         };
       },
@@ -288,10 +287,9 @@ test("a delayed cloud wardrobe response from account A cannot expose its saved l
     });
     const oldLooks = [{ id: "private-a", name: "Личный образ A", item_ids: [], created_at: "2026-12-14T00:00:00Z" }];
     const newLooks = [{ id: "private-b", name: "Образ B", item_ids: [], created_at: "2026-12-14T00:00:00Z" }];
-    window.__resolveAccountAWardrobe = () => resolveAccountA?.();
     window.QQCompanionWardrobe.bind({ supabase: client(oldLooks, true), userId: "cloud-account-a" });
     window.QQCompanionWardrobe.bind({ supabase: client(newLooks), userId: "cloud-account-b" });
-    window.__resolveAccountAWardrobe();
+    releaseAccountA({ data: oldLooks, error: null });
   });
   const list = page.locator("#wardrobe-cloud-account-isolation-test #qqWardrobeLooksList");
   await expect(list).toContainText("Образ B");
