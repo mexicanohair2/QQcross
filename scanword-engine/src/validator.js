@@ -85,6 +85,9 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       && boundaryRows.length === 2
       && boundaryRows[0] === 1
       && boundaryRows[1] === 2);
+  const allowRightEdgeBoundary = options.allowRightEdgeBoundary === true
+    || (options.allowRightEdgeBoundary !== false
+      && words.some(word => word?.special === 'RIGHT_EDGE_BOUNDARY'));
   const prepared = prepareDictionary(dictionary, { foldYo: options.foldYo === true });
   warnings.push(...prepared.warnings);
   const dictionaryById = new Map(prepared.variants.map(entry => [entry.id, entry]));
@@ -161,6 +164,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
   const registeredNormalSlots = new Set();
   let specialCount = 0;
   const leftBoundaryRows = new Set();
+  const rightBoundaryRows = new Set();
 
   for (const word of words) {
     if (!word || typeof word !== 'object' || !word.id) {
@@ -368,6 +372,30 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
         });
       } else {
         leftBoundaryRows.add(clue.row);
+      }
+    } else if (word.special === 'RIGHT_EDGE_BOUNDARY') {
+      const exactCoordinates = word.coordinates.every((coordinate, index) =>
+        coordinate.row === clue.row && coordinate.col === clue.col + index + 1
+      );
+      const validException = allowRightEdgeBoundary
+        && clue.col > 0
+        && clue.col < CONFIG.WIDTH - 2
+        && answer.length === CONFIG.WIDTH - clue.col - 1
+        && word.direction === 'right'
+        && exactCoordinates
+        && terminal.row === clue.row
+        && terminal.col === CONFIG.WIDTH;
+      if (!validException) {
+        add('INVALID_RIGHT_EDGE_BOUNDARY_WORD', 'Ответ до правой границы должен идти вправо от последней внутренней вопросной клетки.', {
+          wordId: word.id, answer, clue, direction: word.direction, terminal,
+          enabled: allowRightEdgeBoundary
+        });
+      } else if (rightBoundaryRows.has(clue.row)) {
+        add('DUPLICATE_RIGHT_EDGE_BOUNDARY_ROW', 'В одной строке допускается только один ответ до правой границы.', {
+          wordId: word.id, row: clue.row
+        });
+      } else {
+        rightBoundaryRows.add(clue.row);
       }
     } else {
       if (word.special != null) {
