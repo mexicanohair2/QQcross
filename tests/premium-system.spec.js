@@ -191,3 +191,45 @@ test("game controls stay above the floating companion without changing its layer
   expect(layers.controlsPosition).toBe("relative");
   expect(Number(layers.controls)).toBeGreaterThan(Number(layers.companion));
 });
+
+
+test("premium surfaces respect the selected palette in light appearance", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    localStorage.setItem("qqcross_theme_v1", "burgundy");
+    localStorage.setItem("qqcross_appearance_mode_v1", "light");
+  });
+  await enterHome(page);
+  await expect(page.locator("html")).toHaveAttribute("data-qq-mode", "light");
+  await expect(page.locator("html")).toHaveAttribute("data-qq-theme", "burgundy");
+
+  const surfaces = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    const read = selector => {
+      const node = document.querySelector(selector);
+      const style = getComputedStyle(node);
+      return {
+        backgroundImage: style.backgroundImage,
+        backgroundColor: style.backgroundColor,
+        color: style.color,
+        borderColor: style.borderColor
+      };
+    };
+    return {
+      expectedCard: root.getPropertyValue("--qq-theme-card").trim(),
+      expectedText: root.getPropertyValue("--qq-theme-text").trim(),
+      expectedBorder: root.getPropertyValue("--qq-theme-border").trim(),
+      hero: read(".home-hero"),
+      launch: read(".qq-game-launch"),
+      shop: null
+    };
+  });
+
+  expect(surfaces.hero.backgroundImage).toBe(surfaces.expectedCard);
+  expect(surfaces.launch.backgroundImage).toBe(surfaces.expectedCard);
+  expect(surfaces.hero.color).toBe(surfaces.expectedText);
+  expect(surfaces.launch.color).toBe(surfaces.expectedText);
+  expect(surfaces.hero.borderColor).toBe(surfaces.expectedBorder);
+  expect(surfaces.launch.borderColor).toBe(surfaces.expectedBorder);
+  await expectNoOverflow(page);
+});
