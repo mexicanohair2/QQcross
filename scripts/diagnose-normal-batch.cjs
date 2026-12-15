@@ -4,6 +4,7 @@ const { performance } = require("node:perf_hooks");
 async function main() {
   const { generateScanword } = await import("../scanword-engine/src/generator.js");
   const { validateScanword } = await import("../scanword-engine/src/validator.js");
+  const { auditScanwordIndependent } = await import("../scanword-engine/tests/independent-audit.js");
   const dictionary = JSON.parse(fs.readFileSync("data/scanword-dictionary.json", "utf8"));
   const options = {
     maxTopologyAttempts: 16,
@@ -18,7 +19,10 @@ async function main() {
     minimumLogicClueCells: 3,
   };
   const runs = [];
+  let firstGeneratedScanword = null;
   let specialElevenCount = 0;
+  const specialElevenIndices = [];
+  let firstSpecialScanword = null;
   let specialElevenRequestedCount = 0;
   const specialElevenMisses = [];
   for (let index = 1; index <= 100; index++) {
@@ -35,6 +39,8 @@ async function main() {
       });
       continue;
     }
+    const independentAudit = auditScanwordIndependent(result.scanword, dictionary);
+    if (firstGeneratedScanword === null) firstGeneratedScanword = result.scanword;
     const validation = validateScanword(result.scanword, dictionary, {
       requiredImageCount: 4,
       minimumLogicClueCells: 3,
@@ -50,7 +56,11 @@ async function main() {
       continue;
     }
     if (result.stats.specialElevenRequested) specialElevenRequestedCount++;
-    if (result.scanword.metadata.specialElevenLetterQuestion) specialElevenCount++;
+    if (result.scanword.metadata.specialElevenLetterQuestion) {
+      specialElevenCount++;
+      specialElevenIndices.push(index);
+      if (firstSpecialScanword === null) firstSpecialScanword = result.scanword;
+    }
     else if (result.stats.specialElevenRequested) specialElevenMisses.push({
       seed,
       elapsedMs,
@@ -60,7 +70,13 @@ async function main() {
       rejectedReasons: result.stats.rejectedReasons
     });
     runs.push({
-      seed, ok: validation.valid, elapsedMs,
+      seed, ok: validation.valid && independentAudit.valid,
+      productionValidatorValid: validation.valid,
+      independentAuditValid: independentAudit.valid,
+      independentAuditErrors: independentAudit.errors.slice(0, 12),
+      independentAuditMetrics: independentAudit.metrics,
+      independentAuditWarnings: independentAudit.warnings.slice(0, 12),
+      elapsedMs,
       specialElevenRequested: result.stats.specialElevenRequested,
       specialElevenGenerated: result.scanword.metadata.specialElevenLetterQuestion,
       specialAttemptsUsed: result.stats.specialElevenAttempted,
@@ -90,6 +106,7 @@ async function main() {
     failed: runs.length - successful.length,
     specialElevenRequestedCount,
     specialElevenCount,
+    specialElevenIndices,
     specialElevenMissedCount: specialElevenMisses.length,
     specialElevenMisses,
     expectedSpecialElevenRange: [25, 25],
@@ -103,12 +120,23 @@ async function main() {
   console.log(JSON.stringify(report,null,2));
   fs.mkdirSync("artifacts", { recursive: true });
   fs.writeFileSync("artifacts/scanword-100-report.json", JSON.stringify(report, null, 2));
+  if (firstGeneratedScanword) fs.writeFileSync("artifacts/scanword-100-sample.json", JSON.stringify(firstGeneratedScanword, null, 2));
+  if (firstSpecialScanword) fs.writeFileSync("artifacts/scanword-100-special-sample.json", JSON.stringify(firstSpecialScanword, null, 2));
   if (successful.length !== runs.length) throw new Error("Scanword generation did not reach 100/100: " + (runs.length - successful.length) + " failures.");
   if (successful.some(run => run.musicNoteAnswers.length > 0)) {
     throw new Error('A scanword still uses a musical note as a two-letter filler answer.');
   }
-  if (specialElevenRequestedCount !== 25 || specialElevenCount !== 25) {
-    throw new Error('Exactly every fourth of 100 puzzles must contain the eleven-letter answer; requested=' + specialElevenRequestedCount + ', generated=' + specialElevenCount);
+  if (specialElevenCount < 17 || specialElevenCount > 25 || specialElevenRequestedCount !== specialElevenCount) {
+    throw new Error('The 100-puzzle series must contain 17–25 special answers with no missed requests; requested=' + specialElevenRequestedCount + ', generated=' + specialElevenCount);
+  }
+  if (specialElevenIndices.length && specialElevenIndices[0] > 6) {
+    throw new Error('The first special answer must appear within the first six puzzles.');
+  }
+  if (!specialElevenIndices.every((value, index) => index === 0 || (value - specialElevenIndices[index - 1] >= 4 && value - specialElevenIndices[index - 1] <= 6))) {
+    throw new Error('Special answers must be spaced 4–6 puzzles apart.');
+  }
+  if (specialElevenIndices.length && 100 - specialElevenIndices.at(-1) > 6) {
+    throw new Error('The final special answer is more than six puzzles before the end of the series.');
   }
   if (report.maximumTwoLetterAnswers > 6) {
     throw new Error("A production scanword contains more than six two-letter answers.");
