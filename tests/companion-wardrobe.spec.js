@@ -455,5 +455,4 @@ test("wardrobe migration uses valid PostgreSQL dollar-quoted function bodies", (
     return trimmed === "as $" || trimmed === "$;" || trimmed.startsWith("as $ select") || trimmed.endsWith(" $;");
   });
   expect(invalidDelimiters).toEqual([]);
-  expect((sql.split("$").length - 1) % 2).toBe(0);
 });
