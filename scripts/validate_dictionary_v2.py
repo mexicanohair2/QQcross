@@ -5,7 +5,9 @@ This checks evidence fields and consistency; it cannot prove linguistic correctn
 from __future__ import annotations
 import argparse, json, re, sys
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
 STATUSES = {"candidate", "lexical_review", "editorial_review", "needs_revision", "quarantine", "rejected", "verified"}
 DIFFICULTIES = {"easy", "medium", "hard", "unassigned"}
@@ -20,6 +22,19 @@ def norm(s: str) -> str:
 def fail(errors: list[str], where: str, message: str) -> None:
     errors.append(f"{where}: {message}")
 
+def valid_datetime(value: object) -> bool:
+    if not isinstance(value, str) or not value.strip():
+        return False
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return parsed.tzinfo is not None and parsed.utcoffset() is not None
+
+def contains_answer_token(text: str, answer: str) -> bool:
+    answer_key = norm(answer)
+    return any(norm(token) == answer_key for token in re.findall(r"[А-ЯЁа-яё]+", text))
+
 def validate_record(r: object, i: int) -> list[str]:
     e: list[str] = []; p = f"record[{i}]"
     if not isinstance(r, dict): return [f"{p}: expected object"]
@@ -27,26 +42,36 @@ def validate_record(r: object, i: int) -> list[str]:
     for k in required:
         if k not in r: fail(e, p, f"missing {k}")
     if e: return e
-    for k in ("id", "category", "batch_id", "created_at"):
+    for k in ("id", "category", "batch_id"):
         if not isinstance(r[k], str) or not r[k].strip(): fail(e, p, f"{k} must be a non-empty string")
+    if not valid_datetime(r["created_at"]): fail(e, p, "created_at must be an ISO 8601 timestamp with timezone")
+    if not isinstance(r["lemma"], str) or not r["lemma"].strip(): fail(e, p, "lemma must be a non-empty string")
     a, n = r["answer"], r["normalized_answer"]
-    if not isinstance(a, str) or not CYR.fullmatch(a): fail(e, p, "answer must contain Cyrillic letters only")
+    answer_is_valid = isinstance(a, str) and CYR.fullmatch(a) is not None
+    if not answer_is_valid: fail(e, p, "answer must contain Cyrillic letters only")
     else:
         if not 2 <= len(a) <= 64: fail(e, p, "answer length must be 2..64; scanword filtering is separate")
         if r["length"] != len(a): fail(e, p, "length mismatch")
         if not isinstance(n, str) or n != norm(a): fail(e, p, "normalized_answer mismatch (lowercase, ё→е)")
-    if r["part_of_speech"] not in PARTS: fail(e, p, "invalid part_of_speech")
-    if r["difficulty"] not in DIFFICULTIES: fail(e, p, "invalid difficulty")
-    if r["verification_status"] not in STATUSES: fail(e, p, "invalid verification_status")
-    if r["license_status"] not in LICENSES: fail(e, p, "invalid license_status")
-    if r["reviewer_status"] not in {"not_reviewed", "in_review", "revision_required", "independent_approved"}: fail(e, p, "invalid reviewer_status")
+    if not isinstance(r["part_of_speech"], str) or r["part_of_speech"] not in PARTS: fail(e, p, "invalid part_of_speech")
+    if not isinstance(r["difficulty"], str) or r["difficulty"] not in DIFFICULTIES: fail(e, p, "invalid difficulty")
+    if not isinstance(r["verification_status"], str) or r["verification_status"] not in STATUSES: fail(e, p, "invalid verification_status")
+    if not isinstance(r["license_status"], str) or r["license_status"] not in LICENSES: fail(e, p, "invalid license_status")
+    if not isinstance(r["reviewer_status"], str) or r["reviewer_status"] not in {"not_reviewed", "in_review", "revision_required", "independent_approved"}: fail(e, p, "invalid reviewer_status")
     if not isinstance(r["source_refs"], list) or not r["source_refs"] or any(not isinstance(x, dict) or not all(isinstance(x.get(k), str) and x[k].strip() for k in ("name", "url", "license", "record_locator")) for x in r["source_refs"]):
         fail(e, p, "source_refs must contain name, url, license and record_locator for every source")
     if isinstance(r["source_refs"], list):
         for s in r["source_refs"]:
             if isinstance(s, dict):
-                if s.get("license") not in LICENSES: fail(e, p, "source has unknown/unregistered license; quarantine required")
-                if not isinstance(s.get("url"), str) or not s["url"].startswith(("https://", "http://")): fail(e, p, "source URL must be http(s)")
+                source_license = s.get("license")
+                if not isinstance(source_license, str) or source_license not in LICENSES: fail(e, p, "source has unknown/unregistered license; quarantine required")
+                source_url = s.get("url")
+                try:
+                    parsed_url = urlsplit(source_url) if isinstance(source_url, str) else None
+                except ValueError:
+                    parsed_url = None
+                if not parsed_url or parsed_url.scheme not in {"https", "http"} or not parsed_url.netloc:
+                    fail(e, p, "source URL must be an absolute http(s) URL")
     if not isinstance(r["definitions"], list) or not r["definitions"]: fail(e, p, "definitions must be a non-empty array")
     else:
         sense_ids = set()
@@ -58,9 +83,9 @@ def validate_record(r: object, i: int) -> list[str]:
     else:
         for j, c in enumerate(r["clues"]):
             if not isinstance(c, dict) or not isinstance(c.get("text"), str) or not 3 <= len(c["text"].strip()) <= 120: fail(e, p, f"clue[{j}] text must be 3..120 characters")
-            elif c["text"].strip().casefold() == a.casefold(): fail(e, p, f"clue[{j}] directly reveals the answer")
-            elif c.get("clue_type") not in {"definition", "synonym", "description", "function", "association", "general_knowledge"}: fail(e, p, f"clue[{j}] has invalid clue_type")
-            elif c.get("difficulty") not in DIFFICULTIES: fail(e, p, f"clue[{j}] has invalid difficulty")
+            elif answer_is_valid and contains_answer_token(c["text"], a): fail(e, p, f"clue[{j}] directly reveals the answer")
+            elif not isinstance(c.get("clue_type"), str) or c.get("clue_type") not in {"definition", "synonym", "description", "function", "association", "general_knowledge"}: fail(e, p, f"clue[{j}] has invalid clue_type")
+            elif not isinstance(c.get("difficulty"), str) or c.get("difficulty") not in DIFFICULTIES: fail(e, p, f"clue[{j}] has invalid difficulty")
     if not isinstance(r["semantic_notes"], str): fail(e, p, "semantic_notes must be a string")
     if not isinstance(r["generator_compatibility"], dict): fail(e, p, "generator_compatibility must be an object")
     checks = r["verification_checks"]
@@ -75,7 +100,7 @@ def validate_record(r: object, i: int) -> list[str]:
         if r["license_status"] == "unknown": fail(e, p, "verified cannot use unknown license")
         if isinstance(r["source_refs"], list) and any(isinstance(s, dict) and s.get("license") == "unknown" for s in r["source_refs"]): fail(e, p, "verified cannot cite a source with unknown license")
         if r["difficulty"] == "unassigned" or r["part_of_speech"] == "unassigned": fail(e, p, "verified cannot have unassigned difficulty/POS")
-        if not isinstance(r["generator_compatibility"], dict) or not r["generator_compatibility"].get("reviewed", False): fail(e, p, "verified requires reviewed generator compatibility")
+        if not isinstance(r["generator_compatibility"], dict) or r["generator_compatibility"].get("reviewed") is not True: fail(e, p, "verified requires reviewed generator compatibility")
     if r["verification_status"] == "quarantine" and r["license_status"] != "unknown" and r["reviewer_status"] == "independent_approved":
         fail(e, p, "quarantine record has contradictory license/reviewer state")
     return e
