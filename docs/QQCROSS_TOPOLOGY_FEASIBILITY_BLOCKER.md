@@ -36,6 +36,18 @@ To make the long answer optional, additional top-row cells are allowed to be let
 
 This is a deliberate, documented deviation from the strict full-top-row requirement. It must not be described as satisfying that rule.
 
+## Additional blocker found by the single-outgoing-clue regression
+
+The CSP and production validator now enforce the existing one-question-cell/one-direction rule across RIGHT and DOWN, not merely duplicate use in the same direction.
+
+The special-board diagnostic then fails for a concrete reason: the selected special topology contains both:
+- the required 11-letter slot `special-eleven:0,1>bottom-boundary` (DOWN);
+- the ordinary top-row slot `h:0,1>0,4` (RIGHT).
+
+Both start at `(0,1)`. The 11-letter plan therefore asks one question cell to own two outgoing answers. The strict CSP correctly rejects it; relaxing this check would violate the approved one-question/one-direction rule.
+
+This is not a dictionary shortage or a search-budget issue. The special topology must be redesigned so the 11-letter start has exactly one outgoing slot, while all 95 non-corner cells remain assigned and the full border requirements remain satisfied. The existing full-top-row/full-left-border proof above also means the 11-letter path becomes mandatory on every board under those rules, conflicting with the approximately 1-in-4 frequency requirement. Until that specification conflict is resolved, do not merge a change that silently disables the special answer or weakens clue ownership.
+
 ## Validation requirements
 
 - Derive answer slots from the actual question/letter role grid.
