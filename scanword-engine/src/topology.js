@@ -275,6 +275,13 @@ export function deriveWordSlots(grid, options = {}) {
       if (lastQuestionCol <= 0 || lastQuestionCol >= CONFIG.WIDTH - 2) continue;
 
       const clue = point(row, lastQuestionCol);
+      const alreadyStartsDown = slots.some(slot => slot.directionOptions.some(option =>
+        option.direction === 'down'
+        && option.clueCell.row === clue.row
+        && option.clueCell.col === clue.col
+      ));
+      if (alreadyStartsDown) continue;
+
       const coordinates = Array.from(
         { length: CONFIG.WIDTH - lastQuestionCol - 1 },
         (_, index) => point(row, lastQuestionCol + index + 1)
