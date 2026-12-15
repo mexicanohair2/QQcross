@@ -16,11 +16,13 @@ function inspect(rows, special = false) {
   const topology = validateTopology(grid, {
     requireConnected: true,
     allowSpecialElevenBoundary: special,
-    allowLeftBorderRightBoundary: !special
+    allowLeftBorderRightBoundary: !special,
+    allowRightEdgeBoundary: true
   });
   const derived = deriveWordSlots(grid, {
     allowSpecialElevenBoundary: special,
-    allowLeftBorderRightBoundary: !special
+    allowLeftBorderRightBoundary: !special,
+    allowRightEdgeBoundary: true
   });
   const counts = new Map();
   for (const slot of derived.slots) {
