@@ -174,7 +174,12 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
   };
   if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return reject('INVALID_SHAPE');
   if (matrix[0][0] !== '.' || matrix[0][1] !== '#' || matrix[0][CONFIG.WIDTH - 1] !== '#') return reject('ANCHOR_CONTRACT');
-  if (countTopQuestions(matrix) < 3) return reject('TOP_QUESTION_COUNT');
+  const topQuestionCount = countTopQuestions(matrix);
+  if (includeSpecialEleven) {
+    if (matrix[0][2] !== '#' || topQuestionCount < 4) return reject('TOP_QUESTION_COUNT');
+  } else if (matrix[0][6] !== '#' || topQuestionCount !== 3 || matrix[0][4] === '#') {
+    return reject('TOP_QUESTION_COUNT');
+  }
   const interiorQuestionCells = countInteriorQuestions(matrix);
   const centerQuestionCells = countCenterQuestions(matrix);
   if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < minimumCenterQuestionCells) return reject('INTERIOR_OR_CENTER_COUNT');
@@ -263,20 +268,9 @@ function getStrictStandardScaffolds() {
   const sourceScaffolds = [...SCAFFOLD_VARIANTS, ...ADDITIONAL_SCAFFOLD_VARIANTS];
   for (const scaffold of sourceScaffolds) {
     const matrix = cloneRows(scaffold);
-    // The top-row anchor at (0,4) already owns its RIGHT answer. Clear
-    // lower markers in column 4 and move their row terminals rightward so
-    // the anchor cannot also own a DOWN answer.
-    for (let row = 1; row < CONFIG.HEIGHT; row++) {
-      if (matrix[row][4] !== '#') continue;
-      matrix[row][4] = '.';
-      // Move the row's terminal to column 5 only when it will not sit
-      // directly beside an existing column-6 terminal. If column 6 is
-      // already a question, it remains the row terminal and the resulting
-      // answer simply grows by one letter (still within the five-letter cap).
-      if (matrix[row][5] === '.' && matrix[row][6] !== '#') {
-        matrix[row][5] = '#';
-      }
-    }
+    // Ordinary layouts now use (0,6) as the vertical-column anchor. This
+    // leaves columns 3–5 available for connected central vertical clues.
+    matrix[0] = '.#....##'.split('');
     searchSeeds.push(matrix.map(row => row.join('')));
     addIfValid(matrix);
     for (let row = 0; row < CONFIG.HEIGHT; row++) {
@@ -305,22 +299,45 @@ function getStrictStandardScaffolds() {
     queue.push({ pattern, depth: 0 });
   }
   const mutableCells = [];
-  for (let row = 0; row < CONFIG.HEIGHT; row++) {
-    const firstColumn = row === 0 ? 2 : 3;
-    for (let col = firstColumn; col < CONFIG.WIDTH - 1; col++) {
-      // Keep column 4 letter-only below the top anchor (0,4): that anchor
-      // already owns the top-row RIGHT slot and cannot launch DOWN as well.
-      if (col === 4) continue;
+  for (let row = 1; row < CONFIG.HEIGHT; row++) {
+    for (let col = 3; col < CONFIG.WIDTH - 1; col++) {
       mutableCells.push({ row, col });
     }
   }
 
+  // Deterministic constrained random seeds supplement the legacy masks.
+  // Every row keeps at least one internal terminal; the full independent
+  // validator still decides whether crossings, ownership and connectivity work.
+  const seedRandom = createRng(0x51A7C0DE);
+  const maxRandomSeeds = 40000;
+  for (let attempt = 0; attempt < maxRandomSeeds && valid.length < 24; attempt++) {
+    const matrix = cloneRows(Array.from({ length: CONFIG.HEIGHT }, (_, row) =>
+      row === 0 ? '.#....##' : '#......#'
+    ));
+    for (let row = 1; row < CONFIG.HEIGHT; row++) {
+      let markers = 0;
+      for (const col of [3, 4, 5, 6]) {
+        if (seedRandom() < 0.24) {
+          matrix[row][col] = '#';
+          markers++;
+        }
+      }
+      if (markers === 0) {
+        const col = [3, 4, 5, 6][Math.floor(seedRandom() * 4)];
+        matrix[row][col] = '#';
+      }
+    }
+    const key = matrix.map(row => row.join('')).join('/');
+    if (queued.has(key)) continue;
+    queued.add(key);
+    searchSeeds.push(matrix.map(row => row.join('')));
+    addIfValid(matrix);
+  }
+
   let queueIndex = 0;
   let probes = 0;
-  // Normalized seeds clear column 4 below the top anchor, so they can start
-  // several markers short of the five-center requirement. A depth-three search
-  // cannot reach a valid mask when four or five coordinated swaps are needed.
-  // Keep the search deterministic and bounded while allowing that repair path.
+  // Search remains deterministic and bounded; invalid intermediate masks
+  // may be crossed, but only validator-approved masks enter the strict pool.
   const maxProbes = 60000;
   const maxDepth = 5;
   while (queueIndex < queue.length && valid.length < 24 && probes < maxProbes) {
@@ -420,7 +437,6 @@ function tryPairedMutation(matrix, includeSpecialEleven, random, maxTwoLetterSlo
 
   for (let row = 1; row < CONFIG.HEIGHT; row++) {
     for (let col = minimumColumn; col < CONFIG.WIDTH - 1; col++) {
-      if (!includeSpecialEleven && col === 4) continue;
       const key = row + ',' + col;
       if (touched.has(key)) continue;
       const isCenter = row >= 3 && row <= 8 && col >= 3 && col <= 5;
@@ -545,7 +561,7 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     } else {
       row = 1 + Math.floor(random() * (CONFIG.HEIGHT - 1));
       // Columns 1 and 2 stay letters. Special boards also keep column 3 clear.
-      const mutationColumns = includeSpecialEleven ? [4, 5, 6] : [3, 5, 6];
+      const mutationColumns = includeSpecialEleven ? [4, 5, 6] : [3, 4, 5, 6];
       col = mutationColumns[Math.floor(random() * mutationColumns.length)];
     }
     const key = row + ',' + col;
