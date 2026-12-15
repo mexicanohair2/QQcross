@@ -254,6 +254,50 @@ test("a pending purchase from the previous account cannot update the next accoun
 });
 
 
+
+test("a delayed cloud wardrobe response from account A cannot expose its saved looks to account B", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const host = document.createElement("main");
+    host.id = "wardrobe-cloud-account-isolation-test";
+    host.innerHTML = window.QQCompanionWardrobe.markup();
+    document.body.appendChild(host);
+    const baseRows = {
+      companion_bundles: [{ id: "cat", title: "Кот", price_coins: 1000, sort_order: 1 }],
+      companion_catalog_items: [],
+      companion_inventory: [],
+      companion_profiles: { equipped_items: [] }
+    };
+    let resolveAccountA;
+    const client = (looks, delayed = false) => ({
+      from(table) {
+        const result = { data: table === "companion_looks" ? looks : baseRows[table], error: null };
+        return {
+          select() { return this; },
+          eq() { return this; },
+          order() { return this; },
+          then(resolve, reject) {
+            if (table === "companion_looks" && delayed) {
+              return new Promise(resolveResult => { resolveAccountA = () => resolveResult(result); }).then(resolve, reject);
+            }
+            return Promise.resolve(result).then(resolve, reject);
+          }
+        };
+      },
+      rpc() { return Promise.resolve({ data: [], error: null }); }
+    });
+    const oldLooks = [{ id: "private-a", name: "Личный образ A", item_ids: [], created_at: "2026-12-14T00:00:00Z" }];
+    const newLooks = [{ id: "private-b", name: "Образ B", item_ids: [], created_at: "2026-12-14T00:00:00Z" }];
+    window.__resolveAccountAWardrobe = () => resolveAccountA?.();
+    window.QQCompanionWardrobe.bind({ supabase: client(oldLooks, true), userId: "cloud-account-a" });
+    window.QQCompanionWardrobe.bind({ supabase: client(newLooks), userId: "cloud-account-b" });
+    window.__resolveAccountAWardrobe();
+  });
+  const list = page.locator("#wardrobe-cloud-account-isolation-test #qqWardrobeLooksList");
+  await expect(list).toContainText("Образ B");
+  await expect(list).not.toContainText("Личный образ A");
+});
+
 test("a pending save from the previous account cannot leave the next wardrobe form locked", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => {
