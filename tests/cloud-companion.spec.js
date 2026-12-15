@@ -396,3 +396,21 @@ test("Cloud passes clicks through when no safe position exists", async ({ page }
   await expect.poll(() => page.locator("#cloud-click-through-control").getAttribute("data-clicks")).toBe("1");
 });
 
+
+
+test("Cloud keeps its safe target after relocating around the open chat panel", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.evaluate(() => window.QQCloudCompanion.open());
+  const cloud = page.locator("#qq-cloud-companion");
+  const panel = page.locator(".qq-cloud-chat-panel");
+  await expect(panel).toBeVisible();
+  await page.waitForTimeout(1800);
+  const overlaps = await page.evaluate(() => {
+    const cloud = document.querySelector("#qq-cloud-companion").getBoundingClientRect();
+    const panel = document.querySelector(".qq-cloud-chat-panel").getBoundingClientRect();
+    return cloud.left < panel.right && cloud.right > panel.left &&
+      cloud.top < panel.bottom && cloud.bottom > panel.top;
+  });
+  expect(overlaps).toBe(false);
+});
