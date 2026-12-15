@@ -305,8 +305,9 @@ test("a delayed cloud wardrobe response from account A cannot expose its saved l
     releaseAccountA({ data: oldLooks, error: null });
   });
   const list = page.locator("#wardrobe-cloud-account-isolation-test #qqWardrobeLooksList");
-  await expect(list).toContainText("Образ B");
-  await expect(list).not.toContainText("Личный образ A");
+  const savedLookName = list.locator("[data-wardrobe-look-name]");
+  await expect(savedLookName).toHaveValue("Образ B");
+  await expect(savedLookName).not.toHaveValue("Личный образ A");
 });
 
 test("a pending save from the previous account cannot leave the next wardrobe form locked", async ({ page }) => {
