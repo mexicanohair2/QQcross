@@ -23,6 +23,7 @@
  }
  function bind(context={}){
   const userId=String(context.userId||"");
+  window.QQCloudCompanion?.setName?.(readLocal(userId));
   const root=$(".qq-companion-identity");
   if(!root){window.QQCloudCompanion?.setName?.(readLocal(userId));return;}
   const supabase=context.supabase||null;
