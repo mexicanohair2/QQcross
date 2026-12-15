@@ -1,0 +1,357 @@
+/* QQCross Premium Casual Gaming — unified visual layer.
+   Presentation only: never changes scanword grid tracks, cell dimensions, game state,
+   companion internals, or iframe game mechanics. */
+:root{
+  --qq-premium-bg:#10080d;
+  --qq-premium-surface:#21121b;
+  --qq-premium-surface-raised:#2b1722;
+  --qq-premium-line:rgba(207,151,176,.19);
+  --qq-premium-line-strong:rgba(207,151,176,.34);
+  --qq-premium-text:#f8edf2;
+  --qq-premium-muted:#c1aab5;
+  --qq-premium-accent:#c58ba5;
+  --qq-premium-accent-soft:#704257;
+  --qq-premium-shadow:0 14px 36px rgba(0,0,0,.26);
+  --qq-premium-radius:20px;
+  --qq-premium-ease:cubic-bezier(.2,.72,.24,1);
+}
+html[data-qq-theme="burgundy"]{
+  --qq-premium-bg:#10070c;
+  --qq-premium-surface:#21111a;
+  --qq-premium-surface-raised:#2c1722;
+  --qq-premium-line:rgba(207,151,176,.2);
+  --qq-premium-line-strong:rgba(207,151,176,.38);
+  --qq-premium-accent:#d0a0b6;
+  --qq-premium-accent-soft:#79475d;
+}
+html[data-qq-theme="purple"]{
+  --qq-premium-bg:#100b17;
+  --qq-premium-surface:#21172a;
+  --qq-premium-surface-raised:#2d2038;
+  --qq-premium-line:rgba(190,164,216,.2);
+  --qq-premium-line-strong:rgba(190,164,216,.36);
+  --qq-premium-accent:#c1a4df;
+  --qq-premium-accent-soft:#654a83;
+}
+/* App shell and page rhythm. The Obлачко tab entry and companion UI are excluded. */
+#app>.screen:not(.game-screen),#app>.register-screen{
+  padding:clamp(12px,3.4vw,22px) clamp(12px,3.4vw,20px) calc(104px + env(safe-area-inset-bottom));
+}
+#app>.screen:not(.game-screen)>.top{
+  min-height:54px;
+  gap:10px;
+  padding:5px 2px 13px;
+}
+#app>.screen:not(.game-screen)>.top .user{min-width:0;flex:1}
+#app>.screen:not(.game-screen)>.top .coins{white-space:nowrap}
+.screen h2{letter-spacing:-.025em;font-weight:780}
+.screen h3{letter-spacing:-.015em;font-weight:740}
+.screen .muted,.screen .small.muted{color:var(--qq-premium-muted)}
+/* Reusable surfaces across home, friends, profile, shop, settings and daily screens. */
+#app>.screen:not(.game-screen) .card:not(.qq-cloud-entry),
+#app>.screen:not(.game-screen) .notice,
+#app>.screen:not(.game-screen) .settings-card{
+  border:1px solid var(--qq-premium-line)!important;
+  border-radius:var(--qq-premium-radius)!important;
+  background:linear-gradient(148deg,rgba(57,30,44,.96),rgba(29,15,24,.98))!important;
+  box-shadow:var(--qq-premium-shadow),inset 0 1px 0 rgba(255,255,255,.035)!important;
+}
+#app>.screen:not(.game-screen) .card:not(.qq-cloud-entry){padding:clamp(14px,3.6vw,19px)}
+#app>.screen:not(.game-screen) .section-title{margin:20px 3px 9px}
+#app>.screen:not(.game-screen) .card h3:first-child{margin-top:0}
+#app>.screen:not(.game-screen) .input,
+#app>.screen:not(.game-screen) input.input,
+#app>.screen:not(.game-screen) select,
+#app>.screen:not(.game-screen) textarea{
+  border:1px solid var(--qq-premium-line-strong)!important;
+  border-radius:13px!important;
+  background:rgba(12,7,12,.62)!important;
+  color:var(--qq-premium-text)!important;
+}
+#app>.screen:not(.game-screen) .input:focus,
+#app>.screen:not(.game-screen) select:focus,
+#app>.screen:not(.game-screen) textarea:focus{
+  outline:none;
+  border-color:var(--qq-premium-accent)!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--qq-premium-accent) 18%,transparent)!important;
+}
+/* Buttons share one material language while preserving their existing dimensions and handlers. */
+#app>.screen:not(.game-screen) .btn,
+#app>.screen:not(.game-screen) button.theme-choice,
+#app>.screen:not(.game-screen) button.background-choice,
+#app>.screen:not(.game-screen) button.ambience-choice{
+  border-color:var(--qq-premium-line-strong);
+  border-radius:13px;
+  background:linear-gradient(145deg,rgba(64,39,54,.96),rgba(35,21,31,.98));
+  color:var(--qq-premium-text);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 4px 12px rgba(0,0,0,.12);
+  transition:transform 180ms var(--qq-premium-ease),border-color 180ms ease,background 180ms ease,box-shadow 180ms ease;
+}
+#app>.screen:not(.game-screen) .btn.primary{
+  border-color:rgba(231,190,209,.56);
+  background:linear-gradient(145deg,#8c536e,#63364e 62%,#492638);
+  color:#fff8fb;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 7px 18px rgba(66,24,46,.28);
+}
+#app>.screen:not(.game-screen) .btn:active{transform:translateY(1px) scale(.985)}
+@media(hover:hover){
+  #app>.screen:not(.game-screen) .btn:hover{border-color:var(--qq-premium-accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 7px 18px rgba(0,0,0,.2)}
+}
+/* Home hero and game catalogue: one hierarchy, tighter vertical rhythm. */
+#app>.screen:not(.game-screen) .home-hero{
+  position:relative;
+  overflow:hidden;
+  padding:clamp(20px,5vw,28px)!important;
+  border-color:rgba(208,160,182,.31)!important;
+  background:radial-gradient(ellipse at 82% 0%,rgba(147,79,111,.23),transparent 44%),linear-gradient(145deg,#39202d,#24131d 58%,#1a1018)!important;
+}
+#app>.screen:not(.game-screen) .home-hero h2{font-size:clamp(25px,6vw,31px);margin:7px 0}
+#app>.screen:not(.game-screen) .home-hero>p{max-width:34ch}
+#app>.screen:not(.game-screen) .qq-game-launch-grid{
+  gap:10px;
+}
+#app>.screen:not(.game-screen) .qq-game-launch{
+  min-width:0;
+  border:1px solid var(--qq-premium-line)!important;
+  border-radius:17px!important;
+  background:linear-gradient(150deg,rgba(51,31,44,.98),rgba(28,18,27,.98))!important;
+  box-shadow:0 8px 20px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.04)!important;
+  transition:transform 190ms var(--qq-premium-ease),border-color 190ms ease,box-shadow 190ms ease!important;
+}
+#app>.screen:not(.game-screen) .qq-game-launch:active{transform:scale(.985)}
+#app>.screen:not(.game-screen) .qq-game-icon{
+  border:1px solid rgba(208,160,182,.2);
+  border-radius:13px;
+  background:linear-gradient(145deg,rgba(133,75,103,.34),rgba(49,29,44,.6));
+}
+/* Profile, progression and shop visual hierarchy. */
+#app>.screen:not(.game-screen) .qq-daily-profile,
+#app>.screen:not(.game-screen) .qq-daily-entry,
+#app>.screen:not(.game-screen) .qq-profile-cosmetics{
+  border:1px solid var(--qq-premium-line)!important;
+  border-radius:18px!important;
+  background:linear-gradient(145deg,rgba(54,31,44,.95),rgba(29,17,26,.98))!important;
+  box-shadow:0 9px 24px rgba(0,0,0,.17)!important;
+}
+#app>.screen:not(.game-screen) .qq-achievement,
+#app>.screen:not(.game-screen) .qq-title-chip,
+#app>.screen:not(.game-screen) .qq-profile-stat{
+  border-color:var(--qq-premium-line)!important;
+  border-radius:13px!important;
+}
+#app>.screen:not(.game-screen) .qq-settings-section{overflow:hidden}
+#app>.screen:not(.game-screen) .qq-settings-heading{gap:12px}
+#app>.screen:not(.game-screen) .qq-settings-toggle{
+  border:1px solid var(--qq-premium-line);
+  border-radius:11px;
+  background:rgba(12,7,12,.25);
+}
+/* Bottom navigation: compact glass rail, safe-area aware. */
+#app>.nav{
+  width:min(100%,620px);
+  padding:8px 9px max(8px,env(safe-area-inset-bottom));
+  border:1px solid rgba(207,151,176,.18);
+  border-bottom:0;
+  border-radius:19px 19px 0 0;
+  background:rgba(22,11,18,.94);
+  box-shadow:0 -10px 32px rgba(0,0,0,.22);
+  backdrop-filter:blur(20px) saturate(1.15);
+}
+#app>.nav button{min-width:0}
+#app>.nav button.active .ni{
+  border-color:rgba(216,166,190,.48);
+  background:linear-gradient(145deg,rgba(124,67,93,.58),rgba(61,34,51,.76));
+}
+/* Scanword: appearance only. Do not set display, grid tracks, aspect ratio, cell size or position. */
+#app>.screen.game-screen{
+  gap:8px;
+  padding:5px 6px max(10px,env(safe-area-inset-bottom));
+  background:radial-gradient(ellipse at 50% 0%,rgba(104,47,73,.18),transparent 42%),linear-gradient(160deg,#160b12,#0d080d 62%,#09070b);
+}
+.game-screen .game-topbar{min-height:32px}
+.game-screen .qq-score-strip{
+  border:1px solid var(--qq-premium-line)!important;
+  border-radius:15px!important;
+  background:linear-gradient(145deg,rgba(35,18,28,.98),rgba(21,12,19,.98))!important;
+  box-shadow:0 7px 18px rgba(0,0,0,.16)!important;
+}
+.game-screen .qq-player-card{
+  border:1px solid rgba(207,151,176,.14);
+  border-radius:11px;
+  background:rgba(91,52,70,.15);
+}
+.game-screen .qq-player-card.is-active{
+  border-color:rgba(220,173,195,.56);
+  background:linear-gradient(145deg,rgba(121,66,91,.58),rgba(65,36,53,.74));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 13px rgba(0,0,0,.15);
+}
+.game-screen .board-wrap.scanword-wrap{
+  border:1px solid rgba(207,151,176,.23);
+  border-radius:14px;
+  padding:3px;
+  background:linear-gradient(145deg,#2c1923,#100a10);
+  box-shadow:0 12px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.045);
+}
+.game-screen .scanword-board>.scan-cell.scan-clue{
+  border-color:rgba(224,183,202,.52)!important;
+  background:linear-gradient(145deg,#694458,#432838)!important;
+  color:#fff5f9;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 1px 3px rgba(0,0,0,.24);
+}
+.game-screen .scanword-board>.scan-cell.cell{
+  border-color:rgba(193,145,167,.34);
+  background:linear-gradient(145deg,#33202b,#21151e);
+  color:#fff7fa;
+}
+.game-screen .scanword-board>.scan-cell.cell.filled{
+  border-color:#a87891!important;
+  background:linear-gradient(145deg,#654257,#432a3a)!important;
+}
+.game-screen .scanword-board>.scan-cell.cell.pending-cell,
+.game-screen .scanword-board>.scan-cell.cell.selected-word-cell{
+  border-color:#e0b5ca!important;
+  box-shadow:inset 0 0 0 1px rgba(244,211,226,.42),0 0 0 1px rgba(187,121,153,.22);
+}
+.game-screen .scanword-board>.scan-cell.scan-clue.scan-clue-active{
+  border-color:#f0c8da!important;
+  box-shadow:inset 0 0 0 1px rgba(255,238,246,.3),0 0 0 1px rgba(224,169,193,.22);
+}
+.game-screen .game-tools .letter-area,
+.game-screen .game-tools .items{
+  border:1px solid var(--qq-premium-line)!important;
+  border-radius:15px!important;
+  background:linear-gradient(145deg,rgba(39,22,32,.98),rgba(22,13,20,.98))!important;
+  box-shadow:0 7px 18px rgba(0,0,0,.17)!important;
+}
+.game-screen .game-tools .item{
+  border-color:rgba(207,151,176,.24)!important;
+  border-radius:11px!important;
+  background:linear-gradient(145deg,rgba(68,42,57,.9),rgba(36,23,32,.96))!important;
+}
+.game-screen .game-tools .letter{
+  border-color:rgba(218,173,194,.44)!important;
+  border-radius:10px!important;
+  background:linear-gradient(145deg,#755064,#4b3040)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 4px 10px rgba(0,0,0,.2)!important;
+}
+.game-screen .game-tools .timer{
+  border-color:var(--qq-premium-line-strong)!important;
+  background:rgba(95,54,74,.35)!important;
+}
+.clue-popup-backdrop .clue-popup{
+  border:1px solid rgba(207,151,176,.3)!important;
+  background:linear-gradient(150deg,#35202c,#1c1119)!important;
+  box-shadow:0 22px 65px rgba(0,0,0,.48)!important;
+}
+.clue-popup .clue-popup-direction,
+.clue-popup .clue-popup-length,
+.clue-popup .clue-popup-choice{
+  border-color:var(--qq-premium-line-strong)!important;
+  background:linear-gradient(145deg,#3b2431,#241722)!important;
+}
+.clue-popup .clue-popup-choice:active{transform:scale(.99)}
+/* Lobby / modal / embedded party-game frames use the same material tokens. */
+.qq-party-game-screen .qq-party-game-frame{
+  border-color:var(--qq-premium-line-strong)!important;
+  border-radius:18px!important;
+  box-shadow:0 14px 32px rgba(0,0,0,.24)!important;
+}
+.qq-player-modal-backdrop .qq-profile-dialog{
+  border:1px solid var(--qq-premium-line-strong);
+  border-radius:22px;
+  background:linear-gradient(150deg,#35202c,#1b1119);
+  box-shadow:0 24px 70px rgba(0,0,0,.5);
+}
+@media(max-width:390px){
+  #app>.screen:not(.game-screen){padding-left:11px;padding-right:11px}
+  #app>.screen:not(.game-screen) .home-hero{padding:18px!important}
+  #app>.nav{padding-left:5px;padding-right:5px}
+  #app>.nav button{font-size:10px}
+  #app>.nav .ni{width:34px;height:32px}
+}
+@media(min-width:700px){
+  #app>.screen:not(.game-screen){padding-top:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  #app>.screen:not(.game-screen) .btn,
+  #app>.screen:not(.game-screen) .qq-game-launch,
+  .clue-popup .clue-popup-choice{transition:none!important}
+}
+
+/* Secondary screens: shop inventory, social inbox, match history and daily flow. */
+#app>.screen:not(.game-screen) .qq-shop-item,
+#app>.screen:not(.game-screen) .match-history-card,
+#app>.screen:not(.game-screen) .qq-party-invite-card,
+#app>.screen:not(.game-screen) .qq-profile-avatar-card,
+#app>.screen:not(.game-screen) .qq-daily-hero{
+  border:1px solid var(--qq-premium-line)!important;
+  border-radius:18px!important;
+  background:linear-gradient(148deg,rgba(55,31,45,.96),rgba(27,15,24,.98))!important;
+  box-shadow:0 10px 26px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.035)!important;
+}
+#app>.screen:not(.game-screen) .qq-shop-item{
+  padding:14px;
+}
+#app>.screen:not(.game-screen) .qq-shop-item-head{
+  gap:11px;
+}
+#app>.screen:not(.game-screen) .qq-shop-icon,
+#app>.screen:not(.game-screen) .qq-daily-task-icon{
+  border:1px solid var(--qq-premium-line);
+  border-radius:13px;
+  background:linear-gradient(145deg,rgba(129,76,103,.34),rgba(47,29,42,.72));
+}
+#app>.screen:not(.game-screen) .qq-shop-stock,
+#app>.screen:not(.game-screen) .qq-shop-note,
+#app>.screen:not(.game-screen) .qq-daily-streak{
+  color:var(--qq-premium-muted);
+}
+#app>.screen:not(.game-screen) .qq-shop-frames{
+  gap:10px;
+}
+#app>.screen:not(.game-screen) .qq-shop-frames .qq-frame-product{
+  border-color:var(--qq-premium-line)!important;
+  border-radius:16px!important;
+  background:linear-gradient(145deg,rgba(53,31,44,.95),rgba(27,17,25,.98))!important;
+}
+#app>.screen:not(.game-screen) .qq-shop-buy .btn{
+  min-width:0;
+}
+#app>.screen:not(.game-screen) .qq-daily-task{
+  border:1px solid var(--qq-premium-line)!important;
+  border-radius:16px!important;
+  background:linear-gradient(145deg,rgba(51,30,43,.96),rgba(28,17,26,.98))!important;
+  color:var(--qq-premium-text);
+  box-shadow:0 7px 18px rgba(0,0,0,.16)!important;
+}
+#app>.screen:not(.game-screen) .qq-daily-task:active{
+  transform:scale(.99);
+}
+#app>.screen:not(.game-screen) .friend-pick{
+  border:1px solid var(--qq-premium-line);
+  border-radius:13px;
+  background:rgba(35,20,30,.72);
+}
+#app>.screen:not(.game-screen) .friend-pick:has(input:checked){
+  border-color:var(--qq-premium-line-strong);
+  background:rgba(112,65,88,.28);
+}
+#app>.screen:not(.game-screen) .qq-profile-achievements,
+#app>.screen:not(.game-screen) .qq-profile-cosmetics{
+  background:linear-gradient(148deg,rgba(53,31,44,.95),rgba(28,16,25,.98))!important;
+}
+#app>.screen:not(.game-screen) .qq-achievement{
+  background:rgba(17,10,16,.34);
+}
+.qq-extra-screen .card,
+.wordle-screen .card{
+  border:1px solid var(--qq-premium-line)!important;
+  border-radius:17px!important;
+  background:linear-gradient(148deg,rgba(52,31,44,.96),rgba(27,16,25,.98))!important;
+  box-shadow:0 9px 22px rgba(0,0,0,.18)!important;
+}
+.qq-extra-screen .btn,
+.wordle-screen .btn,
+.qq-party-game-screen .btn{
+  border-radius:12px;
+}
