@@ -1,0 +1,32 @@
+name: Generator P0 Regression
+on:
+  push:
+    branches: [generator/p0-clue-ownership-center-min]
+    paths:
+      - "scanword-engine/**"
+      - ".github/workflows/generator-p0-regression.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "scanword-engine/**"
+      - ".github/workflows/generator-p0-regression.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scanword-engine-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run scanword engine tests
+        working-directory: scanword-engine
+        run: npm test

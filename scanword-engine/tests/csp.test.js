@@ -699,3 +699,63 @@ test('keeps familiar real two-letter answers available', () => {
   assert.equal(result.ok, true, result.message);
   assert.equal(result.words[0].answer, 'ЁЖ');
 });
+
+test('one clue cell cannot own outgoing answers in different directions', () => {
+  const clue = { row: 1, col: 0 };
+  const slots = [
+    {
+      id: 'same-clue-right',
+      length: 3,
+      coordinates: [{ row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }],
+      endpoints: [clue, { row: 1, col: 4 }],
+      directionOptions: [
+        {
+          clueCell: clue,
+          terminalCell: { row: 1, col: 4 },
+          direction: 'right',
+          coordinates: [{ row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }]
+        },
+        {
+          clueCell: { row: 1, col: 4 },
+          terminalCell: clue,
+          direction: 'left',
+          coordinates: [{ row: 1, col: 3 }, { row: 1, col: 2 }, { row: 1, col: 1 }]
+        }
+      ]
+    },
+    {
+      id: 'same-clue-down',
+      length: 3,
+      coordinates: [{ row: 2, col: 0 }, { row: 3, col: 0 }, { row: 4, col: 0 }],
+      endpoints: [clue, { row: 5, col: 0 }],
+      directionOptions: [
+        {
+          clueCell: clue,
+          terminalCell: { row: 5, col: 0 },
+          direction: 'down',
+          coordinates: [{ row: 2, col: 0 }, { row: 3, col: 0 }, { row: 4, col: 0 }]
+        },
+        {
+          clueCell: { row: 5, col: 0 },
+          terminalCell: clue,
+          direction: 'up',
+          coordinates: [{ row: 4, col: 0 }, { row: 3, col: 0 }, { row: 2, col: 0 }]
+        }
+      ]
+    }
+  ];
+  const result = solveSlotsCsp(slots, [
+    entry('cat', 'КОТ', 'Домашнее животное из семейства кошачьих.'),
+    entry('forest', 'ЛЕС', 'Большая территория, покрытая деревьями.')
+  ], {
+    seed: 91,
+    requiredImageCount: 0,
+    minimumLogicClueCells: 0,
+    requireEveryClueStarts: false,
+    allowedDirections: ['right', 'down'],
+    maxNodes: 1000,
+    maxTimeMs: 1000
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'NO_CSP_SOLUTION');
+});

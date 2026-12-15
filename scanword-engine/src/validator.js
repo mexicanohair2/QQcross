@@ -42,6 +42,8 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
   const warnings = [];
   const requiredImageCount = options.requiredImageCount;
   const minimumLogicClueCells = options.minimumLogicClueCells ?? 3;
+  const minimumCenterQuestionCells = options.minimumCenterQuestionCells ?? 5;
+  const minimumInteriorQuestionCells = options.minimumInteriorQuestionCells ?? 6;
   const add = (type, message, extra) => errors.push(makeError(type, message, extra));
 
   if (!scanword || typeof scanword !== 'object') {
@@ -129,9 +131,29 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     }
   }
 
+  const interiorQuestionCells = grid.slice(1).reduce(
+    (total, row) => total + row.slice(1, CONFIG.WIDTH - 1).filter(cell => cell?.type === 'question').length,
+    0
+  );
+  const centerQuestionCells = grid.slice(3, 9).reduce(
+    (total, row) => total + row.slice(3, 6).filter(cell => cell?.type === 'question').length,
+    0
+  );
+  if (interiorQuestionCells < minimumInteriorQuestionCells) {
+    add('INSUFFICIENT_INTERIOR_QUESTION_CELLS', 'Недостаточно внутренних вопросных клеток.', {
+      expected: minimumInteriorQuestionCells, actual: interiorQuestionCells
+    });
+  }
+  if (centerQuestionCells < minimumCenterQuestionCells) {
+    add('INSUFFICIENT_CENTER_QUESTION_CELLS', 'В центральной области должно быть не менее пяти вопросных клеток.', {
+      expected: minimumCenterQuestionCells, actual: centerQuestionCells
+    });
+  }
+
   const wordById = new Map();
   const answerOwners = new Map();
   const clueDirectionUse = new Map();
+  const clueOutgoingUse = new Map();
   const expectedWordIds = new Map();
   const expectedLetters = new Map();
   const questionRecordsByWord = new Map();
@@ -230,6 +252,15 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       });
     } else {
       clueDirectionUse.set(directionKey, word.id);
+    }
+
+    const clueKey = pointKey(clue);
+    if (clueOutgoingUse.has(clueKey)) {
+      add('MULTIPLE_OUTGOING_ANSWERS', 'Одна вопросная клетка может запускать не более одного ответа независимо от направления.', {
+        wordId: word.id, otherWordId: clueOutgoingUse.get(clueKey), row: clue.row, col: clue.col
+      });
+    } else {
+      clueOutgoingUse.set(clueKey, word.id);
     }
 
     if (!Array.isArray(word.coordinates) || word.coordinates.length !== answer.length) {
@@ -489,6 +520,13 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
   // Reconstruct every geometric run between consecutive question cells.
   // Each run with at least two letters must map to exactly one registered word.
   const discoveredSlots = new Set();
+  const hasSpecialElevenOwner = words.some(word =>
+    word?.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
+    && word.answer?.length === 11
+    && word.direction === 'down'
+    && word.clue?.row === 0
+    && word.clue?.col === 1
+  );
   function inspectLine(axis, fixedIndex) {
     const horizontal = axis === 'horizontal';
     const lineLength = horizontal ? CONFIG.WIDTH : CONFIG.HEIGHT;
@@ -497,6 +535,13 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       const row = horizontal ? fixedIndex : offset;
       const col = horizontal ? offset : fixedIndex;
       if (grid[row][col]?.type === 'question') positions.push(offset);
+    }
+
+    // The special 11-letter answer owns (0,1) exclusively. Reconstruct the
+    // top row from the next clue rather than inventing a second outgoing slot.
+    if (horizontal && fixedIndex === 0 && hasSpecialElevenOwner) {
+      const specialOwnerIndex = positions.indexOf(1);
+      if (specialOwnerIndex !== -1) positions.splice(specialOwnerIndex, 1);
     }
 
     for (let index = 0; index < positions.length - 1; index++) {
@@ -741,6 +786,8 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       words: words.length,
       questions: questions.length,
       questionCells,
+      interiorQuestionCells,
+      centerQuestionCells,
       letters: letterCells,
       crossings,
       imageCount: imageWords.length,

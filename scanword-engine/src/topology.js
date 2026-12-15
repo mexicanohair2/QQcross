@@ -129,6 +129,10 @@ export function deriveWordSlots(grid, options = {}) {
     };
   }
 
+  const specialElevenEligible = options.allowSpecialElevenBoundary !== false
+    && grid[0][1].type === 'question'
+    && Array.from({ length: 11 }, (_, index) => grid[index + 1][1].type === 'letter').every(Boolean);
+
   function scanLine(axis, fixedIndex) {
     const horizontal = axis === 'horizontal';
     const lineLength = horizontal ? CONFIG.WIDTH : CONFIG.HEIGHT;
@@ -138,6 +142,13 @@ export function deriveWordSlots(grid, options = {}) {
       const row = horizontal ? fixedIndex : offset;
       const col = horizontal ? offset : fixedIndex;
       if (grid[row][col].type === 'question') questionPositions.push(offset);
+    }
+
+    // In the special 11-letter mode, (0,1) owns only the vertical boundary
+    // answer. It must not also create a horizontal top-row answer start.
+    if (horizontal && fixedIndex === 0 && specialElevenEligible) {
+      const specialOwnerIndex = questionPositions.indexOf(1);
+      if (specialOwnerIndex !== -1) questionPositions.splice(specialOwnerIndex, 1);
     }
 
     for (let index = 0; index < questionPositions.length - 1; index++) {
@@ -204,31 +215,25 @@ export function deriveWordSlots(grid, options = {}) {
 
   // The only permitted answer that ends at the outer board edge:
   // clue (0,1), direction down, exactly eleven letters at (1,1)..(11,1).
-  if (options.allowSpecialElevenBoundary !== false) {
-    const clue = grid[0][1];
+  if (specialElevenEligible) {
     const coordinates = Array.from({ length: 11 }, (_, index) => point(index + 1, 1));
-    const uninterrupted = clue.type === 'question'
-      && coordinates.every(item => grid[item.row][item.col].type === 'letter');
-
-    if (uninterrupted) {
-      slots.push({
-        id: 'special-eleven:0,1>bottom-boundary',
-        axis: 'vertical',
-        length: 11,
-        endpoints: [
-          point(0, 1),
-          { row: CONFIG.HEIGHT, col: 1, boundary: true }
-        ],
-        coordinates,
-        directionOptions: [{
-          clueCell: point(0, 1),
-          terminalCell: { row: CONFIG.HEIGHT, col: 1, boundary: true },
-          direction: 'down',
-          coordinates: coordinates.map(item => ({ ...item }))
-        }],
-        special: 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
-      });
-    }
+    slots.push({
+      id: 'special-eleven:0,1>bottom-boundary',
+      axis: 'vertical',
+      length: 11,
+      endpoints: [
+        point(0, 1),
+        { row: CONFIG.HEIGHT, col: 1, boundary: true }
+      ],
+      coordinates,
+      directionOptions: [{
+        clueCell: point(0, 1),
+        terminalCell: { row: CONFIG.HEIGHT, col: 1, boundary: true },
+        direction: 'down',
+        coordinates: coordinates.map(item => ({ ...item }))
+      }],
+      special: 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
+    });
   }
 
   // Opt-in exception for the two forced horizontal answers from the left edge.
@@ -348,6 +353,8 @@ export function validateTopology(grid, options = {}) {
 
   let questionCells = 0;
   let letterCells = 0;
+  const minimumCenterQuestionCells = options.minimumCenterQuestionCells ?? 5;
+  const minimumInteriorQuestionCells = options.minimumInteriorQuestionCells ?? 6;
 
   for (let row = 0; row < CONFIG.HEIGHT; row++) {
     for (let col = 0; col < CONFIG.WIDTH; col++) {
@@ -397,6 +404,31 @@ export function validateTopology(grid, options = {}) {
         }
       }
     }
+  }
+
+  const interiorQuestionCells = grid.slice(1).reduce(
+    (total, row) => total + row.slice(1, CONFIG.WIDTH - 1).filter(cell => cell?.type === 'question').length,
+    0
+  );
+  const centerQuestionCells = grid.slice(3, 9).reduce(
+    (total, row) => total + row.slice(3, 6).filter(cell => cell?.type === 'question').length,
+    0
+  );
+  if (interiorQuestionCells < minimumInteriorQuestionCells) {
+    errors.push({
+      type: 'INSUFFICIENT_INTERIOR_QUESTION_CELLS',
+      message: 'Недостаточно внутренних вопросных клеток.',
+      expected: minimumInteriorQuestionCells,
+      actual: interiorQuestionCells
+    });
+  }
+  if (centerQuestionCells < minimumCenterQuestionCells) {
+    errors.push({
+      type: 'INSUFFICIENT_CENTER_QUESTION_CELLS',
+      message: 'В центральной области должно быть не менее пяти вопросных клеток.',
+      expected: minimumCenterQuestionCells,
+      actual: centerQuestionCells
+    });
   }
 
   const derived = deriveWordSlots(grid, options);
@@ -492,7 +524,8 @@ export function validateTopology(grid, options = {}) {
         type: 'DISCONNECTED_TOPOLOGY',
         message: 'Вопросные клетки не образуют единую связанную структуру.',
         connectedQuestionCells: reached.size,
-        totalQuestionCells: questionKeys.length
+        totalQuestionCells: questionKeys.length,
+        disconnectedQuestionCells: questionKeys.filter(key => !reached.has(key))
       });
     }
   }
@@ -506,6 +539,8 @@ export function validateTopology(grid, options = {}) {
     metrics: {
       totalCells: CONFIG.TOTAL_CELLS,
       questionCells,
+      interiorQuestionCells,
+      centerQuestionCells,
       letterCells,
       coveredLetters: coverage.letterCoverage.size,
       horizontalSlots: slots.filter(slot => slot.axis === 'horizontal').length,

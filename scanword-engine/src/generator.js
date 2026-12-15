@@ -124,6 +124,7 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
     }
   }
 
+  const seenTopologyPatterns = new Set();
   const topologies = rowPatterns.map(rows => ({
     rows,
     patternKey: 'split-' + rows.join('-'),
@@ -135,12 +136,17 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
       maxAttempts: 1,
       maxTwoLetterSlots: requirements.maxTwoLetterSlots ?? 5
     })
-  })).filter(item => item.result.ok);
+  })).filter(item => item.result.ok).filter(item => {
+    const key = item.result.topology.pattern.join('/');
+    if (seenTopologyPatterns.has(key)) return false;
+    seenTopologyPatterns.add(key);
+    return true;
+  });
 
   // The independently audited two-short-slot layout is valid only when its
   // eleven-letter boundary answer is present. Keep it as a dedicated CSP
   // candidate instead of trying to use it for ordinary disconnected boards.
-  const lowShortPattern = getTopologyScaffolds()[3];
+  const lowShortPattern = getTopologyScaffolds().at(-1);
   const lowShortTopology = generateTopology({
     seed: 1,
     includeSpecialEleven: true,
@@ -149,12 +155,16 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
     maxTwoLetterSlots: 4
   });
   if (lowShortTopology.ok) {
-    topologies.push({
-      rows: [3, 7, 11],
-      patternKey: 'low-short',
-      specialPattern: lowShortPattern,
-      result: lowShortTopology
-    });
+    const lowShortKey = lowShortTopology.topology.pattern.join('/');
+    if (!seenTopologyPatterns.has(lowShortKey)) {
+      seenTopologyPatterns.add(lowShortKey);
+      topologies.push({
+        rows: [3, 7, 11],
+        patternKey: 'low-short',
+        specialPattern: lowShortPattern,
+        result: lowShortTopology
+      });
+    }
   }
 
   const plans = [];

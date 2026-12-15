@@ -28,3 +28,13 @@ jobs:
         run: npm test
       - name: Audit the real QQCross dictionary
         run: npm run audit
+      - name: Classify dictionary batch without auto-verifying records
+        run: npm run audit:batch
+      - name: Upload dictionary classification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qqcross-dictionary-classification-${{ github.run_number }}
+          path: artifacts/scanword-dictionary-classification.json
+          if-no-files-found: warn
+          retention-days: 30
