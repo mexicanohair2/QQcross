@@ -60,3 +60,24 @@ The historical `docs/QQCROSS_DICTIONARY_AUDIT.md` should remain preserved as a d
 ## Safety of changes
 
 No production dictionary records, clue variants, or game files were changed during this reconciliation. This report is committed only on the isolated `dictionary-v2-infrastructure` branch.
+
+## Current engine acceptance snapshot — GitHub Actions run 49670436038
+
+The raw inventory above contains **2,103 unique normalized answer keys**. The production engine audit on the same unchanged source reported:
+
+| Metric | Current result |
+|---|---:|
+| Raw records | 2,289 |
+| Valid clue variants | 2,211 |
+| Unique playable entries | 2,027 |
+| Rejected records | 78 |
+| Raw duplicate answer groups | 163 |
+| Raw extra duplicate records | 186 |
+| Suspicious duplicate-question groups | 0 |
+| Safe shared image-prompt groups | 1 |
+
+The difference between 2,103 raw unique answer keys and 2,027 playable entries is 76 keys with no accepted playable entry after current validation. The 78 rejected records include overlapping rejection reasons, so the rejection-code counts sum to 79.
+
+The current audit also found 13 clues longer than 110 characters (the earlier audit document's zero count is stale), 266 raw clues shorter than 15 characters, 46 image records and 709 raw records marked as logic. These are review metrics, not automatic evidence of semantic quality.
+
+Verification: GitHub Actions run 49670436038 passed JSON Schema syntax validation, 21 Python tests, 89 Node tests, and the production audit. No production dictionary rows were modified or promoted by this run.
