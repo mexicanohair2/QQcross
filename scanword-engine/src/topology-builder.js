@@ -114,10 +114,26 @@ const ADDITIONAL_SCAFFOLD_VARIANTS = Object.freeze([
   ]
 ]);
 
+const STANDARD_FROM_LOW_SHORT_SCAFFOLD = Object.freeze([
+  '.#....##',
+  '#...#...',
+  '#...#...',
+  '#...#...',
+  '#....#..',
+  '#....##.',
+  '#...#...',
+  '#...#...',
+  '#.....#.',
+  '#....##.',
+  '#.....#.',
+  '#......#'
+]);
+
 const ALL_STANDARD_SCAFFOLD_VARIANTS = Object.freeze([
   ...SCAFFOLD_VARIANTS,
   ...ADDITIONAL_SCAFFOLD_VARIANTS,
-  UNIQUE_OUTGOING_STANDARD_SCAFFOLD
+  UNIQUE_OUTGOING_STANDARD_SCAFFOLD,
+  STANDARD_FROM_LOW_SHORT_SCAFFOLD
 ]);
 
 /*
@@ -186,10 +202,7 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
 
   for (let row = 1; row < CONFIG.HEIGHT; row++) {
     if (matrix[row][0] !== '#') return null;
-    // Ordinary boards may place internal clue boundaries in column 1 to
-    // terminate the top anchor's vertical run. The special eleven-letter
-    // board alone keeps that entire column letter-only.
-    if ((includeSpecialEleven && matrix[row][1] !== '.') || matrix[row][2] !== '.') return null;
+    if (matrix[row][1] !== '.' || matrix[row][2] !== '.') return null;
   }
 
   const grid = toRoleGrid(matrix);
@@ -273,7 +286,7 @@ function getStrictStandardScaffolds() {
   const explored = new Set();
   const mutableCells = [];
   for (let row = 0; row < CONFIG.HEIGHT; row++) {
-    const firstColumn = row === 0 ? 2 : 1;
+    const firstColumn = row === 0 ? 2 : 3;
     for (let col = firstColumn; col < CONFIG.WIDTH - 1; col++) {
       mutableCells.push({ row, col });
     }
@@ -404,7 +417,7 @@ function countCenterQuestions(matrix) {
  */
 function tryPairedMutation(matrix, includeSpecialEleven, random, maxTwoLetterSlots, minimumCenterQuestionCells, touched, requireCenterGain = false) {
   const currentCenter = countCenterQuestions(matrix);
-  const minimumColumn = includeSpecialEleven ? 4 : 1;
+  const minimumColumn = includeSpecialEleven ? 4 : 3;
   const centerLetters = [];
   const nonCenterQuestions = [];
 
@@ -535,7 +548,7 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     } else {
       row = 1 + Math.floor(random() * (CONFIG.HEIGHT - 1));
       // Columns 1 and 2 stay letters. Special boards also keep column 3 clear.
-      const minMutationColumn = includeSpecialEleven ? 4 : 1;
+      const minMutationColumn = includeSpecialEleven ? 4 : 3;
       const mutationColumnCount = CONFIG.WIDTH - 1 - minMutationColumn;
       col = minMutationColumn + Math.floor(random() * mutationColumnCount);
     }
