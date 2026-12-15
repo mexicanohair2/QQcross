@@ -24,9 +24,11 @@ test("companion names stay private to each local account and have no shared defa
   await page.locator("#qqCompanionName").fill("Пуфи");
   await page.locator("#qqCompanionNameSave").click();
   await expect(page.locator("#qqCompanionGreeting")).toHaveText("Пуфи");
+  await expect(page.locator("#qq-cloud-companion")).toHaveAttribute("aria-label", "Пуфи — коснись, чтобы поиграть");
 
   await mountProfile(page, "local-account-b");
   await expect(page.locator("#qqCompanionGreeting")).toHaveText("Твоё Облачко");
+  await expect(page.locator("#qq-cloud-companion")).toHaveAttribute("aria-label", "Облачко — коснись, чтобы поиграть");
   await expect(page.locator("#qqCompanionName")).toHaveValue("");
 
   await page.locator("#qqCompanionName").fill("Искра");
@@ -36,6 +38,7 @@ test("companion names stay private to each local account and have no shared defa
   await mountProfile(page, "local-account-a");
   await expect(page.locator("#qqCompanionGreeting")).toHaveText("Пуфи");
   await expect(page.locator("#qqCompanionName")).toHaveValue("Пуфи");
+  await expect(page.locator("#qq-cloud-companion")).toHaveAttribute("aria-label", "Пуфи — коснись, чтобы поиграть");
 });
 
 
