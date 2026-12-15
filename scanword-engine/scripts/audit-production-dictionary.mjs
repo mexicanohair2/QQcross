@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { normalizeAnswer, normalizeQuestion, prepareDictionary } from '../src/dictionary.js';
+import { canonicalAnswerKey, normalizeAnswer, normalizeQuestion, prepareDictionary } from '../src/dictionary.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dictionaryPath = resolve(here, '../../data/scanword-dictionary.json');
@@ -38,8 +38,9 @@ for (const item of raw) {
   if (item?.imageKey) imageRecords++;
   if (item?.logic === true) logicRecords++;
 
-  if (!answerGroups.has(answer)) answerGroups.set(answer, []);
-  answerGroups.get(answer).push({ answer, clue, imageKey: item?.imageKey ?? null });
+  const answerKey = canonicalAnswerKey(answer);
+  if (!answerGroups.has(answerKey)) answerGroups.set(answerKey, []);
+  answerGroups.get(answerKey).push({ answer, clue, imageKey: item?.imageKey ?? null });
 
   if (questionKey) {
     if (!questionGroups.has(questionKey)) questionGroups.set(questionKey, []);
@@ -57,10 +58,10 @@ const duplicateAnswers = [...answerGroups.entries()]
   .map(([answer, items]) => ({ answer, count: items.length, clues: items.slice(0, 3).map(item => item.clue) }))
   .sort((a, b) => b.count - a.count);
 const duplicateQuestions = [...questionGroups.entries()]
-  .filter(([, items]) => new Set(items.map(item => normalizeAnswer(item.answer))).size > 1)
+  .filter(([, items]) => new Set(items.map(item => canonicalAnswerKey(item.answer))).size > 1)
   .map(([question, items]) => ({
     question,
-    answers: [...new Set(items.map(item => normalizeAnswer(item.answer)))],
+    answers: [...new Set(items.map(item => canonicalAnswerKey(item.answer)))],
     imageKeys: [...new Set(items.map(item => item.imageKey).filter(Boolean))]
   }));
 const safeImagePromptGroups = duplicateQuestions.filter(group =>
@@ -79,7 +80,10 @@ const report = {
   rejectedRecords: prepared.errors.length,
   rejectionCodes,
   duplicateAnswerGroups: duplicateAnswers.length,
-  duplicateAnswerRecords: raw.length - new Set(raw.map(item => normalizeAnswer(item?.answer))).size,
+  duplicateAnswerRecords: (() => {
+    const normalizedAnswers = raw.map(item => canonicalAnswerKey(item?.answer)).filter(Boolean);
+    return normalizedAnswers.length - new Set(normalizedAnswers).size;
+  })(),
   duplicateQuestionGroupsAcrossAnswers: duplicateQuestions.length,
   safeSharedImagePromptGroups: safeImagePromptGroups.length,
   suspiciousDuplicateQuestionGroups: suspiciousDuplicateQuestionGroups.length,
