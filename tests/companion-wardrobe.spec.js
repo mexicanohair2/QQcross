@@ -1,4 +1,6 @@
 const { test, expect } = require("@playwright/test");
+const { readFileSync } = require("node:fs");
+const path = require("node:path");
 
 const bundleIds = ["deputat","prisoner","thief","samurai","claw-hero","cat","old-man","chicken","traffic-controller","mummy"];
 const itemIds = [
@@ -442,4 +444,13 @@ test("deleting the look currently being previewed clears the stale preview", asy
   await host.locator('[data-wardrobe-delete="look-1"]').click();
   await expect(host.locator("#qqWardrobePreviewActions")).toBeHidden();
   await expect(page.locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(0);
+});
+
+
+test("wardrobe migration uses valid PostgreSQL dollar-quoted function bodies", () => {
+  const migrationPath = path.join(__dirname, "../supabase/migrations/202612140001_companion_wardrobe_foundation.sql");
+  const sql = readFileSync(migrationPath, "utf8");
+  const invalidDelimiters = sql.split(/\\r?\\n/).filter(line => /^\\s*as\\s+\\$(?!\\$)|^\\s*\\$;\\s*$/.test(line));
+  expect(invalidDelimiters).toEqual([]);
+  expect((sql.match(/\\$\\$/g) || []).length % 2).toBe(0);
 });
