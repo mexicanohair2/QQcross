@@ -116,10 +116,10 @@ const ADDITIONAL_SCAFFOLD_VARIANTS = Object.freeze([
 
 const STANDARD_FROM_LOW_SHORT_SCAFFOLD = Object.freeze([
   '.#....##',
-  '#...#...',
-  '#...#...',
-  '#...#...',
   '#....#..',
+  '#...#...',
+  '#...#...',
+  '#....##.',
   '#....##.',
   '#...#...',
   '#...#...',
