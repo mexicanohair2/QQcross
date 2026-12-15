@@ -1,47 +1,87 @@
-# QQCross 8×12 border constraints and the optional eleven-letter answer
+# QQCross 8×12 border constraints — strict seven-clue top row
 
-Status: **three requested geometry rules cannot all be satisfied at the same time.** The production topology keeps the full left question border, right/down-only answers, and an optional 11-letter boundary answer. To preserve those three rules, it uses selected question anchors rather than making every cell in the top row a question.
+Status: the strict top-row rule is a hard geometry contract, not an optional layout preference. The previous document incorrectly described only one forced long answer. Under the complete left question border and minimum answer length of two, two vertical boundary answers are forced.
 
 ## Fixed board rules
 
 - Exactly 8 columns × 12 rows (96 cells).
 - (0,0) is the reserved blank corner.
-- (0,1) is a question cell.
-- The left border in rows 1–11 consists of question cells.
-- Every answer uses real dictionary entries and runs right or down.
-- Every letter cell belongs to one or more registered words, and every question cell is active.
-- A special 11-letter answer may run down from (0,1) to the bottom boundary.
+- Every cell (0,1) through (0,7) is a question cell: exactly seven mandatory top-row questions.
+- Every cell (1,0) through (11,0) is a question cell.
+- Answers run only RIGHT or DOWN.
+- Every ordinary answer has at least two letters and terminates at an in-board question cell.
+- The only permitted boundary-ending answers are explicitly registered exceptions.
+- Every question has exactly one associated clue; every letter belongs to at least one answer.
+- The rightmost column is not a question-column stripe.
 
-## The geometric conflict
+## Correct geometric proof
 
-Assume every top-row cell from (0,1) through (0,7) is a question cell, every cell in the left border from (1,0) through (11,0) is a question cell, ordinary answers must have at least two letters, and answers may only run right or down.
+Let rows be 0..11 and columns 0..7.
 
-The question at (0,1) cannot run right because (0,2) is another question cell. It therefore must start downward. It cannot terminate at an interior question cell (r,1): that would leave the left-border question (r,0) unable to start a two-letter answer, because its right neighbour would be a question and its next downward neighbour in column 0 would also be a question. Therefore the answer from (0,1) must continue to the bottom boundary and contains all eleven cells (1,1) through (11,1).
+### 1. Two mandatory vertical answers
 
-Consequently, under the exact full-top-row rule, the 11-letter answer is mandatory on every board. That conflicts with the separate requirement that it appear in only about one quarter of boards.
+For each left-border question (r,0), where r=1..11, the answer must run RIGHT: DOWN would enter the next left-border question (or leave the board at row 11), while LEFT and UP are prohibited.
 
-This is a geometric constraint, not a search-budget or dictionary issue.
+A normal answer must contain at least two letters. Therefore cells (r,1) and (r,2) must be letters for every r=1..11.
 
-## Current production compromise
+The top-row cells (0,1) and (0,2) are both questions. Their answers cannot run RIGHT because the next cell is another question. They must run DOWN. Since every cell below them in columns 1 and 2 is forced to be a letter, neither answer can terminate at an interior question. Both reach the bottom boundary:
 
-The current generator preserves:
-- the 8×12 board and all 96 cell roles;
-- the blank upper-left corner;
-- the complete left question border;
-- the (0,1) top-left question anchor;
-- right/down answer directions only;
-- real dictionary answers, independent validation, and an optional 11-letter answer targeted at roughly 25%.
+- (0,1) DOWN: exactly 11 letters at (1,1)..(11,1).
+- (0,2) DOWN: exactly 11 letters at (1,2)..(11,2).
 
-To make the long answer optional, additional top-row cells are allowed to be letters where they belong to a valid horizontal answer. The top row therefore contains multiple question anchors, not seven question cells in every board.
+Thus two, not one, 11-letter boundary answers are mandatory on every board.
 
-This is a deliberate, documented deviation from the strict full-top-row requirement. It must not be described as satisfying that rule.
+### 2. Two mandatory left-border horizontal boundary answers
 
-## Validation requirements
+For every top question (0,c), c=3..7, its answer must run DOWN because the next top cell is also a question. Each such answer needs at least two letters, so (1,c) and (2,c) must be letters.
 
-- Derive answer slots from the actual question/letter role grid.
-- Reject question cells without a valid clue/answer relationship.
-- Reject any letter not covered by a valid word.
-- Reconstruct every ordinary horizontal and vertical slot independently.
-- Verify direction, answer spelling, crossings, duplicate answers, question links, image and logic constraints.
-- Validate the complete board before it enters gameplay.
-- Measure actual 11-letter frequency across deterministic seed batches; do not infer it from the configured random probability.
+Combining this with the forced letters in columns 1 and 2 means every cell (1,1)..(1,7) and (2,1)..(2,7) is a letter.
+
+The left-border questions (1,0) and (2,0) therefore cannot terminate at an in-board question: there is no question in columns 1..7 in either row. Their only possible RIGHT answers contain all seven cells through column 7 and terminate at the right boundary:
+
+- (1,0) RIGHT: exactly 7 letters at (1,1)..(1,7).
+- (2,0) RIGHT: exactly 7 letters at (2,1)..(2,7).
+
+These are two mandatory LEFT_BORDER_RIGHT_BOUNDARY exceptions.
+
+### 3. Remaining top questions
+
+The questions (0,3)..(0,7) must each start a DOWN answer. Their answer paths must contain at least two letters and terminate at a valid in-board question, unless a separately approved boundary exception is explicitly defined. They do not make the entire rightmost column a question stripe.
+
+## Exact frequency-rule correction
+
+The former rule that an 11-letter special answer appears only once every 4–6 boards (or at a configured probability such as 25%) is incompatible with the strict seven-question top row and full left question border.
+
+Replace it with:
+
+- Two structural 11-letter boundary answers are mandatory on every board, at (0,1) and (0,2).
+- The old 4–6-board cadence may apply only to an additional thematic 11-letter answer, if a valid slot exists and dictionary/CSP constraints permit it.
+- Do not count the two mandatory structural answers as the optional thematic feature.
+
+## Required implementation changes
+
+1. topology.js: recognize both mandatory vertical boundary slots, at columns 1 and 2; reject interruption in either path.
+2. topology-builder.js: make all seven top cells questions; keep columns 1 and 2 letter-only below the top; force rows 1 and 2 to be letters in columns 1..7; enable both left-border horizontal boundary exceptions for rows 1 and 2.
+3. assembler.js: accept two separately identified vertical boundary answers and two horizontal left-border boundary answers; retain exact coordinate checks; reject every other edge exception.
+4. validator.js: independently require exactly those two vertical and two horizontal boundary exceptions, verify all coordinates, lengths, directions and clue ownership, and reject missing/duplicate/extra exceptions.
+5. config.js and all direction consumers: expose only RIGHT and DOWN to generation/assembly. Do not silently allow LEFT/UP through slot orientation options.
+6. csp.js: require dictionary entries for all four structural boundary answers and solve their crossing letters as hard constraints.
+7. Replace the old optional-one-special invariant with the structural-two invariant. Keep the optional thematic cadence separate.
+8. Raise the central question-cell minimum to at least five; do not lower other coverage or connectivity checks to make the new geometry pass.
+
+## Acceptance tests
+
+- Top row question count is exactly 7 and coordinates are exactly (0,1)..(0,7).
+- Left border question count is exactly 11 and coordinates are exactly (1,0)..(11,0).
+- Exactly two 11-letter vertical structural answers: (0,1) DOWN and (0,2) DOWN, with coordinates (1..11,1) and (1..11,2).
+- Exactly two 7-letter horizontal structural answers: (1,0) RIGHT and (2,0) RIGHT, with coordinates (1,1..7) and (2,1..7).
+- Only RIGHT/DOWN answers are emitted.
+- At least five central question cells.
+- All 96 cells assigned; no orphan letters or inactive questions.
+- All four structural words have real dictionary entries, matching questions and consistent crossings.
+- Independent validator rejects a board missing any of the four structural answers.
+- Seeded batch testing reports actual generation success/failure and dictionary exhaustion; no inferred success from configuration.
+
+## Scope and limitation
+
+This document proves necessary border geometry. It does not prove that the current dictionary contains four compatible words, that all remaining interior slots can be completed, or that a full board is constructible. Those require CSP execution and independent validation. The current production scaffolds do not satisfy the strict top-row rule and must not be reported as compliant.
