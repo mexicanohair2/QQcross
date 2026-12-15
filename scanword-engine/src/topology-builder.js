@@ -177,7 +177,7 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
   const topQuestionCount = countTopQuestions(matrix);
   if (includeSpecialEleven) {
     if (matrix[0][2] !== '#' || topQuestionCount < 4) return reject('TOP_QUESTION_COUNT');
-  } else if (matrix[0][6] !== '#' || topQuestionCount !== 3 || matrix[0][4] === '#') {
+  } else if (matrix[0][4] !== '#' || matrix[0][CONFIG.WIDTH - 1] !== '#' || topQuestionCount !== 3) {
     return reject('TOP_QUESTION_COUNT');
   }
   const interiorQuestionCells = countInteriorQuestions(matrix);
@@ -269,9 +269,8 @@ function getStrictStandardScaffolds() {
   const sourceScaffolds = [...SCAFFOLD_VARIANTS, ...ADDITIONAL_SCAFFOLD_VARIANTS];
   for (const scaffold of sourceScaffolds) {
     const matrix = cloneRows(scaffold);
-    // Ordinary layouts now use (0,6) as the vertical-column anchor. This
-    // leaves columns 3–5 available for connected central vertical clues.
-    matrix[0] = '.#....##'.split('');
+    // Preserve the approved three-anchor top row; only interior masks vary.
+    matrix[0] = '.#..#..#'.split('');
     searchSeeds.push(matrix.map(row => row.join('')));
     addIfValid(matrix);
     for (let row = 0; row < CONFIG.HEIGHT; row++) {
@@ -306,39 +305,7 @@ function getStrictStandardScaffolds() {
     }
   }
 
-  // Deterministic constrained random seeds supplement the legacy masks.
-  // Every row keeps at least one internal terminal; the full independent
-  // validator still decides whether crossings, ownership and connectivity work.
-  const seedRandom = createRng(0x51A7C0DE);
-  const maxRandomSeeds = 40000;
-  for (let attempt = 0; attempt < maxRandomSeeds && valid.length < 24; attempt++) {
-    const matrix = cloneRows(Array.from({ length: CONFIG.HEIGHT }, (_, row) =>
-      row === 0 ? '.#....##' : '#......#'
-    ));
-    for (let row = 1; row < CONFIG.HEIGHT; row++) {
-      let markers = 0;
-      for (const col of [3, 4, 5, 6]) {
-        if (seedRandom() < 0.24) {
-          matrix[row][col] = '#';
-          markers++;
-        }
-      }
-      if (markers === 0) {
-        const col = [3, 4, 5, 6][Math.floor(seedRandom() * 4)];
-        matrix[row][col] = '#';
-      }
-    }
-    const key = matrix.map(row => row.join('')).join('/');
-    if (queued.has(key)) continue;
-    queued.add(key);
-    searchSeeds.push(matrix.map(row => row.join('')));
-    const acceptedPattern = addIfValid(matrix);
-    if (acceptedPattern) queue.push({ pattern: acceptedPattern, depth: 0 });
-  }
-
-  let queueIndex = 0;
-  let probes = 0;
-  // Search remains deterministic and bounded; invalid intermediate masks
+  // Deterministic constrained random seeds supplement tins deterministic and bounded; invalid intermediate masks
   // may be crossed, but only validator-approved masks enter the strict pool.
   const maxProbes = 60000;
   const maxDepth = 5;
