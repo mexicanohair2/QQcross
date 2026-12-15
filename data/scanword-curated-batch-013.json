@@ -1,0 +1,287 @@
+{
+  "batch_id": "013",
+  "language": "ru",
+  "record_count": 14,
+  "records": [
+    {
+      "answer": "АВАРИЯ",
+      "clue": "Нештатное происшествие, повлёкшее повреждения или нарушение нормальной работы.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "события",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "БАНКА",
+      "clue": "Ёмкость с широким горлышком, обычно используемая для хранения продуктов.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "БИСЕР",
+      "clue": "Мелкие декоративные бусины с отверстием для нанизывания на нить.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "рукоделие",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "БУЛКА",
+      "clue": "Небольшое хлебобулочное изделие округлой или продолговатой формы.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "БУТЕРБРОД",
+      "clue": "Кусок хлеба с положенной сверху начинкой из сыра, колбасы или других продуктов.",
+      "length": 9,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ВЕНИК",
+      "clue": "Связанные вместе сухие ветки или стебли, которыми подметают пол.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ВЕШАЛКА",
+      "clue": "Приспособление с крючками или перекладиной для размещения одежды.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ВИНТ",
+      "clue": "Крепёжная деталь с резьбой, которую закручивают в отверстие или гайку.",
+      "length": 4,
+      "difficulty": "средняя",
+      "category": "инструменты",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ВИХРЬ",
+      "clue": "Сильное вращательное движение воздуха, образующее быстро движущийся поток.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "природа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ГАЗОН",
+      "clue": "Участок земли с ровно подстриженной травой, используемый для украшения территории.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "природа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ГРОМ",
+      "clue": "Громкий раскатистый звук, сопровождающий вспышку молнии во время грозы.",
+      "length": 4,
+      "difficulty": "лёгкая",
+      "category": "природа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ГУБКА",
+      "clue": "Мягкий пористый предмет, которым моют посуду или очищают поверхности.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "быт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ЖЕЛТОК",
+      "clue": "Внутренняя жёлтая часть куриного яйца, окружённая белком.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ЗЕФИР",
+      "clue": "Сладкое воздушное кондитерское изделие из фруктового пюре и сахара.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    }
+  ]
+}
