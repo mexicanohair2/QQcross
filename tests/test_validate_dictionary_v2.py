@@ -48,4 +48,40 @@ class GateTests(unittest.TestCase):
         r=row(); r.update(answer="электростанция",normalized_answer="электростанция",lemma="электростанция",length=14)
         self.assertEqual(v.validate_record(r,1),[])
 
+    def test_malformed_json_types_fail_closed_without_crashing(self):
+        r=row()
+        r["answer"]=[]
+        r["part_of_speech"]=[]
+        r["difficulty"]={}
+        r["verification_status"]=[]
+        r["license_status"]={}
+        r["reviewer_status"]=[]
+        r["source_refs"][0]["license"]=[]
+        r["clues"][0]["clue_type"]=[]
+        errors=v.validate_record(r,1)
+        self.assertTrue(any("answer must contain Cyrillic" in x for x in errors))
+        self.assertTrue(any("invalid part_of_speech" in x for x in errors))
+        self.assertTrue(any("invalid difficulty" in x for x in errors))
+        self.assertTrue(any("invalid verification_status" in x for x in errors))
+        self.assertTrue(any("invalid license_status" in x for x in errors))
+        self.assertTrue(any("invalid reviewer_status" in x for x in errors))
+        self.assertTrue(any("unknown/unregistered license" in x for x in errors))
+        self.assertTrue(any("invalid clue_type" in x for x in errors))
+
+    def test_answer_token_leakage_detects_whole_word_not_inflected_substring(self):
+        r=row()
+        r["clues"][0]["text"]="Ёлка растёт в лесу."
+        self.assertTrue(any("directly reveals the answer" in x for x in v.validate_record(r,1)))
+        r=row()
+        r["clues"][0]["text"]="Ёлочные украшения используют зимой."
+        self.assertFalse(any("directly reveals the answer" in x for x in v.validate_record(r,1)))
+
+    def test_created_at_requires_timezone_and_source_url_requires_host(self):
+        r=row()
+        r["created_at"]="2026-12-13"
+        r["source_refs"][0]["url"]="https://"
+        errors=v.validate_record(r,1)
+        self.assertTrue(any("ISO 8601 timestamp with timezone" in x for x in errors))
+        self.assertTrue(any("absolute http(s) URL" in x for x in errors))
+
 if __name__=="__main__": unittest.main()
