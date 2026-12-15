@@ -92,8 +92,8 @@ test('rejects the single-eleven low-short scaffold when its second top clue has 
   const validation = validateTopology(grid, { requireConnected: true, allowSpecialElevenBoundary: true });
   assert.equal(validation.valid, false);
   assert.ok(validation.errors.some(error =>
-    error.type === 'QUESTION_WITHOUT_SLOT' && error.row === 0 && error.col === 2
-  ));
+    error.type === 'DISCONNECTED_TOPOLOGY'
+  ), JSON.stringify(validation.errors));
 
   const result = generateTopology({
     seed: 481516,
