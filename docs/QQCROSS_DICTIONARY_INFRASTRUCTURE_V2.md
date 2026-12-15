@@ -77,6 +77,6 @@ The 2,103 unique normalized-answer inventory count in the reconciliation report 
 
 After QA run 49670436038, a further validator change added whole-token answer-leakage checks to definitions as well as clues. The matching regression test was added to the Python suite.
 
-Local targeted verification of the exact updated validator logic: Python bytecode compilation passed and 6/6 targeted checks passed (definition/clue whole-token leakage, inflected-form false-positive avoidance, malformed JSON type rejection, and schema-required gate fields).
+Local targeted verification of the exact updated validator logic: Python bytecode compilation passed and 7/7 targeted checks passed (definition/clue whole-token leakage, inflected-form false-positive avoidance, malformed JSON type rejection, schema-required gate fields, and optional nested provenance field types).
 
 The full GitHub Actions suite has not yet rerun on this latest follow-up commit. The prior 21 Python / 89 Node passing result remains tied to code commit `e3581e0cb2d48053c111cac93283887381e56983`; do not attribute it to the later definition-leakage commit.
