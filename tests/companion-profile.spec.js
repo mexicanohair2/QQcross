@@ -45,6 +45,30 @@ test("companion names stay private to each local account and have no shared defa
 });
 
 
+test("mascot identity switches accounts even when the profile view is not mounted", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    Object.keys(localStorage)
+      .filter(key => key.startsWith("qqcross.companion.name.v1."))
+      .forEach(key => localStorage.removeItem(key));
+  });
+  await mountProfile(page, "local-account-a");
+  await page.locator("#qqCompanionName").fill("Пуфи");
+  await page.locator("#qqCompanionNameSave").click();
+  await expect(page.locator(".qq-cloud-chat-name")).toHaveText("Пуфи");
+
+  await page.evaluate(() => {
+    document.querySelector("#companion-profile-test-host")?.remove();
+    window.QQCompanionProfile.bind({ supabase: null, userId: "local-account-b" });
+  });
+  await expect(page.locator("#qq-cloud-companion")).toHaveAttribute("aria-label", "Облачко — коснись, чтобы поиграть");
+  await expect(page.locator(".qq-cloud-chat-name")).toHaveText("Облачко");
+
+  await page.evaluate(() => window.QQCompanionProfile.bind({ supabase: null, userId: "local-account-a" }));
+  await expect(page.locator("#qq-cloud-companion")).toHaveAttribute("aria-label", "Пуфи — коснись, чтобы поиграть");
+  await expect(page.locator(".qq-cloud-chat-name")).toHaveText("Пуфи");
+});
+
 test("a stale profile response cannot overwrite the next account on a reused view", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(async () => {
