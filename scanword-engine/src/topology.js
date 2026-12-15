@@ -288,11 +288,6 @@ export function deriveWordSlots(grid, options = {}) {
       );
       if (coordinates.length < MIN_ANSWER_LENGTH
         || !coordinates.every(item => grid[item.row][item.col].type === 'letter')) continue;
-      const alreadyCovered = new Set(slots.flatMap(slot =>
-        slot.coordinates.map(item => keyOf(item))
-      ));
-      if (coordinates.every(item => alreadyCovered.has(keyOf(item)))) continue;
-
       slots.push({
         id: 'special-right-edge:' + keyOf(clue) + '>right-boundary',
         axis: 'horizontal',
