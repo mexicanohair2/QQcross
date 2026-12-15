@@ -13,8 +13,15 @@ function inspect(rows, special = false) {
       cell.letter = cell.type === "letter" ? "А" : null;
     }
   }
-  const topology = validateTopology(grid, { requireConnected: true, allowSpecialElevenBoundary: special });
-  const derived = deriveWordSlots(grid, { allowSpecialElevenBoundary: special });
+  const topology = validateTopology(grid, {
+    requireConnected: true,
+    allowSpecialElevenBoundary: special,
+    allowLeftBorderRightBoundary: !special
+  });
+  const derived = deriveWordSlots(grid, {
+    allowSpecialElevenBoundary: special,
+    allowLeftBorderRightBoundary: !special
+  });
   const counts = new Map();
   for (const slot of derived.slots) {
     for (const key of new Set(slot.directionOptions.filter(o => o.direction === "right" || o.direction === "down").map(o => o.clueCell.row + "," + o.clueCell.col))) {
