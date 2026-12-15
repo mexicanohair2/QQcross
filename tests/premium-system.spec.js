@@ -306,8 +306,12 @@ test("keyboard focus is visible on primary controls and follows the selected the
   const focus = await page.locator("#play-toggle").evaluate(node => {
     node.focus({ focusVisible: true });
     const style = getComputedStyle(node);
-    return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth, outlineColor: style.outlineColor,
-      expected: getComputedStyle(document.documentElement).getPropertyValue("--qq-theme-accent").trim() };
+    const probe = document.createElement("span");
+    probe.style.color = "var(--qq-theme-accent)";
+    document.body.append(probe);
+    const expected = getComputedStyle(probe).color;
+    probe.remove();
+    return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth, outlineColor: style.outlineColor, expected };
   });
   expect(focus.outlineStyle).toBe("solid");
   expect(focus.outlineWidth).toBe("2px");
