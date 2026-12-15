@@ -252,27 +252,47 @@ test("premium surfaces follow the selected palette in dark and light appearance"
     node.dataset.qqTheme = "amber";
     node.dataset.qqMode = "dark";
   });
-  const darkPalette = await page.evaluate(() => ({
-    expectedBorder: getComputedStyle(document.documentElement).getPropertyValue("--qq-theme-border").trim(),
-    expectedText: getComputedStyle(document.documentElement).getPropertyValue("--qq-theme-text").trim(),
-    expectedAccent: getComputedStyle(document.documentElement).getPropertyValue("--qq-theme-accent").trim(),
-    heroBorder: getComputedStyle(document.querySelector(".home-hero")).borderTopColor,
-    heroText: getComputedStyle(document.querySelector(".home-hero")).color,
-    primaryBorder: getComputedStyle(document.querySelector("#play-toggle")).borderTopColor,
-    primaryText: getComputedStyle(document.querySelector("#play-toggle")).color
-  }));
+  const darkPalette = await page.evaluate(() => {
+    const resolveToken = token => {
+      const probe = document.createElement("span");
+      probe.style.color = `var(${token})`;
+      document.body.append(probe);
+      const value = getComputedStyle(probe).color;
+      probe.remove();
+      return value;
+    };
+    return {
+      expectedBorder: resolveToken("--qq-theme-border"),
+      expectedText: resolveToken("--qq-theme-text"),
+      expectedAccent: resolveToken("--qq-theme-accent"),
+      heroBorder: getComputedStyle(document.querySelector(".home-hero")).borderTopColor,
+      heroText: getComputedStyle(document.querySelector(".home-hero")).color,
+      primaryBorder: getComputedStyle(document.querySelector("#play-toggle")).borderTopColor,
+      primaryText: getComputedStyle(document.querySelector("#play-toggle")).color
+    };
+  });
   expect(darkPalette.heroBorder).toBe(darkPalette.expectedBorder);
   expect(darkPalette.heroText).toBe(darkPalette.expectedText);
   expect(darkPalette.primaryBorder).toBe(darkPalette.expectedAccent);
 
   await root.evaluate(node => { node.dataset.qqMode = "light"; });
-  const lightPalette = await page.evaluate(() => ({
-    expectedBorder: getComputedStyle(document.documentElement).getPropertyValue("--qq-theme-border").trim(),
-    expectedText: getComputedStyle(document.documentElement).getPropertyValue("--qq-theme-text").trim(),
-    heroBorder: getComputedStyle(document.querySelector(".home-hero")).borderTopColor,
-    primaryText: getComputedStyle(document.querySelector("#play-toggle")).color,
-    heroText: getComputedStyle(document.querySelector(".home-hero")).color
-  }));
+  const lightPalette = await page.evaluate(() => {
+    const resolveToken = token => {
+      const probe = document.createElement("span");
+      probe.style.color = `var(${token})`;
+      document.body.append(probe);
+      const value = getComputedStyle(probe).color;
+      probe.remove();
+      return value;
+    };
+    return {
+      expectedBorder: resolveToken("--qq-theme-border"),
+      expectedText: resolveToken("--qq-theme-text"),
+      heroBorder: getComputedStyle(document.querySelector(".home-hero")).borderTopColor,
+      primaryText: getComputedStyle(document.querySelector("#play-toggle")).color,
+      heroText: getComputedStyle(document.querySelector(".home-hero")).color
+    };
+  });
   expect(lightPalette.expectedBorder).not.toBe(darkPalette.expectedBorder);
   expect(lightPalette.heroBorder).toBe(lightPalette.expectedBorder);
   expect(lightPalette.heroText).toBe(lightPalette.expectedText);
