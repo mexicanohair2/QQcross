@@ -80,6 +80,37 @@ function validateSlotGeometry(slot) {
     );
   }
 
+  if (slot.special === 'RIGHT_EDGE_BOUNDARY') {
+    const clue = slot.endpoints[0];
+    const terminal = slot.endpoints[1];
+    if (
+      slot.directionOptions.length !== 1
+      || !Number.isInteger(clue?.row)
+      || !Number.isInteger(clue?.col)
+      || clue.row < 0 || clue.row >= CONFIG.HEIGHT
+      || clue.col <= 0 || clue.col >= CONFIG.WIDTH - 2
+      || terminal?.row !== clue.row
+      || terminal?.col !== CONFIG.WIDTH
+      || terminal?.boundary !== true
+      || slot.length !== CONFIG.WIDTH - clue.col - 1
+    ) return false;
+    const option = slot.directionOptions[0];
+    if (
+      pointKey(option.clueCell) !== pointKey(clue)
+      || option.direction !== 'right'
+      || !option.terminalCell?.boundary
+      || option.terminalCell.row !== clue.row
+      || option.terminalCell.col !== CONFIG.WIDTH
+      || option.coordinates.length !== slot.length
+    ) return false;
+    return option.coordinates.every((coordinate, index) =>
+      coordinate.row === clue.row
+      && coordinate.col === clue.col + index + 1
+      && slot.coordinates[index]?.row === coordinate.row
+      && slot.coordinates[index]?.col === coordinate.col
+    );
+  }
+
   if (
     slot.endpoints.some(endpoint =>
       endpoint.boundary
