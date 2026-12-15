@@ -11,6 +11,29 @@ import { GenerationHistory } from '../src/history.js';
 import { assembleScanword } from '../src/assembler.js';
 import { analyzeRequiredBorderFeasibility } from '../src/topology.js';
 
+test('reports an unavailable special eleven-letter plan instead of throwing', () => {
+  const result = generateScanword([
+    {
+      id: 'electronics',
+      answer: 'ЭЛЕКТРОНИКА',
+      question: 'Раздел техники, связанный с электрическими сигналами.'
+    }
+  ], {
+    seed: 8128,
+    specialElevenLetterChance: 1,
+    requiredImageCount: 0,
+    minimumLogicClueCells: 0,
+    maxTopologyAttempts: 1,
+    maxNodes: 1000,
+    maxCspTimeMs: 1000
+  });
+
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'NO_COMPATIBLE_SPECIAL_PLAN');
+  assert.equal(result.requestedSpecialEleven, true);
+  assert.ok(result.specialPlanDiagnostics);
+});
+
 test('AC-3 preserves a candidate when a reversed crossing arc has matching letters', () => {
   const domains = [
     {
