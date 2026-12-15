@@ -542,7 +542,13 @@ export function generateScanword(inputDictionary, options = {}) {
       words: solved.words,
       questions: solved.questions
     }, {
-      foldYo: options.foldYo === true
+      foldYo: options.foldYo === true,
+      allowLeftBorderRightBoundary: solved.words.some(
+        word => word.special === 'LEFT_BORDER_RIGHT_BOUNDARY'
+      ),
+      allowRightEdgeBoundary: solved.words.some(
+        word => word.special === 'RIGHT_EDGE_BOUNDARY'
+      )
     });
 
     if (!assembled.ok) {
