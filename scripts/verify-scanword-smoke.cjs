@@ -3,6 +3,7 @@ const fs = require("node:fs");
 const { performance } = require("node:perf_hooks");
 
 async function main() {
+  const ordinaryOnly = process.argv.includes('--ordinary-only');
   const { generateScanword } = await import("../scanword-engine/src/generator.js");
   const { validateScanword } = await import("../scanword-engine/src/validator.js");
   const dictionary = JSON.parse(fs.readFileSync("data/scanword-dictionary.json", "utf8"));
@@ -25,7 +26,13 @@ async function main() {
   for (let index = 1; index <= 20; index++) {
     const seed = 510000 + index * 7919;
     const started = performance.now();
-    const result = generateScanword(dictionary, { ...options, seed, sequenceIndex: index, capturePlanDiagnostics: index === 4, captureTrace: index === 4 });
+    const result = generateScanword(dictionary, {
+      ...options,
+      seed,
+      ...(ordinaryOnly ? { specialElevenLetterChance: 0 } : { sequenceIndex: index }),
+      capturePlanDiagnostics: index === 4,
+      captureTrace: index === 4
+    });
     const elapsedMs = Math.round(performance.now() - started);
 
     if (!result.ok) {
@@ -100,8 +107,13 @@ async function main() {
   fs.writeFileSync("artifacts/scanword-20-report.json", JSON.stringify(report, null, 2));
 
   assert.equal(validRuns, true, "The first gate must produce 20/20 independently validated puzzles.");
-  assert.equal(specialRequested, 5, "Exactly runs 4, 8, 12, 16 and 20 must request the eleven-letter answer.");
-  assert.equal(specialGenerated, 5, "Every fourth puzzle must contain the eleven-letter answer.");
+  const expectedSpecialCount = ordinaryOnly ? 0 : 5;
+  assert.equal(specialRequested, expectedSpecialCount, ordinaryOnly
+    ? "Ordinary-only mode must not request the eleven-letter answer."
+    : "Exactly runs 4, 8, 12, 16 and 20 must request the eleven-letter answer.");
+  assert.equal(specialGenerated, expectedSpecialCount, ordinaryOnly
+    ? "Ordinary-only mode must not generate the eleven-letter answer."
+    : "Every fourth puzzle must contain the eleven-letter answer.");
   assert.ok(successful.every(run => run.musicNoteAnswers.length === 0), "Musical note names must not be used as short-answer fillers.");
   assert.equal(report.specialMissed, 0, "Requested eleven-letter puzzles must not silently fall back.");
   assert.ok(report.maxTwoLetterAnswers <= 6, "Production puzzles must contain at most six two-letter answers.");
