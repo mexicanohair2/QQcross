@@ -34,6 +34,7 @@
   let current=readLocal(userId);
   const paint=(name,source)=>{
    const value=String(name||"").trim();
+   window.QQCloudCompanion?.setName?.(value);
    if(value){input.value=value;heading.textContent=value;note.textContent="Облачко будет откликаться на это имя в твоём аккаунте."}
    else{input.value="";heading.textContent="Твоё Облачко";note.textContent="У каждого игрока своё имя для Облачка. Его видишь только ты."}
    if(source==="local")status.textContent="Имя сохранено на этом устройстве.";
