@@ -450,7 +450,10 @@ test("deleting the look currently being previewed clears the stale preview", asy
 test("wardrobe migration uses valid PostgreSQL dollar-quoted function bodies", () => {
   const migrationPath = path.join(__dirname, "../supabase/migrations/202612140001_companion_wardrobe_foundation.sql");
   const sql = readFileSync(migrationPath, "utf8");
-  const invalidDelimiters = sql.split(/\\r?\\n/).filter(line => /^\\s*as\\s+\\$(?!\\$)|^\\s*\\$;\\s*$/.test(line));
+  const invalidDelimiters = sql.split("\n").filter(line => {
+    const trimmed = line.trim();
+    return trimmed === "as $" || trimmed === "$;" || trimmed.startsWith("as $ select") || trimmed.endsWith(" $;");
+  });
   expect(invalidDelimiters).toEqual([]);
-  expect((sql.match(/\\$\\$/g) || []).length % 2).toBe(0);
+  expect((sql.split("$").length - 1) % 2).toBe(0);
 });
