@@ -305,9 +305,13 @@ function getStrictStandardScaffolds() {
     }
   }
 
-  // Deterministic constrained random seeds supplement tins deterministic and bounded; invalid intermediate masks
-  // may be crossed, but only validator-approved masks enter the strict pool.
+  // Explore distinct density-preserving role swaps from each seed.
+  // Invalid intermediate masks may be crossed, but only validator-approved
+  // masks enter the strict pool.
+  let queueIndex = 0;
+  let probes = 0;
   const maxProbes = 60000;
+  const maxDepth = 5;
   const maxDepth = 5;
   while (queueIndex < queue.length && valid.length < 24 && probes < maxProbes) {
     const current = queue[queueIndex++];
