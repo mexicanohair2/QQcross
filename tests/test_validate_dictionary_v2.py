@@ -84,4 +84,19 @@ class GateTests(unittest.TestCase):
         self.assertTrue(any("ISO 8601 timestamp with timezone" in x for x in errors))
         self.assertTrue(any("absolute http(s) URL" in x for x in errors))
 
+    def test_candidate_requires_all_schema_check_flags_and_boolean_reviewed_field(self):
+        r=row()
+        del r["verification_checks"]["word_exists"]
+        r["generator_compatibility"]={}
+        errors=v.validate_record(r,1)
+        self.assertTrue(any("missing verification checks" in x for x in errors))
+        self.assertTrue(any("generator_compatibility.reviewed must be a boolean" in x for x in errors))
+
+    def test_rejects_unknown_top_level_fields_and_invalid_frequency_rank(self):
+        r=row()
+        r["unexpected"]=True
+        r["frequency_rank"]=0
+        errors=v.validate_record(r,1)
+        self.assertTrue(any("unknown field unexpected" in x for x in errors))
+        self.assertTrue(any("frequency_rank must be a positive integer or null" in x for x in errors))
 if __name__=="__main__": unittest.main()
