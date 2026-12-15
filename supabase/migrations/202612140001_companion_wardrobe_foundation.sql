@@ -344,16 +344,57 @@ begin
 end;
 $$;
 
+create or replace function private.rename_companion_look(p_look_id uuid, p_name text)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_user_id uuid := auth.uid();
+  v_name text := btrim(coalesce(p_name, ''));
+begin
+  if v_user_id is null then raise exception 'authentication_required'; end if;
+  if char_length(v_name) not between 1 and 32 then raise exception 'invalid_look_name'; end if;
+  update public.companion_looks
+    set name = v_name, updated_at = now()
+    where id = p_look_id and user_id = v_user_id;
+  if not found then raise exception 'look_not_found'; end if;
+  return true;
+end;
+$;
+
+create or replace function private.delete_companion_look(p_look_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_user_id uuid := auth.uid();
+begin
+  if v_user_id is null then raise exception 'authentication_required'; end if;
+  delete from public.companion_looks
+    where id = p_look_id and user_id = v_user_id;
+  if not found then raise exception 'look_not_found'; end if;
+  return true;
+end;
+$;
+
 revoke all on function private.set_companion_name(text) from public, anon;
 revoke all on function private.purchase_companion_bundle(text) from public, anon;
 revoke all on function private.equip_companion_items(text[]) from public, anon;
 revoke all on function private.save_companion_look(text, text[]) from public, anon;
 revoke all on function private.activate_companion_look(uuid) from public, anon;
+revoke all on function private.rename_companion_look(uuid, text) from public, anon;
+revoke all on function private.delete_companion_look(uuid) from public, anon;
 grant execute on function private.set_companion_name(text) to authenticated;
 grant execute on function private.purchase_companion_bundle(text) to authenticated;
 grant execute on function private.equip_companion_items(text[]) to authenticated;
 grant execute on function private.save_companion_look(text, text[]) to authenticated;
 grant execute on function private.activate_companion_look(uuid) to authenticated;
+grant execute on function private.rename_companion_look(uuid, text) to authenticated;
+grant execute on function private.delete_companion_look(uuid) to authenticated;
 
 create or replace function public.set_companion_name(p_name text)
 returns text language sql volatile security invoker set search_path = ''
@@ -369,17 +410,27 @@ returns uuid language sql volatile security invoker set search_path = ''
 as $$ select private.save_companion_look($1, $2) $$;
 create or replace function public.activate_companion_look(p_look_id uuid)
 returns text[] language sql volatile security invoker set search_path = ''
-as $$ select private.activate_companion_look($1) $$;
+as $ select private.activate_companion_look($1) $;
+create or replace function public.rename_companion_look(p_look_id uuid, p_name text)
+returns boolean language sql volatile security invoker set search_path = ''
+as $ select private.rename_companion_look($1, $2) $;
+create or replace function public.delete_companion_look(p_look_id uuid)
+returns boolean language sql volatile security invoker set search_path = ''
+as $ select private.delete_companion_look($1) $;
 
 revoke all on function public.set_companion_name(text) from public, anon;
 revoke all on function public.purchase_companion_bundle(text) from public, anon;
 revoke all on function public.equip_companion_items(text[]) from public, anon;
 revoke all on function public.save_companion_look(text, text[]) from public, anon;
 revoke all on function public.activate_companion_look(uuid) from public, anon;
+revoke all on function public.rename_companion_look(uuid, text) from public, anon;
+revoke all on function public.delete_companion_look(uuid) from public, anon;
 grant execute on function public.set_companion_name(text) to authenticated;
 grant execute on function public.purchase_companion_bundle(text) to authenticated;
 grant execute on function public.equip_companion_items(text[]) to authenticated;
 grant execute on function public.save_companion_look(text, text[]) to authenticated;
 grant execute on function public.activate_companion_look(uuid) to authenticated;
+grant execute on function public.rename_companion_look(uuid, text) to authenticated;
+grant execute on function public.delete_companion_look(uuid) to authenticated;
 
 commit;

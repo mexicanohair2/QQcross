@@ -75,7 +75,7 @@
     }).join("");
     const selectedIds=live.preview!==null?live.preview:live.equipped;grid.querySelectorAll("[data-wardrobe-item]").forEach(node=>{const selected=selectedIds.includes(node.dataset.wardrobeItem);node.setAttribute("aria-pressed",String(selected));node.querySelector("span").textContent=selected?"✓":"＋"});
     const saved=looks.data||[];
-    looksList.innerHTML=saved.length?saved.map(look=>'<div class="qq-wardrobe-look"><span><b>'+esc(look.name)+'</b><small>'+look.item_ids.length+' предметов</small></span><button class="btn" type="button" data-wardrobe-activate="'+esc(look.id)+'">Примерить и надеть</button></div>').join(""):'<p class="muted small">Пока нет сохранённых образов.</p>';
+    looksList.innerHTML=saved.length?saved.map(look=>'<div class="qq-wardrobe-look"><div class="qq-wardrobe-look__details"><input class="input" type="text" maxlength="32" data-wardrobe-look-name="'+esc(look.id)+'" value="'+esc(look.name)+'" aria-label="Название образа '+esc(look.name)+'"><small>'+look.item_ids.length+' предметов</small></div><div class="qq-wardrobe-look__actions"><button class="btn" type="button" data-wardrobe-rename="'+esc(look.id)+'">Переименовать</button><button class="btn" type="button" data-wardrobe-delete="'+esc(look.id)+'">Удалить</button><button class="btn" type="button" data-wardrobe-activate="'+esc(look.id)+'">Примерить</button></div></div>').join(""):'<p class="muted small">Пока нет сохранённых образов.</p>';
     grid.querySelectorAll("[data-wardrobe-item]").forEach(button=>button.addEventListener("click",()=>{
      const id=button.dataset.wardrobeItem,item=live.catalog.find(x=>x.id===id);if(!item)return;
      const draft=live.preview===null?[...live.equipped]:[...live.preview];
@@ -108,6 +108,20 @@
      const allOwned=live.preview.length>0&&live.preview.every(itemId=>live.owned.has(itemId));
      previewNote.textContent=allOwned?"Сохранённый образ готов. Нажми «Подтвердить образ», чтобы надеть его.":"В коллекции не хватает некоторых предметов. Этот образ нельзя применить.";
      confirm.disabled=!allOwned;paintMascot();status.textContent="Временная примерка сохранённого образа. Можно отменить или подтвердить.";
+    }));
+    looksList.querySelectorAll("[data-wardrobe-rename]").forEach(button=>button.addEventListener("click",async()=>{
+     const id=button.dataset.wardrobeRename,input=looksList.querySelector('[data-wardrobe-look-name="'+id+'"]'),name=String(input?.value||"").trim();
+     if(!name||name.length>32){status.textContent="Название образа должно содержать от 1 до 32 символов.";return}
+     button.disabled=true;button.textContent="Сохраняем…";
+     try{const {error}=await supabase.rpc("rename_companion_look",{p_look_id:id,p_name:name});if(error)throw error;if(ticket!==generation||!root.isConnected)return;status.textContent="Название образа обновлено.";await refresh()}
+     catch(error){if(ticket!==generation||!root.isConnected)return;status.textContent=error?.message||"Не удалось переименовать образ.";button.disabled=false;button.textContent="Переименовать"}
+    }));
+    looksList.querySelectorAll("[data-wardrobe-delete]").forEach(button=>button.addEventListener("click",async()=>{
+     const id=button.dataset.wardrobeDelete,look=(looks.data||[]).find(x=>x.id===id);if(!look)return;
+     if(!window.confirm("Удалить сохранённый образ «"+String(look.name||"")+"»?"))return;
+     button.disabled=true;button.textContent="Удаляем…";
+     try{const {error}=await supabase.rpc("delete_companion_look",{p_look_id:id});if(error)throw error;if(ticket!==generation||!root.isConnected)return;status.textContent="Сохранённый образ удалён.";await refresh()}
+     catch(error){if(ticket!==generation||!root.isConnected)return;status.textContent=error?.message||"Не удалось удалить образ.";button.disabled=false;button.textContent="Удалить"}
     }));
    }catch(error){
     if(ticket!==generation||!root.isConnected)return;

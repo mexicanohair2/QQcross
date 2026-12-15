@@ -54,6 +54,18 @@ async function mountWardrobe(page, ownedIds, savedLooks = []) {
           equipped = [...look.item_ids];
           return { data: equipped, error: null };
         }
+        if (name === "rename_companion_look") {
+          const look = savedLooks.find(item => item.id === args.p_look_id);
+          if (!look) return { data: null, error: { message: "look_not_found" } };
+          look.name = args.p_name;
+          return { data: true, error: null };
+        }
+        if (name === "delete_companion_look") {
+          const index = savedLooks.findIndex(item => item.id === args.p_look_id);
+          if (index < 0) return { data: null, error: { message: "look_not_found" } };
+          savedLooks.splice(index, 1);
+          return { data: true, error: null };
+        }
         return { data: name === "equip_companion_items" ? args.p_item_ids : { ok: true, balance: 9000 }, error: null };
       }
     };
@@ -380,4 +392,37 @@ test("switching accounts clears the previous account's preview and unsaved look 
   await expect(host.locator("#qqWardrobeConfirmPreview")).toBeDisabled();
   await expect(host.locator("#qqWardrobeStatus")).toContainText("10 тематических комплектов");
   await expect(page.locator("#qq-cloud-companion .qq-cloud-wardrobe-svg use")).toHaveCount(0);
+});
+
+
+test("saved looks can be renamed through the owner-scoped RPC", async ({ page }) => {
+  await page.goto("/");
+  await mountWardrobe(page, itemIds, [{
+    id: "look-1", name: "Старое имя", item_ids: ["cat-ears"], created_at: "2026-12-14T00:00:00Z"
+  }]);
+  const host = page.locator("#wardrobe-test-host");
+  await host.locator('[data-wardrobe-look-name="look-1"]').fill("Новое имя");
+  await host.locator('[data-wardrobe-rename="look-1"]').click();
+  await expect(host.locator("#qqWardrobeLooksList")).toContainText("Новое имя");
+  const calls = await page.evaluate(() => window.__wardrobeRpcCalls);
+  expect(calls.at(-1)).toEqual({
+    name: "rename_companion_look",
+    args: { p_look_id: "look-1", p_name: "Новое имя" }
+  });
+});
+
+test("saved looks can be deleted after explicit confirmation", async ({ page }) => {
+  await page.goto("/");
+  await mountWardrobe(page, itemIds, [{
+    id: "look-1", name: "Удаляемый образ", item_ids: ["cat-ears"], created_at: "2026-12-14T00:00:00Z"
+  }]);
+  page.on("dialog", dialog => dialog.accept());
+  const host = page.locator("#wardrobe-test-host");
+  await host.locator('[data-wardrobe-delete="look-1"]').click();
+  await expect(host.locator("#qqWardrobeLooksList")).not.toContainText("Удаляемый образ");
+  const calls = await page.evaluate(() => window.__wardrobeRpcCalls);
+  expect(calls.at(-1)).toEqual({
+    name: "delete_companion_look",
+    args: { p_look_id: "look-1" }
+  });
 });
