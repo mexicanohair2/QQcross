@@ -284,6 +284,19 @@ function getStrictStandardScaffolds() {
   // from every accepted mask and then explores up to three mutation layers.
   const queue = [];
   const explored = new Set();
+  const collisionCount = slots => {
+    const counts = new Map();
+    for (const slot of slots) {
+      for (const option of slot.directionOptions) {
+        if (option.direction !== 'right' && option.direction !== 'down') continue;
+        const key = pointKey(option.clueCell);
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+    }
+    let collisions = 0;
+    for (const count of counts.values()) collisions += Math.max(0, count - 1);
+    return collisions;
+  };
   const mutableCells = [];
   for (let row = 0; row < CONFIG.HEIGHT; row++) {
     const firstColumn = row === 0 ? 2 : 3;
@@ -301,7 +314,12 @@ function getStrictStandardScaffolds() {
     const key = candidate.pattern.join('/');
     if (explored.has(key)) return;
     explored.add(key);
-    queue.push({ pattern: candidate.pattern, depth });
+    queue.push({
+      pattern: candidate.pattern,
+      depth,
+      score: collisionCount(candidate.slots) * 100
+        + Math.max(0, 5 - candidate.metrics.centerQuestionCells) * 10
+    });
     if (hasDistinctOutgoingClueMatching(candidate.slots)
       && candidate.metrics.centerQuestionCells >= 5
       && !unique.has(key)) {
@@ -321,10 +339,17 @@ function getStrictStandardScaffolds() {
     }
   }
 
+  // Search the closest-to-strict masks first. The earlier FIFO walk spent
+  // most of its budget exploring geometrically valid but heavily colliding
+  // masks before reaching candidates that needed only one ownership repair.
+  queue.sort((left, right) => left.score - right.score
+    || right.depth - left.depth
+    || left.pattern.join('/').localeCompare(right.pattern.join('/')));
+
   let queueIndex = 0;
   let probes = 0;
-  const maxProbes = 60000;
-  const maxDepth = 4;
+  const maxProbes = 180000;
+  const maxDepth = 5;
   while (queueIndex < queue.length && valid.length < 24 && probes < maxProbes) {
     const current = queue[queueIndex++];
     if (current.depth >= maxDepth) continue;
@@ -349,7 +374,12 @@ function getStrictStandardScaffolds() {
         const key = candidate.pattern.join('/');
         if (explored.has(key)) continue;
         explored.add(key);
-        queue.push({ pattern: candidate.pattern, depth: current.depth + 1 });
+        queue.push({
+          pattern: candidate.pattern,
+          depth: current.depth + 1,
+          score: collisionCount(candidate.slots) * 100
+            + Math.max(0, 5 - candidate.metrics.centerQuestionCells) * 10
+        });
 
         if (candidate.metrics.centerQuestionCells >= 5
           && hasDistinctOutgoingClueMatching(candidate.slots)
