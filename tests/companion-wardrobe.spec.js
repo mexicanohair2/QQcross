@@ -88,6 +88,8 @@ test("wardrobe previews real SVG layers and only equips after confirmation", asy
 
   await page.locator("#wardrobe-test-host").locator('[data-wardrobe-preview="cat"]').click();
   await expect(page.locator("#wardrobe-test-host").locator("#qqWardrobePreviewActions")).toBeVisible();
+  await expect(page.locator("#wardrobe-test-host").locator("#qqWardrobeCancelPreview")).toHaveText("Отмена");
+  await expect(page.locator("#wardrobe-test-host").locator("#qqWardrobeConfirmPreview")).toHaveText("Надеть");
   await expect(page.locator("#qq-cloud-companion .qq-cloud-svg > .qq-cloud-wardrobe-svg use")).toHaveCount(4);
   expect(await page.evaluate(() => window.__wardrobeRpcCalls.length)).toBe(0);
 
