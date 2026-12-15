@@ -63,6 +63,14 @@ A concrete rejected scaffold demonstrates the contradiction:
 
 Therefore no code-side workaround is acceptable. The implementation must follow one canonical specification: either preserve v2.3 (two mandatory 11-letter vertical answers on every board, with the 25% concept represented only as a separate thematic/bonus marker), or formally supersede the full top-row/full left-column requirements to support the newer one-special-answer/25% rule. Until that is resolved, keep the special topology unmerged and do not weaken ownership, slot-length, coverage, or independent-validation rules.
 
+## Connected-word audit of the existing standard scaffolds
+
+The v2.3 word-graph rule is now applied at both topology and final-board validation: two answers connect only when they share one or more letter coordinates. Merely touching the same question cell does not connect two words.
+
+This stricter check exposes another pre-existing geometry defect: all current standard scaffolds use multiple top-row question anchors with horizontal top-row answer runs. Those top-row runs have no vertical letter crossings, so they are isolated answer components. After switching the topology connectivity check to shared-letter edges, the existing standard scaffold diversity test rejects seed 1 with `NO_VALID_TOPOLOGY`; the deterministic special-topology test is affected for the same reason. This is expected rejection under the v2.3 connectivity rule, not a reason to restore question-cell-only connectivity.
+
+The correct G1 repair is to redesign the topology so every answer intersects another answer through letters while preserving the complete top-row and left-column clue borders. The current standard scaffolds do not meet that contract and must not be accepted as production topologies.
+
 ## Validation requirements
 
 - Derive answer slots from the actual question/letter role grid.
