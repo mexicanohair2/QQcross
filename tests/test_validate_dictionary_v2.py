@@ -99,4 +99,11 @@ class GateTests(unittest.TestCase):
         errors=v.validate_record(r,1)
         self.assertTrue(any("unknown field unexpected" in x for x in errors))
         self.assertTrue(any("frequency_rank must be a positive integer or null" in x for x in errors))
+    def test_definition_answer_leakage_detects_whole_word_not_inflected_substring(self):
+        r=row()
+        r["definitions"][0]["text"]="Ёлка — хвойное дерево."
+        self.assertTrue(any("definition[0] directly reveals the answer" in x for x in v.validate_record(r,1)))
+        r=row()
+        r["definitions"][0]["text"]="Ёлочные ветви используют в праздничном декоре."
+        self.assertFalse(any("definition[0] directly reveals the answer" in x for x in v.validate_record(r,1)))
 if __name__=="__main__": unittest.main()
