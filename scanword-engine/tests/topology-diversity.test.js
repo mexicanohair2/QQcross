@@ -165,8 +165,8 @@ test('diagnostic: report why strict ordinary and special masks are rejected', ()
         grid[row][col].letter = rows[row][col] === '#' ? null : 'А';
       }
     }
-    const topology = validateTopology(grid, { requireConnected: true, allowSpecialElevenBoundary: special });
-    const derived = deriveWordSlots(grid, { allowSpecialElevenBoundary: special });
+    const topology = validateTopology(grid, { requireConnected: true, allowSpecialElevenBoundary: special, allowRightEdgeBoundary: true });
+    const derived = deriveWordSlots(grid, { allowSpecialElevenBoundary: special, allowRightEdgeBoundary: true });
     const counts = new Map();
     for (const slot of derived.slots) {
       for (const key of new Set(slot.directionOptions
