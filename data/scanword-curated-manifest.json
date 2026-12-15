@@ -3,8 +3,8 @@
   "dataset": "curated Russian scanword content",
   "language": "ru",
   "minimum_target": 10000,
-  "accepted_total": 405,
-  "batch_count": 13,
+  "accepted_total": 419,
+  "batch_count": 14,
   "batches": [
     {
       "path": "data/scanword-curated-batch-001.json",
@@ -70,6 +70,11 @@
       "path": "data/scanword-curated-batch-013.json",
       "records": 14,
       "commit": "e0e8ca953bbf6cd643fc6058d04b8c614c7d742d"
+    },
+    {
+      "path": "data/scanword-curated-batch-014.json",
+      "records": 14,
+      "commit": "6b32f8a1c9b499242d31db43ba463c296974bd03"
     }
   ],
   "status": "in_progress_not_integrated_into_live_dictionary",
@@ -187,6 +192,14 @@
       "editorial_status": "manual_editorial_review_not_external_lexicographic_certification"
     },
     "batch_013": {
+      "accepted": 14,
+      "rejected": 0,
+      "duplicate_answers_with_legacy_or_batches": 0,
+      "duplicate_clues_with_legacy_or_batches": 0,
+      "structural_issues": 0,
+      "editorial_status": "manual_editorial_review_not_external_lexicographic_certification"
+    },
+    "batch_014": {
       "accepted": 14,
       "rejected": 0,
       "duplicate_answers_with_legacy_or_batches": 0,
