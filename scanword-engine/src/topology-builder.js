@@ -289,7 +289,7 @@ function getStrictStandardScaffolds() {
   // Expand the strict pool with a deterministic, validator-gated breadth-first
   // search over density-preserving role swaps. Random mutation walks can revisit
   // the same small neighborhood; this enumerates distinct two-cell exchanges
-  // from every accepted mask and then explores up to three mutation layers.
+  // from every accepted mask and then explores up to five mutation layers.
   const queue = [];
   const queued = new Set();
   for (const pattern of [...valid, ...searchSeeds]) {
@@ -311,7 +311,6 @@ function getStrictStandardScaffolds() {
   let queueIndex = 0;
   let probes = 0;
   const maxProbes = 60000;
-  const maxDepth = 5;
   const maxDepth = 5;
   while (queueIndex < queue.length && valid.length < 24 && probes < maxProbes) {
     const current = queue[queueIndex++];
