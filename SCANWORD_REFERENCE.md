@@ -44,8 +44,8 @@ The saved screenshot is a visual reference for cell proportions, board emphasis,
 ## Current production layout refinement
 
 - Keep the canonical **game board, engine model and renderer at 8 columns × 12 rows = 96 cells**. The adapter `scanword-engine/src/legacy-adapter.js` passes coordinates and directions through unchanged and emits `w: 8`, `h: 12`. No rotation or transposition is allowed.
-- Put three main clue anchors on the top row at columns 1, 4 and 7 (the top-left corner remains blank).
-- Keep the left-edge clue cells in rows 1–11 and at least six clue cells in the interior.
+- Keep at least three valid question anchors on the top row, with positions selected by the feasible topology (the top-left corner remains blank). The standard layout uses columns 1, 4 and 7; a special eleven-letter layout may shift interior anchors while preserving its required clue at (0,1) and the top-right anchor.
+- Keep the left-edge clue cells in rows 1–11, at least six clue cells in the interior, and at least five central question cells in rows 3–8 and columns 3–5.
 - Do not use the entire rightmost column as repeated clue/terminal cells. The normal topology uses one lower-right terminal cell to close the long vertical answer; the rare eleven-letter layout may retain only its own validated sparse edge structure.
 - At common phone sizes, the board width must be at least 85% of the viewport where the available height permits it. Keep the complete board and letter/tool controls inside the viewport without horizontal scrolling.
 

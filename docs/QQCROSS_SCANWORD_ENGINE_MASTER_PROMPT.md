@@ -39,7 +39,7 @@ Every clue has a stable id, clue text, answer/word id, clue coordinate, directio
 
 Supported production answer directions: RIGHT and DOWN only. UP and LEFT must be rejected by CSP production settings, assembler and independent validator.
 
-Question cells are part of the grid, not a separate detached list. Additional question cells must be distributed across the center and vary between boards; do not use a single rigid template.
+Question cells are part of the grid, not a separate detached list. Every board must contain at least five central question cells in rows 3–8 and columns 3–5, distributed across multiple central quadrants. Additional question cells must vary between boards; do not use a single rigid template.
 
 ## 3. Eleven-letter mechanic and geometry
 
