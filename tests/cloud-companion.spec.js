@@ -414,3 +414,42 @@ test("Cloud keeps its safe target after relocating around the open chat panel", 
   });
   expect(overlaps).toBe(false);
 });
+
+
+test("Cloud restores its hit target after an obstructing control disappears", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const cloud = page.locator("#qq-cloud-companion");
+  await page.evaluate(() => {
+    const mascot = document.querySelector("#qq-cloud-companion");
+    mascot.style.left = "100px";
+    mascot.style.top = "100px";
+    mascot.dataset.restoredClicks = "0";
+    mascot.addEventListener("click", () => {
+      mascot.dataset.restoredClicks = String(Number(mascot.dataset.restoredClicks) + 1);
+    });
+    const blocker = document.createElement("button");
+    blocker.id = "cloud-restoration-blocker";
+    blocker.className = "btn";
+    blocker.textContent = "Temporary full-screen control";
+    blocker.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:130";
+    document.body.append(blocker);
+  });
+
+  await expect.poll(() => cloud.evaluate(el =>
+    el.classList.contains("is-obstructed") &&
+    getComputedStyle(el.querySelector(".qq-cloud-svg")).pointerEvents === "none"
+  )).toBe(true);
+
+  await page.locator("#cloud-restoration-blocker").evaluate(el => el.remove());
+
+  await expect.poll(() => cloud.evaluate(el =>
+    !el.classList.contains("is-obstructed") &&
+    getComputedStyle(el.querySelector(".qq-cloud-svg")).pointerEvents === "auto"
+  )).toBe(true);
+
+  const box = await cloud.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(cloud).toHaveAttribute("data-restored-clicks", "1");
+});
