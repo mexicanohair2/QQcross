@@ -73,3 +73,10 @@ Audit snapshot from the unchanged production source (`data/scanword-dictionary.j
 - Zero empty answers, zero empty clues, and zero invalid answer characters.
 
 The 2,103 unique normalized-answer inventory count in the reconciliation report is a raw lexical count, not the playable count. The current engine accepts 2,027 unique entries; 76 raw unique answer keys have no accepted playable entry in this audit snapshot. Historical audit counts remain dated snapshots and must not be mixed with this run.
+## Post-run follow-up — 2026-12-16
+
+After QA run 49670436038, a further validator change added whole-token answer-leakage checks to definitions as well as clues. The matching regression test was added to the Python suite.
+
+Local targeted verification of the exact updated validator logic: Python bytecode compilation passed and 6/6 targeted checks passed (definition/clue whole-token leakage, inflected-form false-positive avoidance, malformed JSON type rejection, and schema-required gate fields).
+
+The full GitHub Actions suite has not yet rerun on this latest follow-up commit. The prior 21 Python / 89 Node passing result remains tied to code commit `e3581e0cb2d48053c111cac93283887381e56983`; do not attribute it to the later definition-leakage commit.
