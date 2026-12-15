@@ -15,9 +15,16 @@ test("Cloud World dark palette does not override the independent light appearanc
     const probe = document.createElement("div");
     probe.innerHTML = `
       <section class="card" id="cloud-theme-card">Card</section>
+      <section class="hero" id="cloud-theme-hero">Hero</section>
+      <section class="clue-popup" id="cloud-theme-popup">Clue</section>
       <input class="input" id="cloud-theme-input" value="Light appearance">
-      <nav class="nav" id="cloud-theme-nav"></nav>
-      <div class="scanword-board"><div class="scan-cell cell" id="cloud-theme-cell">A</div></div>
+      <nav class="nav" id="cloud-theme-nav"><button>Navigation</button></nav>
+      <button class="btn primary" id="cloud-theme-button">Primary</button>
+      <span class="pill" id="cloud-theme-pill">Pill</span>
+      <div class="scanword-board">
+        <div class="scan-cell cell" id="cloud-theme-cell">A</div>
+        <div class="scan-cell scan-clue" id="cloud-theme-clue">?</div>
+      </div>
     `;
     document.body.append(probe);
     const read = selector => {
@@ -27,9 +34,14 @@ test("Cloud World dark palette does not override the independent light appearanc
     };
     return {
       card: read("#cloud-theme-card"),
+      hero: read("#cloud-theme-hero"),
+      popup: read("#cloud-theme-popup"),
       input: read("#cloud-theme-input"),
       nav: read("#cloud-theme-nav"),
-      cell: read("#cloud-theme-cell")
+      button: read("#cloud-theme-button"),
+      pill: read("#cloud-theme-pill"),
+      cell: read("#cloud-theme-cell"),
+      clue: read("#cloud-theme-clue")
     };
   });
 
