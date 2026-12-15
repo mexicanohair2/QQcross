@@ -80,7 +80,10 @@ const report = {
   rejectedRecords: prepared.errors.length,
   rejectionCodes,
   duplicateAnswerGroups: duplicateAnswers.length,
-  duplicateAnswerRecords: raw.length - new Set(raw.map(item => canonicalAnswerKey(item?.answer)).filter(Boolean)).size,
+  duplicateAnswerRecords: (() => {
+    const normalizedAnswers = raw.map(item => canonicalAnswerKey(item?.answer)).filter(Boolean);
+    return normalizedAnswers.length - new Set(normalizedAnswers).size;
+  })(),
   duplicateQuestionGroupsAcrossAnswers: duplicateQuestions.length,
   safeSharedImagePromptGroups: safeImagePromptGroups.length,
   suspiciousDuplicateQuestionGroups: suspiciousDuplicateQuestionGroups.length,
