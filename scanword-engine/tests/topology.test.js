@@ -205,7 +205,7 @@ test('generates varied, connected topologies rather than one fixed board layout'
   assert.ok(patterns.size >= 3, 'expected multiple distinct topologies, got ' + patterns.size);
 });
 
-test('offers the exact optional eleven-letter vertical boundary slot', () => {
+test('offers the exact optional eleven-letter vertical boundary slot without a second outgoing answer at (0,1)', () => {
   const result = generateTopology({ seed: 123, includeSpecialEleven: true, maxAttempts: 128 });
   assert.equal(result.ok, true);
   const special = result.topology.slots.find(slot => slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY');
@@ -214,6 +214,14 @@ test('offers the exact optional eleven-letter vertical boundary slot', () => {
   assert.deepEqual(special.directionOptions.map(item => item.direction), ['down']);
   assert.deepEqual(special.coordinates[0], { row: 1, col: 1 });
   assert.deepEqual(special.coordinates[10], { row: 11, col: 1 });
+
+  const outgoingFromSpecialClue = result.topology.slots.flatMap(slot =>
+    slot.directionOptions.filter(option =>
+      option.clueCell.row === 0 && option.clueCell.col === 1
+    )
+  );
+  assert.equal(outgoingFromSpecialClue.length, 1);
+  assert.equal(outgoingFromSpecialClue[0].direction, 'down');
 });
 
 
