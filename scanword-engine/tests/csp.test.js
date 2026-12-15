@@ -725,3 +725,81 @@ test('keeps familiar real two-letter answers available', () => {
   assert.equal(result.ok, true, result.message);
   assert.equal(result.words[0].answer, 'ЁЖ');
 });
+
+
+test('accepts a rightward answer ending at the board edge', () => {
+  const coordinates = [
+    { row: 3, col: 5 },
+    { row: 3, col: 6 },
+    { row: 3, col: 7 }
+  ];
+  const boundarySlot = {
+    id: 'special-right-edge:3,4>right-boundary',
+    axis: 'horizontal',
+    length: 3,
+    endpoints: [
+      { row: 3, col: 4 },
+      { row: 3, col: 8, boundary: true }
+    ],
+    coordinates,
+    directionOptions: [{
+      clueCell: { row: 3, col: 4 },
+      terminalCell: { row: 3, col: 8, boundary: true },
+      direction: 'right',
+      coordinates
+    }],
+    special: 'RIGHT_EDGE_BOUNDARY'
+  };
+  const result = solveSlotsCsp([boundarySlot], [
+    entry('cat', 'КОТ', 'Домашнее животное из семейства кошачьих.')
+  ], {
+    seed: 27,
+    requiredImageCount: 0,
+    minimumLogicClueCells: 0,
+    allowedDirections: ['right'],
+    maxNodes: 100,
+    maxTimeMs: 500
+  });
+
+  assert.equal(result.ok, true, result.message);
+  assert.equal(result.words[0].direction, 'right');
+  assert.equal(result.words[0].special, 'RIGHT_EDGE_BOUNDARY');
+});
+
+test('rejects malformed right-edge boundary geometry', () => {
+  const coordinates = [
+    { row: 3, col: 5 },
+    { row: 3, col: 6 },
+    { row: 3, col: 7 }
+  ];
+  const malformed = {
+    id: 'special-right-edge:3,4>right-boundary',
+    axis: 'horizontal',
+    length: 3,
+    endpoints: [
+      { row: 3, col: 4 },
+      { row: 3, col: 8, boundary: true }
+    ],
+    coordinates,
+    directionOptions: [{
+      clueCell: { row: 3, col: 4 },
+      terminalCell: { row: 3, col: 8, boundary: true },
+      direction: 'down',
+      coordinates
+    }],
+    special: 'RIGHT_EDGE_BOUNDARY'
+  };
+  const result = solveSlotsCsp([malformed], [
+    entry('cat', 'КОТ', 'Домашнее животное из семейства кошачьих.')
+  ], {
+    seed: 28,
+    requiredImageCount: 0,
+    minimumLogicClueCells: 0,
+    allowedDirections: ['right', 'down'],
+    maxNodes: 100,
+    maxTimeMs: 500
+  });
+
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'INVALID_SLOT');
+});
