@@ -83,6 +83,7 @@ def validate_record(r: object, i: int) -> list[str]:
         sense_ids = set()
         for j, d in enumerate(r["definitions"]):
             if not isinstance(d, dict) or not isinstance(d.get("text"), str) or len(d["text"].strip()) < 8 or not isinstance(d.get("sense_id"), str) or not d["sense_id"].strip(): fail(e, p, f"definition[{j}] requires sense_id and meaningful text")
+            elif answer_is_valid and contains_answer_token(d["text"], a): fail(e, p, f"definition[{j}] directly reveals the answer")
             elif d["sense_id"] in sense_ids: fail(e, p, f"duplicate definition sense_id: {d['sense_id']}")
             else: sense_ids.add(d["sense_id"])
     if not isinstance(r["clues"], list) or not r["clues"]: fail(e, p, "clues must be a non-empty array")
