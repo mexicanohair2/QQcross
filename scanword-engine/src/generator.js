@@ -407,13 +407,22 @@ export function generateScanword(inputDictionary, options = {}) {
   // the full dictionary/topology arc-consistency pass for every retry was
   // unnecessary work and could consume most of the worker's 16-second limit.
   const specialPlanDiagnostics = {};
-  const specialPlanPool = wantsEleven
+  const specialPlanResult = wantsEleven
     ? chooseSpecialElevenPlan(prepared.entries, random, options.foldYo === true, indexes, {
         ...options,
         returnAllPlans: true,
-        planDiagnostics: options.capturePlanDiagnostics ? specialPlanDiagnostics : null
+        planDiagnostics: specialPlanDiagnostics
       })
     : [];
+  const specialPlanPool = Array.isArray(specialPlanResult) ? specialPlanResult : [];
+
+  if (wantsEleven && specialPlanPool.length === 0) {
+    return fail('NO_COMPATIBLE_SPECIAL_PLAN', seed, started, attempts, rejectedReasons, {
+      requestedSpecialEleven: true,
+      specialPlanDiagnostics,
+      dictionaryStats: prepared.stats
+    });
+  }
 
   // Prefer exactly one low-short topology attempt when it has a compatible
   // dictionary/CSP domain, then retain the best conventional topology as the
