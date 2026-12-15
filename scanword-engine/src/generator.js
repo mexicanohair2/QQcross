@@ -163,6 +163,7 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
   const targetedSpecialEdits = [
     [
       { row: 4, col: 4, value: '.' },
+      { row: 4, col: 5, value: '#' },
       { row: 5, col: 4, value: '#' }
     ],
     [
