@@ -14,6 +14,7 @@ DIFFICULTIES = {"easy", "medium", "hard", "unassigned"}
 PARTS = {"noun", "verb", "adjective", "adverb", "pronoun", "numeral", "interjection", "other", "unassigned"}
 LICENSES = {"CC0-1.0", "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC-BY-4.0", "CC-BY-SA-4.0", "public-domain", "proprietary-authorized", "unknown"}
 CHECKS = ("word_exists", "orthography", "lemma", "part_of_speech", "meaning", "length", "category", "difficulty", "definition", "clues", "ambiguity", "duplicates", "license_and_provenance", "generator_compatibility", "independent_editorial_review")
+ALLOWED_FIELDS = {"id", "answer", "normalized_answer", "lemma", "length", "part_of_speech", "category", "difficulty", "frequency_rank", "definitions", "clues", "semantic_notes", "source_refs", "license_status", "verification_status", "batch_id", "reviewer_status", "generator_compatibility", "created_at", "verification_checks"}
 CYR = re.compile(r"^[А-ЯЁа-яё]+$")
 
 def norm(s: str) -> str:
@@ -42,6 +43,11 @@ def validate_record(r: object, i: int) -> list[str]:
     for k in required:
         if k not in r: fail(e, p, f"missing {k}")
     if e: return e
+    for key in sorted(set(r) - ALLOWED_FIELDS):
+        fail(e, p, f"unknown field {key}")
+    if "frequency_rank" in r and r["frequency_rank"] is not None:
+        if type(r["frequency_rank"]) is not int or r["frequency_rank"] < 1:
+            fail(e, p, "frequency_rank must be a positive integer or null")
     for k in ("id", "category", "batch_id"):
         if not isinstance(r[k], str) or not r[k].strip(): fail(e, p, f"{k} must be a non-empty string")
     if not valid_datetime(r["created_at"]): fail(e, p, "created_at must be an ISO 8601 timestamp with timezone")
@@ -87,14 +93,29 @@ def validate_record(r: object, i: int) -> list[str]:
             elif not isinstance(c.get("clue_type"), str) or c.get("clue_type") not in {"definition", "synonym", "description", "function", "association", "general_knowledge"}: fail(e, p, f"clue[{j}] has invalid clue_type")
             elif not isinstance(c.get("difficulty"), str) or c.get("difficulty") not in DIFFICULTIES: fail(e, p, f"clue[{j}] has invalid difficulty")
     if not isinstance(r["semantic_notes"], str): fail(e, p, "semantic_notes must be a string")
-    if not isinstance(r["generator_compatibility"], dict): fail(e, p, "generator_compatibility must be an object")
-    checks = r["verification_checks"]
-    if not isinstance(checks, dict): fail(e, p, "verification_checks must be an object")
+    compatibility = r["generator_compatibility"]
+    if not isinstance(compatibility, dict):
+        fail(e, p, "generator_compatibility must be an object")
     else:
-        missing = [k for k in CHECKS if checks.get(k) is not True]
+        if "reviewed" not in compatibility or not isinstance(compatibility["reviewed"], bool):
+            fail(e, p, "generator_compatibility.reviewed must be a boolean")
+        for key in ("scanword_eligible", "right_down_eligible"):
+            if key in compatibility and not isinstance(compatibility[key], bool):
+                fail(e, p, f"generator_compatibility.{key} must be a boolean")
+        if "notes" in compatibility and not isinstance(compatibility["notes"], str):
+            fail(e, p, "generator_compatibility.notes must be a string")
+    checks = r["verification_checks"]
+    if not isinstance(checks, dict):
+        fail(e, p, "verification_checks must be an object")
+    else:
+        missing_keys = [k for k in CHECKS if k not in checks]
+        invalid_values = [k for k in CHECKS if k in checks and not isinstance(checks[k], bool)]
+        missing_true = [k for k in CHECKS if checks.get(k) is not True]
         extra = sorted(set(checks) - set(CHECKS))
+        if missing_keys: fail(e, p, f"missing verification checks: {missing_keys}")
+        if invalid_values: fail(e, p, f"verification checks must be booleans: {invalid_values}")
         if extra: fail(e, p, f"unknown verification checks: {extra}")
-        if r["verification_status"] == "verified" and missing: fail(e, p, f"verified blocked: checks not explicitly true: {missing}")
+        if r["verification_status"] == "verified" and missing_true: fail(e, p, f"verified blocked: checks not explicitly true: {missing_true}")
     if r["verification_status"] == "verified":
         if r["reviewer_status"] != "independent_approved": fail(e, p, "verified requires reviewer_status=independent_approved")
         if r["license_status"] == "unknown": fail(e, p, "verified cannot use unknown license")
