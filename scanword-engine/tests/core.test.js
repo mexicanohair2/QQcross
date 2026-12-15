@@ -11,6 +11,29 @@ import { GenerationHistory } from '../src/history.js';
 import { assembleScanword } from '../src/assembler.js';
 import { analyzeRequiredBorderFeasibility } from '../src/topology.js';
 
+test('reports an unavailable special eleven-letter plan instead of throwing', () => {
+  const result = generateScanword([
+    {
+      id: 'electronics',
+      answer: 'ЭЛЕКТРОНИКА',
+      question: 'Раздел техники, связанный с электрическими сигналами.'
+    }
+  ], {
+    seed: 8128,
+    specialElevenLetterChance: 1,
+    requiredImageCount: 0,
+    minimumLogicClueCells: 0,
+    maxTopologyAttempts: 1,
+    maxNodes: 1000,
+    maxCspTimeMs: 1000
+  });
+
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'NO_COMPATIBLE_SPECIAL_PLAN');
+  assert.equal(result.requestedSpecialEleven, true);
+  assert.ok(result.specialPlanDiagnostics);
+});
+
 test('AC-3 preserves a candidate when a reversed crossing arc has matching letters', () => {
   const domains = [
     {
@@ -127,6 +150,43 @@ test('validator rejects duplicate clue directions and non-contiguous coordinates
   }, [], { requireBorderClues: false, requireConnected: false });
   assert.ok(result.errors.some(item => item.type === 'DUPLICATE_CLUE_DIRECTION'));
   assert.ok(result.errors.some(item => item.type === 'NON_CONTIGUOUS_WORD'));
+});
+
+test('validator rejects two outgoing answers from one clue cell in different directions', () => {
+  const grid = createEmptyGrid().map(row => row.map(cell => ({ ...cell, questionIds: [], wordIds: [] })));
+  grid[0][0].type = 'corner';
+  grid[1][0] = { row: 1, col: 0, type: 'question', letter: null, questionIds: ['q1', 'q2'], wordIds: [] };
+  const words = [
+    {
+      id: 'w1', entryId: 'e1', answer: 'КОТ', question: 'Домашнее животное.',
+      clue: { row: 1, col: 0 }, direction: 'right', length: 3,
+      coordinates: [{ row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }]
+    },
+    {
+      id: 'w2', entryId: 'e2', answer: 'ПЁС', question: 'Животное, которое охраняет дом.',
+      clue: { row: 1, col: 0 }, direction: 'down', length: 3,
+      coordinates: [{ row: 2, col: 0 }, { row: 3, col: 0 }, { row: 4, col: 0 }]
+    }
+  ];
+  const questions = words.map((word, index) => ({
+    id: 'q' + (index + 1), wordId: word.id, text: word.question,
+    clue: word.clue, direction: word.direction, length: word.length
+  }));
+  for (const word of words) {
+    word.coordinates.forEach((point, index) => {
+      grid[point.row][point.col] = {
+        ...grid[point.row][point.col], row: point.row, col: point.col,
+        type: 'letter', letter: word.answer[index], questionIds: [], wordIds: [word.id]
+      };
+    });
+  }
+  grid[1][0] = { row: 1, col: 0, type: 'question', letter: null, questionIds: ['q1', 'q2'], wordIds: [] };
+
+  const result = validateScanword({
+    width: 8, height: 12, grid, words, questions
+  }, [], { requireBorderClues: false, requireConnected: false });
+
+  assert.ok(result.errors.some(item => item.type === 'MULTIPLE_OUTGOING_ANSWERS_FROM_CLUE'));
 });
 
 test('dictionary normalization makes punctuation and spacing variants comparable', () => {
@@ -421,7 +481,7 @@ test('dictionary rejects answer leakage even when the clue uses the Е spelling 
 });
 
 
-test('connects answers that terminate at the same shared question cell', () => {
+test('rejects answers that only terminate at the same question cell without letter crossings', () => {
   const assembled = assembleScanword({
     seed: 71,
     words: [
@@ -451,9 +511,8 @@ test('connects answers that terminate at the same shared question cell', () => {
     requiredImageCount: 0,
     minimumLogicClueCells: 0
   });
-  assert.equal(
+  assert.ok(
     validation.errors.some(item => item.type === 'DISCONNECTED_WORD_GRAPH'),
-    false,
     JSON.stringify(validation.errors)
   );
 });

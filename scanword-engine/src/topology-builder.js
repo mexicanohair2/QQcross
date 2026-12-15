@@ -67,7 +67,7 @@ const SCAFFOLD_VARIANTS = Object.freeze([
  * question column.
  */
 const LOW_SHORT_SCAFFOLD = Object.freeze([
-  '.#...###',
+  '.##...##',
   '#...#...',
   '#...#...',
   '#...#...',
@@ -81,7 +81,23 @@ const LOW_SHORT_SCAFFOLD = Object.freeze([
   '#......#'
 ]);
 
-function createScaffold(extraRows) {
+const SPECIAL_ELEVEN_SCAFFOLD = Object.freeze([
+  '.##...##',
+  '#...##..',
+  '#...#...',
+  '#...#...',
+  '#......#',
+  '#....##.',
+  '#...#...',
+  '#...#...',
+  '#......#',
+  '#....##.',
+  '#.....#.',
+  '#......#'
+]);
+
+function createScaffold(extraRows, includeSpecialEleven = false) {
+  if (includeSpecialEleven) return SPECIAL_ELEVEN_SCAFFOLD.map(row => row);
   const variantIndex = Array.isArray(extraRows)
     ? extraRows.reduce((sum, row) => sum + Number(row || 0), 0) % SCAFFOLD_VARIANTS.length
     : 0;
@@ -259,7 +275,7 @@ export function generateTopology(options = {}) {
       ? -1
       : requestedScaffoldIndex ?? Math.floor(random() * SCAFFOLD_VARIANTS.length);
     const scaffold = includeSpecialEleven
-      ? (Array.isArray(options.specialPattern) ? options.specialPattern : createScaffold(specialRows))
+      ? (Array.isArray(options.specialPattern) ? options.specialPattern : createScaffold(specialRows, true))
       : SCAFFOLDS[scaffoldIndex];
     const mutated = mutateValidatedScaffold(
       scaffold,

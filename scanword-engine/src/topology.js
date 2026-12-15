@@ -433,53 +433,34 @@ export function validateTopology(grid, options = {}) {
   }
 
   if (options.requireConnected) {
-    const questionKeys = [];
-    const adjacency = new Map();
+    const slots = derived.slots;
+    const slotKeys = slots.map((slot, index) => slot.id ?? 'slot:' + index);
+    const adjacency = new Map(slotKeys.map(key => [key, new Set()]));
+    const ownersByLetter = new Map();
 
-    for (let row = 0; row < CONFIG.HEIGHT; row++) {
-      for (let col = 0; col < CONFIG.WIDTH; col++) {
-        if (grid[row][col].type === 'question') {
-          const key = row + ',' + col;
-          questionKeys.push(key);
-          adjacency.set(key, new Set());
+    slots.forEach((slot, index) => {
+      const slotKey = slotKeys[index];
+      for (const coordinate of slot.coordinates) {
+        const letterKey = keyOf(coordinate);
+        if (!ownersByLetter.has(letterKey)) ownersByLetter.set(letterKey, []);
+        ownersByLetter.get(letterKey).push(slotKey);
+      }
+    });
+
+    for (const owners of ownersByLetter.values()) {
+      for (let first = 0; first < owners.length; first++) {
+        for (let second = first + 1; second < owners.length; second++) {
+          adjacency.get(owners[first])?.add(owners[second]);
+          adjacency.get(owners[second])?.add(owners[first]);
         }
       }
     }
 
-    for (const slot of derived.slots) {
-      const clueKeys = slot.endpoints.filter(item => !item.boundary).map(keyOf);
-      if (clueKeys.length === 2) {
-        adjacency.get(clueKeys[0])?.add(clueKeys[1]);
-        adjacency.get(clueKeys[1])?.add(clueKeys[0]);
-      }
-    }
-
-    for (let firstIndex = 0; firstIndex < derived.slots.length; firstIndex++) {
-      const first = derived.slots[firstIndex];
-      const firstLetters = new Set(first.coordinates.map(keyOf));
-
-      for (let secondIndex = firstIndex + 1; secondIndex < derived.slots.length; secondIndex++) {
-        const second = derived.slots[secondIndex];
-        if (!second.coordinates.some(item => firstLetters.has(keyOf(item)))) continue;
-
-        const firstClues = first.endpoints.filter(item => !item.boundary).map(keyOf);
-        const secondClues = second.endpoints.filter(item => !item.boundary).map(keyOf);
-        for (const a of firstClues) {
-          for (const b of secondClues) {
-            adjacency.get(a)?.add(b);
-            adjacency.get(b)?.add(a);
-          }
-        }
-      }
-    }
-
-    const reached = new Set();
-    const queue = questionKeys.length ? [questionKeys[0]] : [];
-    if (queue.length) reached.add(queue[0]);
-
+    const firstKey = slotKeys[0] ?? null;
+    const reached = new Set(firstKey ? [firstKey] : []);
+    const queue = firstKey ? [firstKey] : [];
     for (let cursor = 0; cursor < queue.length; cursor++) {
-      const current = queue[cursor];
-      for (const next of adjacency.get(current) ?? []) {
+      for (const next of adjacency.get(queue[cursor]) ?? []) {
         if (!reached.has(next)) {
           reached.add(next);
           queue.push(next);
@@ -487,12 +468,13 @@ export function validateTopology(grid, options = {}) {
       }
     }
 
-    if (reached.size !== questionKeys.length) {
+    if (reached.size !== slots.length) {
       errors.push({
         type: 'DISCONNECTED_TOPOLOGY',
-        message: 'Вопросные клетки не образуют единую связанную структуру.',
-        connectedQuestionCells: reached.size,
-        totalQuestionCells: questionKeys.length
+        message: 'Все ответы должны быть связаны через общие буквенные клетки.',
+        connectedSlots: reached.size,
+        totalSlots: slots.length,
+        disconnectedSlotIds: slotKeys.filter(key => !reached.has(key))
       });
     }
   }
