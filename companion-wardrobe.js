@@ -32,7 +32,7 @@
   layer.innerHTML=items.sort((a,b)=>(a.layer_order||0)-(b.layer_order||0)).map(x=>use(x.id)).join("");
  }
  function markup(){
-  return '<section class="qq-wardrobe card" aria-label="Гардероб Облачка"><div class="qq-wardrobe-head"><div><span class="qq-companion-eyebrow">КОЛЛЕКЦИЯ</span><h2>Гардероб</h2><p class="muted">Примеряй детали на живое Облачко. Изменения сохраняются только после подтверждения.</p></div><span class="qq-wardrobe-mark" aria-hidden="true">✦</span></div><div class="qq-wardrobe-status" id="qqWardrobeStatus" role="status" aria-live="polite">Загружаем коллекцию…</div><div class="qq-wardrobe-preview-actions" id="qqWardrobePreviewActions" hidden><div><b id="qqWardrobePreviewTitle">Примерка</b><small id="qqWardrobePreviewNote">Это временный образ — он ещё не сохранён.</small></div><div class="qq-wardrobe-preview-buttons"><button class="btn" type="button" id="qqWardrobeCancelPreview">Отменить</button><button class="btn primary" type="button" id="qqWardrobeConfirmPreview">Подтвердить образ</button></div></div><div class="qq-wardrobe-grid" id="qqWardrobeGrid"></div><div class="qq-wardrobe-looks"><h3>Сохранённые образы</h3><form id="qqWardrobeSaveForm"><input class="input" id="qqWardrobeLookName" maxlength="32" placeholder="Название образа" aria-label="Название образа"><button class="btn" type="submit">Сохранить текущий образ</button></form><div id="qqWardrobeLooksList" class="qq-wardrobe-looks-list"><span class="muted small">Загрузка…</span></div></div></section>';
+  return '<section class="qq-wardrobe card" aria-label="Гардероб Облачка"><div class="qq-wardrobe-head"><div><span class="qq-companion-eyebrow">КОЛЛЕКЦИЯ</span><h2>Гардероб</h2><p class="muted">Примеряй детали на живое Облачко. Изменения сохраняются только после подтверждения.</p></div><span class="qq-wardrobe-mark" aria-hidden="true">✦</span></div><div class="qq-wardrobe-status" id="qqWardrobeStatus" role="status" aria-live="polite">Загружаем коллекцию…</div><div class="qq-wardrobe-preview-actions" id="qqWardrobePreviewActions" hidden><div><b id="qqWardrobePreviewTitle">Примерка</b><small id="qqWardrobePreviewNote">Это временный образ — он ещё не сохранён.</small></div><div class="qq-wardrobe-preview-buttons"><button class="btn" type="button" id="qqWardrobeCancelPreview">Отмена</button><button class="btn primary" type="button" id="qqWardrobeConfirmPreview">Надеть</button></div></div><div class="qq-wardrobe-grid" id="qqWardrobeGrid"></div><div class="qq-wardrobe-looks"><h3>Сохранённые образы</h3><form id="qqWardrobeSaveForm"><input class="input" id="qqWardrobeLookName" maxlength="32" placeholder="Название образа" aria-label="Название образа"><button class="btn" type="submit">Сохранить текущий образ</button></form><div id="qqWardrobeLooksList" class="qq-wardrobe-looks-list"><span class="muted small">Загрузка…</span></div></div></section>';
  }
  function bind(context={}){
   const root=$(".qq-wardrobe");if(!root)return;
@@ -41,7 +41,7 @@
   const actions=$("#qqWardrobePreviewActions"),previewTitle=$("#qqWardrobePreviewTitle"),previewNote=$("#qqWardrobePreviewNote"),confirm=$("#qqWardrobeConfirmPreview");
   const saveButton=saveForm?.querySelector("button");
   if(saveButton){saveButton.disabled=false;saveButton.textContent="Сохранить текущий образ";}
-  if(confirm){confirm.disabled=false;confirm.textContent="Подтвердить образ";}
+  if(confirm){confirm.disabled=false;confirm.textContent="Надеть";}
   const ticket=++generation;
   if(activeUserId!==userId){activeUserId=userId;live.equipped=[];live.preview=null;live.previewBundleId="";live.previewLookId="";live.catalog=[];live.owned=new Set();live.bundleItems.clear();live.bundleTitles.clear();grid.replaceChildren();looksList.textContent="Загружаем коллекцию…";actions.hidden=true;if(saveInput)saveInput.value="";if(confirm)confirm.disabled=true;paintMascot();}
   const cancelPreview=()=>{live.preview=null;live.previewBundleId="";live.previewLookId="";actions.hidden=true;paintMascot();};
@@ -90,7 +90,7 @@
      const allOwned=live.preview.length>0&&live.preview.every(itemId=>live.owned.has(itemId));
      previewNote.textContent=allOwned?"Всё готово к сохранению. Пока не подтвердил — прежний образ не изменён.":"Можно рассмотреть комплект. Чтобы надеть его, сначала собери все детали.";
      confirm.disabled=!allOwned;paintMascot();
-     status.textContent="Временная примерка включена. Нажми «Отменить» или подтверди образ.";
+     status.textContent="Временная примерка включена. Нажми «Отмена» или подтверди образ.";
     }));
     grid.querySelectorAll("[data-wardrobe-buy]").forEach(button=>button.addEventListener("click",async()=>{
      const id=button.dataset.wardrobeBuy;button.disabled=true;button.textContent="Покупаем…";
@@ -106,7 +106,7 @@
      live.preview=[...(look.item_ids||[])];live.previewLookId=look.id;live.previewBundleId="";
      actions.hidden=false;previewTitle.textContent="Примерка: "+look.name;
      const allOwned=live.preview.length>0&&live.preview.every(itemId=>live.owned.has(itemId));
-     previewNote.textContent=allOwned?"Сохранённый образ готов. Нажми «Подтвердить образ», чтобы надеть его.":"В коллекции не хватает некоторых предметов. Этот образ нельзя применить.";
+     previewNote.textContent=allOwned?"Сохранённый образ готов. Нажми «Надеть», чтобы надеть его.":"В коллекции не хватает некоторых предметов. Этот образ нельзя применить.";
      confirm.disabled=!allOwned;paintMascot();status.textContent="Временная примерка сохранённого образа. Можно отменить или подтвердить.";
     }));
     looksList.querySelectorAll("[data-wardrobe-rename]").forEach(button=>button.addEventListener("click",async()=>{
@@ -141,7 +141,7 @@
     if(ticket!==generation||!root.isConnected)return;
     live.equipped=Array.isArray(data)?data:ids;live.preview=null;live.previewBundleId="";live.previewLookId="";actions.hidden=true;paintMascot();status.textContent="Образ сохранён и надет.";await refresh();
    }catch(error){if(ticket!==generation||!root.isConnected)return;status.textContent=error?.message||"Не удалось сохранить образ.";confirm.disabled=false}
-   finally{if(ticket===generation&&root.isConnected)confirm.textContent="Подтвердить образ"}
+   finally{if(ticket===generation&&root.isConnected)confirm.textContent="Надеть"}
   };
   if(saveForm)saveForm.onsubmit=async event=>{
    event.preventDefault();const name=String(saveInput?.value||"").trim();
