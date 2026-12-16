@@ -98,7 +98,7 @@
   panel.addEventListener("keydown",resetIdle);
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)closePanel();});
   el.addEventListener("click",event=>{if(event.detail===0&&panel.hidden)openPanel();});
-  window.QQCloudCompanion={open:openPanel,close:closePanel,hideInput,showReply,getBond(){return{score:affection,level:affection>=80?"best":affection>=55?"close":affection>=25?"familiar":"new"}},getState(){return{mood:moodState,expression:ambientMood,pose:activePose,lastGameEvent,gameEventCount,awayGreeting,anger,stormCloudUntil,petCount,affection,ambientReplyCount:ambientReplies.length,poseCount:11,position:{x:parseFloat(el.style.left)||0,y:parseFloat(el.style.top)||0},velocity:{x:velocityX,y:velocityY},animationActive:Boolean(raf),reducedMotion:Boolean(motionQuery?.matches)}},setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed){loadAffection();loadPresence();if(!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}}};
+  window.QQCloudCompanion={open:openPanel,close:closePanel,hideInput,showReply,getBond(){return{score:affection,level:affection>=80?"best":affection>=55?"close":affection>=25?"familiar":"new"}},getState(){return{mood:moodState,expression:ambientMood,pose:activePose,lastGameEvent,gameEventCount,awayGreeting,anger,stormCloudUntil,petCount,affection,ambientReplyCount:ambientReplies.length,poseCount:14,position:{x:parseFloat(el.style.left)||0,y:parseFloat(el.style.top)||0},velocity:{x:velocityX,y:velocityY},animationActive:Boolean(raf),reducedMotion:Boolean(motionQuery?.matches)}},setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed){loadAffection();loadPresence();if(!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}}};
   let idleTimer=0,moveTimer=0,captionTimer=0,poseTimer=0,drag=null,lastTap=null,spinTimer=0,suppressClick=false,raf=0,lastFrame=0,velocityX=0,velocityY=0,targetX=0,targetY=0,wallCooldown=0,emotionTimer=0,ambientTimer=0;
   const motionQuery=window.matchMedia?.("(prefers-reduced-motion: reduce)")||null;
   const paused=()=>document.hidden||Boolean(motionQuery?.matches);
@@ -107,7 +107,7 @@
   const setMood=mood=>{
    moodState=mood;ambientMood="";activePose="";
    clearTimeout(moodTimer);
-   ["is-curious","is-surprised","is-playful","is-love","is-blink","is-shy","is-giggly","is-bored","is-excited","is-stretching","is-dancing","is-peeking","is-hovering","is-spinning","is-sneezing","is-bouncy","is-wobbling","is-zooming","is-curled","is-orbiting"].forEach(name=>el.classList.remove(name));
+   ["is-curious","is-surprised","is-playful","is-love","is-blink","is-shy","is-giggly","is-bored","is-excited","is-stretching","is-dancing","is-peeking","is-hovering","is-spinning","is-sneezing","is-bouncy","is-wobbling","is-zooming","is-curled","is-orbiting","is-long-stretch","is-side-stretch","is-puffing"].forEach(name=>el.classList.remove(name));
    el.classList.remove("is-awake","is-happy","is-thinking","is-worried","is-sleepy","is-sleeping");
    if(mood==="thinking"){el.classList.add("is-thinking");say("Думаю…");}
    else if(mood==="happy"){el.classList.add("is-happy");say("Готово! ☁");moodTimer=setTimeout(()=>setMood("awake"),1500);}
@@ -204,7 +204,7 @@
    clearTimeout(poseTimer);
    if(paused()){poseTimer=0;return}
    if(panel.hidden&&!drag&&!paused()&&!el.classList.contains("is-sleeping")&&!el.classList.contains("is-sleepy")){
-    const poses=["is-stretching","is-dancing","is-peeking","is-hovering","is-spinning","is-sneezing","is-bouncy","is-wobbling","is-zooming","is-curled","is-orbiting"];
+    const poses=["is-stretching","is-dancing","is-peeking","is-hovering","is-spinning","is-sneezing","is-bouncy","is-wobbling","is-zooming","is-curled","is-orbiting","is-long-stretch","is-side-stretch","is-puffing"];
     const pose=chooseVaried(poses,previousAmbientPose);previousAmbientPose=pose;activePose=pose;
     poses.forEach(name=>el.classList.remove(name));
     el.classList.add(pose);
