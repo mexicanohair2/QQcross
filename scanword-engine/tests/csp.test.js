@@ -10,25 +10,25 @@ function entry(id, answer, question) {
 function slot(id, first, last, coordinates, forwardDirection, reverseDirection) {
   const forward = coordinates.map(point => ({ ...point }));
   const reverse = [...coordinates].reverse().map(point => ({ ...point }));
+  const useForward = ['right', 'down'].includes(forwardDirection);
+  const direction = useForward ? forwardDirection : reverseDirection;
+  if (!['right', 'down'].includes(direction)) throw new Error('Test slot must be RIGHT or DOWN.');
+  const clueCell = useForward ? { ...first } : { ...last };
+  const terminalCell = useForward ? { ...last } : { ...first };
+  const orderedCoordinates = useForward ? forward : reverse;
+  const boundary = terminalCell.boundary === true;
   return {
     id,
     length: coordinates.length,
-    endpoints: [{ ...first }, { ...last }],
-    coordinates: forward,
-    directionOptions: [
-      {
-        clueCell: { ...first },
-        terminalCell: { ...last },
-        direction: forwardDirection,
-        coordinates: forward
-      },
-      {
-        clueCell: { ...last },
-        terminalCell: { ...first },
-        direction: reverseDirection,
-        coordinates: reverse
-      }
-    ]
+    endpoints: [clueCell, terminalCell],
+    coordinates: orderedCoordinates,
+    special: boundary ? 'BOARD_BOUNDARY' : null,
+    directionOptions: [{
+      clueCell,
+      terminalCell,
+      direction,
+      coordinates: orderedCoordinates
+    }]
   };
 }
 
@@ -39,7 +39,7 @@ const fourWords = [
   entry('forest', 'ЛЕС', 'Большая территория, покрытая деревьями.')
 ];
 
-test('solves a cyclic four-clue topology and assigns all clue cells an outgoing answer', () => {
+test('solves a directed four-clue network with exactly one outgoing answer per clue', () => {
   const a = { row: 1, col: 1 };
   const b = { row: 1, col: 5 };
   const c = { row: 5, col: 1 };
@@ -48,8 +48,10 @@ test('solves a cyclic four-clue topology and assigns all clue cells an outgoing 
   const slots = [
     slot('ab', a, b, [{ row: 1, col: 2 }, { row: 1, col: 3 }, { row: 1, col: 4 }], 'right', 'left'),
     slot('bd', b, d, [{ row: 2, col: 5 }, { row: 3, col: 5 }, { row: 4, col: 5 }], 'down', 'up'),
-    slot('dc', d, c, [{ row: 5, col: 4 }, { row: 5, col: 3 }, { row: 5, col: 2 }], 'left', 'right'),
-    slot('ca', c, a, [{ row: 4, col: 1 }, { row: 3, col: 1 }, { row: 2, col: 1 }], 'up', 'down')
+    slot('cd', c, d, [{ row: 5, col: 2 }, { row: 5, col: 3 }, { row: 5, col: 4 }], 'right', 'left'),
+    slot('d-boundary', d, { row: 9, col: 5, boundary: true }, [
+      { row: 6, col: 5 }, { row: 7, col: 5 }, { row: 8, col: 5 }
+    ], 'down', 'up')
   ];
 
   const result = solveSlotsCsp(slots, fourWords, {
@@ -57,17 +59,17 @@ test('solves a cyclic four-clue topology and assigns all clue cells an outgoing 
     requiredImageCount: 0,
     minimumLogicClueCells: 0,
     maxNodes: 1000,
-    maxTimeMs: 1000
+    maxTimeMs: 1000,
+    requireEveryClueStarts: true
   });
 
   assert.equal(result.ok, true, result.message);
   assert.equal(result.words.length, 4);
   assert.equal(new Set(result.words.map(word => word.answer)).size, 4);
   for (const key of ['1,1', '1,5', '5,1', '5,5']) {
-    assert.ok(result.clueDirections.get(key)?.size > 0, 'missing outgoing clue at ' + key);
+    assert.equal(result.clueDirections.get(key)?.size, 1, 'expected exactly one outgoing clue at ' + key);
   }
 });
-
 test('propagates crossing letters into positional candidate indexes', () => {
   const horizontalA = { row: 2, col: 1 };
   const horizontalB = { row: 2, col: 5 };
@@ -361,11 +363,11 @@ test('allows the shared picture prompt only for distinct image keys', () => {
 });
 
 
-test('CSP accepts only the explicit 7-letter left-border edge slot', () => {
+test('CSP accepts a generic right-boundary answer slot and rejects misaligned boundary metadata', () => {
   const coordinates = Array.from({ length: 7 }, (_, index) => ({ row: 1, col: index + 1 }));
   const allowed = {
     id: 'left-edge-row-1',
-    special: 'LEFT_BORDER_RIGHT_BOUNDARY',
+    special: 'BOARD_BOUNDARY',
     length: 7,
     endpoints: [
       { row: 1, col: 0 },
@@ -391,19 +393,19 @@ test('CSP accepts only the explicit 7-letter left-border edge slot', () => {
 
   assert.equal(result.ok, true, result.message);
   assert.equal(result.words[0].answer, 'ИЗУМРУД');
-  assert.equal(result.words[0].special, 'LEFT_BORDER_RIGHT_BOUNDARY');
+  assert.equal(result.words[0].special, 'BOARD_BOUNDARY');
 
   const invalid = {
     ...allowed,
-    id: 'left-edge-row-3',
+    id: 'misaligned-boundary',
     endpoints: [
       { row: 3, col: 0 },
-      { row: 3, col: 8, boundary: true }
+      { row: 3, col: 7, boundary: true }
     ],
     coordinates: coordinates.map(point => ({ ...point, row: 3 })),
     directionOptions: [{
       clueCell: { row: 3, col: 0 },
-      terminalCell: { row: 3, col: 8, boundary: true },
+      terminalCell: { row: 3, col: 7, boundary: true },
       direction: 'right',
       coordinates: coordinates.map(point => ({ ...point, row: 3 }))
     }]
