@@ -14,7 +14,7 @@ DIFFICULTIES = {"easy", "medium", "hard", "unassigned"}
 PARTS = {"noun", "verb", "adjective", "adverb", "pronoun", "numeral", "interjection", "other", "unassigned"}
 LICENSES = {"CC0-1.0", "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC-BY-4.0", "CC-BY-SA-4.0", "public-domain", "proprietary-authorized", "unknown"}
 CHECKS = ("word_exists", "orthography", "lemma", "part_of_speech", "meaning", "length", "category", "difficulty", "definition", "clues", "ambiguity", "duplicates", "license_and_provenance", "generator_compatibility", "independent_editorial_review")
-ALLOWED_FIELDS = {"id", "answer", "normalized_answer", "lemma", "length", "part_of_speech", "category", "difficulty", "frequency_rank", "definitions", "clues", "semantic_notes", "source_refs", "license_status", "verification_status", "batch_id", "reviewer_status", "generator_compatibility", "created_at", "verification_checks"}
+ALLOWED_FIELDS = {"id", "answer", "normalized_answer", "lemma", "length", "part_of_speech", "category", "difficulty", "frequency_rank", "definitions", "clues", "semantic_notes", "source_refs", "license_status", "verification_status", "batch_id", "reviewer_status", "generator_compatibility", "created_at", "verification_checks", "created_by", "verification_evidence", "certification"}
 CYR = re.compile(r"^[А-ЯЁа-яё]+$")
 
 def norm(s: str) -> str:
@@ -123,6 +123,45 @@ def validate_record(r: object, i: int) -> list[str]:
         if extra: fail(e, p, f"unknown verification checks: {extra}")
         if r["verification_status"] == "verified" and missing_true: fail(e, p, f"verified blocked: checks not explicitly true: {missing_true}")
     if r["verification_status"] == "verified":
+        # A true flag is only a claim. Every gate must have traceable evidence.
+        evidence = r.get("verification_evidence")
+        if not isinstance(evidence, dict):
+            fail(e, p, "verified requires verification_evidence object")
+        else:
+            missing_evidence = [k for k in CHECKS if k not in evidence]
+            extra_evidence = sorted(set(evidence) - set(CHECKS))
+            if missing_evidence: fail(e, p, f"missing verification evidence: {missing_evidence}")
+            if extra_evidence: fail(e, p, f"unknown verification evidence: {extra_evidence}")
+            for check_name in CHECKS:
+                item = evidence.get(check_name)
+                if not isinstance(item, dict):
+                    fail(e, p, f"verification evidence {check_name} must be an object")
+                    continue
+                if not isinstance(item.get("reviewer_id"), str) or not item["reviewer_id"].strip():
+                    fail(e, p, f"verification evidence {check_name} requires reviewer_id")
+                if not valid_datetime(item.get("reviewed_at")):
+                    fail(e, p, f"verification evidence {check_name} requires timezone-aware reviewed_at")
+                refs = item.get("evidence_refs")
+                if not isinstance(refs, list) or not refs or any(not isinstance(ref, str) or not ref.strip() for ref in refs):
+                    fail(e, p, f"verification evidence {check_name} requires non-empty evidence_refs")
+        certification = r.get("certification")
+        if not isinstance(certification, dict):
+            fail(e, p, "verified requires certification object")
+        else:
+            if not isinstance(certification.get("reviewer_id"), str) or not certification["reviewer_id"].strip():
+                fail(e, p, "certification requires reviewer_id")
+            if not valid_datetime(certification.get("reviewed_at")):
+                fail(e, p, "certification requires timezone-aware reviewed_at")
+            creator = r.get("created_by")
+            reviewer = certification.get("reviewer_id")
+            if not isinstance(creator, str) or not creator.strip():
+                fail(e, p, "verified requires created_by")
+            elif isinstance(reviewer, str) and reviewer == creator:
+                fail(e, p, "certification reviewer must differ from created_by")
+        if isinstance(r["source_refs"], list):
+            source_licenses = {s.get("license") for s in r["source_refs"] if isinstance(s, dict)}
+            if len(source_licenses) != 1 or r["license_status"] not in source_licenses:
+                fail(e, p, "verified license_status must match the single license declared by all source_refs")
         if r["reviewer_status"] != "independent_approved": fail(e, p, "verified requires reviewer_status=independent_approved")
         if r["license_status"] == "unknown": fail(e, p, "verified cannot use unknown license")
         if isinstance(r["source_refs"], list) and any(isinstance(s, dict) and s.get("license") == "unknown" for s in r["source_refs"]): fail(e, p, "verified cannot cite a source with unknown license")
