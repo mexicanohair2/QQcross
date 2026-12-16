@@ -7,11 +7,11 @@ const MASK = [
   "#.......",
   "#.......",
   "#.......",
-  "#....###",
+  "#....##.",
   "#..#....",
   "#...#...",
   "#..#....",
-  "#...####",
+  "#...###.",
   "#..#....",
   "#.......",
   "#..#...."
@@ -171,4 +171,16 @@ test("rejects malformed mandatory 11-letter paths", () => {
   const report = validateSerializedScanword(board);
   assert.ok(report.errors.some(error => error.type === "MALFORMED_SPECIAL_ELEVEN_PATH"));
   assert.ok(report.errors.some(error => error.type === "MANDATORY_ELEVEN_SLOT_MISSING"));
+});
+
+
+test("rejects interior clue cells in the rightmost column", () => {
+  const board = buildValidFixture();
+  const cell = board.grid[4][7];
+  cell.type = "question";
+  cell.letter = null;
+  cell.wordIds = [];
+  cell.questionIds = ["unowned-right-edge-question"];
+  const report = validateSerializedScanword(board);
+  assert.ok(report.errors.some(error => error.type === "RIGHT_COLUMN_INTERIOR_QUESTION"));
 });
