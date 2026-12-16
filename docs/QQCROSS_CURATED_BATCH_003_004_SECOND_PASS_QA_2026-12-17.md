@@ -190,6 +190,38 @@ Batch 008 screening result: 14 PASS.
 - The batches contain no per-record external lexicographic source references in their current shape. Therefore this review does not satisfy the evidence requirements for V2 `verified`.
 - Existing status values remain unchanged.
 
+
+
+## Batch 009
+
+| Answer | Result | Finding |
+|---|---|---|
+| ГРЕЧКА | PASS | Standard noun; clue describes buckwheat groats used as a side dish. |
+| ДЫМОХОД | PASS | Standard noun; clue matches a smoke flue in a building. |
+| КАЧАН | PASS | Standard noun; clue describes a compact head of cabbage or another leafy vegetable. |
+| КОВШИК | PASS | Common diminutive noun; clue matches a small handled scoop/ladle. |
+| КОЖУРА | PASS | Standard noun; clue describes the outer protective layer of fruit/vegetables. |
+| КРЕСТ | PASS | Standard noun; clue describes a cross-shaped figure/object. |
+| ЛЕДЕНЕЦ | PASS | Standard noun; clue matches a hard sugar sweet meant to be sucked. |
+| ЛОСЬ | PASS | Standard noun; clue describes a large forest-dwelling cervid. |
+| ПЕНЬ | PASS | Standard noun; clue matches the stump left after a tree is cut. |
+| ПЕРЕУЛОК | PASS | Standard noun; clue describes a small urban street. |
+| ПОВОЗКА | PASS | Standard noun; clue matches an animal-drawn wheeled vehicle. |
+| РОЩА | PASS | Standard noun; clue describes a small grove or stand of trees. |
+| СОВОК | PASS | Standard noun; clue selects the hand tool used to collect debris. |
+| СПИЦА | PASS | Standard noun; clue matches a knitting needle. |
+
+Batch 009 screening result: 14 PASS.
+
+## Updated cross-batch findings
+
+- 98/98 entries were inspected in this second-pass screening across batches 003–009.
+- 95 have no obvious spelling or clue-to-answer defect in this screening.
+- 3 require follow-up: `КАМЫШ` (botanical precision), `БОТИНКИ` (lemma/inflection metadata), and `ДИНОЗАВР` (scientific precision: birds are surviving dinosaurs).
+- These counts are screening outcomes, not external-source certification.
+- The batches contain no per-record external lexicographic source references in their current shape. Therefore this review does not satisfy the evidence requirements for V2 `verified`.
+- Existing status values remain unchanged.
+
 ## Evidence consulted
 
 - OpenRussian dataset licensing page: https://en.openrussian.org/dictionary-data
