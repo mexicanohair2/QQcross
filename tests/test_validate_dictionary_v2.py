@@ -6,25 +6,32 @@ spec=importlib.util.spec_from_file_location("v",P); v=importlib.util.module_from
 def row():
     return {"id":"T-1","answer":"ЁЛКА","normalized_answer":"елка","lemma":"ёлка","length":4,"part_of_speech":"noun","category":"растения","difficulty":"easy","definitions":[{"sense_id":"1","text":"Хвойное дерево с короткими иглами."}],"clues":[{"text":"Хвойное дерево с короткими иглами.","clue_type":"definition","difficulty":"easy"}],"semantic_notes":"Тестовая запись; не является реальной сертификацией.","source_refs":[{"name":"Test source","url":"https://example.org/dict","license":"CC0-1.0","record_locator":"entry-1"}],"license_status":"CC0-1.0","verification_status":"candidate","batch_id":"TEST-001","reviewer_status":"not_reviewed","generator_compatibility":{"reviewed":False},"created_at":"2026-12-13T00:00:00Z","verification_checks":{k:False for k in v.CHECKS}}
 
+def evidence(reviewer="editor-2"):
+    return {k: {"reviewer_id": reviewer, "reviewed_at": "2026-12-16T12:00:00Z", "evidence_refs": [f"qa://{k}/T-1"]} for k in v.CHECKS}
+
+def certify(r, reviewer="editor-2"):
+    r.update(created_by="editor-1", certification={"reviewer_id": reviewer, "reviewed_at": "2026-12-16T12:00:00Z"}, verification_evidence=evidence(reviewer))
+    return r
+
 class GateTests(unittest.TestCase):
     def test_candidate_valid(self): self.assertEqual(v.validate_record(row(),1),[])
     def test_fully_reviewed_verified_record_passes_gate(self):
-        r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True})
+        r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True}); certify(r)
         self.assertEqual(v.validate_record(r,1),[])
     def test_verified_cannot_skip_checks(self):
-        r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",generator_compatibility={"reviewed":True})
+        r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",generator_compatibility={"reviewed":True}); certify(r)
         self.assertTrue(any("verified blocked" in x for x in v.validate_record(r,1)))
     def test_verified_requires_independent_reviewer(self):
-        r=row(); r.update(verification_status="verified",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True})
+        r=row(); r.update(verification_status="verified",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True}); certify(r)
         self.assertTrue(any("independent_approved" in x for x in v.validate_record(r,1)))
     def test_verified_requires_generator_review(self):
         r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":False})
         self.assertTrue(any("generator compatibility" in x for x in v.validate_record(r,1)))
     def test_unknown_license_rejected_for_verified(self):
-        r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",license_status="unknown",source_refs=[{"name":"x","url":"https://x.test","license":"unknown","record_locator":"x"}],verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True})
+        r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",license_status="unknown",source_refs=[{"name":"x","url":"https://x.test","license":"unknown","record_locator":"x"}],verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True}); certify(r)
         self.assertTrue(any("unknown license" in x for x in v.validate_record(r,1)))
     def test_verified_cannot_use_unknown_source_license(self):
-        r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True},source_refs=[{"name":"x","url":"https://x.test","license":"unknown","record_locator":"x"}])
+        r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True},source_refs=[{"name":"x","url":"https://x.test","license":"unknown","record_locator":"x"}]); certify(r)
         self.assertTrue(any("source with unknown license" in x for x in v.validate_record(r,1)))
     def test_bad_normalization(self):
         r=row(); r["normalized_answer"]="ёлка"
@@ -115,4 +122,17 @@ class GateTests(unittest.TestCase):
         self.assertTrue(any("source_ref must be a string or null" in x for x in errors))
         self.assertTrue(any("source attribution must be a string" in x for x in errors))
         self.assertTrue(any("source commercial_use must be a boolean" in x for x in errors))
-if __name__=="__main__": unittest.main()
+
+    def test_verified_requires_evidence_for_every_check(self):
+        r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True}); certify(r)
+        del r["verification_evidence"]["orthography"]
+        self.assertTrue(any("missing verification evidence" in x for x in v.validate_record(r,1)))
+
+    def test_verified_rejects_same_creator_and_certifier(self):
+        r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True}); certify(r, "editor-1")
+        self.assertTrue(any("must differ from created_by" in x for x in v.validate_record(r,1)))
+
+    def test_verified_rejects_license_mismatch(self):
+        r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True},license_status="CC-BY-4.0"); certify(r)
+        self.assertTrue(any("license_status must match" in x for x in v.validate_record(r,1)))
+\nif __name__=="__main__": unittest.main()
