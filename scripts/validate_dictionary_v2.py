@@ -23,11 +23,17 @@ def norm(s: str) -> str:
 def fail(errors: list[str], where: str, message: str) -> None:
     errors.append(f"{where}: {message}")
 
+RFC3339_DATETIME = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?(?:[Zz]|[+-][0-9]{2}:[0-9]{2})")
+
 def valid_datetime(value: object) -> bool:
-    if not isinstance(value, str) or not value.strip():
+    # datetime.fromisoformat is intentionally more permissive than JSON Schema's
+    # date-time/RFC 3339 format (for example, it accepts a space instead of T and
+    # timestamps without seconds). Apply the wire-format grammar before parsing.
+    if not isinstance(value, str) or RFC3339_DATETIME.fullmatch(value) is None:
         return False
+    normalized = value[:-1] + "+00:00" if value[-1:].lower() == "z" else value
     try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(normalized)
     except ValueError:
         return False
     return parsed.tzinfo is not None and parsed.utcoffset() is not None
