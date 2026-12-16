@@ -246,7 +246,7 @@ function makePlacementCandidates(slot, state, indexes, options, random) {
   // Only a curated set of real, familiar Russian two-letter words is allowed.
   // Pronouns and other filler entries are intentionally excluded.
   const allowedShortAnswers = new Set((options.allowedShortAnswers ?? [
-    'ЁЖ', 'ЯД', 'УМ', 'ЮГ', 'УС'
+    'ЁЖ', 'ЯД', 'УМ', 'ЮГ', 'УС', 'АС'
   ]).map(canonicalAnswerKey));
   for (const orientation of slot.directionOptions ?? []) {
     // Production may restrict directions; generic CSP tests can retain all valid orientations.
@@ -254,7 +254,7 @@ function makePlacementCandidates(slot, state, indexes, options, random) {
     if (options.allowedDirections instanceof Set && !options.allowedDirections.has(orientation.direction)) continue;
     const clueKey = pointKey(orientation.clueCell);
     const usedDirections = state.directionUse.get(clueKey);
-    if (usedDirections?.has(orientation.direction)) continue;
+    if (usedDirections?.size > 0) continue;
 
     const constraints = crossingConstraints(orientation, state.letters);
     const candidates = findCandidates(indexes, slot.length, constraints);
