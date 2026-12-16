@@ -62,6 +62,38 @@ Batch 004 screening result: 13 PASS, 1 REVIEW.
 - The batches contain no per-record external lexicographic source references in their current shape. Therefore this review does not satisfy the evidence requirements for V2 `verified`.
 - Existing status values remain unchanged.
 
+
+
+## Batch 005
+
+| Answer | Result | Finding |
+|---|---|---|
+| МОСТИК | PASS | Common noun; clue describes a small crossing structure. |
+| МУЗЫКА | PASS | Standard noun; clue describes music as organized sound. |
+| НАВЕС | PASS | Standard noun; clue matches a light shelter structure. |
+| НАВОЛОЧКА | PASS | Standard noun; clue matches a removable pillow cover. |
+| ОГОРОД | PASS | Standard noun; clue describes a vegetable-growing plot. |
+| ПОЕЗДКА | PASS | Standard noun; clue covers a trip or transport journey. |
+| ПОРОГ | PASS | Standard noun; clue selects the doorway threshold meaning. |
+| РОЗЕТКА | PASS | Standard noun; clue selects the electrical wall outlet meaning. |
+| СИРЕНЬ | PASS | Standard noun; clue matches the ornamental flowering shrub. |
+| СТОЛИК | PASS | Common diminutive noun; clue matches a small table. |
+| СТРОЙКА | PASS | Common noun; clue matches the process/site of construction. |
+| СУНДУК | PASS | Standard noun; clue matches a strong storage chest. |
+| ШКАФЧИК | PASS | Common diminutive noun; clue matches a small storage cabinet. |
+| ШТОРА | PASS | Standard noun; clue matches a window curtain. |
+
+Batch 005 screening result: 14 PASS.
+
+## Updated cross-batch findings
+
+- 42/42 entries were inspected in this second-pass screening across batches 003–005.
+- 40 have no obvious spelling or clue-to-answer defect in this screening.
+- 2 require follow-up: `КАМЫШ` (botanical precision) and `БОТИНКИ` (lemma/inflection metadata).
+- These counts are screening outcomes, not external-source certification.
+- The batches contain no per-record external lexicographic source references in their current shape. Therefore this review does not satisfy the evidence requirements for V2 `verified`.
+- Existing status values remain unchanged.
+
 ## Evidence consulted
 
 - OpenRussian dataset licensing page: https://en.openrussian.org/dictionary-data
