@@ -1,0 +1,31 @@
+name: Generator independent QA validator
+
+on:
+  push:
+    branches:
+      - qa/independent-validator-v23-20261217
+  pull_request:
+    branches:
+      - generator/g1-v23-ci-final-20261216
+
+permissions:
+  contents: read
+
+jobs:
+  independent-validator:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run dependency-free independent validator tests
+        run: node --test scanword-engine/audit/independent-validator.test.mjs
+      - name: Verify validator has no production imports
+        run: |
+          if grep -En "from ['\"].*(src|generator|topology|csp|assembler|dictionary|validator)" scanword-engine/audit/independent-validator.mjs; then
+            echo "Independent validator must not import production modules."
+            exit 1
+          fi
