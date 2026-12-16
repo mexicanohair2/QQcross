@@ -51,7 +51,7 @@ export function analyzeMandatoryBorderCompatibility(inputEntries, options = {}) 
       const rowTwoWords = sevenAnswers.filter(answer => answer.startsWith(first[1] + second[1]));
       if (!rowOneWords.length || !rowTwoWords.length) continue;
 
-      const leftPrefixes = Array.from({ length: 11 }, (_, index => first[index] + second[index]));
+      const leftPrefixes = Array.from({ length: 11 }, (_, index) => first[index] + second[index]);
       if (leftPrefixes.some(prefix => !hasPrefix(prefix, 7))) continue;
 
       const rowThreePrefix = leftPrefixes[2];
