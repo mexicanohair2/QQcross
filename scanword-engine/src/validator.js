@@ -205,15 +205,15 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       answerOwners.set(answerKey, word.id);
     }
 
-    const vector = DIRECTIONS[word.direction];
-    if (!vector) {
-      add('INVALID_DIRECTION', 'Неизвестное направление ответа.', {
+    if (!['right', 'down'].includes(word.direction)) {
+      add('DISALLOWED_ANSWER_DIRECTION', 'Ответы QQCross могут идти только вправо или вниз.', {
         wordId: word.id, direction: word.direction
       });
       continue;
     }
-    if (!['right', 'down'].includes(word.direction)) {
-      add('DISALLOWED_ANSWER_DIRECTION', 'Ответы QQCross могут идти только вправо или вниз.', {
+    const vector = DIRECTIONS[word.direction];
+    if (!vector) {
+      add('INVALID_DIRECTION', 'Неизвестное направление ответа.', {
         wordId: word.id, direction: word.direction
       });
       continue;
