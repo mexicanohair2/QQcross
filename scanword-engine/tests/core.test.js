@@ -300,7 +300,7 @@ test('independent validator reports malformed word records without throwing', ()
     questions: []
   }, [], { requireBorderClues: false, requireConnected: false });
   assert.equal(result.valid, false);
-  assert.ok(result.errors.some(item => item.type === 'INVALID_DIRECTION'));
+  assert.ok(result.errors.some(item => item.type === 'DISALLOWED_ANSWER_DIRECTION'));
 });
 
 test('independent validator rejects question references on a letter cell', () => {
@@ -425,7 +425,7 @@ test('dictionary rejects answer leakage even when the clue uses the Е spelling 
 });
 
 
-test('connects answers that terminate at the same shared question cell', () => {
+test('does not treat a shared terminal question as a substitute for outgoing ownership', () => {
   const assembled = assembleScanword({
     seed: 71,
     words: [
@@ -449,19 +449,17 @@ test('connects answers that terminate at the same shared question cell', () => {
   });
   assert.equal(assembled.ok, true, JSON.stringify(assembled.errors));
   assert.equal(assembled.scanword.grid[4][4].type, 'question');
+
   const validation = validateScanword(assembled.scanword, [], {
     requireBorderClues: false,
     requireConnected: true,
     requiredImageCount: 0,
     minimumLogicClueCells: 0
   });
-  assert.equal(
-    validation.errors.some(item => item.type === 'DISCONNECTED_WORD_GRAPH'),
-    false,
-    JSON.stringify(validation.errors)
-  );
+  assert.equal(validation.valid, false);
+  assert.ok(validation.errors.some(item => item.type === 'QUESTION_CELL_WITHOUT_EXACTLY_ONE_QUESTION'));
+  assert.ok(validation.errors.some(item => item.type === 'DISCONNECTED_WORD_GRAPH'));
 });
-
 test('independent validator rejects a two-letter pronoun filler answer', () => {
   const assembled = assembleScanword({
     seed: 72,
