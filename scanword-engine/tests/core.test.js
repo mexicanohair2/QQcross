@@ -82,7 +82,7 @@ test('generator rejects a dictionary that cannot satisfy picture and logic quota
   assert.equal(result.dictionaryStats.withImages, 0);
   assert.equal(result.dictionaryStats.logicEntries, 0);
 });
-test('validator rejects an ordinary answer ending at the board boundary', () => {
+test('validator accepts a correctly marked ordinary answer ending at the board boundary', () => {
   const grid = createEmptyGrid().map(row => row.map(cell => ({ ...cell, questionIds: [], wordIds: [] })));
   grid[0][0].type = 'corner';
   const fake = {
@@ -97,6 +97,7 @@ test('validator rejects an ordinary answer ending at the board boundary', () => 
       clue: { row: 1, col: 0 },
       direction: 'right',
       length: 7,
+      special: 'BOARD_BOUNDARY',
       coordinates: [{ row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }, { row: 1, col: 4 }, { row: 1, col: 5 }, { row: 1, col: 6 }, { row: 1, col: 7 }]
     }],
     questions: []
@@ -105,7 +106,11 @@ test('validator rejects an ordinary answer ending at the board boundary', () => 
   grid[1][0] = { row: 1, col: 0, type: 'question', letter: null, questionIds: [], wordIds: [] };
 
   const result = validateScanword(fake, [], { requireBorderClues: false, requireConnected: false });
-  assert.ok(result.errors.some(item => item.type === 'ORDINARY_WORD_ENDS_AT_BOUNDARY'));
+  assert.equal(result.errors.some(item => [
+    'INVALID_BOARD_BOUNDARY_WORD',
+    'UNMARKED_BOARD_BOUNDARY_WORD',
+    'ORDINARY_WORD_ENDS_AT_BOUNDARY'
+  ].includes(item.type)), false, JSON.stringify(result.errors));
 });
 
 test('validator rejects duplicate clue directions and non-contiguous coordinates', () => {
@@ -312,7 +317,7 @@ test('independent validator rejects question references on a letter cell', () =>
 });
 
 
-test('assembler and independent validator recognize only the two exact left-border boundary exceptions', () => {
+test('assembler and independent validator accept ordinary right-edge boundary answers', () => {
   const dictionary = [{
     id: 'emerald',
     answer: 'ИЗУМРУД',
@@ -332,9 +337,9 @@ test('assembler and independent validator recognize only the two exact left-bord
       clue: { row: 1, col: 0 },
       direction: 'right',
       coordinates,
-      special: 'LEFT_BORDER_RIGHT_BOUNDARY'
+      special: 'BOARD_BOUNDARY'
     }]
-  }, { allowLeftBorderRightBoundary: true });
+  });
 
   assert.equal(assembled.ok, true, JSON.stringify(assembled.errors));
   assert.equal(assembled.scanword.grid[1][0].type, 'question');
@@ -343,14 +348,13 @@ test('assembler and independent validator recognize only the two exact left-bord
   const validation = validateScanword(assembled.scanword, dictionary, {
     requireBorderClues: false,
     requireConnected: false,
-    allowLeftBorderRightBoundary: true,
     requiredImageCount: 0,
     minimumLogicClueCells: 0
   });
   const boundaryErrors = validation.errors.filter(error => [
-    'ORDINARY_WORD_ENDS_AT_BOUNDARY',
+    'UNMARKED_BOARD_BOUNDARY_WORD',
     'UNKNOWN_SPECIAL_RULE',
-    'INVALID_SPECIAL_BOUNDARY_WORD'
+    'INVALID_BOARD_BOUNDARY_WORD'
   ].includes(error.type));
   assert.deepEqual(boundaryErrors, []);
 });
