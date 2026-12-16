@@ -37,34 +37,38 @@ test('fixed grid is exactly 8 columns × 12 rows', () => {
   const grid = createEmptyGrid();
   assert.equal(CONFIG.TOTAL_CELLS, 96); assert.equal(grid.length, 12); assert.ok(grid.every(r => r.length === 8)); assert.ok(assertGridDimensions(grid));
 });
-test('mandatory border preflight accepts a dictionary with compatible first-three-row crossings', () => {
+test('mandatory border preflight accepts a synthetic dictionary compatible with all eleven slots of a vetted topology', () => {
   const answers = [
-    'АБВГДЕЖЗИЙК',
-    'ЛМНОПРСТУФХ',
-    'АЛАБВЁК',
-    'БМАБВЖК',
-    'ВНУКА',
-    'ААУ',
-    'ББК',
-    'ВВА',
+    'АВДЕЁИУКЯМЮ',
+    'БГЕЖЖЛМНДРГ',
+    'АБВГДЕЖ',
+    'ВГЖЗИЙК',
+    'ДЕАБВГД',
+    'ЕЖАБ',
     'ЁЖ',
-    'ККА',
-    'ГОА',
-    'ДПА',
-    'ЕРА',
-    'ЖСА',
-    'ЗТА',
-    'ИУА',
-    'ЙФА',
-    'КХА'
+    'ИЛА',
+    'УМ',
+    'КНА',
+    'ЯД',
+    'МРСТУФХ',
+    'ЮГ',
+    'ВЖА',
+    'ГЗБ',
+    'ДИВ',
+    'ЕЙГ',
+    'ЖКД'
   ];
   const result = analyzeMandatoryBorderCompatibility(answers.map((answer, index) => ({
     id: 'border-' + index,
     answer
   })));
 
-  assert.equal(result.necessaryStartFeasible, true);
   assert.equal(result.uniqueElevenLetterAnswers, 2);
+  assert.ok(result.orderedPairsWithViableLeftPrefixes > 0);
+  assert.ok(result.topologyLeftBorderCompatibility.some(item =>
+    item.topologyIndex === 0 && item.compatibleMandatoryPairs > 0
+  ));
+  assert.equal(result.necessaryStartFeasible, true);
   assert.ok(result.firstCompatibleCandidate);
 });
 
