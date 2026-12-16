@@ -5,6 +5,7 @@ const { performance } = require("node:perf_hooks");
 async function main() {
   const { generateScanword } = await import("../scanword-engine/src/generator.js");
   const { validateScanword } = await import("../scanword-engine/src/validator.js");
+  const { validateSerializedScanword } = await import("../scanword-engine/audit/independent-validator.mjs");
   const dictionary = JSON.parse(fs.readFileSync("data/scanword-dictionary.json", "utf8"));
   const options = {
     maxTopologyAttempts: 16,
@@ -25,30 +26,33 @@ async function main() {
   for (let index = 1; index <= 20; index++) {
     const seed = 510000 + index * 7919;
     const started = performance.now();
-    const result = generateScanword(dictionary, { ...options, seed, sequenceIndex: index, capturePlanDiagnostics: index === 4, captureTrace: index === 4 });
+    const generated = generateScanword(dictionary, { ...options, seed, sequenceIndex: index, capturePlanDiagnostics: index === 4, captureTrace: index === 4 });
     const elapsedMs = Math.round(performance.now() - started);
 
-    if (!result.ok) {
-      runs.push({ index, seed, ok: false, elapsedMs, reason: result.reason, rejectedReasons: result.rejectedReasons });
+    if (!generated.ok) {
+      runs.push({ index, seed, ok: false, elapsedMs, reason: generated.reason, rejectedReasons: generated.rejectedReasons });
       continue;
     }
 
-    const validation = validateScanword(result.scanword, dictionary, {
+    // Both validators receive the exact same serialized board. Their reports
+    // are kept separate so the production validator cannot mask QA failures.
+    const productionValidation = validateScanword(generated.scanword, dictionary, {
       requiredImageCount: 4,
       minimumLogicClueCells: 3,
       requireLeftBorderClues: true,
       requireTopAnchor: true,
       requireConnected: true
     });
-    const words = result.scanword.words;
+    const independentValidation = validateSerializedScanword(generated.scanword);
+    const words = generated.scanword.words;
     const images = words.filter(word => word.imageKey);
     const shortAnswers = words.filter(word => word.length === 2);
-    const special = result.scanword.metadata.specialElevenLetterQuestion === true;
-    if (result.stats.specialElevenRequested) specialRequested++;
+    const special = generated.scanword.metadata.specialElevenLetterQuestion === true;
+    if (generated.stats.specialElevenRequested) specialRequested++;
     if (special) specialGenerated++;
 
     const fingerprint = JSON.stringify({
-      roles: result.scanword.grid.map(row => row.map(cell => cell.type)),
+      roles: generated.scanword.grid.map(row => row.map(cell => cell.type)),
       answers: words.map(word => word.answer).sort()
     });
     fingerprints.add(fingerprint);
@@ -56,22 +60,26 @@ async function main() {
     runs.push({
       index,
       seed,
-      ok: validation.valid,
+      ok: productionValidation.valid && independentValidation.valid,
+      productionValidatorValid: productionValidation.valid,
+      independentValidatorValid: independentValidation.valid,
       elapsedMs,
       answerCount: words.length,
-      questionCells: validation.metrics.questionCells,
-      letterCells: validation.metrics.letters,
-      fillPercent: Math.round((validation.metrics.questionCells + validation.metrics.letters) / 95 * 10000) / 100,
-      crossings: validation.metrics.crossings,
+      questionCells: independentValidation.metrics.questionCells,
+      letterCells: independentValidation.metrics.letterCells,
+      fillPercent: Math.round((independentValidation.metrics.questionCells + independentValidation.metrics.letterCells) / 95 * 10000) / 100,
+      crossings: independentValidation.metrics.crossings,
+      connectedWords: independentValidation.metrics.connectedWords,
       shortAnswers: shortAnswers.map(word => word.answer),
-      imageCount: validation.metrics.imageCount,
+      imageCount: productionValidation.metrics.imageCount,
       distinctImageCells: new Set(images.map(word => word.clue.row + "," + word.clue.col)).size,
-      logicCells: validation.metrics.logicClueCells,
-      specialRequested: result.stats.specialElevenRequested,
+      logicCells: productionValidation.metrics.logicClueCells,
+      specialRequested: generated.stats.specialElevenRequested,
       specialGenerated: special,
-      musicNoteAnswers: words.filter(word => ['ДО','РЕ','МИ','ФА','ЛЯ','СИ'].includes(word.answer)).map(word => word.answer),
-      validationErrors: validation.errors.slice(0, 5),
-      ...(index === 4 ? { specialPlanDiagnostics: result.stats.specialElevenPlanDiagnostics ?? null, specialFailureDiagnostics: result.stats.specialElevenFailureDiagnostics ?? null } : {})
+      musicNoteAnswers: words.filter(word => ["ДО", "РЕ", "МИ", "ФА", "ЛЯ", "СИ"].includes(word.answer)).map(word => word.answer),
+      productionValidationErrors: productionValidation.errors.slice(0, 5),
+      independentValidationErrors: independentValidation.errors.slice(0, 10),
+      ...(index === 4 ? { specialPlanDiagnostics: generated.stats.specialElevenPlanDiagnostics ?? null, specialFailureDiagnostics: generated.stats.specialElevenFailureDiagnostics ?? null } : {})
     });
   }
 
@@ -99,7 +107,7 @@ async function main() {
   fs.mkdirSync("artifacts", { recursive: true });
   fs.writeFileSync("artifacts/scanword-20-report.json", JSON.stringify(report, null, 2));
 
-  assert.equal(validRuns, true, "The first gate must produce 20/20 independently validated puzzles.");
+  assert.equal(validRuns, true, "The first gate must produce 20/20 boards accepted by both production and independent validators.");
   assert.equal(specialRequested, 5, "Exactly runs 4, 8, 12, 16 and 20 must request the eleven-letter answer.");
   assert.equal(specialGenerated, 5, "Every fourth puzzle must contain the eleven-letter answer.");
   assert.ok(successful.every(run => run.musicNoteAnswers.length === 0), "Musical note names must not be used as short-answer fillers.");
