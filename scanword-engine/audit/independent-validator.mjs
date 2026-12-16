@@ -152,6 +152,7 @@ export function validateSerializedScanword(scanword) {
   const expectedWordIds = new Map();
   const normalizedAnswers = new Map();
   const mandatoryByColumn = new Map();
+  let mandatoryRightEdgeElevenSlots = 0;
 
   for (const word of words) {
     if (!word || typeof word !== "object" || !word.id) {
@@ -290,6 +291,13 @@ export function validateSerializedScanword(scanword) {
       && answer?.length === 11) {
       mandatoryByColumn.set(clue.col, (mandatoryByColumn.get(clue.col) ?? 0) + 1);
     }
+    // The top-right question plus a clue-free right edge necessarily owns
+    // a third structural DOWN path spanning rows 1..11. It is not the
+    // thematic special answer and must not be counted as one of columns 1/2.
+    if (word.direction === "down" && clue.row === 0 && clue.col === WIDTH - 1
+      && answer?.length === HEIGHT - 1) {
+      mandatoryRightEdgeElevenSlots++;
+    }
     if (!coordinatesValid && word.coordinates.length === 0) {
       // Keep the word in the graph as an isolated node; the connectivity gate below
       // must independently reject it rather than silently dropping the record.
@@ -301,6 +309,9 @@ export function validateSerializedScanword(scanword) {
     if (mandatoryByColumn.get(column) !== 1) {
       add("MANDATORY_ELEVEN_SLOT_MISSING", { column, actual: mandatoryByColumn.get(column) ?? 0 });
     }
+  }
+  if (mandatoryRightEdgeElevenSlots !== 1) {
+    add("MANDATORY_RIGHT_EDGE_ELEVEN_SLOT_MISSING", { actual: mandatoryRightEdgeElevenSlots });
   }
   if (words.length !== questions.length) {
     add("WORD_QUESTION_COUNT_MISMATCH", { words: words.length, questions: questions.length });
@@ -371,6 +382,7 @@ export function validateSerializedScanword(scanword) {
     interiorQuestionCells: interiorQuestions,
     centerQuestionCells: centerQuestions,
     crossings,
-    connectedWords: reached.size
+    connectedWords: reached.size,
+    mandatoryRightEdgeElevenSlots
   });
 }
