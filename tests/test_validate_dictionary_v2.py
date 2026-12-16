@@ -136,6 +136,19 @@ class GateTests(unittest.TestCase):
         r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True},license_status="CC-BY-4.0"); certify(r)
         self.assertTrue(any("license_status must match" in x for x in v.validate_record(r,1)))
 
+    def test_verified_malformed_source_license_does_not_crash(self):
+        r=row()
+        r.update(
+            verification_status="verified",
+            reviewer_status="independent_approved",
+            verification_checks={k:True for k in v.CHECKS},
+            generator_compatibility={"reviewed":True},
+        )
+        certify(r)
+        r["source_refs"][0]["license"] = []
+        errors = v.validate_record(r, 1)
+        self.assertTrue(any("source has unknown/unregistered license" in x for x in errors))
+        self.assertTrue(any("license_status must match" in x for x in errors))
     def test_certification_reviewer_must_match_independent_review_evidence(self):
         r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True}); certify(r)
         r["certification"]["reviewer_id"]="editor-3"
