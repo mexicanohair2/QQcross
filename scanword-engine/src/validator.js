@@ -81,7 +81,8 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     add('CORNER_NOT_EMPTY', 'Клетка (0,0) должна быть единственным пустым углом.', { row: 0, col: 0 });
   }
 
-  const requireBorderClues = options.requireBorderClues !== false;
+  // Border geometry is an etalon invariant and cannot be disabled by callers.
+  const requireBorderClues = true;
   if (requireBorderClues) {
     for (let col = 1; col < CONFIG.WIDTH; col++) {
       if (grid[0][col]?.type !== 'question') {
@@ -89,8 +90,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       }
     }
   }
-  const requireLeftBorderClues = options.requireLeftBorderClues
-    ?? requireBorderClues;
+  const requireLeftBorderClues = true;
   if (requireLeftBorderClues) {
     for (let row = 1; row < CONFIG.HEIGHT; row++) {
       if (grid[row][0]?.type !== 'question') {
@@ -422,9 +422,17 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     }
   }
 
-  if (requireBorderClues && specialCount !== 1) {
+  if (specialCount !== 1) {
     add('MANDATORY_FIRST_ELEVEN_SLOT_MISSING', 'На каждом поле должен быть структурный 11-буквенный ответ из (0,1).', {
       count: specialCount
+    });
+  }
+
+  const allElevenWords = words.filter(word => normalizeAnswer(word.answer).length === 11);
+  if (allElevenWords.length !== 2) {
+    add('UNEXPECTED_ELEVEN_WORD_COUNT', 'Допускаются ровно два структурных ответа длиной 11; дополнительные 11-буквенные ответы запрещены.', {
+      expected: 2,
+      actual: allElevenWords.map(word => ({ wordId: word.id, answer: word.answer, clue: word.clue }))
     });
   }
 
@@ -654,7 +662,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     }
   }
 
-  if (options.requireConnected !== false && words.length > 1) {
+  if (words.length > 1) {
     const adjacency = new Map(words.map(word => [word.id, new Set()]));
     const ownersByLetter = new Map();
 
