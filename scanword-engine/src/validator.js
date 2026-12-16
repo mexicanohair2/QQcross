@@ -183,8 +183,8 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     }
     const allowedShortAnswers = new Set((options.allowedShortAnswers ?? [
       'ЁЖ', 'ЯД', 'УМ', 'ЮГ', 'УС', 'АС'
-    ]).map(canonicalAnswerKey));
-    if (answer.length === 2 && !allowedShortAnswers.has(canonicalAnswerKey(answer))) {
+    ]).map(value => canonicalAnswerKey(value, { foldYo: options.foldYo === true }));
+    if (answer.length === 2 && !allowedShortAnswers.has(canonicalAnswerKey(answer, { foldYo: options.foldYo === true }))) {
       add('UNAPPROVED_SHORT_ANSWER', 'Двухбуквенный ответ входит в утверждённый список коротких русских слов.', {
         wordId: word.id,
         answer,
