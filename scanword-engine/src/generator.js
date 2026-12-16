@@ -12,7 +12,7 @@ function now() {
 }
 
 const ALLOWED_SPECIAL_SHORT_ANSWERS = new Set([
-  'ЁЖ', 'ЯД', 'УМ', 'ЮГ', 'УС'
+  'ЁЖ', 'ЯД', 'УМ', 'ЮГ', 'УС', 'АС'
 ].map(answer => canonicalAnswerKey(answer)));
 
 function canAssignDistinctShortAnswers(domains) {
@@ -114,48 +114,18 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
   const normalizeInitial = letter => foldYo && letter === 'Ё' ? 'Е' : letter;
   const requiredImageCount = requirements.requiredImageCount ?? 4;
   const minimumLogicClueCells = requirements.minimumLogicClueCells ?? 3;
-  const rowPatterns = [];
-
-  for (let first = 3; first <= 5; first++) {
-    for (let second = first + 3; second <= 8; second++) {
-      for (let third = second + 3; third <= 11; third++) {
-        rowPatterns.push([first, second, third]);
-      }
-    }
-  }
-
-  const topologies = rowPatterns.map(rows => ({
-    rows,
-    patternKey: 'split-' + rows.join('-'),
-    specialPattern: null,
+  const topologies = getTopologyScaffolds().map((specialPattern, index) => ({
+    rows: [4, 8, index],
+    patternKey: 'v23-directed-' + index,
+    specialPattern,
     result: generateTopology({
-      seed: 1,
+      seed: index + 1,
       includeSpecialEleven: true,
-      specialSplitRows: rows,
+      specialPattern,
       maxAttempts: 1,
-      maxTwoLetterSlots: requirements.maxTwoLetterSlots ?? 5
+      maxTwoLetterSlots: requirements.maxTwoLetterSlots ?? 6
     })
   })).filter(item => item.result.ok);
-
-  // The independently audited two-short-slot layout is valid only when its
-  // eleven-letter boundary answer is present. Keep it as a dedicated CSP
-  // candidate instead of trying to use it for ordinary disconnected boards.
-  const lowShortPattern = getTopologyScaffolds()[3];
-  const lowShortTopology = generateTopology({
-    seed: 1,
-    includeSpecialEleven: true,
-    specialPattern: lowShortPattern,
-    maxAttempts: 1,
-    maxTwoLetterSlots: 4
-  });
-  if (lowShortTopology.ok) {
-    topologies.push({
-      rows: [3, 7, 11],
-      patternKey: 'low-short',
-      specialPattern: lowShortPattern,
-      result: lowShortTopology
-    });
-  }
 
   const plans = [];
   const uniqueAnswers = new Set();
@@ -415,17 +385,9 @@ export function generateScanword(inputDictionary, options = {}) {
       })
     : [];
 
-  // Prefer exactly one low-short topology attempt when it has a compatible
-  // dictionary/CSP domain, then retain the best conventional topology as the
-  // bounded fallback. Do not spend both retries on near-identical templates.
-  const firstLowShortPlan = specialPlanPool.find(plan => plan.patternKey === 'low-short');
-  const conventionalSpecialPlans = specialPlanPool.filter(plan => plan.patternKey !== 'low-short');
-  const specialPlanSequence = firstLowShortPlan
-    ? [firstLowShortPlan, ...conventionalSpecialPlans]
-    : specialPlanPool;
-  if (options.capturePlanDiagnostics) {
-    specialPlanDiagnostics.lowShortViablePlans = specialPlanPool.filter(plan => plan.patternKey === 'low-short').length;
-  }
+  // The special marker is applied to the first mandatory 11-letter answer;
+  // the two structural 11-letter slots exist on every board.
+  const specialPlanSequence = specialPlanPool;
 
   // In the 100-seed production batch, four retries still left 11/33
   // requested special puzzles unsolved and pushed p95 generation beyond 6s.
@@ -467,8 +429,8 @@ export function generateScanword(inputDictionary, options = {}) {
       specialPattern: specialPlan?.specialPattern,
       maxAttempts: options.topologyMutationAttempts ?? 96,
       maxTwoLetterSlots: useSpecialTopology
-        ? (specialPlan?.patternKey === 'low-short' ? 4 : options.specialMaxTwoLetterSlots ?? 5)
-        : (options.maxTwoLetterSlots ?? 5)
+        ? (options.specialMaxTwoLetterSlots ?? 6)
+        : (options.maxTwoLetterSlots ?? 6)
     });
 
     if (!topologyResult.ok) {
@@ -506,7 +468,8 @@ export function generateScanword(inputDictionary, options = {}) {
       maxTimeMs: useSpecialTopology ? specialMaxCspTimeMs : maxCspTimeMs,
       requiredImageCount,
       minimumLogicClueCells,
-      requireEveryClueStarts: false,
+      requireEveryClueStarts: true,
+      markThematicSpecial: wantsEleven,
       allowedDirections: ['right', 'down'],
       history: options.history,
       signal: options.signal,
@@ -567,7 +530,7 @@ export function generateScanword(inputDictionary, options = {}) {
       cspNodes: solved.nodes,
       cspElapsedMs: solved.elapsedMs,
       specialElevenLetterQuestion: scanword.words.some(
-        word => word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
+        word => word.thematicSpecial === true
       ),
       valid: false,
       score: 0
