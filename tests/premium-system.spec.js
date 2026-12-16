@@ -256,6 +256,8 @@ test("premium surfaces follow the selected palette in dark and light appearance"
     node.dataset.qqTheme = "amber";
     node.dataset.qqMode = "dark";
   });
+  // theme-polish.css animates surface text color for 380ms; sample after it settles.
+  await page.waitForTimeout(450);
   const darkPalette = await page.evaluate(() => {
     const resolveToken = token => {
       const probe = document.createElement("span");
@@ -283,6 +285,7 @@ test("premium surfaces follow the selected palette in dark and light appearance"
     localStorage.setItem("qqcross_appearance_mode_v1", "light");
     node.dataset.qqMode = "light";
   });
+  await page.waitForTimeout(450);
   const lightPalette = await page.evaluate(() => {
     const resolveToken = token => {
       const probe = document.createElement("span");
