@@ -331,8 +331,7 @@ test('history penalizes recently used answers and avoids an exact recent structu
     maxNodes: 100,
     maxTimeMs: 1000
   });
-  assert.equal(repeated.ok, true, repeated.message);
-  assert.equal(exactHistory.hasStructure(repeated.words), false);
+  assert.equal(repeated.ok, false, 'CSP must not repeat the only exact recent structure when no alternative exists.');
 });
 
 test('allows the shared picture prompt only for distinct image keys', () => {
