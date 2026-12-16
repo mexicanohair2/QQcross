@@ -94,6 +94,38 @@ Batch 005 screening result: 14 PASS.
 - The batches contain no per-record external lexicographic source references in their current shape. Therefore this review does not satisfy the evidence requirements for V2 `verified`.
 - Existing status values remain unchanged.
 
+
+
+## Batch 006
+
+| Answer | Result | Finding |
+|---|---|---|
+| ГИРЛЯНДА | PASS | Standard noun; clue describes a string of lights/decorative elements. |
+| ДРОВА | PASS | Plural-only/common plural noun; clue matches firewood. |
+| ЁЛОЧКА | PASS | Common diminutive noun; clue selects a young or festive spruce. |
+| ЖАЛЮЗИ | PASS | Plural-only noun; clue matches an adjustable slatted window covering. |
+| ЗАПИСКА | PASS | Standard noun; clue describes a short written message. |
+| ИЗБУШКА | PASS | Common diminutive noun; clue matches a small simple wooden house. |
+| КАЛИТКА | PASS | Standard noun; clue describes a small gate in a fence. |
+| КЛАДОВКА | PASS | Standard noun; clue matches a small storage room. |
+| КОПИЛКА | PASS | Standard noun; clue matches a money-saving container. |
+| ЛИСИЦА | PASS | Standard noun; clue is semantically appropriate. |
+| ЛИМОНАД | PASS | Standard noun; clue matches a sweet soft drink. |
+| МОРКОВКА | PASS | Common colloquial noun; clue matches the orange root vegetable. |
+| ПЕЛЬМЕНЬ | PASS | Standard singular noun; clue describes the food item. |
+| ТЕПЛИЦА | PASS | Standard noun; clue matches a warm plant-growing structure. |
+
+Batch 006 screening result: 14 PASS.
+
+## Updated cross-batch findings
+
+- 56/56 entries were inspected in this second-pass screening across batches 003–006.
+- 54 have no obvious spelling or clue-to-answer defect in this screening.
+- 2 require follow-up: `КАМЫШ` (botanical precision) and `БОТИНКИ` (lemma/inflection metadata).
+- These counts are screening outcomes, not external-source certification.
+- The batches contain no per-record external lexicographic source references in their current shape. Therefore this review does not satisfy the evidence requirements for V2 `verified`.
+- Existing status values remain unchanged.
+
 ## Evidence consulted
 
 - OpenRussian dataset licensing page: https://en.openrussian.org/dictionary-data
