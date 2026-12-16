@@ -105,6 +105,9 @@ test("accepts a structurally valid 8×12 serialized board", () => {
   assert.equal(report.metrics.totalCells, 96);
   assert.equal(report.metrics.connectedWords, board.words.length);
   assert.equal(report.metrics.questionCells, board.questions.length);
+  assert.equal(board.words.filter(word => word.length === 11).length, 3,
+    "the two left anchors and top-right border path are three structural 11-letter answers");
+  assert.equal(report.metrics.mandatoryRightEdgeElevenSlots, 1);
 });
 
 test("rejects dimensions other than 8×12", () => {
