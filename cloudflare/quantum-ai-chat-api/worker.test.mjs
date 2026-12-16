@@ -209,6 +209,34 @@ test("handleChat rejects malformed image data before reserving quota", async () 
 });
 
 
+test("handleChat rejects oversized streamed bodies before buffering or reserving quota", async () => {
+  const mock = quotaFetchMock();
+  const body = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode("x".repeat(2_000_001)));
+      controller.close();
+    }
+  });
+  const request = new Request("https://worker.test/api/chat", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer test-access-token"
+    },
+    body,
+    duplex: "half"
+  });
+
+  await withFetch(mock.fetchMock, async () => {
+    await assert.rejects(
+      handleChat(request, testEnv(async () => ({ response: "unexpected" })), { id: "test-user" }),
+      error => error.status === 413
+    );
+  });
+  assert.equal(mock.calls.length, 0);
+});
+
+
 test("Worker rejects requests from an unapproved origin", async () => {
   const response = await Worker.fetch(
     new Request("https://worker.test/health", { headers: { Origin: "https://untrusted.example" } }),
