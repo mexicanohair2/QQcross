@@ -1,0 +1,75 @@
+# QQCross curated batches 003–004 — second-pass editorial QA
+
+Date: 2026-12-17  
+Reviewed branch: `nexus/dictionary-curated-batch-003`  
+Reviewed source commit: `36cf9a0734a6129a030fc4f0be7afcc91b0dfc3a`  
+Scope: 28 records in `data/scanword-curated-batch-003.json` and `data/scanword-curated-batch-004.json`.
+
+## Purpose and status boundary
+
+This is a second-pass editorial screening of spelling, ordinary Russian usage, clue-to-answer fit, ambiguity and morphology. It is not an independent human review, academic lexicographic certification, or proof of provenance/licensing for every word.
+
+All 28 source records remain `editorial_reviewed`. This report does not promote any record to `verified`, and does not change curated JSON data.
+
+## Batch 003
+
+| Answer | Result | Finding |
+|---|---|---|
+| КОСМОС | PASS | Common noun; clue is semantically appropriate. |
+| ЛИСТОПАД | PASS | Standard noun; clue describes the usual autumn phenomenon. |
+| КОМПОТ | PASS | Common noun; clue matches the fruit/berry drink. |
+| РОМАШКА | PASS | Common noun; clue is a familiar, usable description. |
+| МОЛОТОК | PASS | Standard noun; clue matches the hand tool. |
+| ГОРИЗОНТ | PASS | Standard noun; clue gives the apparent boundary correctly. |
+| ПЕРЧАТКА | PASS | Standard noun; description distinguishes a glove from a mitten. |
+| СНЕГОВИК | PASS | Standard noun; clue matches the snow figure. |
+| КАМЫШ | REVIEW | The clue says “высокое водное растение с прямым полым стеблем”. In everyday speech “камыш” is used loosely for several waterside plants, while botanical sources distinguish камыш and тростник. The official Moscow nature authority explicitly warns about this confusion and describes separate genera. The hollow-stem wording risks pointing to тростник rather than an unambiguous botanical камыш. Treat as a precision/ambiguity issue, not a confirmed spelling error. Suggested neutral clue: “Околоводное растение, часто образующее заросли у берегов водоёмов.” If the intended taxon is камыш озёрный, name that taxon in the editorial source and use a taxon-specific clue. |
+| ПРИЧАЛ | PASS | Standard noun; clue matches a vessel mooring/berthing structure. |
+| БАГАЖНИК | PASS | Common noun; clue selects the vehicle-luggage meaning. |
+| СУМЕРКИ | PASS | Plural-only/common plural noun; clue correctly selects evening twilight. |
+| ПРОСТЫНЯ | PASS | Standard noun; clue matches bed linen. |
+| БЕЛОЧКА | PASS | Common diminutive/lexicalized form; clue is semantically suitable. Preserve its relationship to the base form “белка” in a future lemma-aware export. |
+
+Batch 003 screening result: 13 PASS, 1 REVIEW.
+
+## Batch 004
+
+| Answer | Result | Finding |
+|---|---|---|
+| БЛЮДО | PASS | Standard noun; clue selects the tableware meaning. |
+| БОТИНКИ | REVIEW | Correct common plural form, but not the canonical singular lemma; the dictionary form is “ботинок”. Keep only if plural answers are intentionally allowed and the future V2 record stores lemma plus grammatical form. Do not silently normalize the answer to singular because that changes the crossword answer. |
+| ВЕТКА | PASS | Standard noun; clue matches a tree branch. |
+| ВОДОПАД | PASS | Standard noun; clue is clear and semantically correct. |
+| ВОЛЧОК | PASS | Standard noun; clue selects the spinning toy meaning. |
+| ВЫСТАВКА | PASS | Standard noun; clue matches a public display of works or objects. |
+| ГРАФИН | PASS | Standard noun; clue describes the serving vessel. |
+| ДОЖДИК | PASS | Valid colloquial/diminutive noun; clue matches light or brief rain. |
+| ДОРОЖКА | PASS | Standard noun; clue selects the path/track meaning. |
+| ЗОНТИК | PASS | Standard noun; clue matches a rain umbrella. |
+| ИГРУШКА | PASS | Standard noun; clue is clear. |
+| КАМЕРА | PASS | Standard noun with several senses; clue disambiguates the photo/video device. |
+| КИСТОЧКА | PASS | Standard noun; clue matches the painting tool. |
+| КЛУМБА | PASS | Standard noun; clue matches a planted ornamental flower bed. |
+
+Batch 004 screening result: 13 PASS, 1 REVIEW.
+
+## Cross-batch findings
+
+- 28/28 entries were inspected in this second-pass screening.
+- 26 have no obvious spelling or clue-to-answer defect in this screening.
+- 2 require follow-up: `КАМЫШ` (botanical precision) and `БОТИНКИ` (lemma/inflection metadata).
+- These counts are screening outcomes, not external-source certification.
+- The batches contain no per-record external lexicographic source references in their current shape. Therefore this review does not satisfy the evidence requirements for V2 `verified`.
+- Existing status values remain unchanged.
+
+## Evidence consulted
+
+- OpenRussian dataset licensing page: https://en.openrussian.org/dictionary-data
+- OpenRussian data repository and attribution notes: https://github.com/Badestrand/russian-dictionary
+- Official Moscow city nature authority, “Камыш, рогоз или тростник”: https://www.mos.ru/news/item/82358073/
+
+The Moscow source notes that “камыш” is often used colloquially for different waterside plants and distinguishes the botanical genera камыш, рогоз and тростник. It supports the ambiguity warning; it does not by itself establish the exact intended taxon in the curated record.
+
+## Decision
+
+Do not change source records or promote statuses in this pass. Route the two REVIEW items to the batch owner for a wording/lemma decision. Keep all other records at their current `editorial_reviewed` status until their per-record provenance, licensing and V2 evidence requirements are met.
