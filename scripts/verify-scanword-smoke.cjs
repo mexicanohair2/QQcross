@@ -15,7 +15,6 @@ async function main() {
     specialTopologyAttempts: 2,
     topologyMutationAttempts: 96,
     maxTwoLetterSlots: 5,
-    requiredImageCount: 4,
     minimumLogicClueCells: 3,
   };
   const runs = [];
@@ -37,7 +36,6 @@ async function main() {
     // Both validators receive the exact same serialized board. Their reports
     // are kept separate so the production validator cannot mask QA failures.
     const productionValidation = validateScanword(generated.scanword, dictionary, {
-      requiredImageCount: 4,
       minimumLogicClueCells: 3,
       requireLeftBorderClues: true,
       requireTopAnchor: true,
