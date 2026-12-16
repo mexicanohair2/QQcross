@@ -10,7 +10,7 @@ import { deriveWordSlots, validateTopology } from './topology.js';
  * - boundary-ending runs are normal answer slots;
  * - all letters are covered and the word graph is connected by letter crossings.
  *
- * The three variants differ only in the first internal clue. They are separate
+ * The four variants are separately reviewed structural masks. They are separate
  * validated masks, not arbitrary mutations that can silently break ownership.
  */
 const STANDARD_SCAFFOLD = Object.freeze([
