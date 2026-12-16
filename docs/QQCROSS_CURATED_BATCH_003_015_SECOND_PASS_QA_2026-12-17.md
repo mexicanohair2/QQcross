@@ -395,3 +395,23 @@ The Moscow source notes that “камыш” is often used colloquially for dif
 ## Decision
 
 Do not change source records or promote statuses in this pass. Route the four REVIEW items to the batch owner for wording, scientific-precision or lemma/inflection decisions. Keep all other records at their current `editorial_reviewed` status until their per-record provenance, licensing and V2 evidence requirements are met.
+
+
+## Correction addendum — 2026-12-17
+
+This addendum supersedes the earlier wording-only REVIEW findings where a targeted correction is now present in the curated data. The original screening remains a historical record of what was found before correction.
+
+| Answer | Current action | Remaining gate |
+|---|---|---|
+| КАМЫШ | Clue narrowed to a tall perennial coastal plant of the sedge family; the unsupported “hollow stem” detail was removed. Evidence: MSU botanical key and the Moscow city note on confusion with reed. | Species-level precision is still limited; record remains `editorial_reviewed`. |
+| БОТИНКИ | Clue now uses the dictionary-backed ankle-covering definition and no longer implies that covering part of the shin is typical. | Answer is plural; lemma is `БОТИНОК`. Current curated batch format has no explicit lemma/form fields, so morphology metadata remains an integration gate. |
+| ДИНОЗАВР | Clue now reflects that modern birds are the surviving dinosaur lineage. | No promotion; scientific clue wording only was corrected. |
+| ГОЛЬФЫ | Existing clue is semantically suitable. | Answer is plural of lemma `ГОЛЬФ`; preserve this distinction in the future V2 morphology fields. |
+| НАСТОЛЬЕ | No source-data change. | Exact modern lexical meaning in the supplied clue remains unconfirmed; keep on hold. |
+
+The three corrected records remain `editorial_reviewed`. No record has been promoted to `verified`. These source notes support the specific clue formulations only; they do not establish record-level licensing or complete provenance. The remaining V2 evidence and independent-review gates still apply.
+
+Additional references:
+- Moscow State University botanical identification key, genus Scirpus (камыш): https://herba.msu.ru/shipunov/school/botanika/veg_key.pdf
+- Russian Language Institute, Anikin etymological dictionary entry for ботинки: https://etymolog.ruslang.ru/doc/anikin/Anikin-RES-IV.pdf
+- Natural History Museum, birds as the surviving dinosaur lineage: https://www.nhm.ac.uk/discover/why-are-birds-the-only-surviving-dinosaurs.html
