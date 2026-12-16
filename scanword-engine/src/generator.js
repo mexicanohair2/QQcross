@@ -11,9 +11,9 @@ function now() {
   return globalThis.performance?.now ? globalThis.performance.now() : Date.now();
 }
 
-const ALLOWED_SPECIAL_SHORT_ANSWERS = new Set([
+const ALLOWED_SPECIAL_SHORT_ANSWERS = Object.freeze([
   'ЁЖ', 'ЯД', 'УМ', 'ЮГ', 'УС', 'АС'
-].map(answer => canonicalAnswerKey(answer)));
+]);
 
 function canAssignDistinctShortAnswers(domains) {
   const ordered = domains
@@ -114,6 +114,9 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
   const normalizeInitial = letter => foldYo && letter === 'Ё' ? 'Е' : letter;
   const requiredImageCount = requirements.requiredImageCount ?? 4;
   const minimumLogicClueCells = requirements.minimumLogicClueCells ?? 3;
+  const allowedShortAnswerKeys = new Set(ALLOWED_SPECIAL_SHORT_ANSWERS.map(answer =>
+    canonicalAnswerKey(answer, { foldYo })
+  ));
   const topologies = getTopologyScaffolds().map((specialPattern, index) => ({
     rows: [4, 8, index],
     patternKey: 'v23-directed-' + index,
@@ -172,7 +175,7 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
           const candidates = findCandidates(indexes, slot.length, constraints);
           for (const candidate of candidates) {
             if (slot.length === 2
-              && !new Set(['ЁЖ', 'ЯД', 'УМ', 'ЮГ', 'УС', 'АС'].map(answer => canonicalAnswerKey(answer, { foldYo }))).has(canonicalAnswerKey(candidate.answer, { foldYo }))) {
+              && !allowedShortAnswerKeys.has(canonicalAnswerKey(candidate.answer, { foldYo }))) {
               continue;
             }
             candidatesById.set(candidate.id + '|' + orientation.direction, {
@@ -416,7 +419,6 @@ export function generateScanword(inputDictionary, options = {}) {
         selectedPlanIndex: specialPlanOffset + attempt,
         excludedPlanCount: specialPlanOffset + attempt + 1,
         viablePlans: specialPlanPool.length,
-        lowShortViablePlans: specialPlanDiagnostics.lowShortViablePlans ?? null,
         ...(attempt === 0 ? specialPlanDiagnostics : {})
       });
     }
