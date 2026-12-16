@@ -269,7 +269,7 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
   const prepared = options.preparedDictionary ?? prepareDictionary(inputDictionary, { foldYo: options.foldYo === true });
   const maxNodes = options.maxNodes ?? CONFIG.MAX_SEARCH_NODES;
   const maxTimeMs = options.maxTimeMs ?? CONFIG.MAX_GENERATION_MS;
-  const requiredImageCount = options.requiredImageCount ?? 4;
+  const requiredImageCount = options.requiredImageCount ?? 0;
   const minimumLogicClueCells = options.minimumLogicClueCells ?? 3;
   const requireEveryClueStarts = options.requireEveryClueStarts !== false;
   const allowedDirections = Array.isArray(options.allowedDirections)
@@ -287,6 +287,8 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
       dictionaryStats: prepared.stats
     };
   }
+
+  options = { ...options, requiredImageCount };
 
   if (!Array.isArray(inputSlots) || inputSlots.length === 0) {
     return {
