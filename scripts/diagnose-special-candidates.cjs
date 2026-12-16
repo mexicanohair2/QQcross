@@ -2,9 +2,13 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 
 async function main() {
-  const { generateScanword } = await import("../scanword-engine/src/generator.js");
+  const { generateScanword, analyzeMandatoryBorderCompatibility } =
+    await import("../scanword-engine/src/generator.js");
   const { validateScanword } = await import("../scanword-engine/src/validator.js");
+  const { prepareDictionary } = await import("../scanword-engine/src/dictionary.js");
   const dictionary = JSON.parse(fs.readFileSync("data/scanword-dictionary.json", "utf8"));
+  const preparedDictionary = prepareDictionary(dictionary);
+  const acceptedAnswers = new Set(preparedDictionary.entries.map(entry => entry.answer));
 
   // Necessary lexical preflight for the mandatory top-row pair and the first
   // two left-border runs. This does not change the dictionary or relax the
@@ -77,14 +81,31 @@ async function main() {
     }
   }
 
+  const acceptedPrefixAudit = borderPairs.map(pair => pair.leftBorderPrefixes.map((prefix, index) => {
+    const matches = answers.filter(answer => answer.startsWith(prefix)
+      && (index < 2 ? answer.length === 7 : answer.length >= 2 && answer.length <= 7));
+    const acceptedMatches = matches.filter(answer => acceptedAnswers.has(answer));
+    return {
+      row: index + 1,
+      prefix,
+      rawMatches: matches,
+      acceptedMatches,
+      rejectedOrMissingMatches: matches.filter(answer => !acceptedAnswers.has(answer))
+    };
+  }));
+  const generatorPreflight = analyzeMandatoryBorderCompatibility(preparedDictionary.entries);
   const borderCompatibility = {
     sourceDictionaryEntries: dictionary.length,
+    acceptedUniqueAnswers: preparedDictionary.entries.length,
+    rejectedRecords: preparedDictionary.errors.length,
     uniqueRussianAnswers: answers.length,
     uniqueElevenLetterAnswers: elevenAnswers.length,
     orderedMandatoryPairs: borderPairs.length,
-    necessaryStartFeasible: borderPairs.some(pair => pair.rowThreeChecks.some(check =>
+    rawNecessaryStartFeasible: borderPairs.some(pair => pair.rowThreeChecks.some(check =>
       check.rowThreeOptions.some(option => option.allowedBoundaryShortAnswer)
     )),
+    generatorPreflight,
+    acceptedPrefixAudit,
     approvedShortAnswers: [...allowedShortAnswers],
     candidatePairs: borderPairs
   };
