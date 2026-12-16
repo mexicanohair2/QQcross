@@ -34,9 +34,9 @@ async function main() {
       const topRowCombinations = [];
       for (const rowOne of rowOneWords) {
         for (const rowTwo of rowTwoWords) {
-          const topPrefixes = Array.from({ length: 5 }, (_, index =>
+          const topPrefixes = Array.from({ length: 5 }, (_, index) =>
             rowOne[index + 2] + rowTwo[index + 2]
-          ));
+          );
           if (topPrefixes.every(prefix => hasPrefix(prefix))) {
             topRowCombinations.push({ rowOne, rowTwo, topPrefixes });
           }
@@ -52,10 +52,18 @@ async function main() {
         rowOne: combination.rowOne,
         rowTwo: combination.rowTwo,
         topPrefixes: combination.topPrefixes,
-        rowThreeAnswerLengths: rowThreeAnswers.map(answer => answer.length),
-        terminationPrefixes: [...new Set(rowThreeAnswers
-          .filter(answer => answer.length >= 2 && answer.length <= 6)
-          .map(answer => combination.rowOne[answer.length] + combination.rowTwo[answer.length]))]
+        rowThreeOptions: rowThreeAnswers.map(answer => {
+          const terminationPrefix = answer.length < 7
+            ? combination.rowOne[answer.length] + combination.rowTwo[answer.length]
+            : null;
+          return {
+            answer,
+            length: answer.length,
+            terminationPrefix,
+            allowedBoundaryShortAnswer: answer.length === 7
+              || allowedShortAnswers.has(terminationPrefix)
+          };
+        })
       }));
       borderPairs.push({
         firstMandatoryDown: first,
@@ -74,9 +82,8 @@ async function main() {
     uniqueRussianAnswers: answers.length,
     uniqueElevenLetterAnswers: elevenAnswers.length,
     orderedMandatoryPairs: borderPairs.length,
-    feasible: borderPairs.some(pair => pair.rowThreeChecks.some(check =>
-      check.rowThreeAnswerLengths.some(length => length === 7
-        || allowedShortAnswers.has(check.terminationPrefixes.find(prefix => prefix.length === 2)))
+    necessaryStartFeasible: borderPairs.some(pair => pair.rowThreeChecks.some(check =>
+      check.rowThreeOptions.some(option => option.allowedBoundaryShortAnswer)
     )),
     approvedShortAnswers: [...allowedShortAnswers],
     candidatePairs: borderPairs
