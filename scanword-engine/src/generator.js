@@ -42,6 +42,7 @@ export function analyzeMandatoryBorderCompatibility(inputEntries, options = {}) 
   const candidatePairs = [];
   let topRowCombinations = 0;
   let rowThreeCandidates = 0;
+  let firstPrefixFailure = null;
 
   for (const first of elevenAnswers) {
     for (const second of elevenAnswers) {
@@ -52,7 +53,22 @@ export function analyzeMandatoryBorderCompatibility(inputEntries, options = {}) 
       if (!rowOneWords.length || !rowTwoWords.length) continue;
 
       const leftPrefixes = Array.from({ length: 11 }, (_, index) => first[index] + second[index]);
-      if (leftPrefixes.some(prefix => !hasPrefix(prefix, 7))) continue;
+      const failedPrefixIndex = leftPrefixes.findIndex(prefix => !hasPrefix(prefix, 7));
+      if (failedPrefixIndex !== -1) {
+        if (!firstPrefixFailure) {
+          const prefix = leftPrefixes[failedPrefixIndex];
+          firstPrefixFailure = {
+            firstMandatoryDown: first,
+            secondMandatoryDown: second,
+            leftBorderRow: failedPrefixIndex + 1,
+            requiredPrefix: prefix,
+            availableAnswers: answers.filter(answer =>
+              answer.startsWith(prefix) && answer.length >= 2 && answer.length <= 7
+            ).slice(0, 20)
+          };
+        }
+        continue;
+      }
 
       const rowThreePrefix = leftPrefixes[2];
       const rowThreeWords = answers.filter(answer =>
@@ -117,6 +133,7 @@ export function analyzeMandatoryBorderCompatibility(inputEntries, options = {}) 
     orderedPairsWithViableLeftPrefixes: candidatePairs.length,
     topRowCombinations,
     rowThreeCandidates,
+    firstPrefixFailure,
     allowedShortAnswers: [...allowedShortAnswers],
     firstCompatibleCandidate: candidatePairs[0] ?? null
   };
