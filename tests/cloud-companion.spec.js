@@ -264,3 +264,29 @@ test("Cloudlet search is compact and offers fifteen curated source sites beside 
   expect(await page.locator(".qq-cloudlet").evaluate(node => getComputedStyle(node).minHeight)).toBe("0px");
   expect(await page.locator(".qq-cloud-entry").evaluate(node => getComputedStyle(node).display)).toBe("grid");
 });
+
+test("Cloudlet keeps search history isolated when the active account changes", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#guestPlay").click();
+  await page.locator('[data-tab="Облачко"]').click();
+  const histories = await page.evaluate(() => {
+    const supabase = { auth: { async getSession() { return { data: { session: null }, error: null }; } } };
+    localStorage.setItem("qqcloudlet_search_history_v1:account-a", JSON.stringify(["private query from account A"]));
+    localStorage.setItem("qqcloudlet_search_history_v1:account-b", JSON.stringify(["private query from account B"]));
+
+    window.QQCloudlet.bind({ supabase, userId: "account-a" });
+    const accountA = document.querySelector("#qqCloudletHistory").textContent;
+    window.QQCloudlet.bind({ supabase, userId: "account-b" });
+    const accountB = document.querySelector("#qqCloudletHistory").textContent;
+    window.QQCloudlet.bind({ supabase, userId: "account-a" });
+    const accountAAgain = document.querySelector("#qqCloudletHistory").textContent;
+    return { accountA, accountB, accountAAgain };
+  });
+
+  expect(histories.accountA).toContain("private query from account A");
+  expect(histories.accountA).not.toContain("private query from account B");
+  expect(histories.accountB).toContain("private query from account B");
+  expect(histories.accountB).not.toContain("private query from account A");
+  expect(histories.accountAAgain).toContain("private query from account A");
+  expect(histories.accountAAgain).not.toContain("private query from account B");
+});
