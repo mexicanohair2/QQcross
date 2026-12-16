@@ -9,7 +9,7 @@ Scope: 182 records in `data/scanword-curated-batch-003.json` through `data/scanw
 
 This is a second-pass editorial screening of spelling, ordinary Russian usage, clue-to-answer fit, ambiguity and morphology. It is not an independent human review, academic lexicographic certification, or proof of provenance/licensing for every word.
 
-All 28 source records remain `editorial_reviewed`. This report does not promote any record to `verified`, and does not change curated JSON data.
+All 182 source records in this 003–015 review scope remain `editorial_reviewed`. This report does not promote any record to `verified`, and does not change curated JSON data.
 
 ## Batch 003
 
