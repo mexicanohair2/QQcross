@@ -117,6 +117,9 @@ export function validateSerializedScanword(scanword) {
   }
   for (let row = 1; row < HEIGHT; row++) {
     if (grid[row][0]?.type !== "question") add("LEFT_COLUMN_NOT_QUESTION", { row, col: 0 });
+    if (grid[row][WIDTH - 1]?.type === "question") {
+      add("RIGHT_COLUMN_INTERIOR_QUESTION", { row, col: WIDTH - 1 });
+    }
     for (const col of [1, 2]) {
       if (grid[row][col]?.type !== "letter") {
         add("MANDATORY_ELEVEN_PATH_INTERRUPTED", { row, col });
