@@ -1,5 +1,5 @@
 import { CONFIG } from './config.js';
-import { buildIndexes, canonicalAnswerKey, findCandidates, prepareDictionary } from './dictionary.js';
+import { buildIndexes, canonicalAnswerKey, findCandidates, normalizeAnswer, prepareDictionary } from './dictionary.js';
 import { solveSlotsCsp } from './csp.js';
 import { assembleScanword } from './assembler.js';
 import { validateScanword } from './validator.js';
@@ -14,6 +14,113 @@ function now() {
 const ALLOWED_SPECIAL_SHORT_ANSWERS = Object.freeze([
   'ЁЖ', 'ЯД', 'УМ', 'ЮГ', 'УС', 'АС'
 ]);
+
+/**
+ * Necessary lexical preflight for the two mandatory 11-letter DOWN answers.
+ *
+ * The first two left-border answers must span all seven letter columns because
+ * every top-border clue needs at least two letters below it. The third
+ * left-border answer can terminate earlier only where the corresponding top
+ * answer is an approved two-letter word. If no pair survives these necessary
+ * first-three-row constraints, no topology/CSP search can produce a valid
+ * v2.3 board with the supplied dictionary.
+ */
+export function analyzeMandatoryBorderCompatibility(inputEntries, options = {}) {
+  const foldYo = options.foldYo === true;
+  const allowedShortAnswers = new Set(
+    (options.allowedShortAnswers ?? ALLOWED_SPECIAL_SHORT_ANSWERS)
+      .map(answer => normalizeAnswer(answer, { foldYo }))
+  );
+  const answers = [...new Set((Array.isArray(inputEntries) ? inputEntries : [])
+    .map(entry => normalizeAnswer(entry?.answer, { foldYo }))
+    .filter(answer => /^[А-ЯЁ]+$/u.test(answer) && answer.length >= 2 && answer.length <= 11))];
+  const elevenAnswers = answers.filter(answer => answer.length === 11);
+  const sevenAnswers = answers.filter(answer => answer.length === 7);
+  const hasPrefix = (prefix, maxLength = 11) => answers.some(answer =>
+    answer.length >= prefix.length && answer.length <= maxLength && answer.startsWith(prefix)
+  );
+  const candidatePairs = [];
+  let topRowCombinations = 0;
+  let rowThreeCandidates = 0;
+
+  for (const first of elevenAnswers) {
+    for (const second of elevenAnswers) {
+      if (first === second) continue;
+
+      const rowOneWords = sevenAnswers.filter(answer => answer.startsWith(first[0] + second[0]));
+      const rowTwoWords = sevenAnswers.filter(answer => answer.startsWith(first[1] + second[1]));
+      if (!rowOneWords.length || !rowTwoWords.length) continue;
+
+      const leftPrefixes = Array.from({ length: 11 }, (_, index => first[index] + second[index]));
+      if (leftPrefixes.some(prefix => !hasPrefix(prefix, 7))) continue;
+
+      const rowThreePrefix = leftPrefixes[2];
+      const rowThreeWords = answers.filter(answer =>
+        answer.length >= 2 && answer.length <= 7 && answer.startsWith(rowThreePrefix)
+      );
+      if (!rowThreeWords.length) continue;
+
+      for (const rowOne of rowOneWords) {
+        for (const rowTwo of rowTwoWords) {
+          const topPrefixes = Array.from({ length: 5 }, (_, index) =>
+            rowOne[index + 2] + rowTwo[index + 2]
+          );
+          if (topPrefixes.some(prefix => !hasPrefix(prefix))) continue;
+          topRowCombinations++;
+
+          for (const rowThree of rowThreeWords) {
+            rowThreeCandidates++;
+            const length = rowThree.length;
+            let compatible = true;
+
+            for (let index = 0; index < 5; index++) {
+              const topPrefix = topPrefixes[index];
+              const topColumn = index + 3;
+
+              if (topColumn <= length) {
+                const requiredThirdLetter = rowThree[topColumn - 1];
+                if (!answers.some(answer =>
+                  answer.length >= 3
+                  && answer.startsWith(topPrefix)
+                  && answer[2] === requiredThirdLetter
+                )) {
+                  compatible = false;
+                  break;
+                }
+              } else if (topColumn === length + 1
+                && !allowedShortAnswers.has(topPrefix)) {
+                compatible = false;
+                break;
+              }
+            }
+
+            if (compatible) {
+              candidatePairs.push({
+                firstMandatoryDown: first,
+                secondMandatoryDown: second,
+                rowOne,
+                rowTwo,
+                rowThree,
+                topPrefixes
+              });
+            }
+          }
+        }
+      }
+    }
+  }
+
+  return {
+    necessaryStartFeasible: candidatePairs.length > 0,
+    uniqueAnswers: answers.length,
+    uniqueElevenLetterAnswers: elevenAnswers.length,
+    orderedPairsWithViableLeftPrefixes: candidatePairs.length,
+    topRowCombinations,
+    rowThreeCandidates,
+    allowedShortAnswers: [...allowedShortAnswers],
+    firstCompatibleCandidate: candidatePairs[0] ?? null
+  };
+}
 
 function canAssignDistinctShortAnswers(domains) {
   const ordered = domains
