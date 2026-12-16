@@ -256,8 +256,6 @@ test("premium surfaces follow the selected palette in dark and light appearance"
     node.dataset.qqTheme = "amber";
     node.dataset.qqMode = "dark";
   });
-  // theme-polish.css animates surface text color for 380ms; sample after it settles.
-  await page.waitForTimeout(450);
   const darkPalette = await page.evaluate(() => {
     const resolveToken = token => {
       const probe = document.createElement("span");
@@ -277,6 +275,9 @@ test("premium surfaces follow the selected palette in dark and light appearance"
       primaryText: getComputedStyle(document.querySelector("#play-toggle")).color
     };
   });
+  // Wait for the theme's color transition instead of sampling an intermediate RGB value.
+  await expect.poll(() => hero.evaluate(node => getComputedStyle(node).color), { timeout: 2000 }).toBe(darkPalette.expectedText);
+  darkPalette.heroText = await hero.evaluate(node => getComputedStyle(node).color);
   expect(darkPalette.heroBorder).toBe(darkPalette.expectedBorder);
   expect(darkPalette.heroText).toBe(darkPalette.expectedText);
   expect(darkPalette.primaryBorder).toBe(darkPalette.expectedAccent);
@@ -285,7 +286,6 @@ test("premium surfaces follow the selected palette in dark and light appearance"
     localStorage.setItem("qqcross_appearance_mode_v1", "light");
     node.dataset.qqMode = "light";
   });
-  await page.waitForTimeout(450);
   const lightPalette = await page.evaluate(() => {
     const resolveToken = token => {
       const probe = document.createElement("span");
@@ -303,6 +303,8 @@ test("premium surfaces follow the selected palette in dark and light appearance"
       heroText: getComputedStyle(document.querySelector(".home-hero")).color
     };
   });
+  await expect.poll(() => hero.evaluate(node => getComputedStyle(node).color), { timeout: 2000 }).toBe(lightPalette.expectedText);
+  lightPalette.heroText = await hero.evaluate(node => getComputedStyle(node).color);
   expect(lightPalette.expectedBorder).not.toBe(darkPalette.expectedBorder);
   expect(lightPalette.heroBorder).toBe(lightPalette.expectedBorder);
   expect(lightPalette.heroText).toBe(lightPalette.expectedText);
