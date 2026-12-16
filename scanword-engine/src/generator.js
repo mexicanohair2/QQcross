@@ -163,6 +163,7 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
         if (slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY') continue;
 
         const candidatesById = new Map();
+        const orientationDiagnostics = [];
         for (const orientation of slot.directionOptions) {
           if (slot.requiredDirection && orientation.direction !== slot.requiredDirection) continue;
           if (!['right', 'down'].includes(orientation.direction)) continue;
@@ -173,21 +174,41 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
           });
 
           const candidates = findCandidates(indexes, slot.length, constraints);
+          let acceptedCount = 0;
           for (const candidate of candidates) {
             if (slot.length === 2
               && !allowedShortAnswerKeys.has(canonicalAnswerKey(candidate.answer, { foldYo }))) {
               continue;
             }
+            acceptedCount++;
             candidatesById.set(candidate.id + '|' + orientation.direction, {
               entry: candidate,
               coordinates: orientation.coordinates
             });
           }
+          orientationDiagnostics.push({
+            direction: orientation.direction,
+            constraints,
+            dictionaryCandidateCount: candidates.length,
+            acceptedCandidateCount: acceptedCount
+          });
         }
 
         const candidates = [...candidatesById.values()];
         if (!candidates.length) {
           valid = false;
+          planDiagnostics.missingSlotDomains++;
+          if (!planDiagnostics.firstMissingSlotDomain) {
+            planDiagnostics.firstMissingSlotDomain = {
+              answer: entry.answer,
+              topologyRows: topology.rows,
+              slotId: slot.id,
+              slotLength: slot.length,
+              clueCell: slot.clueCell,
+              terminalCell: slot.terminalCell,
+              orientationDiagnostics
+            };
+          }
           break;
         }
         domains.push({ slot, options: candidates });
