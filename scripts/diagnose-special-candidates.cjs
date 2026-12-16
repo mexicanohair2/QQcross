@@ -5,6 +5,84 @@ async function main() {
   const { generateScanword } = await import("../scanword-engine/src/generator.js");
   const { validateScanword } = await import("../scanword-engine/src/validator.js");
   const dictionary = JSON.parse(fs.readFileSync("data/scanword-dictionary.json", "utf8"));
+
+  // Necessary lexical preflight for the mandatory top-row pair and the first
+  // two left-border runs. This does not change the dictionary or relax the
+  // short-answer whitelist; it identifies whether any pair can even begin a
+  // v2.3 board before the full CSP search is attempted.
+  const allowedShortAnswers = new Set(["ЁЖ", "ЯД", "УМ", "ЮГ", "УС", "АС"]);
+  const answers = [...new Set(dictionary
+    .map(entry => String(entry.answer ?? "").toUpperCase())
+    .filter(answer => /^[А-ЯЁ]+$/u.test(answer) && answer.length >= 2 && answer.length <= 11))];
+  const elevenAnswers = answers.filter(answer => answer.length === 11);
+  const sevenAnswers = answers.filter(answer => answer.length === 7);
+  const hasPrefix = (prefix, maxLength = 11) => answers.some(answer =>
+    answer.length >= prefix.length && answer.length <= maxLength && answer.startsWith(prefix)
+  );
+  const borderPairs = [];
+
+  for (const first of elevenAnswers) {
+    for (const second of elevenAnswers) {
+      if (first === second) continue;
+      const rowOneWords = sevenAnswers.filter(answer => answer.startsWith(first[0] + second[0]));
+      const rowTwoWords = sevenAnswers.filter(answer => answer.startsWith(first[1] + second[1]));
+      if (!rowOneWords.length || !rowTwoWords.length) continue;
+
+      const leftPrefixes = Array.from({ length: 11 }, (_, index) => first[index] + second[index]);
+      if (leftPrefixes.some(prefix => !hasPrefix(prefix, 7))) continue;
+
+      const topRowCombinations = [];
+      for (const rowOne of rowOneWords) {
+        for (const rowTwo of rowTwoWords) {
+          const topPrefixes = Array.from({ length: 5 }, (_, index =>
+            rowOne[index + 2] + rowTwo[index + 2]
+          ));
+          if (topPrefixes.every(prefix => hasPrefix(prefix))) {
+            topRowCombinations.push({ rowOne, rowTwo, topPrefixes });
+          }
+        }
+      }
+      if (!topRowCombinations.length) continue;
+
+      const rowThreePrefix = leftPrefixes[2];
+      const rowThreeAnswers = answers.filter(answer =>
+        answer.length <= 7 && answer.startsWith(rowThreePrefix)
+      );
+      const rowThreeChecks = topRowCombinations.map(combination => ({
+        rowOne: combination.rowOne,
+        rowTwo: combination.rowTwo,
+        topPrefixes: combination.topPrefixes,
+        rowThreeAnswerLengths: rowThreeAnswers.map(answer => answer.length),
+        terminationPrefixes: [...new Set(rowThreeAnswers
+          .filter(answer => answer.length >= 2 && answer.length <= 6)
+          .map(answer => combination.rowOne[answer.length] + combination.rowTwo[answer.length]))]
+      }));
+      borderPairs.push({
+        firstMandatoryDown: first,
+        secondMandatoryDown: second,
+        leftBorderPrefixes: leftPrefixes,
+        rowThreePrefix,
+        rowThreeAnswers,
+        topRowCombinationCount: topRowCombinations.length,
+        rowThreeChecks
+      });
+    }
+  }
+
+  const borderCompatibility = {
+    sourceDictionaryEntries: dictionary.length,
+    uniqueRussianAnswers: answers.length,
+    uniqueElevenLetterAnswers: elevenAnswers.length,
+    orderedMandatoryPairs: borderPairs.length,
+    feasible: borderPairs.some(pair => pair.rowThreeChecks.some(check =>
+      check.rowThreeAnswerLengths.some(length => length === 7
+        || allowedShortAnswers.has(check.terminationPrefixes.find(prefix => prefix.length === 2)))
+    )),
+    approvedShortAnswers: [...allowedShortAnswers],
+    candidatePairs: borderPairs
+  };
+  console.log(JSON.stringify({ borderCompatibility }, null, 2));
+
   const trials = 8;
   let successful = null;
   const attempts = [];
