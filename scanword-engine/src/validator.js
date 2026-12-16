@@ -98,6 +98,18 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       }
     }
   }
+
+  if (requireBorderClues) {
+    for (let row = 1; row < CONFIG.HEIGHT; row++) {
+      for (const col of [1, 2]) {
+        if (grid[row][col]?.type !== 'letter') {
+          add('MANDATORY_ELEVEN_PATH_INTERRUPTED', 'Столбцы 1 и 2 должны содержать непрерывные буквенные пути длиной 11.', {
+            row, col, actual: grid[row][col]?.type ?? null
+          });
+        }
+      }
+    }
+  }
   // The full top border is part of the v2.3 contract, not a dynamic option.
 
   let questionCells = 0;
@@ -416,6 +428,31 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
     });
   }
 
+  if (requireBorderClues) {
+    const mandatoryElevenWords = words.filter(word =>
+      word?.direction === 'down'
+      && word?.answer?.length === 11
+      && word?.clue?.row === 0
+      && [1, 2].includes(word?.clue?.col)
+    );
+    const mandatoryColumns = new Set(mandatoryElevenWords.map(word => word.clue.col));
+    if (mandatoryElevenWords.length !== 2 || mandatoryColumns.size !== 2) {
+      add('MANDATORY_TWO_ELEVEN_WORDS_MISSING', 'Каждая сетка должна содержать два разных 11-буквенных ответа вниз из (0,1) и (0,2).', {
+        actual: mandatoryElevenWords.map(word => ({ wordId: word.id, clue: word.clue, length: word.answer?.length }))
+      });
+    }
+    for (const word of mandatoryElevenWords) {
+      const expected = word.coordinates.every((point, index) =>
+        point.row === index + 1 && point.col === word.clue.col
+      );
+      if (!expected) {
+        add('MANDATORY_ELEVEN_COORDINATES_INVALID', 'Координаты обязательного 11-буквенного ответа должны идти подряд вниз в своём столбце.', {
+          wordId: word.id, clue: word.clue
+        });
+      }
+    }
+  }
+
 
   const questionById = new Map();
   const questionIdsByCell = new Map();
@@ -720,6 +757,7 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
       imageCount: imageWords.length,
       logicClueCells: new Set(words.filter(word => word.logic).map(word => pointKey(word.clue))).size,
       specialElevenLetterWords: specialCount,
+      thematicElevenLetterWords: words.filter(word => word.thematicSpecial === true).length,
       registeredNormalSlots: registeredNormalSlots.size,
       reconstructedSlots: discoveredSlots.size
     }
