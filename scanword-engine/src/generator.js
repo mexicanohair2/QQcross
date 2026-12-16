@@ -471,7 +471,7 @@ export function generateScanword(inputDictionary, options = {}) {
       requiredImageCount,
       minimumLogicClueCells,
       requireEveryClueStarts: true,
-      markThematicSpecial: wantsEleven,
+      markThematicSpecial: Boolean(specialPlan),
       allowedDirections: ['right', 'down'],
       history: options.history,
       signal: options.signal,
