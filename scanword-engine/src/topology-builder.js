@@ -58,10 +58,26 @@ const STANDARD_SCAFFOLD_VARIANT_3 = Object.freeze([
   '#..#....'
 ]);
 
+const STANDARD_SCAFFOLD_VARIANT_4 = Object.freeze([
+  '.#######',
+  '#.......',
+  '#.......',
+  '#..##...',
+  '#.....##',
+  '#...##..',
+  '#....#..',
+  '#.......',
+  '#..#.##.',
+  '#.......',
+  '#...#...',
+  '#...#...'
+]);
+
 const SCAFFOLD_VARIANTS = Object.freeze([
   STANDARD_SCAFFOLD,
   STANDARD_SCAFFOLD_VARIANT_2,
-  STANDARD_SCAFFOLD_VARIANT_3
+  STANDARD_SCAFFOLD_VARIANT_3,
+  STANDARD_SCAFFOLD_VARIANT_4
 ]);
 
 function toRoleGrid(matrix) {
