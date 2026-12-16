@@ -77,6 +77,22 @@ test('mandatory border preflight rejects a dictionary with no compatible 11-lett
   assert.equal(result.necessaryStartFeasible, false);
   assert.equal(result.uniqueElevenLetterAnswers, 0);
 });
+test('mandatory border preflight reports the first unsupported left-border prefix', () => {
+  const answers = [
+    'АБВГДЕЖЗИЙК',
+    'ЛМНОПРСТУФХ',
+    'АЛАБВЁК',
+    'БМАБВЖК'
+  ];
+  const result = analyzeMandatoryBorderCompatibility(answers.map((answer, index) => ({
+    id: 'prefix-' + index,
+    answer
+  })));
+
+  assert.equal(result.necessaryStartFeasible, false);
+  assert.equal(result.firstPrefixFailure.leftBorderRow, 3);
+  assert.equal(result.firstPrefixFailure.requiredPrefix, 'ВН');
+});
 test('normalization preserves Ё unless folding is explicitly enabled', () => {
   assert.equal(normalizeAnswer(' берёза '), 'БЕРЁЗА');
   assert.equal(normalizeAnswer(' берёза ', { foldYo: true }), 'БЕРЕЗА');
