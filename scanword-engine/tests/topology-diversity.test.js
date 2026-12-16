@@ -18,6 +18,7 @@ test('seeded generation selects only strict v2.3 masks with complete directed ow
       assert.equal(rows[row][0], '#');
       assert.equal(rows[row][1], '.');
       assert.equal(rows[row][2], '.');
+      assert.notEqual(rows[row][7], '#', 'interior rightmost-column cells must remain letters');
     }
 
     const questionCount = result.topology.validation.metrics.questionCells;
