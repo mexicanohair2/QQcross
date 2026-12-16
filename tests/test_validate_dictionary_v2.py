@@ -155,6 +155,19 @@ class GateTests(unittest.TestCase):
         errors = v.validate_record(r, 1)
         self.assertTrue(any("source has unknown/unregistered license" in x for x in errors))
         self.assertTrue(any("license_status must match" in x for x in errors))
+    def test_verified_rejects_unknown_certification_fields(self):
+        r=row()
+        r.update(verification_status="verified",reviewer_status="independent_approved",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True})
+        certify(r)
+        r["certification"]["unreviewed_override"] = True
+        self.assertTrue(any("unknown certification fields" in x for x in v.validate_record(r,1)))
+
+    def test_verified_rejects_unknown_fields_inside_evidence_gate(self):
+        r=row()
+        r.update(verification_status="verified",reviewer_status="independent_approved",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True})
+        certify(r)
+        r["verification_evidence"]["word_exists"]["unreviewed_override"] = True
+        self.assertTrue(any("unknown verification evidence fields" in x for x in v.validate_record(r,1)))
     def test_certification_reviewer_must_match_independent_review_evidence(self):
         r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True}); certify(r)
         r["certification"]["reviewer_id"]="editor-3"
