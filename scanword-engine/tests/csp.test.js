@@ -49,12 +49,13 @@ test('solves a directed four-clue network with exactly one outgoing answer per c
     slot('ab', a, b, [{ row: 1, col: 2 }, { row: 1, col: 3 }, { row: 1, col: 4 }], 'right', 'left'),
     slot('bd', b, d, [{ row: 2, col: 5 }, { row: 3, col: 5 }, { row: 4, col: 5 }], 'down', 'up'),
     slot('cd', c, d, [{ row: 5, col: 2 }, { row: 5, col: 3 }, { row: 5, col: 4 }], 'right', 'left'),
-    slot('d-boundary', d, { row: 9, col: 5, boundary: true }, [
-      { row: 6, col: 5 }, { row: 7, col: 5 }, { row: 8, col: 5 }
+    slot('d-boundary', d, { row: 12, col: 5, boundary: true }, [
+      { row: 6, col: 5 }, { row: 7, col: 5 }, { row: 8, col: 5 },
+      { row: 9, col: 5 }, { row: 10, col: 5 }, { row: 11, col: 5 }
     ], 'down', 'up')
   ];
 
-  const result = solveSlotsCsp(slots, fourWords, {
+  const result = solveSlotsCsp(slots, [...fourWords, entry('tree', 'ДЕРЕВО', 'Растение с одним стволом и кроной.')], {
     seed: 42,
     requiredImageCount: 0,
     minimumLogicClueCells: 0,
@@ -306,7 +307,7 @@ test('history penalizes recently used answers and avoids an exact recent structu
     maxNodes: 100,
     maxTimeMs: 1000
   });
-  assert.equal(varied.ok, true, varied.message);
+  assert.equal(varied.ok, true, JSON.stringify(varied));
   assert.equal(varied.words[0].answer, 'ДОМ');
 
   const onlyOne = [entry('cat', 'КОТ', 'Домашнее животное из семейства кошачьих.')];
