@@ -4,7 +4,7 @@ import { CONFIG } from '../src/config.js';
 import { createEmptyGrid, assertGridDimensions } from '../src/grid.js';
 import { normalizeAnswer, normalizeQuestion, prepareDictionary, buildIndexes, findCandidates } from '../src/dictionary.js';
 import { getCoordinates, canPlaceWord, placeWord } from '../src/placement.js';
-import { generateScanword, enforceCrossingArcConsistency } from '../src/generator.js';
+import { generateScanword, enforceCrossingArcConsistency, analyzeMandatoryBorderCompatibility } from '../src/generator.js';
 import { validateScanword } from '../src/validator.js';
 import { createRng } from '../src/rng.js';
 import { GenerationHistory } from '../src/history.js';
@@ -36,6 +36,46 @@ test('AC-3 preserves a candidate when a reversed crossing arc has matching lette
 test('fixed grid is exactly 8 columns × 12 rows', () => {
   const grid = createEmptyGrid();
   assert.equal(CONFIG.TOTAL_CELLS, 96); assert.equal(grid.length, 12); assert.ok(grid.every(r => r.length === 8)); assert.ok(assertGridDimensions(grid));
+});
+test('mandatory border preflight accepts a dictionary with compatible first-three-row crossings', () => {
+  const answers = [
+    'АБВГДЕЖЗИЙК',
+    'ЛМНОПРСТУФХ',
+    'АЛАБВЁК',
+    'БМАБВЖК',
+    'ВНУКА',
+    'ААУ',
+    'ББК',
+    'ВВА',
+    'ЁЖ',
+    'ККА',
+    'ГОА',
+    'ДПА',
+    'ЕРА',
+    'ЖСА',
+    'ЗТА',
+    'ИУА',
+    'ЙФА',
+    'КХА'
+  ];
+  const result = analyzeMandatoryBorderCompatibility(answers.map((answer, index) => ({
+    id: 'border-' + index,
+    answer
+  })));
+
+  assert.equal(result.necessaryStartFeasible, true);
+  assert.equal(result.uniqueElevenLetterAnswers, 2);
+  assert.ok(result.firstCompatibleCandidate);
+});
+
+test('mandatory border preflight rejects a dictionary with no compatible 11-letter pair', () => {
+  const result = analyzeMandatoryBorderCompatibility([
+    { id: 'cat', answer: 'КОТ' },
+    { id: 'home', answer: 'ДОМ' }
+  ]);
+
+  assert.equal(result.necessaryStartFeasible, false);
+  assert.equal(result.uniqueElevenLetterAnswers, 0);
 });
 test('normalization preserves Ё unless folding is explicitly enabled', () => {
   assert.equal(normalizeAnswer(' берёза '), 'БЕРЁЗА');
