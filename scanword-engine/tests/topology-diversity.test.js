@@ -53,12 +53,12 @@ test('seeded generation selects only strict v2.3 masks with complete directed ow
     patterns.add(rows.join('/'));
   }
 
-  assert.equal(patterns.size, 3, 'all three vetted scaffold variants should be reachable');
+  assert.equal(patterns.size, 4, 'all four vetted scaffold variants should be reachable');
 });
 
 test('all supplied scaffold masks pass independent geometry validation', () => {
   const scaffolds = getTopologyScaffolds();
-  assert.equal(scaffolds.length, 3);
+  assert.equal(scaffolds.length, 4);
   for (const pattern of scaffolds) {
     const result = generateTopology({ seed: 1, specialPattern: pattern, maxAttempts: 1, maxTwoLetterSlots: 6 });
     assert.equal(result.ok, true);
