@@ -14,6 +14,13 @@ def certify(r, reviewer="editor-2"):
     return r
 
 class GateTests(unittest.TestCase):
+    def test_json_schema_matches_validator_license_and_normalization_contract(self):
+        schema_path=v.Path(__file__).parents[1]/"schemas"/"dictionary-entry-v2.schema.json"
+        schema=v.json.loads(schema_path.read_text(encoding="utf-8"))
+        source_license_enum=schema["properties"]["source_refs"]["items"]["properties"]["license"]["enum"]
+        self.assertEqual(set(source_license_enum), v.LICENSES)
+        self.assertEqual(schema["properties"]["normalized_answer"]["pattern"], "^[а-я]{2,64}$")
+
     def test_candidate_valid(self): self.assertEqual(v.validate_record(row(),1),[])
     def test_all_non_verified_statuses_keep_legacy_minimum_fields(self):
         for status in ("candidate", "lexical_review", "editorial_review", "needs_revision", "quarantine", "rejected"):
