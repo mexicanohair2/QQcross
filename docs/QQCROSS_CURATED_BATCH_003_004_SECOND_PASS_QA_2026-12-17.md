@@ -158,6 +158,38 @@ Batch 007 screening result: 13 PASS, 1 REVIEW.
 - The batches contain no per-record external lexicographic source references in their current shape. Therefore this review does not satisfy the evidence requirements for V2 `verified`.
 - Existing status values remain unchanged.
 
+
+
+## Batch 008
+
+| Answer | Result | Finding |
+|---|---|---|
+| БУЛОЧКА | PASS | Common diminutive noun; clue matches a small soft bread roll. |
+| СНЕЖИНКА | PASS | Standard noun; clue describes an ice crystal formed in clouds and falling with snow. |
+| ШМЕЛЬ | PASS | Standard noun; clue matches a large fuzzy pollinating insect. |
+| КОВРИК | PASS | Common diminutive noun; clue describes a small floor covering. |
+| СКВЕР | PASS | Standard noun; clue matches a small landscaped urban public area. |
+| ЗУБР | PASS | Standard noun; clue describes the European bison. |
+| КУЗНЕЧИК | PASS | Common diminutive noun; clue matches a jumping, stridulating insect. |
+| МОЛНИЯ | PASS | Standard noun; clue selects the electrical flash during a thunderstorm. |
+| МОРЯК | PASS | Standard noun; clue describes a person working aboard a ship. |
+| ПЕСКАРЬ | PASS | Standard noun; clue describes a small freshwater bottom-dwelling fish. |
+| ПИРАТ | PASS | Standard noun; clue matches a sea raider who attacks ships for plunder. |
+| ПОВАР | PASS | Standard noun; clue describes a professional cook. |
+| ПУГОВИЦА | PASS | Standard noun; clue matches a button fastened through a buttonhole. |
+| РУКАВИЦА | PASS | Standard noun; clue correctly distinguishes a mitten from a glove by grouped fingers and a separate thumb. |
+
+Batch 008 screening result: 14 PASS.
+
+## Updated cross-batch findings
+
+- 84/84 entries were inspected in this second-pass screening across batches 003–008.
+- 81 have no obvious spelling or clue-to-answer defect in this screening.
+- 3 require follow-up: `КАМЫШ` (botanical precision), `БОТИНКИ` (lemma/inflection metadata), and `ДИНОЗАВР` (scientific precision: birds are surviving dinosaurs).
+- These counts are screening outcomes, not external-source certification.
+- The batches contain no per-record external lexicographic source references in their current shape. Therefore this review does not satisfy the evidence requirements for V2 `verified`.
+- Existing status values remain unchanged.
+
 ## Evidence consulted
 
 - OpenRussian dataset licensing page: https://en.openrussian.org/dictionary-data
