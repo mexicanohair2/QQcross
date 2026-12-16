@@ -192,7 +192,7 @@ function makePlacementCandidates(slot, state, indexes, options, random) {
   // Pronouns and other filler entries are intentionally excluded.
   const allowedShortAnswers = new Set((options.allowedShortAnswers ?? [
     'ЁЖ', 'ЯД', 'УМ', 'ЮГ', 'УС', 'АС'
-  ]).map(canonicalAnswerKey));
+  ]).map(answer => canonicalAnswerKey(answer, { foldYo: options.foldYo === true })));
   for (const orientation of slot.directionOptions ?? []) {
     // Production may restrict directions; generic CSP tests can retain all valid orientations.
     if (slot.requiredDirection && orientation.direction !== slot.requiredDirection) continue;
@@ -207,7 +207,7 @@ function makePlacementCandidates(slot, state, indexes, options, random) {
     for (const entry of candidates) {
       const plannedDomain = options.allowedEntryIdsBySlot?.get(slot.id);
       if (plannedDomain && !plannedDomain.has(entry.id)) continue;
-      if (slot.length === 2 && !allowedShortAnswers.has(canonicalAnswerKey(entry.answer))) continue;
+      if (slot.length === 2 && !allowedShortAnswers.has(canonicalAnswerKey(entry.answer, { foldYo: options.foldYo === true }))) continue;
       if (state.usedAnswers.has(canonicalAnswerKey(entry.answer))) continue;
       const normalizedQuestion = normalizeQuestion(entry.question);
       const previousQuestionUses = state.usedQuestions.get(normalizedQuestion) ?? [];
