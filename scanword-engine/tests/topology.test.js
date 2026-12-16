@@ -54,7 +54,7 @@ test('derives only forward vertical slots and recognizes the first mandatory 11-
   const grid = makeGrid();
   setQuestion(grid, 0, 1);
   const result = deriveWordSlots(grid);
-  const slot = result.slots.find(item => item.clueCell.row === 0 && item.clueCell.col === 1);
+  const slot = result.slots.find(item => item.axis === 'vertical' && item.clueCell.row === 0 && item.clueCell.col === 1);
 
   assert.ok(slot);
   assert.equal(slot.length, 11);
@@ -72,7 +72,7 @@ test('recognizes ordinary right and bottom boundary runs without legacy exceptio
   const result = deriveWordSlots(grid);
 
   const horizontal = result.slots.find(slot => slot.clueCell.row === 3 && slot.clueCell.col === 0);
-  const vertical = result.slots.find(slot => slot.clueCell.row === 0 && slot.clueCell.col === 5);
+  const vertical = result.slots.find(slot => slot.axis === 'vertical' && slot.clueCell.row === 0 && slot.clueCell.col === 5);
   assert.equal(horizontal.length, 7);
   assert.equal(horizontal.special, 'BOARD_BOUNDARY');
   assert.deepEqual(horizontal.terminalCell, { row: 3, col: 8, boundary: true });
