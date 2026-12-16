@@ -114,7 +114,7 @@ test('the v2.3 border preflight requires both top anchors and the full left bord
 
 test('every scaffold satisfies full borders, exact clue ownership, two 11-letter slots and connected coverage', () => {
   const scaffolds = getTopologyScaffolds();
-  assert.equal(scaffolds.length, 3);
+  assert.equal(scaffolds.length, 4);
 
   for (const rows of scaffolds) {
     const grid = gridFromRows(rows);
