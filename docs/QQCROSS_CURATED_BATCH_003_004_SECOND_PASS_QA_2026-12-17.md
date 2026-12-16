@@ -222,12 +222,46 @@ Batch 009 screening result: 14 PASS.
 - The batches contain no per-record external lexicographic source references in their current shape. Therefore this review does not satisfy the evidence requirements for V2 `verified`.
 - Existing status values remain unchanged.
 
+
+
+## Batch 010
+
+| Answer | Result | Finding |
+|---|---|---|
+| ВЫДРА | PASS | Standard noun; clue describes a semi-aquatic swimming predator. |
+| ГОЛЬФЫ | REVIEW | Valid plural answer for knee-high socks, but the singular lemma is “гольф”. Preserve the crossword answer if plural forms are allowed; store lemma/grammatical form explicitly in V2. Gramota's dictionary entry identifies the plural form. |
+| ДРОЖЖИ | PASS | Plural-only noun; clue correctly describes yeast organisms used in baking. |
+| ЗАПАС | PASS | Standard noun; clue describes something retained for future use. |
+| ИНЖИР | PASS | Standard noun; clue matches the fig fruit. |
+| КАПЮШОН | PASS | Standard noun; clue describes the hood of outerwear. |
+| КОЛБАСА | PASS | Standard noun; clue describes a meat product prepared in a casing. |
+| СЛИВА | PASS | Standard noun; clue describes a stone fruit with juicy flesh and smooth skin. |
+| УЗОР | PASS | Standard noun; clue describes a decorative repeated design. |
+| УПАКОВКА | PASS | Standard noun; clue describes material/container used to protect and transport goods. |
+| ФИАЛКА | PASS | Standard noun; clue matches a small flowering plant often grown indoors. |
+| ЧУДО | PASS | Standard noun; clue describes an extraordinary or surprising event. |
+| ШКАТУЛКА | PASS | Standard noun; clue describes a small lidded storage box. |
+| ШКОЛЬНИК | PASS | Standard noun; clue describes a pupil attending a general school. |
+
+Batch 010 screening result: 13 PASS, 1 REVIEW.
+
+## Updated cross-batch findings
+
+- 112/112 entries were inspected in this second-pass screening across batches 003–010.
+- 108 have no obvious spelling or clue-to-answer defect in this screening.
+- 4 require follow-up: `КАМЫШ` (botanical precision), `БОТИНКИ` (lemma/inflection metadata), `ДИНОЗАВР` (scientific precision: birds are surviving dinosaurs), and `ГОЛЬФЫ` (lemma/inflection metadata).
+- These counts are screening outcomes, not external-source certification.
+- The batches contain no per-record external lexicographic source references in their current shape. Therefore this review does not satisfy the evidence requirements for V2 `verified`.
+- Existing status values remain unchanged.
+
 ## Evidence consulted
 
 - OpenRussian dataset licensing page: https://en.openrussian.org/dictionary-data
 - OpenRussian data repository and attribution notes: https://github.com/Badestrand/russian-dictionary
 - Official Moscow city nature authority, “Камыш, рогоз или тростник”: https://www.mos.ru/news/item/82358073/
 - Natural History Museum, “Why are birds the only surviving dinosaurs?”: https://www.nhm.ac.uk/discover/why-are-birds-the-only-surviving-dinosaurs.html
+- Gramota.ru, “ботинки” (singular/plural paradigm): https://gramota.ru/meta/botinki
+- Gramota.ru, “гольфы” (dictionary entry): https://gramota.ru/meta/golfy
 
 The Moscow source notes that “камыш” is often used colloquially for different waterside plants and distinguishes the botanical genera камыш, рогоз and тростник. It supports the ambiguity warning; it does not by itself establish the exact intended taxon in the curated record.
 
