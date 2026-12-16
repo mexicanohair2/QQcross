@@ -162,8 +162,18 @@ def validate_record(r: object, i: int) -> list[str]:
             elif isinstance(reviewer, str) and reviewer == creator:
                 fail(e, p, "certification reviewer must differ from created_by")
         if isinstance(r["source_refs"], list):
-            source_licenses = {s.get("license") for s in r["source_refs"] if isinstance(s, dict)}
-            if len(source_licenses) != 1 or r["license_status"] not in source_licenses:
+            source_licenses = [
+                s.get("license") for s in r["source_refs"] if isinstance(s, dict)
+            ]
+            # Validate types before set membership: malformed JSON values such as
+            # arrays/objects are unhashable and must produce a validation error,
+            # never an uncaught TypeError that aborts the whole batch.
+            if (
+                not source_licenses
+                or any(not isinstance(license_id, str) for license_id in source_licenses)
+                or len(set(source_licenses)) != 1
+                or r["license_status"] not in source_licenses
+            ):
                 fail(e, p, "verified license_status must match the single license declared by all source_refs")
         if r["reviewer_status"] != "independent_approved": fail(e, p, "verified requires reviewer_status=independent_approved")
         if r["license_status"] == "unknown": fail(e, p, "verified cannot use unknown license")
