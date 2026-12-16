@@ -426,6 +426,7 @@ export function validateTopology(grid, options = {}) {
       && slot.clueCell.row === 0
       && [1, 2].includes(slot.clueCell.col)
   );
+  const allEleven = derived.slots.filter(slot => slot.length === 11);
   if (mandatoryEleven.length !== 2
     || !mandatoryEleven.some(slot => slot.clueCell.col === 1)
     || !mandatoryEleven.some(slot => slot.clueCell.col === 2)) {
@@ -435,29 +436,35 @@ export function validateTopology(grid, options = {}) {
       actual: mandatoryEleven.map(slot => ({ clue: slot.clueCell, length: slot.length }))
     });
   }
+  if (allEleven.length !== 2) {
+    errors.push({
+      type: 'UNEXPECTED_ELEVEN_SLOT_COUNT',
+      message: 'Допускаются ровно два структурных ответа длиной 11; дополнительные 11-буквенные слоты запрещены.',
+      expected: 2,
+      actual: allEleven.map(slot => ({ clue: slot.clueCell, length: slot.length }))
+    });
+  }
 
-  if (options.requireConnected) {
-    const adjacency = buildSlotAdjacency(derived.slots);
-    const first = derived.slots.length ? 0 : null;
-    const reached = new Set(first === null ? [] : [first]);
-    const queue = first === null ? [] : [first];
-    for (let cursor = 0; cursor < queue.length; cursor++) {
-      for (const next of adjacency.get(queue[cursor]) ?? []) {
-        if (!reached.has(next)) {
-          reached.add(next);
-          queue.push(next);
-        }
+  const adjacency = buildSlotAdjacency(derived.slots);
+  const first = derived.slots.length ? 0 : null;
+  const reached = new Set(first === null ? [] : [first]);
+  const queue = first === null ? [] : [first];
+  for (let cursor = 0; cursor < queue.length; cursor++) {
+    for (const next of adjacency.get(queue[cursor]) ?? []) {
+      if (!reached.has(next)) {
+        reached.add(next);
+        queue.push(next);
       }
     }
-    if (reached.size !== derived.slots.length) {
-      errors.push({
-        type: 'DISCONNECTED_TOPOLOGY',
-        message: 'Все ответы должны образовывать единую связанную сеть через общие буквенные клетки.',
-        connectedSlots: reached.size,
-        totalSlots: derived.slots.length,
-        disconnectedSlotIds: derived.slots.filter((slot, index) => !reached.has(index)).map(slot => slot.id)
-      });
-    }
+  }
+  if (reached.size !== derived.slots.length) {
+    errors.push({
+      type: 'DISCONNECTED_TOPOLOGY',
+      message: 'Все ответы должны образовывать единую связанную сеть через общие буквенные клетки.',
+      connectedSlots: reached.size,
+      totalSlots: derived.slots.length,
+      disconnectedSlotIds: derived.slots.filter((slot, index) => !reached.has(index)).map(slot => slot.id)
+    });
   }
 
   const slots = derived.slots;
