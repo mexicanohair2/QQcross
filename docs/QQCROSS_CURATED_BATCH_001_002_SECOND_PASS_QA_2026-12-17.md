@@ -48,3 +48,10 @@ The absence of a modern dictionary result for `настолье` is not proof th
 ## Decision
 
 Keep all records at `editorial_reviewed`. The corrected `ШВЕЙКА` clue has an explicit dictionary reference. Keep `НАСТОЛЬЕ` on hold pending an authoritative entry or a decision to replace it with a different, length-compatible answer. Do not treat this screening as blanket V2 verification.
+
+
+## Lexical follow-up — НАСТОЛЬЕ (2026-12-17)
+
+A targeted search found a historical linguistic attestation in a 1947 scholarly text on Komi syntax: the Russian gloss “настолье” is used to explain a Komi expression meaning approximately “on the table / table surface” (https://www.booksite.ru/fulltext/uzcon/text.pdf#page=128). This is not a modern Russian explanatory-dictionary entry and does not substantiate the curated clue's specific sense “накладная верхняя плоскость стола”. The attestation therefore does not clear the record.
+
+Decision: keep НАСТОЛЬЕ on hold. Do not silently replace it with СТОЛЕШНИЦА, because that would change the answer and requires a separately approved data decision. No record status changed.
