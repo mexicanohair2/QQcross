@@ -136,4 +136,9 @@ class GateTests(unittest.TestCase):
         r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True},license_status="CC-BY-4.0"); certify(r)
         self.assertTrue(any("license_status must match" in x for x in v.validate_record(r,1)))
 
+    def test_certification_reviewer_must_match_independent_review_evidence(self):
+        r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True}); certify(r)
+        r["certification"]["reviewer_id"]="editor-3"
+        self.assertTrue(any("must match independent_editorial_review" in x for x in v.validate_record(r,1)))
+
 if __name__=="__main__": unittest.main()
