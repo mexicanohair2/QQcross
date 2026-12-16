@@ -154,6 +154,9 @@ def validate_record(r: object, i: int) -> list[str]:
                 fail(e, p, "certification requires timezone-aware reviewed_at")
             creator = r.get("created_by")
             reviewer = certification.get("reviewer_id")
+            independent_evidence = evidence.get("independent_editorial_review") if isinstance(evidence, dict) else None
+            if isinstance(independent_evidence, dict) and independent_evidence.get("reviewer_id") != reviewer:
+                fail(e, p, "certification reviewer must match independent_editorial_review evidence reviewer_id")
             if not isinstance(creator, str) or not creator.strip():
                 fail(e, p, "verified requires created_by")
             elif isinstance(reviewer, str) and reviewer == creator:
