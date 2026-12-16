@@ -93,6 +93,37 @@ test('mandatory border preflight reports the first unsupported left-border prefi
   assert.equal(result.firstPrefixFailure.leftBorderRow, 3);
   assert.equal(result.firstPrefixFailure.requiredPrefix, 'ВН');
 });
+test('mandatory border preflight reports an unapproved short top-answer termination', () => {
+  const answers = [
+    'АБВГДЕЖЗИЙК',
+    'ЛМНОПРСТУФХ',
+    'АЛАБВОК',
+    'БМАБВНК',
+    'ВНУКА',
+    'ААУ',
+    'ББК',
+    'ВВА',
+    'ОНА',
+    'ККА',
+    'ГОА',
+    'ДПА',
+    'ЕРА',
+    'ЖСА',
+    'ЗТА',
+    'ИУА',
+    'ЙФА',
+    'КХА'
+  ];
+  const result = analyzeMandatoryBorderCompatibility(answers.map((answer, index) => ({
+    id: 'termination-' + index,
+    answer
+  })));
+
+  assert.equal(result.necessaryStartFeasible, false);
+  assert.equal(result.firstRowThreeBlocker.blocker.reason, 'TERMINATION_PREFIX_NOT_APPROVED_SHORT');
+  assert.equal(result.firstRowThreeBlocker.blocker.topColumn, 6);
+  assert.equal(result.firstRowThreeBlocker.blocker.topPrefix, 'ОН');
+});
 test('normalization preserves Ё unless folding is explicitly enabled', () => {
   assert.equal(normalizeAnswer(' берёза '), 'БЕРЁЗА');
   assert.equal(normalizeAnswer(' берёза ', { foldYo: true }), 'БЕРЕЗА');
