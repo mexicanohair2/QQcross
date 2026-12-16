@@ -137,6 +137,9 @@ def validate_record(r: object, i: int) -> list[str]:
                 if not isinstance(item, dict):
                     fail(e, p, f"verification evidence {check_name} must be an object")
                     continue
+                extra_item_fields = sorted(set(item) - {"reviewer_id", "reviewed_at", "evidence_refs"})
+                if extra_item_fields:
+                    fail(e, p, f"unknown verification evidence fields for {check_name}: {extra_item_fields}")
                 if not isinstance(item.get("reviewer_id"), str) or not item["reviewer_id"].strip():
                     fail(e, p, f"verification evidence {check_name} requires reviewer_id")
                 if not valid_datetime(item.get("reviewed_at")):
@@ -148,6 +151,9 @@ def validate_record(r: object, i: int) -> list[str]:
         if not isinstance(certification, dict):
             fail(e, p, "verified requires certification object")
         else:
+            extra_certification_fields = sorted(set(certification) - {"reviewer_id", "reviewed_at"})
+            if extra_certification_fields:
+                fail(e, p, f"unknown certification fields: {extra_certification_fields}")
             if not isinstance(certification.get("reviewer_id"), str) or not certification["reviewer_id"].strip():
                 fail(e, p, "certification requires reviewer_id")
             if not valid_datetime(certification.get("reviewed_at")):
