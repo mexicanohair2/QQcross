@@ -93,12 +93,13 @@
     }catch(error){setMessage(error?.name==="AbortError"?"Чтение страницы заняло слишком много времени.":(error.message||"Не удалось прочитать страницу."),"warning");}
     finally{state.readerBusy=false;renderResults();}
   }
+  function historyStorageKey(){return "qqcloudlet_search_history_v1:"+encodeURIComponent(state.userId||"guest");}
   function loadHistory(){
-    try{const parsed=JSON.parse(localStorage.getItem("qqcloudlet_search_history_v1")||"[]");state.history=Array.isArray(parsed)?parsed.filter(x=>typeof x==="string").slice(0,8):[];}catch{state.history=[];}
+    try{const parsed=JSON.parse(localStorage.getItem(historyStorageKey())||"[]");state.history=Array.isArray(parsed)?parsed.filter(x=>typeof x==="string").slice(0,8):[];}catch{state.history=[];}
   }
   function saveHistory(query){
     state.history=[query,...state.history.filter(item=>item!==query)].slice(0,8);
-    try{localStorage.setItem("qqcloudlet_search_history_v1",JSON.stringify(state.history));}catch{}
+    try{localStorage.setItem(historyStorageKey(),JSON.stringify(state.history));}catch{}
     renderHistory();
   }
   function renderHistory(){
@@ -106,7 +107,7 @@
     if(!state.history.length)return;
     const head=document.createElement("div");head.className="qq-cloudlet-history-head";
     const label=document.createElement("span");label.textContent="Недавние запросы";
-    const clear=document.createElement("button");clear.type="button";clear.textContent="Очистить";clear.addEventListener("click",()=>{state.history=[];try{localStorage.removeItem("qqcloudlet_search_history_v1");}catch{}renderHistory();});
+    const clear=document.createElement("button");clear.type="button";clear.textContent="Очистить";clear.addEventListener("click",()=>{state.history=[];try{localStorage.removeItem(historyStorageKey());}catch{}renderHistory();});
     head.append(label,clear);host.append(head);
     for(const query of state.history){const item=document.createElement("button");item.type="button";item.className="qq-cloudlet-history-item";item.textContent=query;item.addEventListener("click",()=>{const input=el("qqCloudletQuery");if(input){input.value=query;search();}});host.append(item);}
   }
