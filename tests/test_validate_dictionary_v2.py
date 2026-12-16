@@ -135,4 +135,5 @@ class GateTests(unittest.TestCase):
     def test_verified_rejects_license_mismatch(self):
         r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True},license_status="CC-BY-4.0"); certify(r)
         self.assertTrue(any("license_status must match" in x for x in v.validate_record(r,1)))
-\nif __name__=="__main__": unittest.main()
+
+if __name__=="__main__": unittest.main()
