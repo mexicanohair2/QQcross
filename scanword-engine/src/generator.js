@@ -381,12 +381,23 @@ export function generateScanword(inputDictionary, options = {}) {
   // unnecessary work and could consume most of the worker's 16-second limit.
   const specialPlanDiagnostics = {};
   const specialPlanPool = wantsEleven
-    ? chooseSpecialElevenPlan(prepared.entries, random, options.foldYo === true, indexes, {
+    ? (chooseSpecialElevenPlan(prepared.entries, random, options.foldYo === true, indexes, {
         ...options,
         returnAllPlans: true,
         planDiagnostics: options.capturePlanDiagnostics ? specialPlanDiagnostics : null
-      })
+      }) ?? [])
     : [];
+
+  // A requested thematic 11-letter puzzle must not silently degrade into an
+  // ordinary puzzle when its crossing-compatible plan pool is empty. Report
+  // the real constraint failure instead of dereferencing null or hiding it.
+  if (wantsEleven && specialPlanPool.length === 0) {
+    countFailure(rejectedReasons, 'NO_COMPATIBLE_SPECIAL_PLAN');
+    return fail('NO_COMPATIBLE_SPECIAL_PLAN', seed, started, attempts, rejectedReasons, {
+      specialPlanDiagnostics,
+      dictionaryStats: prepared.stats
+    });
+  }
 
   // The special marker is applied to the first mandatory 11-letter answer;
   // the two structural 11-letter slots exist on every board.
