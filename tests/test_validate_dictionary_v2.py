@@ -15,6 +15,12 @@ def certify(r, reviewer="editor-2"):
 
 class GateTests(unittest.TestCase):
     def test_candidate_valid(self): self.assertEqual(v.validate_record(row(),1),[])
+    def test_all_non_verified_statuses_keep_legacy_minimum_fields(self):
+        for status in ("candidate", "lexical_review", "editorial_review", "needs_revision", "quarantine", "rejected"):
+            with self.subTest(status=status):
+                r = row()
+                r["verification_status"] = status
+                self.assertEqual(v.validate_record(r, 1), [])
     def test_fully_reviewed_verified_record_passes_gate(self):
         r=row(); r.update(verification_status="verified",reviewer_status="independent_approved",verification_checks={k:True for k in v.CHECKS},generator_compatibility={"reviewed":True}); certify(r)
         self.assertEqual(v.validate_record(r,1),[])
