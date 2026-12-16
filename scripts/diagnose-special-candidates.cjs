@@ -135,6 +135,7 @@ async function main() {
       generatedSpecial: special.length === 1,
       elapsedMs: result.stats?.elapsedMs ?? result.elapsedMs,
       nodes: result.stats?.nodes ?? result.nodes,
+      borderCompatibility,
       planDiagnostics: result.specialPlanDiagnostics ?? result.stats?.specialElevenPlanDiagnostics ?? null,
       attempts: result.stats?.specialElevenFailureDiagnostics ?? result.attempts,
       failure: result.ok ? null : {

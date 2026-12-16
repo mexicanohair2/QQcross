@@ -494,6 +494,17 @@ export function generateScanword(inputDictionary, options = {}) {
     });
   }
 
+  const borderCompatibility = analyzeMandatoryBorderCompatibility(prepared.entries, {
+    foldYo: options.foldYo === true
+  });
+  if (!borderCompatibility.necessaryStartFeasible) {
+    countFailure(rejectedReasons, 'NO_COMPATIBLE_BORDER_DICTIONARY');
+    return fail('NO_COMPATIBLE_BORDER_DICTIONARY', seed, started, attempts, rejectedReasons, {
+      borderCompatibility,
+      dictionaryStats: prepared.stats
+    });
+  }
+
   // Dictionary validation and positional indexes are invariant across topology attempts.
   // Build them once, not again inside every CSP retry.
   const indexes = buildIndexes(prepared.variants, { foldYo: options.foldYo === true });
