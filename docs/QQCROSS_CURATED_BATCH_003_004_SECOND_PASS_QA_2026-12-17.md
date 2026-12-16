@@ -1,9 +1,9 @@
-# QQCross curated batches 003–004 — second-pass editorial QA
+# QQCross curated batches 003–015 — second-pass editorial QA
 
 Date: 2026-12-17  
 Reviewed branch: `nexus/dictionary-curated-batch-003`  
 Reviewed source commit: `36cf9a0734a6129a030fc4f0be7afcc91b0dfc3a`  
-Scope: 28 records in `data/scanword-curated-batch-003.json` and `data/scanword-curated-batch-004.json`.
+Scope: 182 records in `data/scanword-curated-batch-003.json` through `data/scanword-curated-batch-015.json`.
 
 ## Purpose and status boundary
 
@@ -282,6 +282,101 @@ Batch 011 screening result: 14 PASS.
 - 126/126 entries were inspected in this second-pass screening across batches 003–011.
 - 122 have no obvious spelling or clue-to-answer defect in this screening.
 - 4 require follow-up: `КАМЫШ` (botanical precision), `БОТИНКИ` (lemma/inflection metadata), `ДИНОЗАВР` (scientific precision: birds are surviving dinosaurs), and `ГОЛЬФЫ` (lemma/inflection metadata).
+- These counts are screening outcomes, not external-source certification.
+- The batches contain no per-record external lexicographic source references in their current shape. Therefore this review does not satisfy the evidence requirements for V2 `verified`.
+- Existing status values remain unchanged.
+
+
+
+## Batch 012
+
+| Answer | Result | Finding |
+|---|---|---|
+| БЛИНЧИК | PASS | Common diminutive noun; clue describes a thin pan-fried batter product. |
+| БОБЁР | PASS | Standard noun; clue matches a large dam-building rodent. |
+| БРОШЬ | PASS | Standard noun; clue describes a clasped clothing ornament. |
+| ДОМИК | PASS | Common diminutive noun; clue describes a small detached dwelling. |
+| КОПЫТО | PASS | Standard noun; clue matches the hard keratinized covering at the end of an ungulate's foot. |
+| МЕШОК | PASS | Standard noun; clue describes a large flexible container. |
+| МЯЧИК | PASS | Common diminutive noun; clue describes a small resilient ball. |
+| ПЛИТКА | PASS | Standard noun; clue selects the floor/wall facing tile meaning. |
+| ПОРОСЁНОК | PASS | Standard noun; clue describes a young domestic pig. |
+| РЕЧКА | PASS | Common diminutive noun; clue describes a small natural watercourse. |
+| СЕВЕР | PASS | Standard noun; clue correctly identifies the cardinal direction opposite south. |
+| СЕНО | PASS | Standard noun; clue describes dried grass used as animal fodder. |
+| СУББОТА | PASS | Standard noun; clue correctly places Saturday between Friday and Sunday. |
+| ЦЕПЬ | PASS | Standard noun; clue describes connected metal links forming a flexible chain. |
+
+Batch 012 screening result: 14 PASS.
+
+## Batch 013
+
+| Answer | Result | Finding |
+|---|---|---|
+| АВАРИЯ | PASS | Standard noun; clue describes an incident disrupting normal operation or causing damage. |
+| БАНКА | PASS | Standard noun; clue describes a wide-necked storage container. |
+| БИСЕР | PASS | Standard noun; clue describes small perforated beads. |
+| БУЛКА | PASS | Standard noun; clue describes a small bread product. |
+| БУТЕРБРОД | PASS | Standard noun; clue describes bread with a topping. |
+| ВЕНИК | PASS | Standard noun; clue describes tied dry branches/stems used for sweeping. |
+| ВЕШАЛКА | PASS | Standard noun; clue describes a clothes-hanging device. |
+| ВИНТ | PASS | Standard noun; clue describes a threaded fastener. |
+| ВИХРЬ | PASS | Standard noun; clue describes a rotating air movement. |
+| ГАЗОН | PASS | Standard noun; clue describes a maintained grass-covered area. |
+| ГРОМ | PASS | Standard noun; clue describes the sound associated with lightning in a thunderstorm. |
+| ГУБКА | PASS | Standard noun; clue describes a soft porous cleaning item. |
+| ЖЕЛТОК | PASS | Standard noun; clue correctly identifies the yellow part of an egg. |
+| ЗЕФИР | PASS | Standard noun; clue describes a light fruit-purée confection. |
+
+Batch 013 screening result: 14 PASS.
+
+## Batch 014
+
+| Answer | Result | Finding |
+|---|---|---|
+| ВОСК | PASS | Standard noun; clue describes wax used in candles and polishes. |
+| ГОЛУБИКА | PASS | Standard noun; clue describes a dark-blue berry growing on low shrubs. |
+| ДОЛИНА | PASS | Standard noun; clue describes an elongated lowland between hills or slopes. |
+| ЗАЩИТА | PASS | Standard noun; clue describes actions or means of preventing harm. |
+| ЗВОН | PASS | Standard noun; clue describes a clear ringing sound. |
+| ИВА | PASS | Standard noun; clue describes a willow with flexible branches. |
+| ИНЕЙ | PASS | Standard noun; clue describes ice crystals deposited on cold surfaces. |
+| КАШТАН | PASS | Standard noun; clue selects the horse-chestnut tree/fruit meaning. |
+| КОБРА | PASS | Standard noun; clue describes the characteristic hood display of a cobra. |
+| КОРМУШКА | PASS | Standard noun; clue describes a device/container for feeding animals. |
+| КРОНА | PASS | Standard noun; clue describes the branched upper part of a tree. |
+| МЯТА | PASS | Standard noun; clue describes an aromatic herb used in food and drinks. |
+| НАКЛЕЙКА | PASS | Standard noun; clue describes an adhesive-backed image or label. |
+| НОТЫ | PASS | Plural form commonly used for written musical notation; clue matches the notation symbols. |
+
+Batch 014 screening result: 14 PASS.
+
+## Batch 015
+
+| Answer | Result | Finding |
+|---|---|---|
+| БРУСОК | PASS | Standard noun; clue describes a small rectangular piece of solid material. |
+| БУМАЖНИК | PASS | Standard noun; clue describes a wallet/case for banknotes and documents. |
+| БУЛЬВАР | PASS | Standard noun; clue describes a broad tree-lined urban street or promenade. |
+| ВАЛЬС | PASS | Standard noun; clue correctly identifies a partner dance in triple meter. |
+| ВЕЛИКАН | PASS | Standard noun; clue describes an exceptionally large or strong person in tales. |
+| ВОСХОД | PASS | Standard noun; clue describes the sun appearing above the horizon. |
+| ВЫМПЕЛ | PASS | Standard noun; clue describes a small narrow flag used as a signal or marker. |
+| ДОБЫЧА | PASS | Standard noun; clue selects the extraction-of-resources meaning. |
+| ДОСУГ | PASS | Standard noun; clue describes free time after obligations. |
+| ДРАМА | PASS | Standard noun; clue describes a dramatic literary work or performance with serious conflict. |
+| ЖАВОРОНОК | PASS | Standard noun; clue describes a songbird known for singing in flight. |
+| ЖАНР | PASS | Standard noun; clue describes a category of works sharing characteristics. |
+| ЗАЛИВ | PASS | Standard noun; clue describes a part of a sea/ocean extending into land. |
+| КАЛИНА | PASS | Standard noun; clue describes the shrub with white blossoms and red berry clusters. |
+
+Batch 015 screening result: 14 PASS.
+
+## Updated cross-batch findings
+
+- 182/182 entries were inspected in this second-pass screening across batches 003–015.
+- 178 have no obvious spelling or clue-to-answer defect in this screening.
+- 4 require follow-up: `КАМЫШ` (botanical precision), `БОТИНКИ` (lemma/inflection metadata and clue wording), `ДИНОЗАВР` (scientific precision: birds are surviving dinosaurs), and `ГОЛЬФЫ` (lemma/inflection metadata).
 - These counts are screening outcomes, not external-source certification.
 - The batches contain no per-record external lexicographic source references in their current shape. Therefore this review does not satisfy the evidence requirements for V2 `verified`.
 - Existing status values remain unchanged.
