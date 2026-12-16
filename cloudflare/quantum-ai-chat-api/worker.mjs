@@ -5,7 +5,7 @@ import { isAllowedCloudletQuery } from "./search-policy.mjs";
 
 const MODEL = "@cf/qwen/qwen3.8-27b";
 const ALLOWED_ORIGIN = "https://mexicanohair2.github.io";
-const MAX_BODY_CHARS = 2_000_000;
+const MAX_BODY_BYTES = 2_000_000;
 const MAX_IMAGE_DATA_URL_CHARS = 1_400_000;
 const MAX_HISTORY_MESSAGES = 8;
 const MAX_HISTORY_CHARS = 9000;
@@ -409,10 +409,7 @@ export async function handleChat(request, env, user) {
     throw new HttpError(503, "Сервер ИИ ещё не настроен.");
   }
 
-  const declaredLength = Number(request.headers.get("Content-Length") || 0);
-  if (declaredLength > MAX_BODY_CHARS) throw new HttpError(413, "Сообщение слишком большое.");
-  const raw = await request.text();
-  if (raw.length > MAX_BODY_CHARS) throw new HttpError(413, "Сообщение слишком большое.");
+  const raw = await readRequestTextLimited(request, MAX_BODY_BYTES);
 
   let body;
   try {
