@@ -57,7 +57,6 @@ test('solves a directed four-clue network with exactly one outgoing answer per c
 
   const result = solveSlotsCsp(slots, [...fourWords, entry('tree', 'ДЕРЕВО', 'Растение с одним стволом и кроной.')], {
     seed: 42,
-    requiredImageCount: 0,
     minimumLogicClueCells: 0,
     maxNodes: 1000,
     maxTimeMs: 1000,
@@ -643,7 +642,7 @@ test('CSP preserves the fixed downward lower-right terminal slot', () => {
     requiredImageCount: 0,
     minimumLogicClueCells: 0,
     requireEveryClueStarts: false,
-    allowedDirections: ['right', 'left', 'down', 'up'],
+    allowedDirections: ['right', 'down'],
     maxNodes: 100,
     maxTimeMs: 500
   });
