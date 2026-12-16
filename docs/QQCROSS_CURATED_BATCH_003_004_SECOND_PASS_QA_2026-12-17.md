@@ -27,7 +27,7 @@ All 28 source records remain `editorial_reviewed`. This report does not promote 
 | ПРИЧАЛ | PASS | Standard noun; clue matches a vessel mooring/berthing structure. |
 | БАГАЖНИК | PASS | Common noun; clue selects the vehicle-luggage meaning. |
 | СУМЕРКИ | PASS | Plural-only/common plural noun; clue correctly selects evening twilight. |
-| ПРОСТЫНЯ | PASS | Standard noun; clue matches bed linen. |
+| ПРОСТЫНЯ | PASS | Standard noun; clue is semantically correct; wording could be tightened to “Ткань, которой застилают кровать.” |
 | БЕЛОЧКА | PASS | Common diminutive/lexicalized form; clue is semantically suitable. Preserve its relationship to the base form “белка” in a future lemma-aware export. |
 
 Batch 003 screening result: 13 PASS, 1 REVIEW.
@@ -37,7 +37,7 @@ Batch 003 screening result: 13 PASS, 1 REVIEW.
 | Answer | Result | Finding |
 |---|---|---|
 | БЛЮДО | PASS | Standard noun; clue selects the tableware meaning. |
-| БОТИНКИ | REVIEW | Correct common plural form, but not the canonical singular lemma; the dictionary form is “ботинок”. Keep only if plural answers are intentionally allowed and the future V2 record stores lemma plus grammatical form. Do not silently normalize the answer to singular because that changes the crossword answer. |
+| БОТИНКИ | REVIEW | Correct common plural form, but not the canonical singular lemma; the dictionary form is “ботинок”. The clue's “часть голени” is also imprecise; “стопу и щиколотку” is safer. Keep only if plural answers are intentionally allowed and V2 stores lemma plus grammatical form. Do not silently normalize the crossword answer to singular. |
 | ВЕТКА | PASS | Standard noun; clue matches a tree branch. |
 | ВОДОПАД | PASS | Standard noun; clue is clear and semantically correct. |
 | ВОЛЧОК | PASS | Standard noun; clue selects the spinning toy meaning. |
@@ -299,4 +299,4 @@ The Moscow source notes that “камыш” is often used colloquially for dif
 
 ## Decision
 
-Do not change source records or promote statuses in this pass. Route the two REVIEW items to the batch owner for a wording/lemma decision. Keep all other records at their current `editorial_reviewed` status until their per-record provenance, licensing and V2 evidence requirements are met.
+Do not change source records or promote statuses in this pass. Route the four REVIEW items to the batch owner for wording, scientific-precision or lemma/inflection decisions. Keep all other records at their current `editorial_reviewed` status until their per-record provenance, licensing and V2 evidence requirements are met.
