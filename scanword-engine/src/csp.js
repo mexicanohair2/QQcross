@@ -169,10 +169,7 @@ function hasUnassignedOutgoingOption(questionKeys, unassignedSlots, directionUse
     if ((directionUse.get(clueKey)?.size ?? 0) > 0) continue;
 
     const possible = unassignedSlots.some(slot =>
-      slot.directionOptions.some(option =>
-        pointKey(option.clueCell) === clueKey
-        && !directionUse.get(clueKey)?.has(option.direction)
-      )
+      slot.directionOptions.some(option => pointKey(option.clueCell) === clueKey)
     );
     if (!possible) return false;
   }
@@ -805,7 +802,9 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
       type: assignment.entry.type ?? 'text',
       difficulty: assignment.entry.difficulty ?? 1,
       tags: Array.isArray(assignment.entry.tags) ? [...assignment.entry.tags] : [],
-      special: slot.special ?? null
+      special: slot.special ?? null,
+      thematicSpecial: slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
+        && options.markThematicSpecial === true
     };
   });
 
