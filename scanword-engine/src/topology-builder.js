@@ -79,14 +79,14 @@ function toRoleGrid(matrix) {
 
 function countInteriorQuestions(matrix) {
   return matrix.slice(1).reduce(
-    (total, row) => total + row.slice(1, CONFIG.WIDTH - 1).filter(value => value === '#').length,
+    (total, row) => total + row.split('').slice(1, CONFIG.WIDTH - 1).filter(value => value === '#').length,
     0
   );
 }
 
 function countCenterQuestions(matrix) {
   return matrix.slice(3, 9).reduce(
-    (total, row) => total + row.slice(3, 6).filter(value => value === '#').length,
+    (total, row) => total + row.split('').slice(3, 6).filter(value => value === '#').length,
     0
   );
 }
