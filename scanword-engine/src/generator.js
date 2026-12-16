@@ -262,7 +262,7 @@ export function enforceCrossingArcConsistency(domains, foldYo = false, diagnosti
 function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requirements = {}) {
   if (!indexes) return null;
   const normalizeInitial = letter => foldYo && letter === 'Ё' ? 'Е' : letter;
-  const requiredImageCount = requirements.requiredImageCount ?? 4;
+  const requiredImageCount = requirements.requiredImageCount ?? 0;
   const minimumLogicClueCells = requirements.minimumLogicClueCells ?? 3;
   const allowedShortAnswerKeys = new Set(ALLOWED_SPECIAL_SHORT_ANSWERS.map(answer =>
     canonicalAnswerKey(answer, { foldYo })
@@ -513,14 +513,15 @@ export function generateScanword(inputDictionary, options = {}) {
     maxCspTimeMs,
     Number.isFinite(options.specialMaxCspTimeMs) ? options.specialMaxCspTimeMs : 1500
   );
-  const requiredImageCount = options.requiredImageCount ?? 4;
+  const requestedImageCount = options.requiredImageCount;
   const minimumLogicClueCells = options.minimumLogicClueCells ?? 3;
   const rejectedReasons = Object.create(null);
   const attempts = [];
 
-  if (!Number.isInteger(requiredImageCount) || requiredImageCount < 0 || requiredImageCount > 4) {
+  if (requestedImageCount !== undefined
+    && (!Number.isInteger(requestedImageCount) || requestedImageCount < 0 || requestedImageCount > 4)) {
     return fail('INVALID_IMAGE_COUNT', seed, started, attempts, rejectedReasons, {
-      requiredImageCount,
+      requiredImageCount: requestedImageCount,
       allowedRange: { minimum: 0, maximum: 4 }
     });
   }
@@ -530,7 +531,10 @@ export function generateScanword(inputDictionary, options = {}) {
   }
 
   const prepared = prepareDictionary(inputDictionary, { foldYo: options.foldYo === true });
-  if (prepared.stats.withImages < requiredImageCount || prepared.stats.logicEntries < minimumLogicClueCells) {
+  const availableImageKeys = new Set(prepared.entries.map(entry => entry.imageKey).filter(Boolean)).size;
+  const requiredImageCount = requestedImageCount
+    ?? Math.floor(random() * (Math.min(4, availableImageKeys) + 1));
+  if (availableImageKeys < requiredImageCount || prepared.stats.logicEntries < minimumLogicClueCells) {
     return fail('INSUFFICIENT_DICTIONARY', seed, started, attempts, rejectedReasons, {
       dictionaryStats: prepared.stats,
       dictionaryErrors: prepared.errors.slice(0, 20)
