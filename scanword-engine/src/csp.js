@@ -23,133 +23,81 @@ function validateSlotGeometry(slot) {
     || slot.endpoints.length !== 2
     || !Array.isArray(slot.coordinates)
     || slot.coordinates.length !== slot.length
-  ) return false;
-  const firstKey = pointKey(slot.endpoints[0]);
-  const lastKey = pointKey(slot.endpoints[1]);
-
-  if (slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY') {
-    if (
-      slot.length !== 11
-      || slot.directionOptions.length !== 1
-      || pointKey(slot.endpoints[0]) !== '0,1'
-      || slot.endpoints[1]?.row !== CONFIG.HEIGHT
-      || slot.endpoints[1]?.col !== 1
-      || slot.endpoints[1]?.boundary !== true
-    ) return false;
-    const option = slot.directionOptions[0];
-    if (
-      pointKey(option.clueCell) !== '0,1'
-      || option.direction !== 'down'
-      || !option.terminalCell?.boundary
-      || option.terminalCell.row !== CONFIG.HEIGHT
-      || option.terminalCell.col !== 1
-      || option.coordinates.length !== 11
-    ) return false;
-    return option.coordinates.every((coordinate, index) =>
-      coordinate.row === index + 1
-      && coordinate.col === 1
-      && slot.coordinates[index]?.row === coordinate.row
-      && slot.coordinates[index]?.col === coordinate.col
-    );
-  }
-
-  if (slot.special === 'LEFT_BORDER_RIGHT_BOUNDARY') {
-    if (
-      slot.length !== CONFIG.WIDTH - 1
-      || slot.directionOptions.length !== 1
-      || ![1, 2].includes(slot.endpoints[0]?.row)
-      || pointKey(slot.endpoints[0]) !== slot.endpoints[0].row + ',0'
-      || slot.endpoints[1]?.row !== slot.endpoints[0].row
-      || slot.endpoints[1]?.col !== CONFIG.WIDTH
-      || slot.endpoints[1]?.boundary !== true
-    ) return false;
-    const option = slot.directionOptions[0];
-    if (
-      pointKey(option.clueCell) !== slot.endpoints[0].row + ',0'
-      || option.direction !== 'right'
-      || !option.terminalCell?.boundary
-      || option.terminalCell.row !== slot.endpoints[0].row
-      || option.terminalCell.col !== CONFIG.WIDTH
-      || option.coordinates.length !== CONFIG.WIDTH - 1
-    ) return false;
-    return option.coordinates.every((coordinate, index) =>
-      coordinate.row === slot.endpoints[0].row
-      && coordinate.col === index + 1
-      && slot.coordinates[index]?.row === coordinate.row
-      && slot.coordinates[index]?.col === coordinate.col
-    );
-  }
-
-  if (
-    slot.endpoints.some(endpoint =>
-      endpoint.boundary
-      || !Number.isInteger(endpoint.row)
-      || !Number.isInteger(endpoint.col)
-      || endpoint.row < 0 || endpoint.row >= CONFIG.HEIGHT
-      || endpoint.col < 0 || endpoint.col >= CONFIG.WIDTH
-    )
-    || slot.directionOptions.length !== 2
+    || !Array.isArray(slot.directionOptions)
+    || slot.directionOptions.length !== 1
   ) return false;
 
-  const [start, end] = slot.endpoints;
-  const horizontal = start.row === end.row;
-  const vertical = start.col === end.col;
-  if (horizontal === vertical) return false;
-  const distance = Math.abs(end.row - start.row) + Math.abs(end.col - start.col);
-  if (distance !== slot.length + 1) return false;
+  const option = slot.directionOptions[0];
+  const direction = option?.direction;
+  const vector = DIRECTIONS[direction];
+  if (!vector || !['right', 'down'].includes(direction)) return false;
+  const clue = slot.endpoints[0];
+  const terminal = slot.endpoints[1];
+  if (!clue || !terminal || pointKey(option.clueCell) !== pointKey(clue)
+    || pointKey(option.terminalCell) !== pointKey(terminal)) return false;
+  if (option.coordinates.length !== slot.length
+    || slot.coordinates.length !== slot.length) return false;
 
-  const rowStep = Math.sign(end.row - start.row);
-  const colStep = Math.sign(end.col - start.col);
   for (let index = 0; index < slot.length; index++) {
     const expected = {
-      row: start.row + rowStep * (index + 1),
-      col: start.col + colStep * (index + 1)
+      row: clue.row + vector.dr * (index + 1),
+      col: clue.col + vector.dc * (index + 1)
     };
+    const coordinate = slot.coordinates[index];
+    const optionCoordinate = option.coordinates[index];
     if (
-      slot.coordinates[index]?.row !== expected.row
-      || slot.coordinates[index]?.col !== expected.col
+      coordinate?.row !== expected.row
+      || coordinate?.col !== expected.col
+      || optionCoordinate?.row !== expected.row
+      || optionCoordinate?.col !== expected.col
+      || expected.row < 0
+      || expected.col < 0
+      || expected.row >= CONFIG.HEIGHT
+      || expected.col >= CONFIG.WIDTH
     ) return false;
   }
 
-  const expectedDirections = horizontal ? new Set(['right', 'left']) : new Set(['down', 'up']);
-  if (
-    slot.directionOptions.length !== expectedDirections.size
-    || slot.directionOptions.some(option => !expectedDirections.has(option.direction))
-  ) return false;
+  const last = slot.coordinates[slot.coordinates.length - 1];
+  const expectedTerminal = {
+    row: last.row + vector.dr,
+    col: last.col + vector.dc
+  };
+  if (expectedTerminal.row !== terminal.row || expectedTerminal.col !== terminal.col) return false;
 
-  for (const option of slot.directionOptions ?? []) {
-    const vector = DIRECTIONS[option.direction];
-    if (!vector || !option.clueCell || !option.terminalCell) return false;
-
-    const clueKey = pointKey(option.clueCell);
-    const terminalKey = pointKey(option.terminalCell);
-    if (!(
-      (clueKey === firstKey && terminalKey === lastKey)
-      || (clueKey === lastKey && terminalKey === firstKey)
-    )) return false;
-
-    if (!Array.isArray(option.coordinates) || option.coordinates.length !== slot.length) return false;
-    const baseCoordinates = new Set(slot.coordinates.map(pointKey));
-    if (option.coordinates.some(coordinate => !baseCoordinates.has(pointKey(coordinate)))) return false;
-    for (let index = 0; index < option.coordinates.length; index++) {
-      const expectedRow = option.clueCell.row + vector.dr * (index + 1);
-      const expectedCol = option.clueCell.col + vector.dc * (index + 1);
-      if (
-        option.coordinates[index].row !== expectedRow
-        || option.coordinates[index].col !== expectedCol
-        || expectedRow < 0
-        || expectedCol < 0
-        || expectedRow >= CONFIG.HEIGHT
-        || expectedCol >= CONFIG.WIDTH
-      ) return false;
-    }
-    const last = option.coordinates[option.coordinates.length - 1];
-    const terminalRow = last.row + vector.dr;
-    const terminalCol = last.col + vector.dc;
-    if (terminalRow !== option.terminalCell.row || terminalCol !== option.terminalCell.col) return false;
+  if (slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY') {
+    return slot.length === 11
+      && pointKey(clue) === '0,1'
+      && direction === 'down'
+      && terminal.boundary === true
+      && terminal.row === CONFIG.HEIGHT
+      && terminal.col === 1
+      && slot.coordinates.every((coordinate, index) =>
+        coordinate.row === index + 1 && coordinate.col === 1
+      );
   }
 
-  return slot.directionOptions.length > 0;
+  if (slot.special === 'BOARD_BOUNDARY') {
+    if (terminal.boundary !== true) return false;
+    return direction === 'right'
+      ? terminal.row === clue.row
+        && terminal.col === CONFIG.WIDTH
+        && last.col === CONFIG.WIDTH - 1
+      : terminal.col === clue.col
+        && terminal.row === CONFIG.HEIGHT
+        && last.row === CONFIG.HEIGHT - 1;
+  }
+
+  if (slot.special != null || terminal.boundary === true) return false;
+  if (
+    !Number.isInteger(terminal.row)
+    || !Number.isInteger(terminal.col)
+    || terminal.row < 0 || terminal.row >= CONFIG.HEIGHT
+    || terminal.col < 0 || terminal.col >= CONFIG.WIDTH
+  ) return false;
+
+  return direction === 'right'
+    ? clue.row === terminal.row && terminal.col > clue.col
+    : clue.col === terminal.col && terminal.row > clue.row;
 }
 
 function calculateSlotDegrees(slots) {
