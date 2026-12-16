@@ -28,11 +28,14 @@ async function main() {
     const result = generateScanword(dictionary, options);
     const special = result.ok
       ? result.scanword.words.filter(word =>
-          word.special === "ELEVEN_LETTER_BOTTOM_BOUNDARY"
+          word.thematicSpecial === true
+          && word.clue?.row === 0
+          && word.clue?.col === 1
+          && word.direction === "down"
           && word.answer.length === 11
         )
       : [];
-    const selectedPlanKeys = (result.stats?.specialElevenPlanDiagnostics ?? [])
+    const selectedPlanKeys = (result.specialElevenPlanDiagnostics ?? result.stats?.specialElevenPlanDiagnostics ?? [])
       .map(item => item.selectedPlanKey)
       .filter(Boolean);
     assert.equal(
@@ -47,7 +50,7 @@ async function main() {
       generatedSpecial: special.length === 1,
       elapsedMs: result.stats?.elapsedMs ?? result.elapsedMs,
       nodes: result.stats?.nodes ?? result.nodes,
-      planDiagnostics: result.stats?.specialElevenPlanDiagnostics ?? null,
+      planDiagnostics: result.specialPlanDiagnostics ?? result.stats?.specialElevenPlanDiagnostics ?? null,
       attempts: result.stats?.specialElevenFailureDiagnostics ?? result.attempts,
       failure: result.ok ? null : {
         reason: result.reason,
