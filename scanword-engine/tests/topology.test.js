@@ -153,7 +153,7 @@ test('every scaffold satisfies full borders, exact clue ownership, two 11-letter
 test('rejects a topology with a missing top-row question', () => {
   const rows = getTopologyScaffolds()[0].map(row => row.split(''));
   rows[0][7] = '.';
-  const result = validateTopology(gridFromRows(rows.map(row => row.join(''))), { requireConnected: true });
+  const result = validateTopology(gridFromRows(rows.map(row => row.join(''))), { requireConnected: false });
   assert.ok(result.errors.some(error => error.type === 'TOP_ROW_NOT_QUESTION'));
 });
 
@@ -164,4 +164,13 @@ test('seeded topology selection is deterministic and always uses a validated mas
   assert.equal(second.ok, true);
   assert.deepEqual(first.topology.pattern, second.topology.pattern);
   assert.equal(first.topology.validation.valid, true);
+});
+
+test('rejects any third 11-letter slot even when relaxed validation flags are passed', () => {
+  const rows = getTopologyScaffolds()[0].map(row => row.split(''));
+  for (let row = 1; row < 12; row++) rows[row][3] = '.';
+  const result = validateTopology(gridFromRows(rows.map(row => row.join(''))), {
+    requireConnected: false
+  });
+  assert.ok(result.errors.some(error => error.type === 'UNEXPECTED_ELEVEN_SLOT_COUNT'));
 });
