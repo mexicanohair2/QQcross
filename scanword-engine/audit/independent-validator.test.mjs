@@ -1,0 +1,174 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { validateSerializedScanword } from "./independent-validator.mjs";
+
+const MASK = [
+  ".#######",
+  "#.......",
+  "#.......",
+  "#.......",
+  "#....###",
+  "#..#....",
+  "#...#...",
+  "#..#....",
+  "#...####",
+  "#..#....",
+  "#.......",
+  "#..#...."
+];
+const ALPHABET = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
+
+function letterAt(row, col) {
+  const index = (row * 17 + col * 13 + row * col * 7 + row * row * 3 + col * col * 5) % ALPHABET.length;
+  return ALPHABET[index];
+}
+
+function buildValidFixture() {
+  const grid = Array.from({ length: 12 }, (_, row) =>
+    Array.from({ length: 8 }, (_, col) => ({
+      row, col, type: row === 0 && col === 0 ? "corner" : "unassigned",
+      letter: null, questionIds: [], wordIds: []
+    }))
+  );
+
+  for (let row = 0; row < 12; row++) {
+    for (let col = 0; col < 8; col++) {
+      if (row === 0 && col === 0) continue;
+      const isQuestion = MASK[row][col] === "#";
+      grid[row][col] = {
+        row, col,
+        type: isQuestion ? "question" : "letter",
+        letter: isQuestion ? null : letterAt(row, col),
+        questionIds: [],
+        wordIds: []
+      };
+    }
+  }
+
+  const slots = [];
+  for (let row = 0; row < 12; row++) {
+    for (let col = 0; col < 8; col++) {
+      if (grid[row][col].type !== "question") continue;
+      const found = [];
+      for (const [direction, dr, dc] of [["right", 0, 1], ["down", 1, 0]]) {
+        const coordinates = [];
+        let nextRow = row + dr;
+        let nextCol = col + dc;
+        while (nextRow >= 0 && nextRow < 12 && nextCol >= 0 && nextCol < 8
+          && grid[nextRow][nextCol].type === "letter") {
+          coordinates.push({ row: nextRow, col: nextCol });
+          nextRow += dr;
+          nextCol += dc;
+        }
+        if (coordinates.length >= 2) found.push({ direction, coordinates, terminal: { row: nextRow, col: nextCol } });
+      }
+      assert.equal(found.length, 1, "fixture clue must own exactly one directed answer at " + row + "," + col);
+      slots.push({ clue: { row, col }, ...found[0] });
+    }
+  }
+
+  const words = [];
+  const questions = [];
+  for (let index = 0; index < slots.length; index++) {
+    const slot = slots[index];
+    const id = "w" + (index + 1);
+    const questionId = "q" + (index + 1);
+    const answer = slot.coordinates.map(point => letterAt(point.row, point.col)).join("");
+    const isFirstMandatory = slot.clue.row === 0 && slot.clue.col === 1;
+    const terminalOutside = slot.terminal.row >= 12 || slot.terminal.col >= 8;
+    const special = isFirstMandatory
+      ? "ELEVEN_LETTER_BOTTOM_BOUNDARY"
+      : terminalOutside ? "BOARD_BOUNDARY" : null;
+    const questionText = "Проверочный вопрос " + (index + 1);
+
+    words.push({
+      id, answer, question: questionText, length: answer.length,
+      clue: slot.clue, direction: slot.direction,
+      coordinates: slot.coordinates, ...(special ? { special } : {})
+    });
+    questions.push({
+      id: questionId, wordId: id, text: questionText,
+      clue: slot.clue, direction: slot.direction, length: answer.length,
+      imageKey: null
+    });
+    grid[slot.clue.row][slot.clue.col].questionIds.push(questionId);
+    for (const point of slot.coordinates) grid[point.row][point.col].wordIds.push(id);
+  }
+
+  return { width: 8, height: 12, grid, words, questions, metadata: { valid: true } };
+}
+
+test("accepts a structurally valid 8×12 serialized board", () => {
+  const board = buildValidFixture();
+  const report = validateSerializedScanword(board);
+  assert.equal(report.valid, true, JSON.stringify(report.errors));
+  assert.equal(report.metrics.totalCells, 96);
+  assert.equal(report.metrics.connectedWords, board.words.length);
+  assert.equal(report.metrics.questionCells, board.questions.length);
+});
+
+test("rejects dimensions other than 8×12", () => {
+  const board = buildValidFixture();
+  board.width = 7;
+  const report = validateSerializedScanword(board);
+  assert.ok(report.errors.some(error => error.type === "INVALID_DIMENSIONS"));
+});
+
+test("rejects an orphan letter cell", () => {
+  const board = buildValidFixture();
+  const clue = board.grid[1][0];
+  clue.type = "letter";
+  clue.letter = "Я";
+  clue.questionIds = [];
+  clue.wordIds = [];
+  const report = validateSerializedScanword(board);
+  assert.ok(report.errors.some(error => error.type === "ORPHAN_LETTER"));
+});
+
+test("rejects directions other than RIGHT and DOWN", () => {
+  const board = buildValidFixture();
+  board.words[2].direction = "left";
+  const report = validateSerializedScanword(board);
+  assert.ok(report.errors.some(error => error.type === "DISALLOWED_ANSWER_DIRECTION"));
+});
+
+test("rejects duplicate outgoing answers from one clue", () => {
+  const board = buildValidFixture();
+  const original = board.words[2];
+  const duplicate = {
+    ...original,
+    id: "duplicate-outgoing",
+    question: "Дублирующий вопрос",
+    coordinates: original.coordinates.map(point => ({ ...point }))
+  };
+  board.words.push(duplicate);
+  board.questions.push({
+    id: "duplicate-question", wordId: duplicate.id, text: duplicate.question,
+    clue: { ...duplicate.clue }, direction: duplicate.direction,
+    length: duplicate.length, imageKey: null
+  });
+  board.grid[duplicate.clue.row][duplicate.clue.col].questionIds.push("duplicate-question");
+  for (const point of duplicate.coordinates) {
+    board.grid[point.row][point.col].wordIds.push(duplicate.id);
+  }
+  const report = validateSerializedScanword(board);
+  assert.ok(report.errors.some(error => error.type === "QUESTION_OUTGOING_COUNT"));
+});
+
+test("rejects disconnected word components using shared letter coordinates only", () => {
+  const board = buildValidFixture();
+  const isolated = board.words.find(word => word.clue.row > 0 && word.clue.col > 0);
+  assert.ok(isolated);
+  isolated.coordinates = [];
+  const report = validateSerializedScanword(board);
+  assert.ok(report.errors.some(error => error.type === "DISCONNECTED_WORD_GRAPH"));
+});
+
+test("rejects malformed mandatory 11-letter paths", () => {
+  const board = buildValidFixture();
+  const first = board.words.find(word => word.clue.row === 0 && word.clue.col === 1);
+  first.clue = { row: 0, col: 2 };
+  const report = validateSerializedScanword(board);
+  assert.ok(report.errors.some(error => error.type === "MALFORMED_SPECIAL_ELEVEN_PATH"));
+  assert.ok(report.errors.some(error => error.type === "MANDATORY_ELEVEN_SLOT_MISSING"));
+});
