@@ -184,3 +184,19 @@ test("rejects interior clue cells in the rightmost column", () => {
   const report = validateSerializedScanword(board);
   assert.ok(report.errors.some(error => error.type === "RIGHT_COLUMN_INTERIOR_QUESTION"));
 });
+
+test("requires the structural 11-letter DOWN answer from the top-right clue", () => {
+  const board = buildValidFixture();
+  const index = board.words.findIndex(word => word.clue.row === 0 && word.clue.col === 7);
+  assert.notEqual(index, -1);
+  const [removed] = board.words.splice(index, 1);
+  const questionIndex = board.questions.findIndex(question => question.wordId === removed.id);
+  const [question] = board.questions.splice(questionIndex, 1);
+  board.grid[0][7].questionIds = [];
+  for (const point of removed.coordinates) {
+    board.grid[point.row][point.col].wordIds =
+      board.grid[point.row][point.col].wordIds.filter(id => id !== removed.id);
+  }
+  const report = validateSerializedScanword(board);
+  assert.ok(report.errors.some(error => error.type === "MANDATORY_RIGHT_EDGE_ELEVEN_SLOT_MISSING"));
+});
