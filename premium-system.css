@@ -499,6 +499,7 @@ html[data-qq-theme] #app .game-screen .scanword-board .scan-cell:focus-visible{
 
 /* Theme-aware premium surfaces: preserve every existing palette and light appearance. */
 html[data-qq-theme] #app .screen:not(.game-screen) .home-hero{
+  color:var(--qq-theme-text)!important;
   border-color:var(--qq-theme-border)!important;
   background:
     radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--qq-theme-accent) 20%,transparent),transparent 68%),
