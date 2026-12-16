@@ -64,7 +64,7 @@ test('solves a directed four-clue network with exactly one outgoing answer per c
     requireEveryClueStarts: true
   });
 
-  assert.equal(result.ok, true, result.message);
+  assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(result.words.length, 4);
   assert.equal(new Set(result.words.map(word => word.answer)).size, 4);
   for (const key of ['1,1', '1,5', '5,1', '5,5']) {
