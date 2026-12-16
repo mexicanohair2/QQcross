@@ -43,6 +43,7 @@ export function analyzeMandatoryBorderCompatibility(inputEntries, options = {}) 
   let topRowCombinations = 0;
   let rowThreeCandidates = 0;
   let firstPrefixFailure = null;
+  let firstRowThreeBlocker = null;
 
   for (const first of elevenAnswers) {
     for (const second of elevenAnswers) {
@@ -88,6 +89,7 @@ export function analyzeMandatoryBorderCompatibility(inputEntries, options = {}) 
             rowThreeCandidates++;
             const length = rowThree.length;
             let compatible = true;
+            let blocker = null;
 
             for (let index = 0; index < 5; index++) {
               const topPrefix = topPrefixes[index];
@@ -95,17 +97,30 @@ export function analyzeMandatoryBorderCompatibility(inputEntries, options = {}) 
 
               if (topColumn <= length) {
                 const requiredThirdLetter = rowThree[topColumn - 1];
-                if (!answers.some(answer =>
+                const hasSupport = answers.some(answer =>
                   answer.length >= 3
                   && answer.startsWith(topPrefix)
                   && answer[2] === requiredThirdLetter
-                )) {
+                );
+                if (!hasSupport) {
                   compatible = false;
+                  blocker = {
+                    reason: 'NO_THIRD_LETTER_SUPPORT',
+                    topColumn,
+                    topPrefix,
+                    requiredThirdLetter
+                  };
                   break;
                 }
               } else if (topColumn === length + 1
                 && !allowedShortAnswers.has(topPrefix)) {
                 compatible = false;
+                blocker = {
+                  reason: 'TERMINATION_PREFIX_NOT_APPROVED_SHORT',
+                  topColumn,
+                  topPrefix,
+                  allowedShortAnswers: [...allowedShortAnswers]
+                };
                 break;
               }
             }
@@ -119,6 +134,16 @@ export function analyzeMandatoryBorderCompatibility(inputEntries, options = {}) 
                 rowThree,
                 topPrefixes
               });
+            } else if (!firstRowThreeBlocker) {
+              firstRowThreeBlocker = {
+                firstMandatoryDown: first,
+                secondMandatoryDown: second,
+                rowOne,
+                rowTwo,
+                rowThree,
+                topPrefixes,
+                blocker
+              };
             }
           }
         }
@@ -134,6 +159,7 @@ export function analyzeMandatoryBorderCompatibility(inputEntries, options = {}) 
     topRowCombinations,
     rowThreeCandidates,
     firstPrefixFailure,
+    firstRowThreeBlocker,
     allowedShortAnswers: [...allowedShortAnswers],
     firstCompatibleCandidate: candidatePairs[0] ?? null
   };
