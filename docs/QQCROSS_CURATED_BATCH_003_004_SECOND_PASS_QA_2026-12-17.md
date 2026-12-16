@@ -254,6 +254,38 @@ Batch 010 screening result: 13 PASS, 1 REVIEW.
 - The batches contain no per-record external lexicographic source references in their current shape. Therefore this review does not satisfy the evidence requirements for V2 `verified`.
 - Existing status values remain unchanged.
 
+
+
+## Batch 011
+
+| Answer | Result | Finding |
+|---|---|---|
+| ДАЧА | PASS | Standard noun; clue describes a country house/plot used for rest and gardening. |
+| ДОЛОТО | PASS | Standard noun; clue matches a woodworking chisel. |
+| ДРЕЛЬ | PASS | Standard noun; clue describes an electric drilling tool. |
+| ДЫРКА | PASS | Common colloquial noun; clue matches a hole or small tear. |
+| ЁЖИК | PASS | Common diminutive noun; clue describes a hedgehog. |
+| ЖАРА | PASS | Standard noun; clue describes very hot air/weather. |
+| ИКРА | PASS | Standard noun; clue selects fish roe as food. |
+| КАРТОН | PASS | Standard noun; clue describes thick paperboard. |
+| КВАС | PASS | Standard noun; clue describes a traditional fermented bread-based drink. |
+| КЛЕЩ | PASS | Standard noun; clue matches a small arachnid that attaches to hosts. |
+| КОНУС | PASS | Standard geometric noun; clue gives the circular base and single apex. |
+| ЛУЖА | PASS | Standard noun; clue describes a small pool of water after rain or snowmelt. |
+| МАТРЁШКА | PASS | Standard noun; clue describes a nested wooden doll. |
+| МОРОЗИЛКА | PASS | Standard noun; clue describes a freezer compartment or appliance. |
+
+Batch 011 screening result: 14 PASS.
+
+## Updated cross-batch findings
+
+- 126/126 entries were inspected in this second-pass screening across batches 003–011.
+- 122 have no obvious spelling or clue-to-answer defect in this screening.
+- 4 require follow-up: `КАМЫШ` (botanical precision), `БОТИНКИ` (lemma/inflection metadata), `ДИНОЗАВР` (scientific precision: birds are surviving dinosaurs), and `ГОЛЬФЫ` (lemma/inflection metadata).
+- These counts are screening outcomes, not external-source certification.
+- The batches contain no per-record external lexicographic source references in their current shape. Therefore this review does not satisfy the evidence requirements for V2 `verified`.
+- Existing status values remain unchanged.
+
 ## Evidence consulted
 
 - OpenRussian dataset licensing page: https://en.openrussian.org/dictionary-data
