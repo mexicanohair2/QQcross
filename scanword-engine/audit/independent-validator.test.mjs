@@ -203,3 +203,34 @@ test("requires the structural 11-letter DOWN answer from the top-right clue", ()
   const report = validateSerializedScanword(board);
   assert.ok(report.errors.some(error => error.type === "MANDATORY_RIGHT_EDGE_ELEVEN_SLOT_MISSING"));
 });
+
+test("deterministic mutation sweep rejects an unassigned role at every board coordinate", () => {
+  const baseline = buildValidFixture();
+  assert.equal(validateSerializedScanword(baseline).valid, true);
+  for (let row = 0; row < 12; row++) {
+    for (let col = 0; col < 8; col++) {
+      const mutant = JSON.parse(JSON.stringify(baseline));
+      mutant.grid[row][col].type = "unassigned";
+      const report = validateSerializedScanword(mutant);
+      assert.equal(report.valid, false, "mutation escaped at " + row + "," + col);
+      assert.ok(report.errors.some(error =>
+        error.type === "UNASSIGNED_CELL" && error.row === row && error.col === col
+      ), "missing cell-role diagnostic at " + row + "," + col);
+    }
+  }
+});
+
+test("deterministic mutation sweep rejects a shifted first letter in every answer path", () => {
+  const baseline = buildValidFixture();
+  for (const original of baseline.words) {
+    const mutant = JSON.parse(JSON.stringify(baseline));
+    const word = mutant.words.find(item => item.id === original.id);
+    if (word.direction === "right") word.coordinates[0].col += 1;
+    else word.coordinates[0].row += 1;
+    const report = validateSerializedScanword(mutant);
+    assert.equal(report.valid, false, "coordinate mutation escaped for " + original.id);
+    assert.ok(report.errors.some(error =>
+      error.wordId === original.id && error.type === "NON_CONTIGUOUS_WORD"
+    ), "missing path diagnostic for " + original.id);
+  }
+});
