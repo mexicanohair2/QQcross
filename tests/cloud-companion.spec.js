@@ -229,7 +229,7 @@ test("Cloud cycles through distinct idle expressions and autonomous poses", asyn
   expect(["is-curious", "is-surprised", "is-playful", "is-love", "is-blink", "is-shy", "is-giggly", "is-bored", "is-excited"]).toContain(expression);
   await page.waitForFunction(() => Boolean(window.QQCloudCompanion.getState().pose), { timeout: 14000 });
   const pose = await page.evaluate(() => window.QQCloudCompanion.getState().pose);
-  expect(["is-stretching", "is-dancing", "is-peeking", "is-hovering", "is-spinning", "is-sneezing", "is-bouncy", "is-wobbling", "is-zooming", "is-curled", "is-orbiting"]).toContain(pose);
+  expect(["is-stretching", "is-dancing", "is-peeking", "is-hovering", "is-spinning", "is-sneezing", "is-bouncy", "is-wobbling", "is-zooming", "is-curled", "is-orbiting", "is-long-stretch", "is-side-stretch", "is-puffing"]).toContain(pose);
 });
 
 
@@ -237,18 +237,20 @@ test("Cloud has seven extra motion poses and eighteen additional replies", async
   await page.goto("/");
   const result = await page.evaluate(() => {
     const cloud = document.getElementById("qq-cloud-companion");
-    const poses = ["is-spinning", "is-sneezing", "is-bouncy", "is-wobbling", "is-zooming", "is-curled", "is-orbiting"];
+    const poses = ["is-spinning", "is-sneezing", "is-bouncy", "is-wobbling", "is-zooming", "is-curled", "is-orbiting", "is-long-stretch", "is-side-stretch", "is-puffing"];
     const animations = poses.map(name => {
       cloud.classList.add(name);
-      const target = name === "is-curled" ? cloud.querySelector(".qq-cloud-body") : cloud.querySelector(".qq-cloud-svg");
+      const target = ["is-curled", "is-long-stretch", "is-side-stretch", "is-puffing"].includes(name) ? cloud.querySelector(".qq-cloud-body") : cloud.querySelector(".qq-cloud-svg");
       const animation = getComputedStyle(target).animationName;
       cloud.classList.remove(name);
       return animation;
     });
-    return { animations, replyCount: window.QQCloudCompanion.getState().ambientReplyCount };
+    const state = window.QQCloudCompanion.getState();
+    return { animations, replyCount: state.ambientReplyCount, poseCount: state.poseCount };
   });
   expect(result.animations.every(name => name !== "none")).toBe(true);
   expect(result.replyCount).toBe(18);
+  expect(result.poseCount).toBe(14);
 });
 
 
