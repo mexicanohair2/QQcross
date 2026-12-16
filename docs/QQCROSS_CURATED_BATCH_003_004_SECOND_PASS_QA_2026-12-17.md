@@ -126,11 +126,44 @@ Batch 006 screening result: 14 PASS.
 - The batches contain no per-record external lexicographic source references in their current shape. Therefore this review does not satisfy the evidence requirements for V2 `verified`.
 - Existing status values remain unchanged.
 
+
+
+## Batch 007
+
+| Answer | Result | Finding |
+|---|---|---|
+| БАНТИК | PASS | Common diminutive noun; clue describes a decorative ribbon knot. |
+| БЕТОН | PASS | Standard noun; clue describes a common concrete mixture. |
+| БУДИЛЬНИК | PASS | Standard noun; clue matches an alarm clock. |
+| ГРАЧ | PASS | Standard noun; clue matches a corvid bird that nests in colonies. |
+| ДЕСЕРТ | PASS | Standard noun; clue describes a sweet course usually served after a meal. |
+| ДИНОЗАВР | REVIEW | The clue calls the entire group “вымершая древняя рептилия”. The Natural History Museum states that birds evolved from theropod dinosaurs and are the only surviving dinosaur lineage; most dinosaurs, not all dinosaurs, went extinct. This is a factual precision issue. Suggested clue: “Древнее пресмыкающееся, большинство видов которого вымерло; современные птицы произошли от этой группы.” |
+| КОРАБЛИК | PASS | Common diminutive noun; clue covers a small vessel or toy ship. |
+| КРОТ | PASS | Standard noun; clue matches a burrowing mammal. |
+| МИСКА | PASS | Standard noun; clue describes a deep bowl used for food. |
+| ОБЛОЖКА | PASS | Standard noun; clue matches the protective outside of a book/notebook. |
+| ПРИЧЕСКА | PASS | Standard noun; clue describes arranging/styling hair. |
+| СОЛОВЕЙ | PASS | Standard noun; clue describes a songbird known for its vocal performance. |
+| ТРАМПЛИН | PASS | Standard noun; clue matches a springboard/jump structure. |
+| ШНУРОК | PASS | Standard noun; clue matches a thin lace used to tie footwear. |
+
+Batch 007 screening result: 13 PASS, 1 REVIEW.
+
+## Updated cross-batch findings
+
+- 70/70 entries were inspected in this second-pass screening across batches 003–007.
+- 67 have no obvious spelling or clue-to-answer defect in this screening.
+- 3 require follow-up: `КАМЫШ` (botanical precision), `БОТИНКИ` (lemma/inflection metadata), and `ДИНОЗАВР` (scientific precision: birds are surviving dinosaurs).
+- These counts are screening outcomes, not external-source certification.
+- The batches contain no per-record external lexicographic source references in their current shape. Therefore this review does not satisfy the evidence requirements for V2 `verified`.
+- Existing status values remain unchanged.
+
 ## Evidence consulted
 
 - OpenRussian dataset licensing page: https://en.openrussian.org/dictionary-data
 - OpenRussian data repository and attribution notes: https://github.com/Badestrand/russian-dictionary
 - Official Moscow city nature authority, “Камыш, рогоз или тростник”: https://www.mos.ru/news/item/82358073/
+- Natural History Museum, “Why are birds the only surviving dinosaurs?”: https://www.nhm.ac.uk/discover/why-are-birds-the-only-surviving-dinosaurs.html
 
 The Moscow source notes that “камыш” is often used colloquially for different waterside plants and distinguishes the botanical genera камыш, рогоз and тростник. It supports the ambiguity warning; it does not by itself establish the exact intended taxon in the curated record.
 
