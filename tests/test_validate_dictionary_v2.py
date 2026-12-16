@@ -97,6 +97,13 @@ class GateTests(unittest.TestCase):
         self.assertTrue(any("ISO 8601 timestamp with timezone" in x for x in errors))
         self.assertTrue(any("absolute http(s) URL" in x for x in errors))
 
+    def test_created_at_must_match_rfc3339_datetime_grammar(self):
+        for value in ("2026-12-17 12:00:00+00:00", "2026-12-17T12:00+00:00"):
+            with self.subTest(value=value):
+                r=row()
+                r["created_at"]=value
+                self.assertTrue(any("ISO 8601 timestamp with timezone" in x for x in v.validate_record(r,1)))
+
     def test_candidate_requires_all_schema_check_flags_and_boolean_reviewed_field(self):
         r=row()
         del r["verification_checks"]["word_exists"]
