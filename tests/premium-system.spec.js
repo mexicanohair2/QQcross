@@ -277,6 +277,8 @@ test("premium surfaces follow the selected palette in dark and light appearance"
   });
   // Wait for the theme's color transition instead of sampling an intermediate RGB value.
   await expect.poll(() => hero.evaluate(node => getComputedStyle(node).color), { timeout: 2000 }).toBe(darkPalette.expectedText);
+  await expect.poll(() => hero.evaluate(node => getComputedStyle(node).borderTopColor), { timeout: 2000 }).toBe(darkPalette.expectedBorder);
+  darkPalette.heroBorder = await hero.evaluate(node => getComputedStyle(node).borderTopColor);
   darkPalette.heroText = await hero.evaluate(node => getComputedStyle(node).color);
   expect(darkPalette.heroBorder).toBe(darkPalette.expectedBorder);
   expect(darkPalette.heroText).toBe(darkPalette.expectedText);
@@ -304,6 +306,8 @@ test("premium surfaces follow the selected palette in dark and light appearance"
     };
   });
   await expect.poll(() => hero.evaluate(node => getComputedStyle(node).color), { timeout: 2000 }).toBe(lightPalette.expectedText);
+  await expect.poll(() => hero.evaluate(node => getComputedStyle(node).borderTopColor), { timeout: 2000 }).toBe(lightPalette.expectedBorder);
+  lightPalette.heroBorder = await hero.evaluate(node => getComputedStyle(node).borderTopColor);
   lightPalette.heroText = await hero.evaluate(node => getComputedStyle(node).color);
   expect(lightPalette.expectedBorder).not.toBe(darkPalette.expectedBorder);
   expect(lightPalette.heroBorder).toBe(lightPalette.expectedBorder);
