@@ -162,27 +162,23 @@ export function assembleScanword(assignments, options = {}) {
         || terminal.row !== CONFIG.HEIGHT
         || terminal.col !== 1
       ) {
-        fail('INVALID_SPECIAL_BOUNDARY_WORD', 'Неверная геометрия специального ответа из 11 букв.', {
+        fail('INVALID_SPECIAL_BOUNDARY_WORD', 'Неверная геометрия обязательного 11-буквенного ответа из (0,1).', {
           wordId: sourceWord.id, terminal
         });
       }
-    } else if (sourceWord.special === 'LEFT_BORDER_RIGHT_BOUNDARY') {
-      const exactCoordinates = sourceWord.coordinates.every((point, index) =>
-        point.row === clue.row && point.col === index + 1
-      );
-      const enabled = options.allowLeftBorderRightBoundary === true;
-      if (
-        !enabled
-        || answer.length !== CONFIG.WIDTH - 1
-        || ![1, 2].includes(clue.row)
-        || clue.col !== 0
-        || sourceWord.direction !== 'right'
-        || !exactCoordinates
-        || terminal.row !== clue.row
-        || terminal.col !== CONFIG.WIDTH
-      ) {
-        fail('INVALID_SPECIAL_BOUNDARY_WORD', 'Исключение левой границы разрешено только для строк 1 и 2, вправо на всю ширину поля.', {
-          wordId: sourceWord.id, terminal, enabled
+    } else if (sourceWord.special === 'BOARD_BOUNDARY') {
+      const last = sourceWord.coordinates[sourceWord.coordinates.length - 1];
+      const validBoundary = sourceWord.direction === 'right'
+        ? terminal.row === clue.row
+          && terminal.col === CONFIG.WIDTH
+          && last?.col === CONFIG.WIDTH - 1
+        : sourceWord.direction === 'down'
+          && terminal.col === clue.col
+          && terminal.row === CONFIG.HEIGHT
+          && last?.row === CONFIG.HEIGHT - 1;
+      if (!validBoundary) {
+        fail('INVALID_BOARD_BOUNDARY_WORD', 'Ответ может завершаться только непосредственно за правой или нижней границей поля.', {
+          wordId: sourceWord.id, terminal, direction: sourceWord.direction
         });
       }
     } else {
@@ -191,7 +187,23 @@ export function assembleScanword(assignments, options = {}) {
           wordId: sourceWord.id, special: sourceWord.special
         });
       }
-      markQuestion(terminal);
+      if (!inBounds(terminal.row, terminal.col)) {
+        fail('UNMARKED_BOARD_BOUNDARY_WORD', 'Граничный ответ должен иметь явную геометрическую отметку BOARD_BOUNDARY.', {
+          wordId: sourceWord.id, terminal
+        });
+      } else {
+        markQuestion(terminal);
+      }
+    }
+
+    if (sourceWord.thematicSpecial === true && !(
+      clue.row === 0 && clue.col === 1
+      && sourceWord.direction === 'down'
+      && answer.length === 11
+    )) {
+      fail('INVALID_THEMATIC_ELEVEN_MARKER', 'Тематическая отметка разрешена только для обязательного ответа из (0,1) вниз длиной 11 букв.', {
+        wordId: sourceWord.id, clue, direction: sourceWord.direction, length: answer.length
+      });
     }
 
     const word = {
@@ -227,7 +239,7 @@ export function assembleScanword(assignments, options = {}) {
       questions,
       metadata: {
         seed: assignments?.seed ?? null,
-        specialElevenLetterQuestion: words.some(word => word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY'),
+        specialElevenLetterQuestion: words.some(word => word.thematicSpecial === true),
         complete: grid.every(row => row.every(cell => cell.type !== 'unassigned'))
       }
     },
