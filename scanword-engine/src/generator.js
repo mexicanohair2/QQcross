@@ -571,7 +571,14 @@ export function generateScanword(inputDictionary, options = {}) {
   // Build and rank the compatible special plan pool once per puzzle. Re-running
   // the full dictionary/topology arc-consistency pass for every retry was
   // unnecessary work and could consume most of the worker's 16-second limit.
-  const specialPlanDiagnostics = {};
+  const specialPlanDiagnostics = {
+    borderCompatibility: {
+      orderedPairsWithViableLeftPrefixes: borderCompatibility.orderedPairsWithViableLeftPrefixes,
+      topRowCombinations: borderCompatibility.topRowCombinations,
+      rowThreeCandidates: borderCompatibility.rowThreeCandidates,
+      firstCompatibleCandidate: borderCompatibility.firstCompatibleCandidate
+    }
+  };
   const specialPlanPool = wantsEleven
     ? (chooseSpecialElevenPlan(prepared.entries, random, options.foldYo === true, indexes, {
         ...options,
