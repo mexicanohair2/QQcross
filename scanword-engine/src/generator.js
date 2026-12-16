@@ -18,12 +18,12 @@ const ALLOWED_SPECIAL_SHORT_ANSWERS = Object.freeze([
 /**
  * Necessary lexical preflight for the two mandatory 11-letter DOWN answers.
  *
- * The first two left-border answers must span all seven letter columns because
- * every top-border clue needs at least two letters below it. The third
- * left-border answer can terminate earlier only where the corresponding top
- * answer is an approved two-letter word. If no pair survives these necessary
- * first-three-row constraints, no topology/CSP search can produce a valid
- * v2.3 board with the supplied dictionary.
+ * The first two left-border answers must span all seven letter columns. The
+ * preflight checks the first-three-row/top-anchor constraints and then checks
+ * every left-border answer length against each vetted topology mask. A mask is
+ * feasible only when both mandatory 11-letter answers can supply a dictionary
+ * prefix for all eleven horizontal border answers, including approved 2-letter
+ * entries. This is a necessary lexical condition before CSP search.
  */
 export function analyzeMandatoryBorderCompatibility(inputEntries, options = {}) {
   const foldYo = options.foldYo === true;
@@ -151,11 +151,49 @@ export function analyzeMandatoryBorderCompatibility(inputEntries, options = {}) 
     }
   }
 
+  const prefixAvailability = new Set(
+    answers.map(answer => answer.length + ':' + answer.slice(0, 2))
+  );
+  const topologyLeftBorderCompatibility = getTopologyScaffolds().map((rows, topologyIndex) => {
+    const leftBorderAnswerLengths = rows.slice(1).map(row => {
+      const firstQuestion = row.indexOf('#', 1);
+      return firstQuestion === -1 ? 7 : firstQuestion - 1;
+    });
+    let compatibleMandatoryPairs = 0;
+    let firstCompatiblePair = null;
+
+    for (const first of elevenAnswers) {
+      for (const second of elevenAnswers) {
+        if (first === second) continue;
+        const compatible = leftBorderAnswerLengths.every((length, rowIndex) => {
+          const prefix = first[rowIndex] + second[rowIndex];
+          if (length === 2 && !allowedShortAnswers.has(prefix)) return false;
+          return prefixAvailability.has(length + ':' + prefix);
+        });
+        if (compatible) {
+          compatibleMandatoryPairs++;
+          if (!firstCompatiblePair) firstCompatiblePair = { first, second };
+        }
+      }
+    }
+
+    return {
+      topologyIndex,
+      leftBorderAnswerLengths,
+      compatibleMandatoryPairs,
+      firstCompatiblePair
+    };
+  });
+  const topologyCompatibleMandatoryPairs = topologyLeftBorderCompatibility
+    .reduce((total, item) => total + item.compatibleMandatoryPairs, 0);
+
   return {
-    necessaryStartFeasible: candidatePairs.length > 0,
+    necessaryStartFeasible: candidatePairs.length > 0 && topologyCompatibleMandatoryPairs > 0,
     uniqueAnswers: answers.length,
     uniqueElevenLetterAnswers: elevenAnswers.length,
     orderedPairsWithViableLeftPrefixes: candidatePairs.length,
+    topologyCompatibleMandatoryPairs,
+    topologyLeftBorderCompatibility,
     topRowCombinations,
     rowThreeCandidates,
     firstPrefixFailure,
