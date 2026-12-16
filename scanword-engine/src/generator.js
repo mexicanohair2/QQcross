@@ -172,7 +172,7 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
           const candidates = findCandidates(indexes, slot.length, constraints);
           for (const candidate of candidates) {
             if (slot.length === 2
-              && !ALLOWED_SPECIAL_SHORT_ANSWERS.has(canonicalAnswerKey(candidate.answer, { foldYo }))) {
+              && !new Set(['ЁЖ', 'ЯД', 'УМ', 'ЮГ', 'УС', 'АС'].map(answer => canonicalAnswerKey(answer, { foldYo }))).has(canonicalAnswerKey(candidate.answer, { foldYo }))) {
               continue;
             }
             candidatesById.set(candidate.id + '|' + orientation.direction, {
