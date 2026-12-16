@@ -323,9 +323,17 @@ test("premium surfaces follow the selected palette in dark and light appearance"
   const cluePalette = await page.evaluate(() => {
     const rootStyle = getComputedStyle(document.documentElement);
     const clueStyle = getComputedStyle(document.querySelector(".game-screen .scanword-board .scan-clue"));
+    const resolveColor = value => {
+      const probe = document.createElement("span");
+      probe.style.color = value.trim();
+      document.body.append(probe);
+      const resolved = getComputedStyle(probe).color;
+      probe.remove();
+      return resolved;
+    };
     return {
-      expectedBorder: rootStyle.getPropertyValue("--qq-theme-accent").trim(),
-      expectedText: rootStyle.getPropertyValue("--qq-theme-text").trim(),
+      expectedBorder: resolveColor(rootStyle.getPropertyValue("--qq-theme-accent")),
+      expectedText: resolveColor(rootStyle.getPropertyValue("--qq-theme-text")),
       clueBorder: clueStyle.borderTopColor,
       clueText: clueStyle.color
     };
