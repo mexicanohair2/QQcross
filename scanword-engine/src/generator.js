@@ -197,6 +197,13 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
         const candidates = [...candidatesById.values()];
         if (!candidates.length) {
           valid = false;
+          const firstConstraint = Array.from(imposedLetters.entries())[0] ?? null;
+          if (planDiagnostics) {
+            planDiagnostics.missingSlotDomainCounts ??= {};
+            const failureKey = slot.id + '|' + (firstConstraint?.[1] ?? 'none');
+            planDiagnostics.missingSlotDomainCounts[failureKey] =
+              (planDiagnostics.missingSlotDomainCounts[failureKey] ?? 0) + 1;
+          }
           if (!planDiagnostics.firstMissingSlotDomain) {
             planDiagnostics.firstMissingSlotDomain = {
               answer: entry.answer,
