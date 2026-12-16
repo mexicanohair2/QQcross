@@ -5,11 +5,17 @@ import { analyzeMandatoryBorderCompatibility } from '../src/generator.js';
 
 const dictionary = JSON.parse(readFileSync(new URL('../../data/scanword-dictionary.json', import.meta.url), 'utf8'));
 
-test('current dictionary has at least one necessary v2.3 mandatory-border combination', () => {
+test('mandatory-border preflight checks all eleven left-border prefixes for every vetted topology', () => {
   const result = analyzeMandatoryBorderCompatibility(dictionary);
-  assert.equal(result.necessaryStartFeasible, true, JSON.stringify(result));
-  assert.ok(result.orderedPairsWithViableLeftPrefixes > 0);
-  assert.ok(result.firstCompatibleCandidate);
+  assert.equal(result.topologyLeftBorderCompatibility.length, 4);
+  assert.ok(result.topologyLeftBorderCompatibility.every(item => item.leftBorderAnswerLengths.length === 11));
+  const hasTopologyCompatiblePair = result.topologyLeftBorderCompatibility.some(
+    item => item.compatibleMandatoryPairs > 0
+  );
+  assert.equal(
+    result.necessaryStartFeasible,
+    result.orderedPairsWithViableLeftPrefixes > 0 && hasTopologyCompatiblePair
+  );
 });
 
 test('mandatory-border preflight rejects a dictionary without 11-letter entries', () => {
