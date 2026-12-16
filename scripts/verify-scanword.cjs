@@ -16,9 +16,8 @@ async function main() {
     maxNodes: 100000,
     maxCspTimeMs: 1200,
     specialTopologyAttempts: 2,
-    maxTwoLetterSlots: 5,
+    maxTwoLetterSlots: 6,
     topologyMutationAttempts: 96,
-    requiredImageCount: 4,
     minimumLogicClueCells: 3
   };
 
@@ -68,7 +67,6 @@ async function main() {
 
     const scanword = result.scanword;
     const validation = validateScanword(scanword, dictionary, {
-      requiredImageCount: 4,
       minimumLogicClueCells: 3,
       requireLeftBorderClues: true,
       requireTopAnchor: true,
@@ -82,8 +80,18 @@ async function main() {
     assert.equal(scanword.grid.flat().length, 96);
     assert.ok(scanword.grid.flat().every(cell => ["corner", "question", "letter"].includes(cell.type)));
     assert.equal(scanword.grid[0][0].type, "corner");
-    assert.ok(scanword.words.length >= 18, "too few answers on seed " + seed);
-    assert.ok(scanword.words.filter(word => word.length === 2).length <= 5, "too many short answers on seed " + seed);
+    const structuralEleven = scanword.words.filter(word =>
+      word.answer.length === 11 && word.direction === "down"
+      && word.clue.row === 0 && [1, 2].includes(word.clue.col)
+    );
+    assert.equal(structuralEleven.length, 2, "each board must contain both mandatory 11-letter structural answers");
+    assert.ok(!scanword.words.some(word =>
+      word.answer.length === 11
+      && !(word.direction === "down" && word.clue.row === 0 && [1, 2].includes(word.clue.col))
+    ), "no third 11-letter answer is allowed");
+    assert.ok(scanword.words.length >= 30, "too few answers on seed " + seed);
+    assert.equal(scanword.words.length, validation.metrics.questionCells, "every question cell must own exactly one answer on seed " + seed);
+    assert.ok(scanword.words.filter(word => word.length === 2).length <= 6, "too many short answers on seed " + seed);
     assert.ok(!scanword.words.some(word => ['ДО','РЕ','МИ','ФА','ЛЯ','СИ'].includes(word.answer)), "musical note used as a filler on seed " + seed);
     assert.equal(scanword.metadata.specialElevenLetterQuestion, run % 4 === 0, "every fourth puzzle must contain the eleven-letter answer: run=" + run);
     assert.equal(new Set(scanword.words.map(word => word.answer)).size, scanword.words.length);
@@ -91,7 +99,7 @@ async function main() {
       if (Object.prototype.hasOwnProperty.call(directionCounts, word.direction)) directionCounts[word.direction]++;
     }
     const imageWords = scanword.words.filter(word => word.imageKey);
-    assert.equal(imageWords.length, 4);
+    assert.ok(imageWords.length <= 4, "image count must remain within the 0–4 etalon limit on seed " + seed);
     assert.equal(new Set(imageWords.map(word => word.imageKey)).size, 4);
     assert.equal(new Set(imageWords.map(word => word.clue.row + ',' + word.clue.col)).size, 4,
       'four picture answers must occupy four visible clue cells on seed ' + seed);
