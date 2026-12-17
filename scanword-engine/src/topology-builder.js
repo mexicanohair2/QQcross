@@ -290,8 +290,12 @@ const LOW_SHORT_SCAFFOLD = Object.freeze([
 ]);
 
 function createScaffold(extraRows) {
+  // Special 11-letter planning depends on the original three validated
+  // special-compatible masks. Keep that mapping stable when the ordinary
+  // scaffold pool expands; additional masks are ordinary-only candidates.
+  const specialCompatibleVariantCount = 3;
   const variantIndex = Array.isArray(extraRows)
-    ? extraRows.reduce((sum, row) => sum + Number(row || 0), 0) % SCAFFOLD_VARIANTS.length
+    ? extraRows.reduce((sum, row) => sum + Number(row || 0), 0) % specialCompatibleVariantCount
     : 0;
   return SCAFFOLD_VARIANTS[variantIndex].map(row => row);
 }
