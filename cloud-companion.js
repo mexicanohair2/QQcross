@@ -49,8 +49,9 @@
   replyBubble.hidden=true;
   replyBubble.setAttribute("role","status");
   replyBubble.setAttribute("aria-live","polite");
-  replyBubble.innerHTML='<span class="qq-cloud-reply-label">☁ Облачко</span><p class="qq-cloud-reply-text"></p><div class="qq-cloud-reply-sources"></div><button type="button" class="qq-cloud-reply-next">Задать ещё вопрос</button>';
+  replyBubble.innerHTML='<span class="qq-cloud-reply-tail" aria-hidden="true"></span><span class="qq-cloud-reply-label">☁ Облачко</span><p class="qq-cloud-reply-text"></p><div class="qq-cloud-reply-sources"></div><button type="button" class="qq-cloud-reply-next">Задать ещё вопрос</button>';
   document.body.appendChild(replyBubble);
+  const positionReplyBubble=()=>{if(replyBubble.hidden)return;const r=el.getBoundingClientRect(),w=Math.min(292,innerWidth-20),h=replyBubble.offsetHeight||100,x=clamp(r.left+r.width/2,w/2+10,innerWidth-w/2-10),above=r.top>h+24;replyBubble.classList.toggle("is-below",!above);replyBubble.style.left=x+"px";replyBubble.style.top=(above?Math.max(8,r.top-12):Math.min(innerHeight-h-8,r.bottom+12))+"px";};
   replyBubble.querySelector(".qq-cloud-reply-next").addEventListener("click",()=>openPanel());
   let replyTimer=0;
   const showReply=(message,sources=[])=>{
@@ -58,7 +59,7 @@
    panel.hidden=true;panel.setAttribute("aria-hidden","true");
    if(panel.contains(document.activeElement))document.activeElement.blur();
    replyBubble.hidden=false;
-   relocateSafely();
+   el.classList.add("is-speaking");positionReplyBubble();
    const body=replyBubble.querySelector(".qq-cloud-reply-text");
    const links=replyBubble.querySelector(".qq-cloud-reply-sources");
    body.textContent="";links.replaceChildren();
@@ -83,7 +84,7 @@
   const hideInput=()=>{if(panel.contains(document.activeElement))document.activeElement.blur();panel.hidden=true;panel.setAttribute("aria-hidden","true");};
   const closePanel=()=>{panel.hidden=true;panel.setAttribute("aria-hidden","true");const content=panel.querySelector(".qq-cloud-chat-content");if(content){content.replaceChildren();delete content.dataset.ready;}el.focus({preventScroll:true});resetIdle();};
   const openPanel=(prefillText="")=>{
-   clearTimeout(replyTimer);replyBubble.hidden=true;
+   clearTimeout(replyTimer);replyBubble.hidden=true;el.classList.remove("is-speaking");
    const content=panel.querySelector(".qq-cloud-chat-content");
    if(content&&content.dataset.ready!=="true"){content.innerHTML=window.QQQuantumAI?.markup?.()||'<p class="qq-cloud-chat-unavailable">Не удалось загрузить чат. Обнови игру.</p>';content.dataset.ready="true";}
    panel.hidden=false;panel.setAttribute("aria-hidden","false");
@@ -150,7 +151,7 @@
    setTimeout(()=>el.classList.remove("wall-hit-left","wall-hit-right","wall-hit-top","wall-hit-bottom"),520);
   }
   function animate(now){
-   raf=0;if(paused()){lastFrame=0;return;}raf=requestAnimationFrame(animate);if(!lastFrame)lastFrame=now;const dt=Math.min(.034,(now-lastFrame)/1000);lastFrame=now;
+   raf=0;if(paused()){lastFrame=0;return;}raf=requestAnimationFrame(animate);positionReplyBubble();if(!lastFrame)lastFrame=now;const dt=Math.min(.034,(now-lastFrame)/1000);lastFrame=now;
    if(drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy"))return;
    const x=parseFloat(el.style.left)||targetX,y=parseFloat(el.style.top)||targetY;
    const dx=targetX-x,dy=targetY-y;
