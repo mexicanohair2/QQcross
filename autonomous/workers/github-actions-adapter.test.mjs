@@ -47,9 +47,9 @@ test("rejects workflows outside the allowlist before network access", async () =
 test("rejects unsafe refs and oversized or malformed inputs", async () => {
   const adapter = make(async () => ({ ok: true, status: 204 }));
   await assert.rejects(() => adapter.dispatch({ workflowId: "validate.yml", ref: "../main" }), /valid branch/);
-  await assert.rejects(() => adapter.dispatch({ workflowId: "validate.yml", ref: "main", inputs: Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`x${i}`, "v"])) }), /at most 10/);
-  await assert.rejects(() => adapter.dispatch({ workflowId: "validate.yml", ref: "main", inputs: { "bad key": "x" } }), /input name/);
-  await assert.rejects(() => adapter.dispatch({ workflowId: "validate.yml", ref: "main", inputs: { task: "x".repeat(257) } }), /up to 256/);
+  await assert.rejects(() => adapter.dispatch({ workflowId: "validate.yml", ref: "feature/qa", inputs: Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`x${i}`, "v"])) }), /at most 10/);
+  await assert.rejects(() => adapter.dispatch({ workflowId: "validate.yml", ref: "feature/qa", inputs: { "bad key": "x" } }), /input name/);
+  await assert.rejects(() => adapter.dispatch({ workflowId: "validate.yml", ref: "feature/qa", inputs: { task: "x".repeat(257) } }), /up to 256/);
 });
 
 test("rejects protected refs before network access", async () => {
