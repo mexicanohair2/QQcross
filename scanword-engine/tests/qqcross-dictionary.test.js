@@ -200,3 +200,382 @@ test('production answer identity treats ЕЖ and ЁЖ as one unique lexical answ
   assert.equal(prepared.entries[0].answer, 'ЁЖ');
 });
 
+test('accepts curated batch 004 with unique, complete, generator-compatible entries', () => {
+  const curatedBatch = JSON.parse(
+    readFileSync(resolve(here, '../../data/scanword-curated-batch-004.json'), 'utf8')
+  );
+  const prepared = prepareDictionary(curatedBatch.records);
+
+  assert.equal(curatedBatch.record_count, 14);
+  assert.equal(prepared.entries.length, 14);
+  assert.equal(prepared.stats.rejected, 0);
+  assert.equal(prepared.stats.duplicateAnswerRecords, 0);
+  assert.equal(prepared.stats.duplicateQuestionWarnings, 0);
+  assert.equal(prepared.stats.shortQuestionWarnings, 0);
+  assert.equal(new Set(prepared.entries.map(item => item.answer)).size, 14);
+  assert.ok(curatedBatch.records.every(item => item.answer.length >= 2 && item.answer.length <= 11));
+  assert.ok(curatedBatch.records.every(item => item.length === item.answer.length));
+  assert.ok(curatedBatch.records.every(item => ['лёгкая', 'средняя', 'сложная'].includes(item.difficulty)));
+  assert.ok(curatedBatch.records.every(item => item.category && item.validation?.status === 'editorial_reviewed'));
+});
+
+test('accepts curated batch 003 as generator-compatible dictionary content', () => {
+  const curatedBatch = JSON.parse(
+    readFileSync(resolve(here, '../../data/scanword-curated-batch-003.json'), 'utf8')
+  );
+  const prepared = prepareDictionary(curatedBatch.records);
+
+  assert.equal(curatedBatch.record_count, 14);
+  assert.equal(prepared.entries.length, 14);
+  assert.equal(prepared.stats.rejected, 0);
+  assert.equal(prepared.stats.duplicateAnswerRecords, 0);
+  assert.equal(prepared.stats.duplicateQuestionWarnings, 0);
+  assert.equal(prepared.stats.shortQuestionWarnings, 0);
+  assert.equal(new Set(prepared.entries.map(item => item.answer)).size, 14);
+  assert.ok(prepared.entries.every(item => item.answer.length >= 2 && item.answer.length <= 11));
+  assert.ok(curatedBatch.records.every(item => ['лёгкая', 'средняя', 'сложная'].includes(item.difficulty)));
+  assert.ok(curatedBatch.records.every(item => item.category && item.validation?.status === 'editorial_reviewed'));
+});
+
+
+test('accepts curated batch 005 with unique, complete, generator-compatible entries', () => {
+  const curatedBatch = JSON.parse(
+    readFileSync(resolve(here, '../../data/scanword-curated-batch-005.json'), 'utf8')
+  );
+  const prepared = prepareDictionary(curatedBatch.records);
+
+  assert.equal(curatedBatch.record_count, 14);
+  assert.equal(prepared.entries.length, 14);
+  assert.equal(prepared.stats.rejected, 0);
+  assert.equal(prepared.stats.duplicateAnswerRecords, 0);
+  assert.equal(prepared.stats.duplicateQuestionWarnings, 0);
+  assert.equal(prepared.stats.shortQuestionWarnings, 0);
+  assert.equal(new Set(prepared.entries.map(item => item.answer)).size, 14);
+  assert.ok(curatedBatch.records.every(item => /^[А-ЯЁ]{2,11}$/.test(item.answer)));
+  assert.ok(curatedBatch.records.every(item => item.length === item.answer.length));
+  assert.ok(curatedBatch.records.every(item => ['лёгкая', 'средняя', 'сложная'].includes(item.difficulty)));
+  assert.ok(curatedBatch.records.every(item => item.category && item.validation?.status === 'editorial_reviewed'));
+  assert.ok(curatedBatch.records.every(item => item.clue.replace(/[^А-Яа-яЁё]/g, '').length >= 18));
+});
+
+
+test('accepts curated batch 006 with unique, complete, generator-compatible entries', () => {
+  const curatedBatch = JSON.parse(
+    readFileSync(resolve(here, '../../data/scanword-curated-batch-006.json'), 'utf8')
+  );
+  const prepared = prepareDictionary(curatedBatch.records);
+
+  assert.equal(curatedBatch.record_count, 14);
+  assert.equal(prepared.entries.length, 14);
+  assert.equal(prepared.stats.rejected, 0);
+  assert.equal(prepared.stats.duplicateAnswerRecords, 0);
+  assert.equal(prepared.stats.duplicateQuestionWarnings, 0);
+  assert.equal(prepared.stats.shortQuestionWarnings, 0);
+  assert.equal(new Set(prepared.entries.map(item => item.answer)).size, 14);
+  assert.ok(curatedBatch.records.every(item => /^[А-ЯЁ]{2,11}$/.test(item.answer)));
+  assert.ok(curatedBatch.records.every(item => item.length === item.answer.length));
+  assert.ok(curatedBatch.records.every(item => ['лёгкая', 'средняя', 'сложная'].includes(item.difficulty)));
+  assert.ok(curatedBatch.records.every(item => item.category && item.validation?.status === 'editorial_reviewed'));
+  assert.ok(curatedBatch.records.every(item => item.clue.replace(/[^А-Яа-яЁё]/g, '').length >= 18));
+});
+
+
+test('accepts curated batch 007 with unique, complete, generator-compatible entries', () => {
+  const curatedBatch = JSON.parse(
+    readFileSync(resolve(here, '../../data/scanword-curated-batch-007.json'), 'utf8')
+  );
+  const prepared = prepareDictionary(curatedBatch.records);
+
+  assert.equal(curatedBatch.record_count, 14);
+  assert.equal(prepared.entries.length, 14);
+  assert.equal(prepared.stats.rejected, 0);
+  assert.equal(prepared.stats.duplicateAnswerRecords, 0);
+  assert.equal(prepared.stats.duplicateQuestionWarnings, 0);
+  assert.equal(prepared.stats.shortQuestionWarnings, 0);
+  assert.equal(new Set(prepared.entries.map(item => item.answer)).size, 14);
+  assert.ok(curatedBatch.records.every(item => /^[А-ЯЁ]{2,12}$/.test(item.answer)));
+  assert.ok(curatedBatch.records.every(item => item.length === item.answer.length));
+  assert.ok(curatedBatch.records.every(item => ['лёгкая', 'средняя', 'сложная'].includes(item.difficulty)));
+  assert.ok(curatedBatch.records.every(item => item.category && item.validation?.status === 'editorial_reviewed'));
+  assert.ok(curatedBatch.records.every(item => item.clue.replace(/[^А-Яа-яЁё]/g, '').length >= 18));
+});
+
+
+test('accepts curated batch 008 with unique answers and clues across legacy and prior curated batches', () => {
+  const curatedBatch = JSON.parse(
+    readFileSync(resolve(here, '../../data/scanword-curated-batch-008.json'), 'utf8')
+  );
+  const priorBatches = Array.from({ length: 7 }, (_, index) => {
+    const number = String(index + 1).padStart(3, '0');
+    return JSON.parse(
+      readFileSync(resolve(here, `../../data/scanword-curated-batch-${number}.json`), 'utf8')
+    ).records;
+  }).flat();
+  const priorRecords = [...productionDictionary, ...priorBatches];
+  const answerKey = value => normalizeAnswer(value);
+  const clueKey = value => String(value ?? '').toUpperCase().replace(/Ё/g, 'Е').replace(/[^А-Я]/g, '');
+  const priorAnswers = new Set(priorRecords.map(item => answerKey(item.answer)));
+  const priorClues = new Set(priorRecords.map(item => clueKey(item.clue)));
+  const prepared = prepareDictionary(curatedBatch.records);
+
+  assert.equal(curatedBatch.record_count, 14);
+  assert.equal(prepared.entries.length, 14);
+  assert.equal(prepared.stats.rejected, 0);
+  assert.equal(prepared.stats.duplicateAnswerRecords, 0);
+  assert.equal(prepared.stats.duplicateQuestionWarnings, 0);
+  assert.equal(prepared.stats.shortQuestionWarnings, 0);
+  assert.equal(new Set(curatedBatch.records.map(item => answerKey(item.answer))).size, 14);
+  assert.equal(new Set(curatedBatch.records.map(item => clueKey(item.clue))).size, 14);
+  assert.ok(curatedBatch.records.every(item => !priorAnswers.has(answerKey(item.answer))));
+  assert.ok(curatedBatch.records.every(item => !priorClues.has(clueKey(item.clue))));
+  assert.ok(curatedBatch.records.every(item => /^[А-ЯЁ]{2,12}$/.test(item.answer)));
+  assert.ok(curatedBatch.records.every(item => item.length === item.answer.length));
+  assert.ok(curatedBatch.records.every(item => ['лёгкая', 'средняя', 'сложная'].includes(item.difficulty)));
+  assert.ok(curatedBatch.records.every(item => item.category && item.validation?.status === 'editorial_reviewed'));
+  assert.ok(curatedBatch.records.every(item => item.clue.replace(/[^А-Яа-яЁё]/g, '').length >= 18));
+});
+
+
+test('accepts curated batch 009 with unique answers and clues across legacy and prior curated batches', () => {
+  const curatedBatch = JSON.parse(
+    readFileSync(resolve(here, '../../data/scanword-curated-batch-009.json'), 'utf8')
+  );
+  const priorBatches = Array.from({ length: 8 }, (_, index) => {
+    const number = String(index + 1).padStart(3, '0');
+    return JSON.parse(
+      readFileSync(resolve(here, `../../data/scanword-curated-batch-${number}.json`), 'utf8')
+    ).records;
+  }).flat();
+  const priorRecords = [...productionDictionary, ...priorBatches];
+  const answerKey = value => normalizeAnswer(value);
+  const clueKey = value => String(value ?? '').toUpperCase().replace(/Ё/g, 'Е').replace(/[^А-Я]/g, '');
+  const priorAnswers = new Set(priorRecords.map(item => answerKey(item.answer)));
+  const priorClues = new Set(priorRecords.map(item => clueKey(item.clue)));
+  const prepared = prepareDictionary(curatedBatch.records);
+
+  assert.equal(curatedBatch.record_count, 14);
+  assert.equal(prepared.entries.length, 14);
+  assert.equal(prepared.stats.rejected, 0);
+  assert.equal(prepared.stats.duplicateAnswerRecords, 0);
+  assert.equal(prepared.stats.duplicateQuestionWarnings, 0);
+  assert.equal(prepared.stats.shortQuestionWarnings, 0);
+  assert.equal(new Set(curatedBatch.records.map(item => answerKey(item.answer))).size, 14);
+  assert.equal(new Set(curatedBatch.records.map(item => clueKey(item.clue))).size, 14);
+  assert.ok(curatedBatch.records.every(item => !priorAnswers.has(answerKey(item.answer))));
+  assert.ok(curatedBatch.records.every(item => !priorClues.has(clueKey(item.clue))));
+  assert.ok(curatedBatch.records.every(item => /^[А-ЯЁ]{2,12}$/.test(item.answer)));
+  assert.ok(curatedBatch.records.every(item => item.length === item.answer.length));
+  assert.ok(curatedBatch.records.every(item => ['лёгкая', 'средняя', 'сложная'].includes(item.difficulty)));
+  assert.ok(curatedBatch.records.every(item => item.category && item.validation?.status === 'editorial_reviewed'));
+  assert.ok(curatedBatch.records.every(item => item.clue.replace(/[^А-Яа-яЁё]/g, '').length >= 18));
+});
+
+
+test('accepts curated batch 010 with unique answers and clues across legacy and prior curated batches', () => {
+  const curatedBatch = JSON.parse(
+    readFileSync(resolve(here, '../../data/scanword-curated-batch-010.json'), 'utf8')
+  );
+  const priorBatches = Array.from({ length: 9 }, (_, index) => {
+    const number = String(index + 1).padStart(3, '0');
+    return JSON.parse(
+      readFileSync(resolve(here, `../../data/scanword-curated-batch-${number}.json`), 'utf8')
+    ).records;
+  }).flat();
+  const priorRecords = [...productionDictionary, ...priorBatches];
+  const answerKey = value => normalizeAnswer(value);
+  const clueKey = value => String(value ?? '').toUpperCase().replace(/Ё/g, 'Е').replace(/[^А-Я]/g, '');
+  const priorAnswers = new Set(priorRecords.map(item => answerKey(item.answer)));
+  const priorClues = new Set(priorRecords.map(item => clueKey(item.clue)));
+  const prepared = prepareDictionary(curatedBatch.records);
+
+  assert.equal(curatedBatch.record_count, 14);
+  assert.equal(prepared.entries.length, 14);
+  assert.equal(prepared.stats.rejected, 0);
+  assert.equal(prepared.stats.duplicateAnswerRecords, 0);
+  assert.equal(prepared.stats.duplicateQuestionWarnings, 0);
+  assert.equal(prepared.stats.shortQuestionWarnings, 0);
+  assert.equal(new Set(curatedBatch.records.map(item => answerKey(item.answer))).size, 14);
+  assert.equal(new Set(curatedBatch.records.map(item => clueKey(item.clue))).size, 14);
+  assert.ok(curatedBatch.records.every(item => !priorAnswers.has(answerKey(item.answer))));
+  assert.ok(curatedBatch.records.every(item => !priorClues.has(clueKey(item.clue))));
+  assert.ok(curatedBatch.records.every(item => /^[А-ЯЁ]{2,12}$/.test(item.answer)));
+  assert.ok(curatedBatch.records.every(item => item.length === item.answer.length));
+  assert.ok(curatedBatch.records.every(item => ['лёгкая', 'средняя', 'сложная'].includes(item.difficulty)));
+  assert.ok(curatedBatch.records.every(item => item.category && item.validation?.status === 'editorial_reviewed'));
+  assert.ok(curatedBatch.records.every(item => item.clue.replace(/[^А-Яа-яЁё]/g, '').length >= 18));
+});
+
+
+test('accepts curated batch 011 with unique answers and clues across legacy and prior curated batches', () => {
+  const curatedBatch = JSON.parse(
+    readFileSync(resolve(here, '../../data/scanword-curated-batch-011.json'), 'utf8')
+  );
+  const priorBatches = Array.from({ length: 10 }, (_, index) => {
+    const number = String(index + 1).padStart(3, '0');
+    return JSON.parse(
+      readFileSync(resolve(here, `../../data/scanword-curated-batch-${number}.json`), 'utf8')
+    ).records;
+  }).flat();
+  const priorRecords = [...productionDictionary, ...priorBatches];
+  const answerKey = value => normalizeAnswer(value);
+  const clueKey = value => String(value ?? '').toUpperCase().replace(/Ё/g, 'Е').replace(/[^А-Я]/g, '');
+  const priorAnswers = new Set(priorRecords.map(item => answerKey(item.answer)));
+  const priorClues = new Set(priorRecords.map(item => clueKey(item.clue)));
+  const prepared = prepareDictionary(curatedBatch.records);
+
+  assert.equal(curatedBatch.record_count, 14);
+  assert.equal(prepared.entries.length, 14);
+  assert.equal(prepared.stats.rejected, 0);
+  assert.equal(prepared.stats.duplicateAnswerRecords, 0);
+  assert.equal(prepared.stats.duplicateQuestionWarnings, 0);
+  assert.equal(prepared.stats.shortQuestionWarnings, 0);
+  assert.equal(new Set(curatedBatch.records.map(item => answerKey(item.answer))).size, 14);
+  assert.equal(new Set(curatedBatch.records.map(item => clueKey(item.clue))).size, 14);
+  assert.ok(curatedBatch.records.every(item => !priorAnswers.has(answerKey(item.answer))));
+  assert.ok(curatedBatch.records.every(item => !priorClues.has(clueKey(item.clue))));
+  assert.ok(curatedBatch.records.every(item => /^[А-ЯЁ]{2,12}$/.test(item.answer)));
+  assert.ok(curatedBatch.records.every(item => item.length === item.answer.length));
+  assert.ok(curatedBatch.records.every(item => ['лёгкая', 'средняя', 'сложная'].includes(item.difficulty)));
+  assert.ok(curatedBatch.records.every(item => item.category && item.validation?.status === 'editorial_reviewed'));
+  assert.ok(curatedBatch.records.every(item => item.clue.replace(/[^А-Яа-яЁё]/g, '').length >= 18));
+});
+
+
+test('accepts curated batch 012 with unique answers and clues across legacy and prior curated batches', () => {
+  const curatedBatch = JSON.parse(
+    readFileSync(resolve(here, '../../data/scanword-curated-batch-012.json'), 'utf8')
+  );
+  const priorBatches = Array.from({ length: 11 }, (_, index) => {
+    const number = String(index + 1).padStart(3, '0');
+    return JSON.parse(
+      readFileSync(resolve(here, `../../data/scanword-curated-batch-${number}.json`), 'utf8')
+    ).records;
+  }).flat();
+  const priorRecords = [...productionDictionary, ...priorBatches];
+  const answerKey = value => normalizeAnswer(value);
+  const clueKey = value => String(value ?? '').toUpperCase().replace(/Ё/g, 'Е').replace(/[^А-Я]/g, '');
+  const priorAnswers = new Set(priorRecords.map(item => answerKey(item.answer)));
+  const priorClues = new Set(priorRecords.map(item => clueKey(item.clue)));
+  const prepared = prepareDictionary(curatedBatch.records);
+
+  assert.equal(curatedBatch.record_count, 14);
+  assert.equal(prepared.entries.length, 14);
+  assert.equal(prepared.stats.rejected, 0);
+  assert.equal(prepared.stats.duplicateAnswerRecords, 0);
+  assert.equal(prepared.stats.duplicateQuestionWarnings, 0);
+  assert.equal(prepared.stats.shortQuestionWarnings, 0);
+  assert.equal(new Set(curatedBatch.records.map(item => answerKey(item.answer))).size, 14);
+  assert.equal(new Set(curatedBatch.records.map(item => clueKey(item.clue))).size, 14);
+  assert.ok(curatedBatch.records.every(item => !priorAnswers.has(answerKey(item.answer))));
+  assert.ok(curatedBatch.records.every(item => !priorClues.has(clueKey(item.clue))));
+  assert.ok(curatedBatch.records.every(item => /^[А-ЯЁ]{2,12}$/.test(item.answer)));
+  assert.ok(curatedBatch.records.every(item => item.length === item.answer.length));
+  assert.ok(curatedBatch.records.every(item => ['лёгкая', 'средняя', 'сложная'].includes(item.difficulty)));
+  assert.ok(curatedBatch.records.every(item => item.category && item.validation?.status === 'editorial_reviewed'));
+  assert.ok(curatedBatch.records.every(item => item.clue.replace(/[^А-Яа-яЁё]/g, '').length >= 18));
+});
+
+
+test('accepts curated batch 013 with unique answers and clues across legacy and prior curated batches', () => {
+  const curatedBatch = JSON.parse(
+    readFileSync(resolve(here, '../../data/scanword-curated-batch-013.json'), 'utf8')
+  );
+  const priorBatches = Array.from({ length: 12 }, (_, index) => {
+    const number = String(index + 1).padStart(3, '0');
+    return JSON.parse(
+      readFileSync(resolve(here, `../../data/scanword-curated-batch-${number}.json`), 'utf8')
+    ).records;
+  }).flat();
+  const priorRecords = [...productionDictionary, ...priorBatches];
+  const answerKey = value => normalizeAnswer(value);
+  const clueKey = value => String(value ?? '').toUpperCase().replace(/Ё/g, 'Е').replace(/[^А-Я]/g, '');
+  const priorAnswers = new Set(priorRecords.map(item => answerKey(item.answer)));
+  const priorClues = new Set(priorRecords.map(item => clueKey(item.clue)));
+  const prepared = prepareDictionary(curatedBatch.records);
+
+  assert.equal(curatedBatch.record_count, 14);
+  assert.equal(prepared.entries.length, 14);
+  assert.equal(prepared.stats.rejected, 0);
+  assert.equal(prepared.stats.duplicateAnswerRecords, 0);
+  assert.equal(prepared.stats.duplicateQuestionWarnings, 0);
+  assert.equal(prepared.stats.shortQuestionWarnings, 0);
+  assert.equal(new Set(curatedBatch.records.map(item => answerKey(item.answer))).size, 14);
+  assert.equal(new Set(curatedBatch.records.map(item => clueKey(item.clue))).size, 14);
+  assert.ok(curatedBatch.records.every(item => !priorAnswers.has(answerKey(item.answer))));
+  assert.ok(curatedBatch.records.every(item => !priorClues.has(clueKey(item.clue))));
+  assert.ok(curatedBatch.records.every(item => /^[А-ЯЁ]{2,12}$/.test(item.answer)));
+  assert.ok(curatedBatch.records.every(item => item.length === item.answer.length));
+  assert.ok(curatedBatch.records.every(item => ['лёгкая', 'средняя', 'сложная'].includes(item.difficulty)));
+  assert.ok(curatedBatch.records.every(item => item.category && item.validation?.status === 'editorial_reviewed'));
+  assert.ok(curatedBatch.records.every(item => item.clue.replace(/[^А-Яа-яЁё]/g, '').length >= 18));
+});
+
+
+test('accepts curated batch 014 with unique answers and clues across legacy and prior curated batches', () => {
+  const curatedBatch = JSON.parse(
+    readFileSync(resolve(here, '../../data/scanword-curated-batch-014.json'), 'utf8')
+  );
+  const priorBatches = Array.from({ length: 13 }, (_, index) => {
+    const number = String(index + 1).padStart(3, '0');
+    return JSON.parse(
+      readFileSync(resolve(here, `../../data/scanword-curated-batch-${number}.json`), 'utf8')
+    ).records;
+  }).flat();
+  const priorRecords = [...productionDictionary, ...priorBatches];
+  const answerKey = value => normalizeAnswer(value);
+  const clueKey = value => String(value ?? '').toUpperCase().replace(/Ё/g, 'Е').replace(/[^А-Я]/g, '');
+  const priorAnswers = new Set(priorRecords.map(item => answerKey(item.answer)));
+  const priorClues = new Set(priorRecords.map(item => clueKey(item.clue)));
+  const prepared = prepareDictionary(curatedBatch.records);
+
+  assert.equal(curatedBatch.record_count, 14);
+  assert.equal(prepared.entries.length, 14);
+  assert.equal(prepared.stats.rejected, 0);
+  assert.equal(prepared.stats.duplicateAnswerRecords, 0);
+  assert.equal(prepared.stats.duplicateQuestionWarnings, 0);
+  assert.equal(prepared.stats.shortQuestionWarnings, 0);
+  assert.equal(new Set(curatedBatch.records.map(item => answerKey(item.answer))).size, 14);
+  assert.equal(new Set(curatedBatch.records.map(item => clueKey(item.clue))).size, 14);
+  assert.ok(curatedBatch.records.every(item => !priorAnswers.has(answerKey(item.answer))));
+  assert.ok(curatedBatch.records.every(item => !priorClues.has(clueKey(item.clue))));
+  assert.ok(curatedBatch.records.every(item => /^[А-ЯЁ]{2,12}$/.test(item.answer)));
+  assert.ok(curatedBatch.records.every(item => item.length === item.answer.length));
+  assert.ok(curatedBatch.records.every(item => ['лёгкая', 'средняя', 'сложная'].includes(item.difficulty)));
+  assert.ok(curatedBatch.records.every(item => item.category && item.validation?.status === 'editorial_reviewed'));
+  assert.ok(curatedBatch.records.every(item => item.clue.replace(/[^А-Яа-яЁё]/g, '').length >= 18));
+});
+
+
+test('accepts curated batch 015 with unique answers and clues across legacy and prior curated batches', () => {
+  const curatedBatch = JSON.parse(
+    readFileSync(resolve(here, '../../data/scanword-curated-batch-015.json'), 'utf8')
+  );
+  const priorBatches = Array.from({ length: 14 }, (_, index) => {
+    const number = String(index + 1).padStart(3, '0');
+    return JSON.parse(
+      readFileSync(resolve(here, `../../data/scanword-curated-batch-${number}.json`), 'utf8')
+    ).records;
+  }).flat();
+  const priorRecords = [...productionDictionary, ...priorBatches];
+  const answerKey = value => normalizeAnswer(value);
+  const clueKey = value => String(value ?? '').toUpperCase().replace(/Ё/g, 'Е').replace(/[^А-Я]/g, '');
+  const priorAnswers = new Set(priorRecords.map(item => answerKey(item.answer)));
+  const priorClues = new Set(priorRecords.map(item => clueKey(item.clue)));
+  const prepared = prepareDictionary(curatedBatch.records);
+
+  assert.equal(curatedBatch.record_count, 14);
+  assert.equal(prepared.entries.length, 14);
+  assert.equal(prepared.stats.rejected, 0);
+  assert.equal(prepared.stats.duplicateAnswerRecords, 0);
+  assert.equal(prepared.stats.duplicateQuestionWarnings, 0);
+  assert.equal(prepared.stats.shortQuestionWarnings, 0);
+  assert.equal(new Set(curatedBatch.records.map(item => answerKey(item.answer))).size, 14);
+  assert.equal(new Set(curatedBatch.records.map(item => clueKey(item.clue))).size, 14);
+  assert.ok(curatedBatch.records.every(item => !priorAnswers.has(answerKey(item.answer))));
+  assert.ok(curatedBatch.records.every(item => !priorClues.has(clueKey(item.clue))));
+  assert.ok(curatedBatch.records.every(item => /^[А-ЯЁ]{2,12}$/.test(item.answer)));
+  assert.ok(curatedBatch.records.every(item => item.length === item.answer.length));
+  assert.ok(curatedBatch.records.every(item => ['лёгкая', 'средняя', 'сложная'].includes(item.difficulty)));
+  assert.ok(curatedBatch.records.every(item => item.category && item.validation?.status === 'editorial_reviewed'));
+  assert.ok(curatedBatch.records.every(item => item.clue.replace(/[^А-Яа-яЁё]/g, '').length >= 18));
+});

@@ -1,0 +1,287 @@
+{
+  "batch_id": "009",
+  "language": "ru",
+  "record_count": 14,
+  "records": [
+    {
+      "answer": "ГРЕЧКА",
+      "clue": "Крупа из зерна растения, которую часто варят на гарнир.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ДЫМОХОД",
+      "clue": "Канал в здании, по которому наружу выходит дым из печи или камина.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "дом",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "КАЧАН",
+      "clue": "Плотно собранная головка капусты или другого листового овоща.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "КОВШИК",
+      "clue": "Небольшой сосуд с ручкой, которым зачерпывают или наливают жидкость.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "посуда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "КОЖУРА",
+      "clue": "Наружный защитный слой плода или овоща, который часто снимают перед едой.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "КРЕСТ",
+      "clue": "Фигура из двух пересекающихся линий или предмет такой формы.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "предметы",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ЛЕДЕНЕЦ",
+      "clue": "Сладость из затвердевшего сахара, которую обычно долго рассасывают.",
+      "length": 7,
+      "difficulty": "лёгкая",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ЛОСЬ",
+      "clue": "Крупное лесное животное с широкими рогами у самцов и длинными ногами.",
+      "length": 4,
+      "difficulty": "средняя",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ПЕНЬ",
+      "clue": "Нижняя часть ствола дерева, которая остаётся после его спиливания.",
+      "length": 4,
+      "difficulty": "лёгкая",
+      "category": "природа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ПЕРЕУЛОК",
+      "clue": "Небольшая улица, которая обычно соединяет две более крупные улицы.",
+      "length": 8,
+      "difficulty": "средняя",
+      "category": "город",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ПОВОЗКА",
+      "clue": "Колёсное средство для перевозки людей или грузов, которое тянет животное.",
+      "length": 7,
+      "difficulty": "средняя",
+      "category": "транспорт",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "РОЩА",
+      "clue": "Небольшой участок леса или группа деревьев, растущих рядом.",
+      "length": 4,
+      "difficulty": "средняя",
+      "category": "природа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "СОВОК",
+      "clue": "Небольшой ручной инструмент с широкой плоской частью для уборки мусора.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "предметы",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "СПИЦА",
+      "clue": "Тонкий стержень, который используют при вязании петель из пряжи.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "рукоделие",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    }
+  ]
+}

@@ -1,0 +1,287 @@
+{
+  "batch_id": "011",
+  "language": "ru",
+  "record_count": 14,
+  "records": [
+    {
+      "answer": "ДАЧА",
+      "clue": "Загородный дом или участок, куда приезжают отдыхать и заниматься огородом.",
+      "length": 4,
+      "difficulty": "лёгкая",
+      "category": "дом",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ДОЛОТО",
+      "clue": "Ручной инструмент с острым плоским лезвием для обработки дерева.",
+      "length": 6,
+      "difficulty": "средняя",
+      "category": "инструменты",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ДРЕЛЬ",
+      "clue": "Электрический инструмент, которым делают отверстия в разных материалах.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "инструменты",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ДЫРКА",
+      "clue": "Отверстие или небольшое повреждение в ткани, бумаге либо другом материале.",
+      "length": 5,
+      "difficulty": "лёгкая",
+      "category": "понятия",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ЁЖИК",
+      "clue": "Небольшое животное, спина которого покрыта короткими колючими иглами.",
+      "length": 4,
+      "difficulty": "лёгкая",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ЖАРА",
+      "clue": "Очень высокая температура воздуха, особенно в летнюю погоду.",
+      "length": 4,
+      "difficulty": "лёгкая",
+      "category": "погода",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ИКРА",
+      "clue": "Пищевой продукт из рыбьих икринок, который часто подают как закуску.",
+      "length": 4,
+      "difficulty": "средняя",
+      "category": "еда",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "КАРТОН",
+      "clue": "Плотный бумажный материал, из которого делают коробки и папки.",
+      "length": 6,
+      "difficulty": "лёгкая",
+      "category": "материалы",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "КВАС",
+      "clue": "Традиционный напиток брожения, который обычно готовят на основе хлеба.",
+      "length": 4,
+      "difficulty": "средняя",
+      "category": "напитки",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "КЛЕЩ",
+      "clue": "Мелкое паукообразное животное, которое может прикрепляться к коже человека или зверя.",
+      "length": 4,
+      "difficulty": "средняя",
+      "category": "животные",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "КОНУС",
+      "clue": "Геометрическое тело с круглым основанием и одной вершиной.",
+      "length": 5,
+      "difficulty": "средняя",
+      "category": "геометрия",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "ЛУЖА",
+      "clue": "Небольшое скопление воды на земле после дождя или таяния снега.",
+      "length": 4,
+      "difficulty": "лёгкая",
+      "category": "природа",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "МАТРЁШКА",
+      "clue": "Разъёмная деревянная кукла, внутри которой находятся куклы меньшего размера.",
+      "length": 8,
+      "difficulty": "лёгкая",
+      "category": "игрушки",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    },
+    {
+      "answer": "МОРОЗИЛКА",
+      "clue": "Отдел холодильника или отдельный прибор для длительного хранения замороженных продуктов.",
+      "length": 9,
+      "difficulty": "средняя",
+      "category": "бытовая техника",
+      "validation": {
+        "status": "editorial_reviewed",
+        "checks": {
+          "russian_lemma": "manual_editorial_pass",
+          "spelling": "manual_editorial_pass",
+          "common_word": "manual_editorial_pass",
+          "answer_clue_match": "manual_editorial_pass",
+          "scanword_suitability": "manual_editorial_pass",
+          "unique_answer": "automated_dedup_pass",
+          "unique_clue": "automated_dedup_pass"
+        },
+        "source_note": "Ручная редакторская проверка; независимая сертификация внешним академическим или лексикографическим источником не заявляется."
+      }
+    }
+  ]
+}

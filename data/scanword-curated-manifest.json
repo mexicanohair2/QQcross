@@ -3,8 +3,8 @@
   "dataset": "curated Russian scanword content",
   "language": "ru",
   "minimum_target": 10000,
-  "accepted_total": 251,
-  "batch_count": 2,
+  "accepted_total": 433,
+  "batch_count": 15,
   "batches": [
     {
       "path": "data/scanword-curated-batch-001.json",
@@ -15,6 +15,71 @@
       "path": "data/scanword-curated-batch-002.json",
       "records": 173,
       "commit": "0d07faaf06216b06b5916534075a78cd10d9b51b"
+    },
+    {
+      "path": "data/scanword-curated-batch-003.json",
+      "records": 14,
+      "commit": "6bd36c5840baf0cf21aa1e23675d284be08da46a"
+    },
+    {
+      "path": "data/scanword-curated-batch-004.json",
+      "records": 14,
+      "commit": "ff8ba8d2c4451cfe6e6d3f439f5a57a88bf2bf5d"
+    },
+    {
+      "path": "data/scanword-curated-batch-005.json",
+      "records": 14,
+      "commit": "70cd1867af6f57e82abbfffe1f5e75918d8d9174"
+    },
+    {
+      "path": "data/scanword-curated-batch-006.json",
+      "records": 14,
+      "commit": "20ed611c7fc1dc8757e7e7845dd08a8a27211060"
+    },
+    {
+      "path": "data/scanword-curated-batch-007.json",
+      "records": 14,
+      "commit": "fcdfd3766c1524a90a6b44f22bf6c1d747155475"
+    },
+    {
+      "path": "data/scanword-curated-batch-008.json",
+      "records": 14,
+      "commit": "3d96699606cd7210701e7f5f4231422d0e4da534"
+    },
+    {
+      "path": "data/scanword-curated-batch-009.json",
+      "records": 14,
+      "commit": "5c20866905d9adcc923b5b533b518294a7d7546d"
+    },
+    {
+      "path": "data/scanword-curated-batch-010.json",
+      "records": 14,
+      "commit": "a85cdfcae1901691da540d715a252b9c6271f7ad"
+    },
+    {
+      "path": "data/scanword-curated-batch-011.json",
+      "records": 14,
+      "commit": "d5ab9e89604d9683dae8b27b0204ed0d9ec6cc68"
+    },
+    {
+      "path": "data/scanword-curated-batch-012.json",
+      "records": 14,
+      "commit": "e56776d380cf7c2150b660136c3ab24d3a63d61a"
+    },
+    {
+      "path": "data/scanword-curated-batch-013.json",
+      "records": 14,
+      "commit": "e0e8ca953bbf6cd643fc6058d04b8c614c7d742d"
+    },
+    {
+      "path": "data/scanword-curated-batch-014.json",
+      "records": 14,
+      "commit": "6b32f8a1c9b499242d31db43ba463c296974bd03"
+    },
+    {
+      "path": "data/scanword-curated-batch-015.json",
+      "records": 14,
+      "commit": "d6016375bce3568b79dd9f364eb576030d9f5d05"
     }
   ],
   "status": "in_progress_not_integrated_into_live_dictionary",
@@ -50,6 +115,110 @@
       "duplicate_answers_with_legacy_or_batches": 0,
       "duplicate_clues_with_legacy_or_batches": 0,
       "structural_issues": 0
+    },
+    "batch_003": {
+      "accepted": 14,
+      "rejected": 0,
+      "duplicate_answers_with_legacy_or_batches": 0,
+      "duplicate_clues_with_legacy_or_batches": 0,
+      "structural_issues": 0,
+      "editorial_status": "manual_editorial_review_not_external_lexicographic_certification"
+    },
+    "batch_004": {
+      "accepted": 14,
+      "rejected": 0,
+      "duplicate_answers_with_legacy_or_batches": 0,
+      "duplicate_clues_with_legacy_or_batches": 0,
+      "structural_issues": 0,
+      "editorial_status": "manual_editorial_review_not_external_lexicographic_certification"
+    },
+    "batch_005": {
+      "accepted": 14,
+      "rejected": 0,
+      "duplicate_answers_with_legacy_or_batches": 0,
+      "duplicate_clues_with_legacy_or_batches": 0,
+      "structural_issues": 0,
+      "editorial_status": "manual_editorial_review_not_external_lexicographic_certification"
+    },
+    "batch_006": {
+      "accepted": 14,
+      "rejected": 0,
+      "duplicate_answers_with_legacy_or_batches": 0,
+      "duplicate_clues_with_legacy_or_batches": 0,
+      "structural_issues": 0,
+      "editorial_status": "manual_editorial_review_not_external_lexicographic_certification"
+    },
+    "batch_007": {
+      "accepted": 14,
+      "rejected": 0,
+      "duplicate_answers_with_legacy_or_batches": 0,
+      "duplicate_clues_with_legacy_or_batches": 0,
+      "structural_issues": 0,
+      "editorial_status": "manual_editorial_review_not_external_lexicographic_certification"
+    },
+    "batch_008": {
+      "accepted": 14,
+      "rejected": 0,
+      "duplicate_answers_with_legacy_or_batches": 0,
+      "duplicate_clues_with_legacy_or_batches": 0,
+      "structural_issues": 0,
+      "editorial_status": "manual_editorial_review_not_external_lexicographic_certification"
+    },
+    "batch_009": {
+      "accepted": 14,
+      "rejected": 0,
+      "duplicate_answers_with_legacy_or_batches": 0,
+      "duplicate_clues_with_legacy_or_batches": 0,
+      "structural_issues": 0,
+      "editorial_status": "manual_editorial_review_not_external_lexicographic_certification"
+    },
+    "batch_010": {
+      "accepted": 14,
+      "rejected": 0,
+      "duplicate_answers_with_legacy_or_batches": 0,
+      "duplicate_clues_with_legacy_or_batches": 0,
+      "structural_issues": 0,
+      "editorial_status": "manual_editorial_review_not_external_lexicographic_certification"
+    },
+    "batch_011": {
+      "accepted": 14,
+      "rejected": 0,
+      "duplicate_answers_with_legacy_or_batches": 0,
+      "duplicate_clues_with_legacy_or_batches": 0,
+      "structural_issues": 0,
+      "editorial_status": "manual_editorial_review_not_external_lexicographic_certification"
+    },
+    "batch_012": {
+      "accepted": 14,
+      "rejected": 0,
+      "duplicate_answers_with_legacy_or_batches": 0,
+      "duplicate_clues_with_legacy_or_batches": 0,
+      "structural_issues": 0,
+      "editorial_status": "manual_editorial_review_not_external_lexicographic_certification"
+    },
+    "batch_013": {
+      "accepted": 14,
+      "rejected": 0,
+      "duplicate_answers_with_legacy_or_batches": 0,
+      "duplicate_clues_with_legacy_or_batches": 0,
+      "structural_issues": 0,
+      "editorial_status": "manual_editorial_review_not_external_lexicographic_certification"
+    },
+    "batch_014": {
+      "accepted": 14,
+      "rejected": 0,
+      "duplicate_answers_with_legacy_or_batches": 0,
+      "duplicate_clues_with_legacy_or_batches": 0,
+      "structural_issues": 0,
+      "editorial_status": "manual_editorial_review_not_external_lexicographic_certification"
+    },
+    "batch_015": {
+      "accepted": 14,
+      "rejected": 0,
+      "duplicate_answers_with_legacy_or_batches": 0,
+      "duplicate_clues_with_legacy_or_batches": 0,
+      "structural_issues": 0,
+      "editorial_status": "manual_editorial_review_not_external_lexicographic_certification"
     }
   },
   "notes": [
