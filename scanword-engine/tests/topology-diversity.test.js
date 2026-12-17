@@ -74,19 +74,19 @@ test('topology generation is deterministic for a fixed seed', () => {
 test('unique-outgoing scaffold supports the optional eleven-letter path and five-center minimum', () => {
   const scaffolds = getTopologyScaffolds();
   assert.equal(scaffolds.length, 5);
-  const specialPattern = scaffolds[3];
+  const specialPattern = scaffolds[4];
   assert.deepEqual(specialPattern, [
-    '.#....##',
+    '.##...##',
+    '#....#..',
     '#...#...',
-    '#....#..',
-    '#....#..',
-    '#....#..',
-    '#....##.',
+    '#...#...',
+    '#...#...',
     '#.....#.',
-    '#...#...',
-    '#...#...',
     '#....#..',
+    '#...#...',
+    '#...#...',
     '#.....#.',
+    '#....#..',
     '#......#'
   ]);
 
