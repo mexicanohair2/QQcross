@@ -55,10 +55,218 @@ const STANDARD_SCAFFOLD_VARIANT_3 = Object.freeze([
   '#.....##'
 ]);
 
+const STANDARD_SCAFFOLD_VARIANT_4 = Object.freeze([
+  '.#..#..#',
+  '#.....#.',
+  '#.....#.',
+  '#....#..',
+  '#...#...',
+  '#...#...',
+  '#....#..',
+  '#....##.',
+  '#.....#.',
+  '#...#...',
+  '#....#..',
+  '#.....##'
+]);
+
+const STANDARD_SCAFFOLD_VARIANT_5 = Object.freeze([
+  '.#..#..#',
+  '#....##.',
+  '#....#..',
+  '#....#..',
+  '#...#...',
+  '#...#...',
+  '#....#..',
+  '#....#..',
+  '#.....#.',
+  '#...#...',
+  '#....#..',
+  '#.....##'
+]);
+
+const STANDARD_SCAFFOLD_VARIANT_6 = Object.freeze([
+  '.#..#..#',
+  '#.....#.',
+  '#....#..',
+  '#....#..',
+  '#...#...',
+  '#...#...',
+  '#....#..',
+  '#....##.',
+  '#.....#.',
+  '#...#...',
+  '#....#..',
+  '#.....##'
+]);
+
+const STANDARD_SCAFFOLD_VARIANT_7 = Object.freeze([
+  '.#..#..#',
+  '#.....#.',
+  '#....#..',
+  '#....#..',
+  '#...#...',
+  '#...#...',
+  '#....#..',
+  '#....#..',
+  '#.....#.',
+  '#...#...',
+  '#....#..',
+  '#.....##'
+]);
+
+const STANDARD_SCAFFOLD_VARIANT_8 = Object.freeze([
+  '.#..#..#',
+  '#.....#.',
+  '#.....#.',
+  '#....##.',
+  '#...#...',
+  '#...#...',
+  '#....#..',
+  '#....#..',
+  '#.....#.',
+  '#...#...',
+  '#....#..',
+  '#.....##'
+]);
+
+const STANDARD_SCAFFOLD_VARIANT_9 = Object.freeze([
+  '.#..#..#',
+  '#.....#.',
+  '#....##.',
+  '#....#..',
+  '#...#...',
+  '#...#...',
+  '#....#..',
+  '#....#..',
+  '#.....#.',
+  '#...#...',
+  '#....#..',
+  '#.....##'
+]);
+
+const STANDARD_SCAFFOLD_VARIANT_10 = Object.freeze([
+  '.#....##',
+  '#....#..',
+  '#...#...',
+  '#..#....',
+  '#.....#.',
+  '#....#..',
+  '#...#..#',
+  '#..#...#',
+  '#...#...',
+  '#......#',
+  '#.....#.',
+  '#...#..#',
+]);
+
+const STANDARD_SCAFFOLD_VARIANT_11 = Object.freeze([
+  '.#....##',
+  '#....#..',
+  '#...#...',
+  '#..#....',
+  '#.....#.',
+  '#....##.',
+  '#...#..#',
+  '#..#...#',
+  '#...#...',
+  '#......#',
+  '#.....#.',
+  '#...#..#',
+]);
+
+const STANDARD_SCAFFOLD_VARIANT_12 = Object.freeze([
+  '.#....##',
+  '#....#..',
+  '#...#...',
+  '#..#....',
+  '#.....#.',
+  '#....#..',
+  '#...#..#',
+  '#..#...#',
+  '#...#...',
+  '#......#',
+  '#.....#.',
+  '#...#..#',
+]);
+
+const STANDARD_SCAFFOLD_VARIANT_13 = Object.freeze([
+  '.#....##',
+  '#....#..',
+  '#...#...',
+  '#..#....',
+  '#.....#.',
+  '#....#..',
+  '#...#..#',
+  '#..#...#',
+  '#...#...',
+  '#......#',
+  '#....##.',
+  '#...#..#',
+]);
+
+const STANDARD_SCAFFOLD_VARIANT_14 = Object.freeze([
+  '.#....##',
+  '#....#..',
+  '#...#...',
+  '#..#....',
+  '#.....#.',
+  '#....##.',
+  '#...#..#',
+  '#..#...#',
+  '#...#...',
+  '#......#',
+  '#.....#.',
+  '#...#..#',
+]);
+
+const STANDARD_SCAFFOLD_VARIANT_15 = Object.freeze([
+  '.#....##',
+  '#....#..',
+  '#...#...',
+  '#..#....',
+  '#.....#.',
+  '#....##.',
+  '#...#..#',
+  '#..#...#',
+  '#...#...',
+  '#......#',
+  '#....##.',
+  '#...#..#',
+]);
+
+const STANDARD_SCAFFOLD_VARIANT_16 = Object.freeze([
+  '.#....##',
+  '#....#..',
+  '#...#...',
+  '#..#....',
+  '#.....#.',
+  '#....#..',
+  '#...#..#',
+  '#..##..#',
+  '#...#...',
+  '#......#',
+  '#.....#.',
+  '#..#...#',
+]);
+
 const SCAFFOLD_VARIANTS = Object.freeze([
   STANDARD_SCAFFOLD,
   STANDARD_SCAFFOLD_VARIANT_2,
-  STANDARD_SCAFFOLD_VARIANT_3
+  STANDARD_SCAFFOLD_VARIANT_3,
+  STANDARD_SCAFFOLD_VARIANT_4,
+  STANDARD_SCAFFOLD_VARIANT_5,
+  STANDARD_SCAFFOLD_VARIANT_6,
+  STANDARD_SCAFFOLD_VARIANT_7,
+  STANDARD_SCAFFOLD_VARIANT_8,
+  STANDARD_SCAFFOLD_VARIANT_9,
+  STANDARD_SCAFFOLD_VARIANT_10,
+  STANDARD_SCAFFOLD_VARIANT_11,
+  STANDARD_SCAFFOLD_VARIANT_12,
+  STANDARD_SCAFFOLD_VARIANT_13,
+  STANDARD_SCAFFOLD_VARIANT_14,
+  STANDARD_SCAFFOLD_VARIANT_15,
+  STANDARD_SCAFFOLD_VARIANT_16
 ]);
 
 /*
@@ -82,8 +290,12 @@ const LOW_SHORT_SCAFFOLD = Object.freeze([
 ]);
 
 function createScaffold(extraRows) {
+  // Special 11-letter planning depends on the original three validated
+  // special-compatible masks. Keep that mapping stable when the ordinary
+  // scaffold pool expands; additional masks are ordinary-only candidates.
+  const specialCompatibleVariantCount = 3;
   const variantIndex = Array.isArray(extraRows)
-    ? extraRows.reduce((sum, row) => sum + Number(row || 0), 0) % SCAFFOLD_VARIANTS.length
+    ? extraRows.reduce((sum, row) => sum + Number(row || 0), 0) % specialCompatibleVariantCount
     : 0;
   return SCAFFOLD_VARIANTS[variantIndex].map(row => row);
 }
@@ -110,13 +322,13 @@ function toRoleGrid(matrix) {
   return grid;
 }
 
-function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6) {
+function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6, minimumCenterQuestionCells = 3) {
   if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
   if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
   if (countTopQuestions(matrix) < 3) return null;
   const interiorQuestionCells = countInteriorQuestions(matrix);
   const centerQuestionCells = countCenterQuestions(matrix);
-  if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < 3) return null;
+  if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < minimumCenterQuestionCells) return null;
   // Keep column 3 letter-only for special puzzles: otherwise a left-border
   // crossing can become a short slot dictated by the eleven-letter answer.
   if (includeSpecialEleven && matrix.some(row => row[3] === '#')) return null;
@@ -140,6 +352,12 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
   const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
   const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
   if (derived.errors.length || derived.slots.length < minimumSlots) return null;
+  // The right edge may close an answer as a terminal, but it must never start
+  // an actionable DOWN answer. RIGHT is already impossible at the boundary.
+  const actionableRightEdgeStart = derived.slots.some(slot =>
+    slot.directionOptions?.some(option => option.clueCell?.row > 0 && option.clueCell?.col === CONFIG.WIDTH - 1 && option.direction === 'down')
+  );
+  if (actionableRightEdgeStart) return null;
   // Production uses a cap of four short answers; the low-short scaffold starts
   // at two and allows seeded, validator-approved mutations for variety.
   if (twoLetterSlots < 2 || twoLetterSlots > maxTwoLetterSlots || longSlots < 12) return null;
@@ -191,16 +409,59 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
   let candidate = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots);
   if (!candidate) return { candidate: null, accepted: 0, tried: 0 };
 
-  // The special 11-letter layout keeps its crossing rows intact. Ordinary
-  // layouts receive a bounded number of seeded mutations.
-  const targetMutations = includeSpecialEleven ? 0 : 5 + Math.floor(random() * 5);
   const touched = new Set();
   let accepted = 0;
   let tried = 0;
 
-  for (let attempt = 0; attempt < budget && accepted < targetMutations; attempt++) {
+  // Repair the center minimum incrementally. A candidate at four center clues
+  // must be allowed to pass through a validated five-clue state; requiring
+  // five on every intermediate mutation made the fourth-to-fifth transition
+  // impossible for scaffolds that started below the threshold.
+  const centerColumns = includeSpecialEleven ? [4, 5] : [3, 4, 5];
+  const centerCandidates = [];
+  for (let row = 3; row <= 8; row++) {
+    for (const col of centerColumns) centerCandidates.push({ row, col });
+  }
+  for (let index = centerCandidates.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(random() * (index + 1));
+    [centerCandidates[index], centerCandidates[swapIndex]] = [centerCandidates[swapIndex], centerCandidates[index]];
+  }
+
+  for (const { row, col } of centerCandidates) {
+    if (candidate.metrics.centerQuestionCells >= 5) break;
+    if (tried >= budget || matrix[row][col] !== '.') continue;
+    tried++;
+    const previous = matrix[row][col];
+    matrix[row][col] = '#';
+    const next = inspectCandidate(
+      matrix,
+      includeSpecialEleven,
+      maxTwoLetterSlots,
+      6,
+      candidate.metrics.centerQuestionCells + 1
+    );
+    const preservesSpecialShortSlots = !includeSpecialEleven
+      || next?.slots.filter(slot => slot.length === 2).length <= candidate.slots.filter(slot => slot.length === 2).length;
+
+    if (next && next.metrics.centerQuestionCells > candidate.metrics.centerQuestionCells && preservesSpecialShortSlots) {
+      candidate = next;
+      accepted++;
+    } else {
+      matrix[row][col] = previous;
+    }
+  }
+
+  if (candidate.metrics.centerQuestionCells < 5) {
+    return { candidate: null, accepted, tried };
+  }
+
+  // Special 11-letter layouts keep their crossing rows intact after the
+  // center repair. Ordinary layouts receive additional bounded mutations.
+  const targetMutations = includeSpecialEleven ? 0 : 8 + Math.floor(random() * 5);
+  const centerRepairAccepted = accepted;
+  for (let attempt = 0; attempt < budget && accepted - centerRepairAccepted < targetMutations; attempt++) {
+    if (tried >= budget) break;
     const row = 1 + Math.floor(random() * (CONFIG.HEIGHT - 1));
-    // Columns 1 and 2 stay letters. Special boards also keep column 3 clear.
     const minMutationColumn = includeSpecialEleven ? 4 : 3;
     const mutationColumnCount = CONFIG.WIDTH - 1 - minMutationColumn;
     const col = minMutationColumn + Math.floor(random() * mutationColumnCount);
@@ -211,9 +472,11 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
 
     const previous = matrix[row][col];
     matrix[row][col] = previous === '#' ? '.' : '#';
-    const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6);
+    const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, 5);
+    const preservesSpecialShortSlots = !includeSpecialEleven
+      || next?.slots.filter(slot => slot.length === 2).length <= candidate.slots.filter(slot => slot.length === 2).length;
 
-    if (next) {
+    if (next && preservesSpecialShortSlots) {
       candidate = next;
       accepted++;
     } else {
@@ -318,5 +581,5 @@ export function generateTopology(options = {}) {
 }
 
 export function getTopologyScaffolds() {
-  return SCAFFOLDS.map(rows => [...rows]);
+  return [...SCAFFOLD_VARIANTS.slice(0, 3), LOW_SHORT_SCAFFOLD].map(rows => [...rows]);
 }

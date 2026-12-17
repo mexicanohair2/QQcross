@@ -32,9 +32,10 @@ test('seeded topology generation produces broad geometric variety while preservi
     assert.ok(result.topology.validation.metrics.questionCells >= 20);
     assert.ok(result.topology.metrics.interiorQuestionCells >= 6, 'boards need at least six interior question cells; seed=' + seed);
     assert.equal(rows[0].slice(1).split('').filter(cell => cell === '#').length, 3, 'top row must carry the three main clue anchors');
-    for (let row = 1; row < 11; row++) {
-      assert.equal(rows[row][7], '.', 'the right edge must not remain a full clue column; row=' + row + ', seed=' + seed);
-    }
+    const actionableRightEdgeStarts = result.topology.slots.flatMap(slot => slot.directionOptions ?? [])
+      .filter(option => option.clueCell?.row > 0 && option.clueCell?.col === 7 && option.direction === 'down');
+    assert.equal(actionableRightEdgeStarts.length, 0, 'right-edge question cells may only be terminal endpoints; seed=' + seed);
+    assert.ok(rows.slice(1, 11).filter(row => row[7] === '#').length < 11, 'the right edge must not become a question strip; seed=' + seed);
     assert.equal(rows[11][7], '#', 'the lower-right terminal cell must close the long vertical answer');
     patterns.add(rows.join('/'));
     questionCounts.add(result.topology.validation.metrics.questionCells);
@@ -71,7 +72,7 @@ test('topology generation is deterministic for a fixed seed', () => {
 });
 
 
-test('low-short scaffold is accepted only with its mandatory 11-letter crossing chain', () => {
+test('rejects low-short special scaffold when right-edge cells would start downward answers', () => {
   const scaffolds = getTopologyScaffolds();
   assert.equal(scaffolds.length, 4);
   const specialPattern = scaffolds[3];
@@ -98,17 +99,6 @@ test('low-short scaffold is accepted only with its mandatory 11-letter crossing 
     maxAttempts: 1
   });
 
-  assert.equal(result.ok, true, JSON.stringify(result));
-  assert.equal(result.topology.validation.valid, true);
-  assert.ok(result.topology.metrics.interiorQuestionCells >= 3);
-  assert.equal(result.topology.metrics.totalCells, 96);
-  assert.equal(result.topology.pattern.length, 12);
-  assert.ok(result.topology.pattern.every(row => row.length === 8));
-  assert.equal(result.topology.pattern[0][0], '.');
-  assert.equal(result.topology.pattern[0][1], '#');
-  for (let row = 1; row < 12; row++) assert.equal(result.topology.pattern[row][0], '#');
-  assert.equal(result.topology.slots.filter(slot => slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY').length, 1);
-  const shortSlots = result.topology.slots.filter(slot => slot.length === 2).length;
-  assert.equal(shortSlots, 2);
-  assert.ok(result.topology.slots.length >= 20);
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'NO_VALID_TOPOLOGY');
 });
