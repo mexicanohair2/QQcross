@@ -18,12 +18,42 @@ concurrency:
 jobs:
   task-contract:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: qqcross_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d qqcross_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: qqcross_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Prepare isolated database roles
+        run: |
+          psql -v ON_ERROR_STOP=1 -c "create role anon nologin; create role authenticated nologin; create role service_role nologin;"
+      - name: Apply migration to disposable PostgreSQL
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612170001_qqcross_autonomous_state_store.sql
+      - name: Verify migration security, atomic append, idempotency and recovery projection
+        run: psql -v ON_ERROR_STOP=1 -f autonomous/state/supabase-migration.integration.sql
       - name: Validate task schema JSON syntax
         run: node -e "JSON.parse(require('node:fs').readFileSync('autonomous/queue/task.schema.json', 'utf8'))"
       - name: Run queue and audit event contract tests
