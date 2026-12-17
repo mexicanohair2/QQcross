@@ -1,0 +1,38 @@
+name: Independent QA against PR179 generator candidate
+
+on:
+  push:
+    branches:
+      - qa/independent-pr179-20261217
+  pull_request:
+    branches:
+      - fix/generator-single-outgoing-clue-20261217
+
+permissions:
+  contents: read
+
+jobs:
+  independent-generator-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check independent validator syntax
+        run: node --check scanword-engine/audit/independent-validator.mjs
+      - name: Run independent validator unit tests
+        run: node --test scanword-engine/tests/independent-validator.test.js
+      - name: Audit 20 seeded PR179 candidate boards
+        run: node scripts/verify-scanword-smoke.cjs
+      - name: Preserve candidate audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr179-independent-20-board-report
+          path: artifacts/scanword-20-report.json
+          if-no-files-found: warn
+          retention-days: 30
