@@ -279,3 +279,10 @@ body.qq-cloud-storming.qq-cloud-shake{animation:qq-cloud-screen-tremor .13s line
 .qq-cloud-mascot.is-speaking .qq-cloud-mouth{animation:qq-cloud-speaking-mouth .28s ease-in-out infinite alternate}
 .qq-cloud-mascot.is-speaking .qq-cloud-body{filter:drop-shadow(0 0 9px rgba(220,194,243,.5))}
 @keyframes qq-cloud-speaking-mouth{from{transform:scaleY(.75)}to{transform:scaleY(1.45)}}
+
+
+/* Visible elastic stretching: pull the mascot in either direction and it springs back. */
+.qq-cloud-mascot.is-dragging .qq-cloud-body{animation:none!important;transform:scale(var(--cloud-squash-x,1),var(--cloud-squash-y,1));transition:transform .045s linear}
+.qq-cloud-mascot.is-dragging .qq-cloud-svg{transform:rotate(var(--drag-x,0deg)) skewY(var(--drag-y,0deg));animation:none!important;transition:transform .055s linear}
+.qq-cloud-mascot.is-release .qq-cloud-body{animation:qq-cloud-elastic-return .72s cubic-bezier(.18,.8,.25,1) both}
+@keyframes qq-cloud-elastic-return{0%{transform:scale(var(--cloud-squash-x,1.3),var(--cloud-squash-y,.72))}28%{transform:scale(.78,1.24)}52%{transform:scale(1.16,.9)}74%{transform:scale(.94,1.07)}100%{transform:scale(1,1)}}
