@@ -604,6 +604,12 @@ export function validateScanword(scanword, dictionary = [], options = {}) {
 
       if (cell?.type === 'question') {
         const expected = questionIdsByCell.get(key) ?? new Set();
+        if (expected.size !== 1) {
+          add('QUESTION_CELL_WITHOUT_OUTGOING_ANSWER', 'Каждая вопросная клетка должна запускать ровно один ответ.', {
+            row, col, outgoingAnswerCount: expected.size,
+            terminalOnly: expected.size === 0 && terminalQuestionKeys.has(key)
+          });
+        }
         if (expected.size === 0 && !terminalQuestionKeys.has(key)) {
           add('QUESTION_CELL_WITHOUT_QUESTION', 'Вопросная клетка не является ни началом ответа, ни его корректным конечным ограничителем.', { row, col });
         }
