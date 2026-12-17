@@ -110,13 +110,13 @@ function toRoleGrid(matrix) {
   return grid;
 }
 
-function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6) {
+function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6, minimumCenterQuestionCells = 3) {
   if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
   if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
   if (countTopQuestions(matrix) < 3) return null;
   const interiorQuestionCells = countInteriorQuestions(matrix);
   const centerQuestionCells = countCenterQuestions(matrix);
-  if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < 3) return null;
+  if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < minimumCenterQuestionCells) return null;
   // Keep column 3 letter-only for special puzzles: otherwise a left-border
   // crossing can become a short slot dictated by the eleven-letter answer.
   if (includeSpecialEleven && matrix.some(row => row[3] === '#')) return null;
@@ -193,7 +193,9 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
 
   // The special 11-letter layout keeps its crossing rows intact. Ordinary
   // layouts receive a bounded number of seeded mutations.
-  const targetMutations = includeSpecialEleven ? 0 : 5 + Math.floor(random() * 5);
+  const targetMutations = includeSpecialEleven
+    ? Math.max(0, 5 - candidate.metrics.centerQuestionCells)
+    : 8 + Math.floor(random() * 5);
   const touched = new Set();
   let accepted = 0;
   let tried = 0;
@@ -211,9 +213,11 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
 
     const previous = matrix[row][col];
     matrix[row][col] = previous === '#' ? '.' : '#';
-    const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6);
+    const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, 5);
+    const preservesSpecialShortSlots = !includeSpecialEleven
+      || next?.slots.filter(slot => slot.length === 2).length <= candidate.slots.filter(slot => slot.length === 2).length;
 
-    if (next) {
+    if (next && preservesSpecialShortSlots) {
       candidate = next;
       accepted++;
     } else {
