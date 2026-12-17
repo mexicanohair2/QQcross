@@ -348,6 +348,12 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
   const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
   const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
   if (derived.errors.length || derived.slots.length < minimumSlots) return null;
+  // The right edge may close an answer as a terminal, but it must never start
+  // an actionable DOWN answer. RIGHT is already impossible at the boundary.
+  const actionableRightEdgeStart = derived.slots.some(slot =>
+    slot.directionOptions?.some(option => option.clueCell?.col === CONFIG.WIDTH - 1 && option.direction === 'down')
+  );
+  if (actionableRightEdgeStart) return null;
   // Production uses a cap of four short answers; the low-short scaffold starts
   // at two and allows seeded, validator-approved mutations for variety.
   if (twoLetterSlots < 2 || twoLetterSlots > maxTwoLetterSlots || longSlots < 12) return null;
