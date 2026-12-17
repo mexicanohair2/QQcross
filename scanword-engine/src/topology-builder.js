@@ -55,10 +55,26 @@ const STANDARD_SCAFFOLD_VARIANT_3 = Object.freeze([
   '#.....##'
 ]);
 
+const STANDARD_SCAFFOLD_VARIANT_4 = Object.freeze([
+  '.#....##',
+  '#...#...',
+  '#....#..',
+  '#....#..',
+  '#....#..',
+  '#....##.',
+  '#.....#.',
+  '#...#...',
+  '#...#...',
+  '#....#..',
+  '#.....#.',
+  '#......#'
+]);
+
 const SCAFFOLD_VARIANTS = Object.freeze([
   STANDARD_SCAFFOLD,
   STANDARD_SCAFFOLD_VARIANT_2,
-  STANDARD_SCAFFOLD_VARIANT_3
+  STANDARD_SCAFFOLD_VARIANT_3,
+  STANDARD_SCAFFOLD_VARIANT_4
 ]);
 
 /*
@@ -82,10 +98,9 @@ const LOW_SHORT_SCAFFOLD = Object.freeze([
 ]);
 
 function createScaffold(extraRows) {
-  const variantIndex = Array.isArray(extraRows)
-    ? extraRows.reduce((sum, row) => sum + Number(row || 0), 0) % SCAFFOLD_VARIANTS.length
-    : 0;
-  return SCAFFOLD_VARIANTS[variantIndex].map(row => row);
+  // The same independently feasible mask is used for the optional 11-letter
+  // path; its (0,1) clue cell is reserved exclusively for that DOWN answer.
+  return STANDARD_SCAFFOLD_VARIANT_4.map(row => row);
 }
 
 const SCAFFOLDS = Object.freeze([
@@ -110,13 +125,13 @@ function toRoleGrid(matrix) {
   return grid;
 }
 
-function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6) {
+function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6, minimumCenterQuestionCells = 5) {
   if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
   if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
   if (countTopQuestions(matrix) < 3) return null;
   const interiorQuestionCells = countInteriorQuestions(matrix);
   const centerQuestionCells = countCenterQuestions(matrix);
-  if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < 3) return null;
+  if (interiorQuestionCells < minimumInteriorQuestionCells || centerQuestionCells < minimumCenterQuestionCells) return null;
   // Keep column 3 letter-only for special puzzles: otherwise a left-border
   // crossing can become a short slot dictated by the eleven-letter answer.
   if (includeSpecialEleven && matrix.some(row => row[3] === '#')) return null;
@@ -136,7 +151,8 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
   if (validation.metrics.questionCells < 20 || validation.metrics.letterCells < 30) return null;
 
   const derived = deriveWordSlots(grid, { allowSpecialElevenBoundary: includeSpecialEleven });
-  const minimumSlots = 19 + (includeSpecialEleven ? 1 : 0);
+  if (!hasUniqueOutgoingStarts(derived.slots)) return null;
+  const minimumSlots = 18 + (includeSpecialEleven ? 1 : 0);
   const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
   const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
   if (derived.errors.length || derived.slots.length < minimumSlots) return null;
@@ -161,6 +177,18 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
       crossingsPotential: validation.metrics.coveredLetters
     }
   };
+}
+
+function hasUniqueOutgoingStarts(slots) {
+  const used = new Set();
+  for (const slot of slots) {
+    const starts = slot.directionOptions
+      .filter(option => option.direction === 'right' || option.direction === 'down')
+      .map(option => pointKey(option.clueCell));
+    if (starts.length !== 1 || used.has(starts[0])) return false;
+    used.add(starts[0]);
+  }
+  return true;
 }
 
 function countTopQuestions(matrix) {
@@ -222,7 +250,10 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
   }
 
   const requiredInterior = 6;
-  if ((candidate?.metrics.interiorQuestionCells ?? 0) < requiredInterior) {
+  const requiredCenter = 5;
+  if ((candidate?.metrics.interiorQuestionCells ?? 0) < requiredInterior
+    || (candidate?.metrics.centerQuestionCells ?? 0) < requiredCenter
+    || !hasUniqueOutgoingStarts(candidate?.slots ?? [])) {
     return { candidate: null, accepted, tried };
   }
   return { candidate, accepted, tried };
