@@ -37,26 +37,28 @@ test("Cloud World dark palette does not override the independent light appearanc
       return { background: style.background, color: style.color };
     };
     return {
-      card: read("#cloud-theme-card"),
-      hero: read("#cloud-theme-hero"),
-      popup: read("#cloud-theme-popup"),
-      input: read("#cloud-theme-input"),
-      nav: read("#cloud-theme-nav"),
-      button: read("#cloud-theme-button"),
-      pill: read("#cloud-theme-pill"),
-      cell: read("#cloud-theme-cell"),
-      clue: read("#cloud-theme-clue"),
+      surfaces: {
+        card: read("#cloud-theme-card"),
+        hero: read("#cloud-theme-hero"),
+        popup: read("#cloud-theme-popup"),
+        input: read("#cloud-theme-input"),
+        nav: read("#cloud-theme-nav"),
+        button: read("#cloud-theme-button"),
+        pill: read("#cloud-theme-pill"),
+        cell: read("#cloud-theme-cell"),
+        clue: read("#cloud-theme-clue")
+      },
       expectedText
     };
   });
 
-  for (const surface of Object.values(colors)) {
+  for (const surface of Object.values(colors.surfaces)) {
     expect(surface.background).not.toContain("64, 43, 78");
     expect(surface.background).not.toContain("25, 17, 34");
     expect(surface.color).not.toBe("rgb(248, 240, 251)");
   }
-  expect(colors.card.color).toBe(colors.expectedText);
-  expect(colors.input.color).toBe(colors.expectedText);
+  expect(colors.surfaces.card.color).toBe(colors.expectedText);
+  expect(colors.surfaces.input.color).toBe(colors.expectedText);
 });
 
 test("Cloud World burgundy dark appearance keeps its dark palette", async ({ page }) => {
