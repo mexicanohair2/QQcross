@@ -1,0 +1,53 @@
+# Generator Core + Independent QA checkpoint
+
+Timestamp: 2026-12-17T22:56:00+03:00
+Area: Generator Core / Independent QA
+Status: needs_review — independent static contract suite created; final hardening CI pending; generator P0 remains blocked.
+
+## Source of truth
+- Repository: mexicanohair2/QQcross
+- Default branch: main
+- Main base SHA: 5fd79120f19a57fbe9bcf28e2e740b8f3365c570
+- Active master prompt: docs/QQCROSS_SCANWORD_ENGINE_MASTER_PROMPT.md
+- Active special-answer profile: optional single 11-letter DOWN answer from (0,1), approximately 25% of successful boards; dynamic feasible top-row anchors. Historical ETALON v2.3 two-mandatory-answer profile is not the current mainline contract.
+
+## Generator P0
+- Issue #141 remains open.
+- PR #179 remains Draft, head 69ef3ebfd0a5a6ac585f9f4d46b18d2cd67a8c3d.
+- PR #179 unit tests, repository validation and integrated party tests pass; scanword verification and desktop/mobile Playwright fail. The CSP ownership rule must not be weakened.
+- Root issue remains topology: current masks expose duplicate outgoing slots; strict ownership then makes some topologies unsatisfiable. Five-central-clue minimum also needs to be enforced during topology construction.
+- PR #133 reports a previous independent run of 0/20 accepted boards, with duplicate clue starts on 20/20 and fewer than five center clues on 10/20.
+
+## Independent QA work completed in this checkpoint
+- Created separate branch qa/independent-mainline-contract-20261217 from main SHA 5fd79120f19a57fbe9bcf28e2e740b8f3365c570.
+- Created Draft PR #188: https://github.com/mexicanohair2/QQcross/pull/188
+- Files:
+  - scanword-engine/audit/independent-validator.mjs
+  - scanword-engine/tests/independent-validator.test.js
+  - .github/workflows/scanword-independent-qa-mainline.yml
+- Validator is dependency-free and copied from the earlier mainline audit implementation, not imported from production code.
+- Enforces 8×12 geometry, RIGHT/DOWN, clue ownership, dynamic top anchors, minimum five center clues (rows 3–8, cols 3–5), optional single special 11-letter boundary answer, dictionary agreement, complete cell ownership and reconstructed geometric slots.
+- Right-edge hardening: below row 0, a rightmost-column question cell is allowed only as a registered terminal endpoint with zero outgoing answers. A terminal cell that also starts an answer is rejected.
+- No production generator, dictionary, UI, main, Pages, Supabase, schema, secrets or deployments changed.
+
+## Test evidence
+- Initial PR #188 CI run 50144344705 on code before the final terminal-only hardening: PASS.
+  - Node syntax check: PASS.
+  - Independent validator tests: 18/18 PASS.
+  - No-production-import check: PASS.
+- After that passing run, the validator was hardened to reject a registered right-edge terminal that also starts an answer, and a dedicated regression test was added.
+- Latest branch head before this checkpoint: 12b1ae62eea9d52612b4fef2c4d93d5d258d70f3.
+- CI for that latest hardening commit was not yet visible at checkpoint time. Do not claim the new test passed until a fresh workflow run confirms it.
+- No independent production 20-board acceptance is claimed. The 20-board gate remains intentionally out of this static-only workflow while generator P0 is unresolved.
+
+## Orchestrator coordination (outside this area)
+- PR #185 task-queue contract: current PR CI reports queue contract, unit, repository validation, party tests and scanword verification passing; browser tests failing. The workflow run's scanword 20/100 production-validator results do not certify independent clue ownership.
+- PR #187 GitHub Actions worker adapter: CI fails 2/33 tests. Test inputs use protected ref "main" in cases intended to exercise input-size and HTTP-error handling, so ref validation blocks those assertions before the tested branch. Dispatch token remains unconfigured; no always-on scheduler is operational.
+- No changes were made to orchestrator PRs or infrastructure.
+
+## Next actions
+1. Fetch CI for latest PR #188 head and fix any failures without relaxing assertions.
+2. Keep PR #188 Draft until its strict independent suite is green.
+3. Coordinate with Generator Core owner on a topology redesign that yields one outgoing answer per clue and at least five central question cells.
+4. Once generator repair is ready, run independent 20-board gate, then 100-board and seeded stress checks.
+5. Keep PR #178 and #133 isolated as earlier QA profiles until they are explicitly reconciled; do not merge stale right-edge/two-special fixtures.
