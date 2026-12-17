@@ -68,10 +68,13 @@ Status: needs_review — independent static contract suite created; final harden
 - PR #188 is mergeable according to GitHub metadata but remains Draft. Static QA is green; generated-board acceptance remains unproven.
 
 
-## Latest test-only refinement — pending CI
-- Added one additional positive/negative regression in `scanword-engine/tests/independent-validator.test.js`: a registered right-edge terminal with no outgoing answer is permitted, but the same cell is rejected if reused as an answer start.
-- Test-only commit: `86e66acc17cb810b59bc4a4b129e1d8571489d36`.
-- Validator implementation did not change after the 19/19 passing run `50144589724`.
-- The new 20th test has not yet been executed by GitHub Actions. The earlier 19/19 result must not be attributed to this final test file.
+## Latest test-only refinement — verified
+- Refined the existing right-edge regression in `scanword-engine/tests/independent-validator.test.js`: a registered right-edge terminal with no outgoing answer is permitted, but the same cell is rejected if reused as an answer start.
+- Test refinement commit: `86e66acc17cb810b59bc4a4b129e1d8571489d36`.
+- Latest checkpoint head: `34beebc2692d4e4399950cb4f157631352bf1d0c`.
+- Independent workflow run `50144997382`: SUCCESS on the latest branch content.
+  - Validator syntax: PASS.
+  - Independent validator tests: **19/19 PASS**.
+  - No-production-import check: PASS.
 - The general scanword verification and desktop/mobile browser workflows on the previous PR head were cancelled before their 100-board/browser phases completed. They provide no additional acceptance evidence.
-- Next action: obtain a fresh CI run on the latest test-only head; then await Generator Core's topology/CSP repair before running independent 20-board production acceptance.
+- Next action: await Generator Core's topology/CSP repair before running independent 20-board production acceptance.
