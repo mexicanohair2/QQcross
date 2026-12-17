@@ -309,3 +309,61 @@ test("rejects cross-direction outgoing answers from one clue", () => {
     && error.col === duplicate.clue.col
   ), "the independent validator must reject two outgoing answers even when directions differ");
 });
+
+test("mutation sweep rejects a corrupted letter at every occupied coordinate", () => {
+  const baseline = buildValidFixture();
+  const letterCells = [];
+  for (let row = 0; row < 12; row++) {
+    for (let col = 0; col < 8; col++) {
+      if (baseline.grid[row][col].type === "letter") letterCells.push({ row, col });
+    }
+  }
+  for (const point of letterCells) {
+    const mutant = JSON.parse(JSON.stringify(baseline));
+    const cell = mutant.grid[point.row][point.col];
+    cell.letter = cell.letter === "Я" ? "А" : "Я";
+    const report = validateSerializedScanword(mutant);
+    assert.ok(report.errors.some(error =>
+      error.type === "LETTER_CONFLICT" && error.row === point.row && error.col === point.col
+    ), "missing letter mismatch diagnostic at " + point.row + "," + point.col);
+  }
+});
+
+test("mutation sweep rejects foreign word ownership at every letter coordinate", () => {
+  const baseline = buildValidFixture();
+  const letterCells = [];
+  for (let row = 0; row < 12; row++) {
+    for (let col = 0; col < 8; col++) {
+      if (baseline.grid[row][col].type === "letter") letterCells.push({ row, col });
+    }
+  }
+  for (const point of letterCells) {
+    const mutant = JSON.parse(JSON.stringify(baseline));
+    mutant.grid[point.row][point.col].wordIds.push("foreign-word-owner");
+    const report = validateSerializedScanword(mutant);
+    assert.ok(report.errors.some(error =>
+      error.type === "LETTER_OWNERSHIP_MISMATCH"
+      && error.row === point.row && error.col === point.col
+    ), "missing foreign-owner diagnostic at " + point.row + "," + point.col);
+  }
+});
+
+test("mutation sweep rejects substituted question ownership at every clue coordinate", () => {
+  const baseline = buildValidFixture();
+  const clueCells = [];
+  for (let row = 0; row < 12; row++) {
+    for (let col = 0; col < 8; col++) {
+      if (baseline.grid[row][col].type === "question") clueCells.push({ row, col });
+    }
+  }
+  for (const point of clueCells) {
+    const mutant = JSON.parse(JSON.stringify(baseline));
+    mutant.grid[point.row][point.col].questionIds = ["foreign-question-owner"];
+    const report = validateSerializedScanword(mutant);
+    assert.ok(report.errors.some(error =>
+      error.type === "QUESTION_OWNERSHIP_MISMATCH"
+      && error.row === point.row && error.col === point.col
+    ), "missing substituted-question diagnostic at " + point.row + "," + point.col);
+  }
+});
+
