@@ -116,3 +116,12 @@ Status: needs_review — independent static contract suite created; final harden
 - This independently reproduces Issue #141 against the current mainline base. Production validation alone remains insufficient to certify clue ownership and topology.
 - Artifact link: `https://github.com/mexicanohair2/QQcross/actions/runs/50145631669`.
 - Next action: Generator Core must correct topology/CSP/assembler ownership and center-five enforcement; then rerun the same seeded independent gate.
+
+
+## Validator semantics correction — terminal endpoints
+- Review of the first 20-board report showed that the added generic `TERMINAL_CELL_ALSO_ACTIONABLE` rule was too strict: an actionable clue may also be the endpoint of a crossing answer, provided it still owns exactly one outgoing answer. The current mainline contract forbids multiple outgoing answers, not a cell from being both an incoming endpoint and an outgoing clue.
+- Removed that generic rule and its regression test. The right-edge-specific rule remains: below row 0, right-column question cells must be registered terminal-only endpoints with zero outgoing answers.
+- This corrects the false-positive count of 126 terminal/actionable collisions in workflow `50145631669`; do not treat that count as a real generator defect.
+- Updated validator commit: `9418e009ebe2da40c346f7a803666277393faa8d`.
+- Updated test commit: `57723f48d693aab52abd869ae07e5ad9dd3f48e1`.
+- Fresh static and 20-board CI rerun is pending. Previous 20-board findings still confirm duplicate starts on 20/20, center minimum failures on 10/20, and right-edge actionable cells on 10/20; these must be reconfirmed after rerun.
