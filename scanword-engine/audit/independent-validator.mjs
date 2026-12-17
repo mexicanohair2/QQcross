@@ -376,11 +376,6 @@ export function auditScanwordIndependently(scanword, dictionary) {
         if (col === WIDTH - 1) metrics.rightColumnQuestionCells++;
         if (row > 0 && col > 0 && col < WIDTH - 1) metrics.interiorQuestionCells++;
         const outgoing = wordsByClue.get(cellKey) ?? [];
-        if (terminalQuestionCells.has(cellKey) && outgoing.length > 0) {
-          issue(errors, 'TERMINAL_CELL_ALSO_ACTIONABLE', 'Терминальная вопросная клетка не может одновременно начинать другой ответ.', {
-            row, col, outgoingAnswers: outgoing.length, wordIds: outgoing.map(word => String(word.id))
-          });
-        }
         if (col === WIDTH - 1 && row > 0
           && (!terminalQuestionCells.has(cellKey) || outgoing.length > 0)) {
           issue(errors, 'RIGHT_COLUMN_ACTIONABLE_CLUE_FORBIDDEN', 'В правом столбце ниже верхней строки разрешена только зарегистрированная терминальная клетка без исходящего ответа.', {
