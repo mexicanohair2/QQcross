@@ -1,5 +1,6 @@
 const ID = /^[a-z0-9][a-z0-9._-]{2,99}$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
+export const TASK_STATUSES = new Set(["queued", "assigned", "in_progress", "blocked", "needs_review", "failed", "completed", "cancelled"]);
 export const EVENT_TYPES = new Set([
   "task.created", "task.assigned", "task.started", "task.status_changed",
   "task.result_recorded", "task.error_recorded", "task.checkpoint_saved", "task.qa_recorded"
@@ -26,6 +27,7 @@ export function validateAuditEvent(event) {
   if (!isDateTime(event.occurred_at)) errors.push("occurred_at must be an ISO 8601 date-time");
   if (typeof event.idempotency_key !== "string" || event.idempotency_key.length < 8 || event.idempotency_key.length > 160) errors.push("idempotency_key must contain 8 to 160 characters");
   if (!isRecord(event.payload)) errors.push("payload must be a JSON object");
+  if (event.event_type === "task.status_changed" && isRecord(event.payload) && !TASK_STATUSES.has(event.payload.status)) errors.push("task.status_changed payload.status is unsupported");
   return errors;
 }
 
@@ -39,6 +41,7 @@ export function replayAuditEvents(events) {
   const eventIds = new Set();
   const idempotencyKeys = new Set();
   const lastTimestampByTask = new Map();
+  const createdTasks = new Set();
   const tasks = {};
   for (let index = 0; index < events.length; index++) {
     const event = events[index];
@@ -53,6 +56,12 @@ export function replayAuditEvents(events) {
       idempotencyKeys.add(event.idempotency_key);
     }
     if (typeof event.task_id !== "string" || !ID.test(event.task_id) || !isDateTime(event.occurred_at)) continue;
+    if (event.event_type === "task.created") {
+      if (createdTasks.has(event.task_id)) errors.push(`events[${index}]: duplicate task.created event for ${event.task_id}`);
+      createdTasks.add(event.task_id);
+    } else if (!createdTasks.has(event.task_id)) {
+      errors.push(`events[${index}]: ${event.event_type} occurred before task.created for ${event.task_id}`);
+    }
     const timestamp = Date.parse(event.occurred_at);
     const previous = lastTimestampByTask.get(event.task_id);
     if (previous !== undefined && timestamp < previous) errors.push(`events[${index}]: event timestamp moved backwards for task ${event.task_id}`);
