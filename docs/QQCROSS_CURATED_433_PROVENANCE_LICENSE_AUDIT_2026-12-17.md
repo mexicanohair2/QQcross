@@ -160,3 +160,14 @@ evidence ledger:
 `editorial_reviewed` with `lexical_hold`. These references document unusual
 or playful usage only. They do not prove the target definition, provenance,
 or licence. Do not promote the record to `verified`.
+
+
+### Ledger source-note fidelity — 2026-12-17
+
+The follow-up analysis for `НАСТОЛЬЕ` is stored in the ledger's separate
+`lexical_followup_note` field. The ledger's `source_note` remains an exact
+copy of the corresponding batch record's `validation.source_note`. A fresh
+comparison of all 433 rows across batches 001–015 found **0 mismatches** for
+answer, clue, editorial status, or source note. The ledger remains audit-only;
+all 433 records retain unknown licence status and missing record-level
+provenance.
