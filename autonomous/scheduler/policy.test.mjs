@@ -31,7 +31,7 @@ test("selects only queued tasks whose dependencies are completed", () => {
     task("task-running", { status: "in_progress" }),
     task("task-assigned", { status: "assigned" })
   ];
-  assert.deepEqual(selectReadyTasks(tasks).map(item => item.task_id), ["task-ready"]);
+  assert.deepEqual(selectReadyTasks(tasks, { maxParallel: 2 }).map(item => item.task_id), ["task-ready"]);
 });
 
 test("sorts ready tasks by priority, then creation time, then task id", () => {
