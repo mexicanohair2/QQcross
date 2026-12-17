@@ -322,6 +322,30 @@ function toRoleGrid(matrix) {
   return grid;
 }
 
+// Every geometric slot must be orientable from a distinct clue cell.
+// This is a feasibility check for the CSP's one-outgoing-answer ownership rule.
+function hasUniqueClueOwnership(slots) {
+  const options = slots.map(slot => [...new Set(
+    (slot.directionOptions ?? []).map(option =>
+      option.clueCell.row + ',' + option.clueCell.col
+    )
+  )]);
+  if (options.some(cells => cells.length === 0)) return false;
+  options.sort((a, b) => a.length - b.length);
+  const assigned = new Set();
+  function match(index) {
+    if (index === options.length) return true;
+    for (const clueKey of options[index]) {
+      if (assigned.has(clueKey)) continue;
+      assigned.add(clueKey);
+      if (match(index + 1)) return true;
+      assigned.delete(clueKey);
+    }
+    return false;
+  }
+  return match(0);
+}
+
 function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, minimumInteriorQuestionCells = 6, minimumCenterQuestionCells = 3) {
   if (matrix.length !== CONFIG.HEIGHT || matrix.some(row => row.length !== CONFIG.WIDTH)) return null;
   if (matrix[0][0] !== '.' || matrix[0][1] !== '#') return null;
@@ -352,6 +376,7 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
   const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
   const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
   if (derived.errors.length || derived.slots.length < minimumSlots) return null;
+  if (!hasUniqueClueOwnership(derived.slots)) return null;
   // The right edge may close an answer as a terminal, but it must never start
   // an actionable DOWN answer. RIGHT is already impossible at the boundary.
   const actionableRightEdgeStart = derived.slots.some(slot =>
