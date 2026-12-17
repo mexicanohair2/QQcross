@@ -1,0 +1,17 @@
+/* Personal companion identity card — isolated from the mascot animation and AI core. */
+.qq-companion-identity{display:grid;grid-template-columns:104px minmax(0,1fr);gap:18px;align-items:center;margin:0 0 14px;padding:20px;border:1px solid rgba(201,165,226,.22);border-radius:24px;background:radial-gradient(ellipse at 12% 0%,rgba(142,94,164,.22),transparent 58%),linear-gradient(145deg,rgba(56,35,67,.96),rgba(29,19,39,.98));box-shadow:0 16px 38px rgba(8,3,14,.22),inset 0 1px 0 rgba(255,255,255,.06);color:#f8f0fb}
+.qq-companion-identity__visual{position:relative;width:96px;height:80px;display:grid;place-items:center;border-radius:26px;background:radial-gradient(circle,rgba(219,192,241,.22),rgba(108,75,132,.12) 65%,transparent 72%)}
+.qq-companion-identity__visual span{font-size:58px;line-height:1;filter:drop-shadow(0 8px 10px rgba(5,2,12,.3));animation:qq-companion-cloud-float 4s ease-in-out infinite}
+.qq-companion-identity__visual i{position:absolute;width:5px;height:5px;border-radius:50%;background:#e8c99e;box-shadow:0 0 12px #e8c99e88}
+.qq-companion-identity__visual i:nth-of-type(1){top:9px;right:11px}.qq-companion-identity__visual i:nth-of-type(2){bottom:13px;left:8px;width:3px;height:3px}.qq-companion-identity__visual i:nth-of-type(3){top:28px;left:1px;width:4px;height:4px}
+.qq-companion-identity__body{min-width:0}.qq-companion-eyebrow{display:block;color:#c9a9dc;font-size:10px;font-weight:800;letter-spacing:.13em}
+.qq-companion-identity h2{margin:5px 0 4px;color:#fff;font-size:clamp(21px,5vw,27px);line-height:1.15;overflow-wrap:anywhere}
+.qq-companion-identity p{margin:4px 0 12px;font-size:12px;line-height:1.45;color:#cbbbd5}
+.qq-companion-name-form label{display:block;margin:0 0 6px;font-size:12px;font-weight:700;color:#e8d9ef}
+.qq-companion-name-row{display:flex;gap:8px;align-items:center}
+.qq-companion-name-row .input{min-width:0;flex:1;height:42px;margin:0;border-radius:12px}
+.qq-companion-name-row .btn{flex:none;min-height:42px;padding:0 14px;border-radius:12px}
+.qq-companion-name-status{min-height:17px;margin:6px 0 0!important;font-size:11px!important;color:#c9b2d8!important}
+@keyframes qq-companion-cloud-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+@media(max-width:440px){.qq-companion-identity{grid-template-columns:1fr;gap:6px;padding:16px}.qq-companion-identity__visual{width:100%;height:64px}.qq-companion-identity__visual span{font-size:49px}.qq-companion-name-row{align-items:stretch}.qq-companion-name-row .btn{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){.qq-companion-identity__visual span{animation:none}}

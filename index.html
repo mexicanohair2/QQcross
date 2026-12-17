@@ -37,8 +37,10 @@
 <link rel="stylesheet" href="./experience-polish.css?v=20261121-scanword-hitfix-v1">
 <link rel="stylesheet" href="./quantum-ai-chat.css?v=20261213-cloud-compact-v4">
 <link rel="stylesheet" href="./cloud-world.css?v=cloud-world-20261213-v13">
+<link rel="stylesheet" href="./companion-profile.css?v=20261214-companion-profile-v1">
+<link rel="stylesheet" href="./companion-wardrobe.css?v=20261214-svg-preview-v3">
 <script src="./ambience.js?v=20261121-natural-particles-v2" defer></script>
-<script src="./cloud-companion.js?v=cloud-companion-20261213-v15" defer></script>
+<script src="./cloud-companion.js?v=cloud-companion-20261214-v16" defer></script>
 <title>QQCross</title>
 </head>
 <body>
@@ -71,6 +73,8 @@
 <script src="./new-games.js?v=20261122-cody-clue-fit-v1"></script>
 <script src="./progression.js?v=20261120-remove-wheel-v3"></script>
 <script src="./quantum-ai-chat.js?v=20261213-cloud-compact-v5"></script>
+<script src="./companion-profile.js?v=20261214-companion-profile-v1"></script>
+<script src="./companion-wardrobe.js?v=20261214-svg-preview-v3"></script>
 <script>
 (function(){
   var urls=[
@@ -80,7 +84,7 @@
   function startApp(){
     if(document.querySelector('script[data-qq-app]'))return;
     var app=document.createElement("script");
-    app.src="./app.js?v=20261213-cloud-companion-v8-auth-restore-v4";
+    app.src="./app.js?v=20261214-companion-name-v1";
     app.dataset.qqApp="true";
     app.onload=function(){};
     app.onerror=function(){window.dispatchEvent(new ErrorEvent("error",{message:"Не удалось загрузить app.js"}))};

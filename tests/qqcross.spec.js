@@ -716,6 +716,11 @@ test("solo scanword is untimed, keeps five centered letter tiles, and immediatel
   await page.mouse.down();
   await page.mouse.move(firstTo.x+firstTo.width/2,firstTo.y+firstTo.height/2,{steps:8});
   await page.mouse.up();
+  await expect.poll(async()=>{
+    const cloud=await page.locator("#qq-cloud-companion").boundingBox();
+    const check=await page.locator("#endturn").boundingBox();
+    return !cloud||!check||cloud.x+cloud.width<=check.x||check.x+check.width<=cloud.x||cloud.y+cloud.height<=check.y||check.y+check.height<=cloud.y;
+  }).toBe(true);
   await page.locator("#endturn").click();
   await expect(page.locator(".hand .letter")).toHaveCount(5);
   await expect(page.locator(".hand .letter-slot-empty")).toHaveCount(0);
