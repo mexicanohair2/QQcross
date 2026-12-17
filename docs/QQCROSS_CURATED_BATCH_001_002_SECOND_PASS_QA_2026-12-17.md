@@ -55,3 +55,14 @@ Keep all records at `editorial_reviewed`. The corrected `ШВЕЙКА` clue has 
 A targeted search found a historical linguistic attestation in a 1947 scholarly text on Komi syntax: the Russian gloss “настолье” is used to explain a Komi expression meaning approximately “on the table / table surface” (https://www.booksite.ru/fulltext/uzcon/text.pdf#page=128). This is not a modern Russian explanatory-dictionary entry and does not substantiate the curated clue's specific sense “накладная верхняя плоскость стола”. The attestation therefore does not clear the record.
 
 Decision: keep НАСТОЛЬЕ on hold. Do not silently replace it with СТОЛЕШНИЦА, because that would change the answer and requires a separately approved data decision. No record status changed.
+
+
+## НАСТОЛЬЕ — targeted lexical source check
+
+The record remains on hold. The located academic usage of `настолье` occurs as an explanatory gloss for a Komi expression meaning roughly “on the table / table surface”; it does not establish a standalone, common Russian noun with the curated clue's proposed meaning. The other located use, `Настолье`, is a board-game proper name and is not evidence for the common-noun entry.
+
+References:
+- https://www.booksite.ru/fulltext/uzcon/text.pdf#page=128
+- https://www.mosigra.ru/dektopia/rules
+
+No answer or clue was changed, and the legacy batch status remains `editorial_reviewed`. The evidence ledger records this as `lexical_hold`; it must not be promoted to V2 `verified` without an independent Russian lexicographic source.
