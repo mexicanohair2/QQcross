@@ -94,3 +94,15 @@ Create a fresh PR event for the refined head (or otherwise obtain a workflow run
   - Scanword verification: in progress; seeded topology and later gates not yet reported.
 - No current-head engine or independent 20-board result is yet claimed.
 - The previous mainline center-five candidate had 86/87 engine tests passing; topology diversity remains the key unresolved gate until PR #195 completes.
+
+
+## Verification update — PR #196 / PR #197
+- PR #196 head `f59de136943a6f86c616922347de34a86abfe31e`:
+  - Party tests: PASS.
+  - Repository validation: PASS.
+  - Engine tests: 86/87 PASS. The single failure was ordinary topology seed 1 returning `NO_VALID_TOPOLOGY`.
+  - Scanword verification had not completed when last inspected.
+- Root cause of the seed-1 failure: the right-edge guard also rejected the required top-right anchor at (0,7), although the independent rule only forbids actionable right-column clues below row 0.
+- PR #197 head `d6b11a2a329314674e2dec4c2bb57f4ef98b4d53` exempts row 0 in both the topology guard and the seeded regression. Its CI was queued at the last observation; no result is claimed.
+- The special modulo-three compatibility repair remains in the PR #197 base.
+- Acceptance remains blocked until PR #197 engine tests and scanword verification pass, then independent 20-board acceptance reaches 20/20.
