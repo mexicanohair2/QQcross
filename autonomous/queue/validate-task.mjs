@@ -30,7 +30,7 @@ export function validateTask(task) {
     if (new Set(task.dependencies).size !== task.dependencies.length) errors.push("dependencies must not contain duplicates");
     if (task.dependencies.includes(task.task_id)) errors.push("task cannot depend on itself");
   }
-  if (!Array.isArray(task.acceptance_criteria) || task.acceptance_criteria.length === 0 || task.acceptance_criteria.some(x => typeof x !== "string" || !x.trim())) errors.push("acceptance_criteria must contain non-empty strings");
+  if (!Array.isArray(task.acceptance_criteria) || task.acceptance_criteria.length === 0 || task.acceptance_criteria.some(x => typeof x !== "string" || !x.trim() || x.length > 1000)) errors.push("acceptance_criteria must contain non-empty strings");
   if (!(task.branch === null || (typeof task.branch === "string" && task.branch.length <= 255))) errors.push("branch must be null or a string up to 255 characters");
   if (!isDateTime(task.created_at)) errors.push("created_at must be an ISO 8601 date-time");
   if (!isDateTime(task.updated_at)) errors.push("updated_at must be an ISO 8601 date-time");
