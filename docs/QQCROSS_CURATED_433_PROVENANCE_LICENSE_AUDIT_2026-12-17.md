@@ -91,3 +91,20 @@ The V2 record contract requires, among other fields:
 The current curated batches do not yet provide the required V2 record structure. The existing `validation.source_note` cannot be mechanically mapped to a complete `source_refs` object: it lacks a stable per-entry record locator and explicit licence attribution. The V2 validator also treats `unknown` licence as incompatible with `verified`, and the project policy routes unknown licensing to `quarantine`.
 
 This is a contract gap, not a reason to weaken the V2 schema or fabricate metadata. Preserve all 433 records at `editorial_reviewed` until evidence is collected and reviewed.
+
+
+## Machine-readable tracking ledger
+
+Added `data/scanword-curated-evidence-ledger.json` as an audit-only companion to the curated batches. It contains one deterministic locator per curated row (`curated-BBB-NNNN`), preserves the exact answer, clue and existing source note, and explicitly records evidence gaps without guessing.
+
+Verified ledger counts at creation:
+
+- 433 unique record locators; 433/433 retain `editorial_reviewed`.
+- 427 records have no obvious lexical issue in the second-pass screen.
+- 4 records have documented lexical follow-up (`КАМЫШ`, `БОТИНКИ`, `ДИНОЗАВР`, `ГОЛЬФЫ`).
+- 1 record is on lexical hold (`НАСТОЛЬЕ`).
+- 1 record has a corrected, referenced clue (`ШВЕЙКА`).
+- 5 records contain at least one URL in the unstructured source note.
+- 433/433 explicitly retain `license_status: unknown`, `provenance_status: missing_record_level_provenance`, and `v2_verification_status: not_verified`.
+
+The ledger declares `AUDIT_ONLY_NOT_CONSUMED_BY_GENERATOR_OR_PRODUCTION`. It is not a production dictionary, does not certify any record, and does not change the curated batch schema or record statuses. The deterministic locator is a tracking key, not a claim that the source has a stable external identifier.
