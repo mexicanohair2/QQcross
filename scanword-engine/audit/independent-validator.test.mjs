@@ -367,3 +367,20 @@ test("mutation sweep rejects substituted question ownership at every clue coordi
   }
 });
 
+test("accepts the documented minimum of five central clue cells", () => {
+  const board = buildValidFixture();
+  const central = [];
+  for (let row = 3; row <= 8; row++) {
+    for (let col = 3; col <= 5; col++) {
+      if (board.grid[row][col].type === "question") central.push({ row, col });
+    }
+  }
+  assert.equal(central.length, 6, "baseline fixture must start with six central clues");
+  const point = central[central.length - 1];
+  board.grid[point.row][point.col].type = "letter";
+  board.grid[point.row][point.col].letter = letterAt(point.row, point.col);
+  const report = validateSerializedScanword(board);
+  assert.equal(report.metrics.centerQuestionCells, 5);
+  assert.ok(!report.errors.some(error => error.type === "INSUFFICIENT_CENTER_QUESTIONS"),
+    "five central clue cells satisfy the project minimum");
+});
