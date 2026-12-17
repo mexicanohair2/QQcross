@@ -460,11 +460,15 @@ test("Cloud follows desktop pointer and returns its gaze when pointer leaves", a
   const cloud = page.locator("#qq-cloud-companion");
   await page.mouse.move(260, 180);
   await expect.poll(() => page.evaluate(() => window.QQCloudCompanion.getState().cursorFollowing)).toBe(true);
+  await expect.poll(() => cloud.evaluate(el => {
+    const x = parseFloat(el.style.getPropertyValue("--cloud-gaze-x")) || 0;
+    const y = parseFloat(el.style.getPropertyValue("--cloud-gaze-y")) || 0;
+    return Math.abs(x) + Math.abs(y);
+  })).toBeGreaterThan(0.5);
   const firstGaze = await cloud.evaluate(el => ({
     x: parseFloat(el.style.getPropertyValue("--cloud-gaze-x")) || 0,
     y: parseFloat(el.style.getPropertyValue("--cloud-gaze-y")) || 0
   }));
-  expect(Math.abs(firstGaze.x) + Math.abs(firstGaze.y)).toBeGreaterThan(0.5);
   await page.mouse.move(720, 420);
   await expect.poll(() => cloud.evaluate(el => {
     const x = parseFloat(el.style.getPropertyValue("--cloud-gaze-x")) || 0;
