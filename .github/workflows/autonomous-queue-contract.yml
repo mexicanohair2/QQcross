@@ -1,0 +1,29 @@
+name: Autonomous queue contract
+
+on:
+  pull_request:
+    paths:
+      - "autonomous/queue/**"
+      - ".github/workflows/autonomous-queue-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qqcross-autonomous-queue-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  task-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate task schema JSON syntax
+        run: node -e "JSON.parse(require('node:fs').readFileSync('autonomous/queue/task.schema.json', 'utf8'))"
+      - name: Run queue contract tests
+        run: node --test autonomous/queue/validate-task.test.mjs
