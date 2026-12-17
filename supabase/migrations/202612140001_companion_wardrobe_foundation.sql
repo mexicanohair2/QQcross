@@ -262,7 +262,7 @@ create or replace function private.validate_companion_item_categories(p_item_ids
 returns void
 language plpgsql
 set search_path = ''
-as $
+as $$
 begin
   if exists (
     select 1
@@ -275,7 +275,7 @@ begin
     raise exception 'duplicate_companion_category';
   end if;
 end;
-$;
+$$;
 
 revoke all on function private.validate_companion_item_categories(text[]) from public, anon, authenticated;
 
