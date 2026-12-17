@@ -27,4 +27,4 @@ jobs:
       - name: Validate task schema JSON syntax
         run: node -e "JSON.parse(require('node:fs').readFileSync('autonomous/queue/task.schema.json', 'utf8'))"
       - name: Run queue and audit event contract tests
-        run: node --test autonomous/queue/validate-task.test.mjs autonomous/state/event-store.test.mjs
+        run: node --test autonomous/queue/validate-task.test.mjs autonomous/state/event-store.test.mjs autonomous/state/supabase-event-store.test.mjs
