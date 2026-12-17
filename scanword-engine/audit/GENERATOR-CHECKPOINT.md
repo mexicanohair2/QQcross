@@ -83,3 +83,21 @@ Status: blocked on requirements and dictionary; independent QA maintenance in pr
 3. Obtain owner decision on 11-letter count and top-right/right-edge contract; then align topology builder, production validator, independent validator, and fixtures to the same explicitly versioned profile.
 4. Ask Dictionary Engineering for verified 11-letter candidates and complete crossing feasibility only after the topology profile is approved.
 5. Re-run engine unit tests, scanword verification, topology preflight, independent 20-board gate, 100-board batch, seeded stress, and browser regression in that order.
+
+
+## Live restore / QA verification — 2026-12-17 (run 50128831561)
+- Rechecked repository metadata, open PRs/issues, PR #177/#178/#179 heads, current PR workflow runs, PR #178 review timeline, and branch comparison.
+- Repository default branch remains `main`; no production branch or deployment was changed.
+- PR #177 remains Draft, based on main SHA `5fd79120f19a57fbe9bcf28e2e740b8f3365c570`, head `60490a7d158f1467606baa7629e1c9a415a76336`.
+  - Current-head workflows: engine unit tests FAIL (`50096553628`); scanword verification FAIL (`50096553634`); Playwright FAIL (`50096553465`); repository validation and integrated party tests PASS (`50096553738`, `50096553466`).
+  - Verification does not reach topology sampling or the 20/100 board gates. No batch or seeded-stress acceptance is claimed.
+- PR #178 remains Draft, head `6adee46af49e19f045c6546bd43ff5f99f41c733`, based on generator branch at `fe0073d280b0d2dd66c10260289607d094c378b8`.
+  - Latest workflow `50128831561` completed SUCCESS. It checked smoke-script syntax, ran the independent validator suite (18/18 PASS), and verified no production imports.
+  - The workflow's merge checkout was `05c6ae384b92ed20065f443d3c3c14f84bbccc91`, merging QA head `6adee46...` into generator head `60490a7...`. This is a QA fixture/static gate only; it does not prove generated-board validity.
+  - Branch comparison: generator has 28 commits not in QA; QA has 23 commits not in generator. The branches are diverged. Do not rebase or merge without coordinating with the Generator Core owner.
+- PR #178 independent fixtures currently require the structural 11-letter DOWN path at top-right clue (0,7), distinct from the thematic special answer. The Generator Core branch's topology test still asserts exactly two 11-letter structural slots and rejects a third. This is a confirmed cross-branch contract conflict; neither side was weakened.
+- PR #179 remains Draft, head `d731f98c3f139be0424ddfab41ae40bf92dde96a`. Its unit, repository validation and integrated party tests pass; scanword verification and desktop/mobile Playwright fail. It is not a full acceptance candidate.
+- Issue #141 remains open P0: one outgoing answer per clue and at least five central question cells. QA validator has explicit cross-direction duplicate ownership rejection and the five-center regression test.
+- The latest PR #178 workflow validates the five-center test: PASS. It also confirms the independent validator remains dependency-free.
+- No changes were made to generator code, dictionary, production/main, Pages, Supabase, secrets, or deployments in this restore stage. No PR was merged.
+- Next action: keep PR #178 as the strict QA reference; coordinate the topology contract conflict with G1 before branch synchronization. After an approved topology profile and dictionary feasibility are available, run production generation and independent 20-board validation, then 100-board and seeded stress gates.
