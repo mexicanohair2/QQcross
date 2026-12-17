@@ -6,7 +6,7 @@ import { deriveWordSlots, validateTopology } from '../src/topology.js';
 
 test('standard and special scaffold masks satisfy independent geometry and outgoing ownership', () => {
   const scaffolds = getTopologyScaffolds();
-  for (const [index, includeSpecialEleven] of [[3, false], [4, true]]) {
+  for (const [index, includeSpecialEleven] of [[4, true], [3, false]]) {
     const rows = scaffolds[index];
     const grid = createEmptyGrid();
     for (let row = 0; row < 12; row++) {
