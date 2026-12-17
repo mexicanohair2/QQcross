@@ -14,11 +14,11 @@ export function validateTask(task) {
   const errors = [];
   if (!isRecord(task)) return ["task must be a JSON object"];
   const required = ["schema_version", "task_id", "title", "description", "project_area", "owner", "priority", "status", "dependencies", "acceptance_criteria", "branch", "created_at", "updated_at", "attempts", "last_error", "result", "next_action"];
-  for (const key of required) if (!(key in task)) errors.push(\`missing required field: \${key}\`);
-  for (const key of Object.keys(task)) if (!required.includes(key)) errors.push(\`unknown field: \${key}\`);
+  for (const key of required) if (!(key in task)) errors.push(`missing required field: ${key}`);
+  for (const key of Object.keys(task)) if (!required.includes(key)) errors.push(`unknown field: ${key}`);
   if (task.schema_version !== 1) errors.push("schema_version must equal 1");
   if (typeof task.task_id !== "string" || !ID.test(task.task_id)) errors.push("task_id has invalid format");
-  for (const key of ["title", "description", "next_action"]) if (typeof task[key] !== "string" || task[key].trim().length === 0) errors.push(\`\${key} must be a non-empty string\`);
+  for (const key of ["title", "description", "next_action"]) if (typeof task[key] !== "string" || task[key].trim().length === 0) errors.push(`${key} must be a non-empty string`);
   if (typeof task.title === "string" && task.title.length > 200) errors.push("title exceeds 200 characters");
   if (typeof task.description === "string" && task.description.length > 10000) errors.push("description exceeds 10000 characters");
   if (!AREAS.has(task.project_area)) errors.push("project_area is unsupported");
@@ -46,16 +46,16 @@ export function validateTaskQueue(queue) {
   const errors = [];
   const ids = new Set();
   for (let i = 0; i < queue.tasks.length; i++) {
-    for (const error of validateTask(queue.tasks[i])) errors.push(\`tasks[\${i}]: \${error}\`);
+    for (const error of validateTask(queue.tasks[i])) errors.push(`tasks[${i}]: ${error}`);
     const id = queue.tasks[i]?.task_id;
     if (typeof id === "string") {
-      if (ids.has(id)) errors.push(\`duplicate task_id: \${id}\`);
+      if (ids.has(id)) errors.push(`duplicate task_id: ${id}`);
       ids.add(id);
     }
   }
   for (let i = 0; i < queue.tasks.length; i++) {
     const task = queue.tasks[i];
-    if (Array.isArray(task?.dependencies)) for (const dep of task.dependencies) if (typeof dep === "string" && !ids.has(dep)) errors.push(\`tasks[\${i}]: unresolved dependency: \${dep}\`);
+    if (Array.isArray(task?.dependencies)) for (const dep of task.dependencies) if (typeof dep === "string" && !ids.has(dep)) errors.push(`tasks[${i}]: unresolved dependency: ${dep}`);
   }
   return errors;
 }
