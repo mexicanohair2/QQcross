@@ -98,3 +98,21 @@ Status: needs_review — independent static contract suite created; final harden
 - This gate is intentionally strict and may fail while Issue #141 remains unresolved. It must not be changed to pass by weakening the independent validator.
 - Code commit: `e7fbee11fd86ae0aa487b844cc29e1393e88be0b`; workflow commit: `4789e5d163c57cdd334279a52d0622e6208d9498`.
 - Awaiting GitHub Actions execution on the latest branch head; no generated-board acceptance is claimed yet.
+
+
+## Fresh 20-board production audit — confirmed P0 failure
+- Workflow run `50145631669` on current-mainline base + this QA branch executed 20 seeded production generations and saved artifact `independent-scanword-20-board-report` (artifact ID `17158654166`).
+- The generation/production validator accepted **20/20** boards.
+- The independent validator accepted **0/20** boards. Joint acceptance: **0/20**.
+- All 20 generated boards were distinct; all five scheduled special answers were requested and generated (5/5).
+- Median generation time: 297 ms; p95: 381 ms.
+- Independent error counts across the batch:
+  - `MULTIPLE_WORDS_FROM_CLUE_CELL`: 20 occurrences (present on all 20 boards).
+  - `INSUFFICIENT_CENTER_QUESTIONS`: 10 occurrences (10/20 boards).
+  - `RIGHT_COLUMN_ACTIONABLE_CLUE_FORBIDDEN`: 10 occurrences (10/20 boards).
+  - `QUESTION_CELL_MUST_HAVE_ONE_ANSWER`: 20 occurrences.
+  - `TERMINAL_CELL_ALSO_ACTIONABLE`: 126 cell-level occurrences.
+- The audit step failed by design at the 20/20 joint-acceptance assertion; the artifact upload step succeeded. The failure is retained, not suppressed.
+- This independently reproduces Issue #141 against the current mainline base. Production validation alone remains insufficient to certify clue ownership and topology.
+- Artifact link: `https://github.com/mexicanohair2/QQcross/actions/runs/50145631669`.
+- Next action: Generator Core must correct topology/CSP/assembler ownership and center-five enforcement; then rerun the same seeded independent gate.
