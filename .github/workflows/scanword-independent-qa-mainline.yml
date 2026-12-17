@@ -32,3 +32,13 @@ jobs:
             echo "Independent validator must not import production modules."
             exit 1
           fi
+      - name: Audit 20 seeded production boards with both validators
+        run: node scripts/verify-scanword-smoke.cjs
+      - name: Preserve independent 20-board report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-scanword-20-board-report
+          path: artifacts/scanword-20-report.json
+          if-no-files-found: warn
+          retention-days: 30
