@@ -258,6 +258,27 @@ begin
 end;
 $$;
 
+create or replace function private.validate_companion_item_categories(p_item_ids text[])
+returns void
+language plpgsql
+set search_path = ''
+as $
+begin
+  if exists (
+    select 1
+    from public.companion_catalog_items
+    where id = any(coalesce(p_item_ids, '{}'::text[]))
+      and category <> 'extra'
+    group by category
+    having count(*) > 1
+  ) then
+    raise exception 'duplicate_companion_category';
+  end if;
+end;
+$;
+
+revoke all on function private.validate_companion_item_categories(text[]) from public, anon, authenticated;
+
 create or replace function private.equip_companion_items(p_item_ids text[])
 returns text[]
 language plpgsql
@@ -277,6 +298,7 @@ begin
   select count(*) into v_owned_count from public.companion_inventory
     where user_id = v_user_id and item_id = any(v_items);
   if v_owned_count <> cardinality(v_items) then raise exception 'item_not_owned'; end if;
+  perform private.validate_companion_item_categories(v_items);
 
   insert into public.companion_profiles(user_id, equipped_items, active_look_id)
   values (v_user_id, v_items, null)
@@ -308,6 +330,7 @@ begin
   select count(*) into v_owned_count from public.companion_inventory
     where user_id = v_user_id and item_id = any(v_items);
   if v_owned_count <> cardinality(v_items) then raise exception 'item_not_owned'; end if;
+  perform private.validate_companion_item_categories(v_items);
 
   insert into public.companion_looks(user_id, name, item_ids)
   values (v_user_id, v_name, v_items)
@@ -334,6 +357,7 @@ begin
   select count(*) into v_owned_count from public.companion_inventory
     where user_id = v_user_id and item_id = any(v_items);
   if v_owned_count <> cardinality(v_items) then raise exception 'look_contains_unowned_item'; end if;
+  perform private.validate_companion_item_categories(v_items);
 
   insert into public.companion_profiles(user_id, equipped_items, active_look_id)
   values (v_user_id, v_items, p_look_id)
