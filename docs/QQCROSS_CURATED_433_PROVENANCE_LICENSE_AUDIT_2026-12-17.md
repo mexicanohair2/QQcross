@@ -73,3 +73,20 @@ The batch envelope should be normalised before any bulk import, preserving each 
 **Lexical/editorial statuses: unchanged.**  
 **Production dictionary: unchanged.**  
 **V2 verified promotion: none.**
+
+
+## Alignment with the current Dictionary v2 contract
+
+Cross-checked against `schemas/dictionary-entry-v2.schema.json` and `scripts/validate_dictionary_v2.py` on branch `nexus/dic-001-evidence-gate` (schema blob `2a5bde4a7e2306a574be90368631065b8b77a65d`; validator blob `d5496c58906db390600a5302716db86713d5e89d`).
+
+The V2 record contract requires, among other fields:
+
+- `source_refs`: a non-empty array; each source requires `name`, absolute `url`, registered `license`, and `record_locator`. Optional `attribution` and `commercial_use` are typed.
+- `license_status`: a registered licence identifier, including explicit `unknown`.
+- `verification_status`: one of the controlled project statuses.
+- `reviewer_status`, `verification_checks`, `generator_compatibility`, and `created_at`.
+- For `verified` only: all 16 verification checks must be explicitly true; all 16 matching `verification_evidence` entries must contain `reviewer_id`, timezone-aware `reviewed_at`, and non-empty `evidence_refs`; a separate `certification` object is required; certifier must differ from creator; reviewer status must be `independent_approved`; licence status must match the single licence represented by the source refs; unknown licence is forbidden; generator compatibility must be reviewed.
+
+The current curated batches do not yet provide the required V2 record structure. The existing `validation.source_note` cannot be mechanically mapped to a complete `source_refs` object: it lacks a stable per-entry record locator and explicit licence attribution. The V2 validator also treats `unknown` licence as incompatible with `verified`, and the project policy routes unknown licensing to `quarantine`.
+
+This is a contract gap, not a reason to weaken the V2 schema or fabricate metadata. Preserve all 433 records at `editorial_reviewed` until evidence is collected and reviewed.
