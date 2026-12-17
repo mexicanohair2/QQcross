@@ -52,6 +52,15 @@ test("rejects unsafe refs and oversized or malformed inputs", async () => {
   await assert.rejects(() => adapter.dispatch({ workflowId: "validate.yml", ref: "main", inputs: { task: "x".repeat(257) } }), /up to 256/);
 });
 
+test("rejects protected refs before network access", async () => {
+  let calls = 0;
+  const adapter = make(async () => { calls++; return { ok: true, status: 204 }; });
+  for (const ref of ["main", "MASTER", "production", "prod"]) {
+    await assert.rejects(() => adapter.dispatch({ workflowId: "validate.yml", ref }), /protected production refs/);
+  }
+  assert.equal(calls, 0);
+});
+
 test("returns HTTP status without exposing the token", async () => {
   const adapter = make(async () => ({
     ok: false,
