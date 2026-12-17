@@ -76,6 +76,56 @@ test("Themed surfaces retain a reduced backdrop blur", async ({ page }) => {
   expect(result.every(element => element.backdropFilter === "blur(8px)")).toBe(true);
 });
 
+test("Cloud panel open/close cycles keep a stable singleton DOM", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chromium", "Desktop companion lifecycle check");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("#qq-cloud-companion")).toBeVisible();
+
+  const result = await page.evaluate(async () => {
+    const cloud = document.querySelector("#qq-cloud-companion");
+    const panel = document.querySelector(".qq-cloud-chat-overlay");
+    const reply = document.querySelector("#qq-cloud-reply");
+    if (!cloud || !panel || !reply || !window.QQCloudCompanion) {
+      return { available: false };
+    }
+
+    const initial = { cloud, panel, reply };
+    const counts = [];
+    for (let cycle = 0; cycle < 10; cycle += 1) {
+      window.QQCloudCompanion.open();
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const opened = !panel.hidden && panel.getAttribute("aria-hidden") === "false";
+      window.QQCloudCompanion.close();
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      counts.push({
+        opened,
+        cloud: document.querySelectorAll("#qq-cloud-companion").length,
+        panel: document.querySelectorAll(".qq-cloud-chat-overlay").length,
+        reply: document.querySelectorAll("#qq-cloud-reply").length,
+        contentChildren: panel.querySelector(".qq-cloud-chat-content")?.childElementCount ?? -1
+      });
+    }
+
+    return {
+      available: true,
+      stableReferences:
+        document.querySelector("#qq-cloud-companion") === initial.cloud &&
+        document.querySelector(".qq-cloud-chat-overlay") === initial.panel &&
+        document.querySelector("#qq-cloud-reply") === initial.reply,
+      counts
+    };
+  });
+
+  expect(result.available).toBe(true);
+  expect(result.stableReferences).toBe(true);
+  expect(result.counts).toHaveLength(10);
+  expect(result.counts.every(cycle =>
+    cycle.opened && cycle.cloud === 1 && cycle.panel === 1 && cycle.reply === 1 &&
+    cycle.contentChildren === 0
+  )).toBe(true);
+});
+
 test("Desktop diagnostic isolates Cloud motion and visual-effect overhead", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-chromium", "Desktop performance diagnostic");
   test.skip(process.env.QQC_PERF_RUN !== "1", "Run in the isolated desktop benchmark step");
