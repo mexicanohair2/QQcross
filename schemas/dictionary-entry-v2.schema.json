@@ -103,7 +103,8 @@
               "null"
             ]
           }
-        }
+        },
+        "additionalProperties": false
       }
     },
     "clues": {
@@ -140,7 +141,8 @@
               "unassigned"
             ]
           }
-        }
+        },
+        "additionalProperties": false
       }
     },
     "semantic_notes": {
@@ -251,7 +253,8 @@
         "notes": {
           "type": "string"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "created_at": {
       "type": "string",
