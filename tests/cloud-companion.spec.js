@@ -307,6 +307,22 @@ test("Cloud can be pulled long and springs back with elastic body physics", asyn
   });
   expect(release.active).toBe(true);
   expect(release.animation).toBe("qq-cloud-elastic-return");
+  const vertical = await page.evaluate(() => {
+    const cloud = document.getElementById("qq-cloud-companion");
+    cloud.classList.remove("is-release");
+    cloud.style.setProperty("--cloud-squash-x", "1");
+    cloud.style.setProperty("--cloud-squash-y", "1");
+    cloud.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 100, pointerType: "touch", button: 0, clientX: 200, clientY: 200 }));
+    cloud.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 100, pointerType: "touch", button: 0, clientX: 205, clientY: 370 }));
+    return {
+      x: Number(cloud.style.getPropertyValue("--cloud-squash-x")),
+      y: Number(cloud.style.getPropertyValue("--cloud-squash-y")),
+      dragging: cloud.classList.contains("is-dragging")
+    };
+  });
+  expect(vertical.dragging).toBe(true);
+  expect(vertical.x).toBeLessThan(0.95);
+  expect(vertical.y).toBeGreaterThan(1.2);
 });
 
 test("Cloudlet search is compact and offers fifteen curated source sites beside the companion", async ({ page }) => {
