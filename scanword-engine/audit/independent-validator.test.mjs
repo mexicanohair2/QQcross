@@ -274,3 +274,38 @@ test("ownership mutation sweep rejects missing word ownership at every letter ce
     ), "missing letter ownership diagnostic at " + point.row + "," + point.col);
   }
 });
+
+test("rejects cross-direction outgoing answers from one clue", () => {
+  const board = buildValidFixture();
+  const original = board.words.find(word => word.direction === "right" && word.special == null);
+  assert.ok(original, "fixture must contain an ordinary RIGHT answer");
+  const duplicate = {
+    ...original,
+    id: "cross-direction-duplicate",
+    question: "Второй ответ из той же клетки",
+    direction: "down",
+    coordinates: original.coordinates.map(point => ({ ...point }))
+  };
+  const duplicateQuestion = {
+    id: "cross-direction-question",
+    wordId: duplicate.id,
+    text: duplicate.question,
+    clue: { ...duplicate.clue },
+    direction: duplicate.direction,
+    length: duplicate.length,
+    imageKey: null
+  };
+  board.words.push(duplicate);
+  board.questions.push(duplicateQuestion);
+  board.grid[duplicate.clue.row][duplicate.clue.col].questionIds.push(duplicateQuestion.id);
+  for (const point of duplicate.coordinates) {
+    board.grid[point.row][point.col].wordIds.push(duplicate.id);
+  }
+
+  const report = validateSerializedScanword(board);
+  assert.ok(report.errors.some(error =>
+    error.type === "QUESTION_OUTGOING_COUNT"
+    && error.row === duplicate.clue.row
+    && error.col === duplicate.clue.col
+  ), "the independent validator must reject two outgoing answers even when directions differ");
+});
