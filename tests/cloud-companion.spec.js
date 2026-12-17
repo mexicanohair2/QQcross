@@ -281,6 +281,24 @@ test("Cloud has seven extra motion poses and eighteen additional replies", async
 });
 
 
+test("Cloud can be pulled long and springs back with elastic body physics", async ({ page }) => {
+  await page.goto("/");
+  const result = await page.evaluate(() => {
+    const cloud = document.getElementById("qq-cloud-companion");
+    cloud.setPointerCapture = () => {};
+    cloud.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 99, pointerType: "touch", button: 0, clientX: 200, clientY: 200 }));
+    cloud.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 99, pointerType: "touch", button: 0, clientX: 370, clientY: 205 }));
+    return {
+      x: Number(cloud.style.getPropertyValue("--cloud-squash-x")),
+      y: Number(cloud.style.getPropertyValue("--cloud-squash-y")),
+      dragging: cloud.classList.contains("is-dragging")
+    };
+  });
+  expect(result.dragging).toBe(true);
+  expect(result.x).toBeGreaterThan(1.2);
+  expect(result.y).toBeLessThan(0.95);
+});
+
 test("Cloudlet search is compact and offers fifteen curated source sites beside the companion", async ({ page }) => {
   await page.goto("/");
   await page.locator("#guestPlay").click();
