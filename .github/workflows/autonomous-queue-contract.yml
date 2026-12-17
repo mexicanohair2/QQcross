@@ -5,6 +5,7 @@ on:
     paths:
       - "autonomous/queue/**"
       - "autonomous/state/**"
+      - "autonomous/workers/**"
       - "supabase/migrations/*_qqcross_autonomous_state_store.sql"
       - ".github/workflows/autonomous-queue-contract.yml"
   workflow_dispatch:
@@ -58,4 +59,4 @@ jobs:
       - name: Validate task schema JSON syntax
         run: node -e "JSON.parse(require('node:fs').readFileSync('autonomous/queue/task.schema.json', 'utf8'))"
       - name: Run queue and audit event contract tests
-        run: node --test autonomous/queue/validate-task.test.mjs autonomous/state/event-store.test.mjs autonomous/state/supabase-event-store.test.mjs autonomous/state/supabase-migration-contract.test.mjs
+        run: node --test autonomous/queue/validate-task.test.mjs autonomous/state/event-store.test.mjs autonomous/state/supabase-event-store.test.mjs autonomous/state/supabase-migration-contract.test.mjs autonomous/workers/github-actions-adapter.test.mjs
