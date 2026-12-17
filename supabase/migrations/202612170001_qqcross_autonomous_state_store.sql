@@ -43,7 +43,7 @@ create table if not exists private.qqcross_autonomous_task_projection (
 alter table private.qqcross_autonomous_events enable row level security;
 alter table private.qqcross_autonomous_task_projection enable row level security;
 
-revoke all on schema private from public, anon, authenticated, service_role;
+revoke all on schema private from public, anon, authenticated;
 revoke all on table private.qqcross_autonomous_events from public, anon, authenticated, service_role;
 revoke all on table private.qqcross_autonomous_task_projection from public, anon, authenticated, service_role;
 
