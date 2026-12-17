@@ -372,15 +372,16 @@ export function auditScanwordIndependently(scanword, dictionary) {
 
       if (cell.type === 'question') {
         metrics.questionCells++;
-        if (col === WIDTH - 1 && row > 0 && !terminalQuestionCells.has(cellKey)) {
-          issue(errors, 'RIGHT_COLUMN_ACTIONABLE_CLUE_FORBIDDEN', 'В правом столбце ниже верхней строки разрешена только зарегистрированная терминальная клетка; вопросные клетки не могут начинать обычные ответы.', {
-            row, col, terminal: false
-          });
-        }
         if (CENTER_ROWS.has(row) && CENTER_COLS.has(col)) metrics.centerQuestionCells++;
         if (col === WIDTH - 1) metrics.rightColumnQuestionCells++;
         if (row > 0 && col > 0 && col < WIDTH - 1) metrics.interiorQuestionCells++;
         const outgoing = wordsByClue.get(cellKey) ?? [];
+        if (col === WIDTH - 1 && row > 0
+          && (!terminalQuestionCells.has(cellKey) || outgoing.length > 0)) {
+          issue(errors, 'RIGHT_COLUMN_ACTIONABLE_CLUE_FORBIDDEN', 'В правом столбце ниже верхней строки разрешена только зарегистрированная терминальная клетка без исходящего ответа.', {
+            row, col, terminal: terminalQuestionCells.has(cellKey), outgoingAnswers: outgoing.length
+          });
+        }
         if (terminalQuestionCells.has(cellKey)) metrics.terminalQuestionCells++;
         if (outgoing.length !== 1 && !(outgoing.length === 0 && terminalQuestionCells.has(cellKey))) {
           issue(errors, 'QUESTION_CELL_MUST_HAVE_ONE_ANSWER', 'Каждая вопросительная клетка должна содержать ровно один вопрос с одним ответом.', {
