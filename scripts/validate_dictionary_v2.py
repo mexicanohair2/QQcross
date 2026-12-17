@@ -95,23 +95,47 @@ def validate_record(r: object, i: int) -> list[str]:
     else:
         sense_ids = set()
         for j, d in enumerate(r["definitions"]):
-            if not isinstance(d, dict) or not isinstance(d.get("text"), str) or len(d["text"].strip()) < 8 or not isinstance(d.get("sense_id"), str) or not d["sense_id"].strip(): fail(e, p, f"definition[{j}] requires sense_id and meaningful text")
-            elif "source_ref" in d and d["source_ref"] is not None and not isinstance(d["source_ref"], str): fail(e, p, f"definition[{j}] source_ref must be a string or null")
-            elif answer_is_valid and contains_answer_token(d["text"], a): fail(e, p, f"definition[{j}] directly reveals the answer")
-            elif d["sense_id"] in sense_ids: fail(e, p, f"duplicate definition sense_id: {d['sense_id']}")
-            else: sense_ids.add(d["sense_id"])
+            if not isinstance(d, dict):
+                fail(e, p, f"definition[{j}] must be an object")
+                continue
+            extra_definition_fields = sorted(set(d) - {"sense_id", "text", "source_ref"})
+            if extra_definition_fields:
+                fail(e, p, f"unknown definition fields for definition[{j}]: {extra_definition_fields}")
+            if not isinstance(d.get("text"), str) or len(d["text"].strip()) < 8 or not isinstance(d.get("sense_id"), str) or not d["sense_id"].strip():
+                fail(e, p, f"definition[{j}] requires sense_id and meaningful text")
+            elif "source_ref" in d and d["source_ref"] is not None and not isinstance(d["source_ref"], str):
+                fail(e, p, f"definition[{j}] source_ref must be a string or null")
+            elif answer_is_valid and contains_answer_token(d["text"], a):
+                fail(e, p, f"definition[{j}] directly reveals the answer")
+            elif d["sense_id"] in sense_ids:
+                fail(e, p, f"duplicate definition sense_id: {d['sense_id']}")
+            else:
+                sense_ids.add(d["sense_id"])
     if not isinstance(r["clues"], list) or not r["clues"]: fail(e, p, "clues must be a non-empty array")
     else:
         for j, c in enumerate(r["clues"]):
-            if not isinstance(c, dict) or not isinstance(c.get("text"), str) or not 3 <= len(c["text"].strip()) <= 120: fail(e, p, f"clue[{j}] text must be 3..120 characters")
-            elif answer_is_valid and contains_answer_token(c["text"], a): fail(e, p, f"clue[{j}] directly reveals the answer")
-            elif not isinstance(c.get("clue_type"), str) or c.get("clue_type") not in {"definition", "synonym", "description", "function", "association", "general_knowledge"}: fail(e, p, f"clue[{j}] has invalid clue_type")
-            elif not isinstance(c.get("difficulty"), str) or c.get("difficulty") not in DIFFICULTIES: fail(e, p, f"clue[{j}] has invalid difficulty")
+            if not isinstance(c, dict):
+                fail(e, p, f"clue[{j}] must be an object")
+                continue
+            extra_clue_fields = sorted(set(c) - {"text", "clue_type", "difficulty"})
+            if extra_clue_fields:
+                fail(e, p, f"unknown clue fields for clue[{j}]: {extra_clue_fields}")
+            if not isinstance(c.get("text"), str) or not 3 <= len(c["text"].strip()) <= 120:
+                fail(e, p, f"clue[{j}] text must be 3..120 characters")
+            elif answer_is_valid and contains_answer_token(c["text"], a):
+                fail(e, p, f"clue[{j}] directly reveals the answer")
+            elif not isinstance(c.get("clue_type"), str) or c.get("clue_type") not in {"definition", "synonym", "description", "function", "association", "general_knowledge"}:
+                fail(e, p, f"clue[{j}] has invalid clue_type")
+            elif not isinstance(c.get("difficulty"), str) or c.get("difficulty") not in DIFFICULTIES:
+                fail(e, p, f"clue[{j}] has invalid difficulty")
     if not isinstance(r["semantic_notes"], str): fail(e, p, "semantic_notes must be a string")
     compatibility = r["generator_compatibility"]
     if not isinstance(compatibility, dict):
         fail(e, p, "generator_compatibility must be an object")
     else:
+        extra_compatibility_fields = sorted(set(compatibility) - {"reviewed", "scanword_eligible", "right_down_eligible", "notes"})
+        if extra_compatibility_fields:
+            fail(e, p, f"unknown generator_compatibility fields: {extra_compatibility_fields}")
         if "reviewed" not in compatibility or not isinstance(compatibility["reviewed"], bool):
             fail(e, p, "generator_compatibility.reviewed must be a boolean")
         for key in ("scanword_eligible", "right_down_eligible"):
