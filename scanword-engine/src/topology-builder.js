@@ -195,7 +195,7 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
   // layouts receive a bounded number of seeded mutations.
   const targetMutations = includeSpecialEleven
     ? Math.max(0, 5 - candidate.metrics.centerQuestionCells)
-    : 5 + Math.floor(random() * 5);
+    : 8 + Math.floor(random() * 5);
   const touched = new Set();
   let accepted = 0;
   let tried = 0;
@@ -214,8 +214,10 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
     const previous = matrix[row][col];
     matrix[row][col] = previous === '#' ? '.' : '#';
     const next = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots, 6, 5);
+    const preservesSpecialShortSlots = !includeSpecialEleven
+      || next?.slots.filter(slot => slot.length === 2).length <= candidate.slots.filter(slot => slot.length === 2).length;
 
-    if (next) {
+    if (next && preservesSpecialShortSlots) {
       candidate = next;
       accepted++;
     } else {
