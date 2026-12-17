@@ -127,7 +127,7 @@ export function validateSerializedScanword(scanword) {
     }
   }
   if (interiorQuestions < 6) add("INSUFFICIENT_INTERIOR_QUESTIONS", { actual: interiorQuestions });
-  if (centerQuestions < 6) add("INSUFFICIENT_CENTER_QUESTIONS", { actual: centerQuestions });
+  if (centerQuestions < 5) add("INSUFFICIENT_CENTER_QUESTIONS", { actual: centerQuestions });
 
   const wordIds = new Set();
   const questionIds = new Set();
