@@ -56,7 +56,8 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612170001_qqcross_autonomous_state_store.sql
       - name: Verify migration security, atomic append, idempotency and recovery projection
         run: psql -v ON_ERROR_STOP=1 -f autonomous/state/supabase-migration.integration.sql
-      - name: Validate task schema JSON syntax
-        run: node -e "JSON.parse(require('node:fs').readFileSync('autonomous/queue/task.schema.json', 'utf8'))"
+      - name: Validate task schema and executor inventory JSON
+        run: |
+          node -e "for (const path of ['autonomous/queue/task.schema.json', 'autonomous/workers/agents.json']) JSON.parse(require('node:fs').readFileSync(path, 'utf8'))"
       - name: Run queue and audit event contract tests
         run: node --test autonomous/queue/validate-task.test.mjs autonomous/state/event-store.test.mjs autonomous/state/supabase-event-store.test.mjs autonomous/state/supabase-migration-contract.test.mjs autonomous/workers/github-actions-adapter.test.mjs
