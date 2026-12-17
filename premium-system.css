@@ -618,7 +618,6 @@ html[data-qq-theme] #app .game-screen :where(input,select,textarea):focus-visibl
 }
 
 /* Light appearance: custom premium surfaces must follow the active theme tokens. */
-html[data-qq-mode="light"][data-qq-theme] #app .home-hero,
 html[data-qq-mode="light"][data-qq-theme] #app .qq-daily-profile,
 html[data-qq-mode="light"][data-qq-theme] #app .qq-game-launch,
 html[data-qq-mode="light"][data-qq-theme] #app .qq-frame-product,
