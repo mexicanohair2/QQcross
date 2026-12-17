@@ -184,9 +184,9 @@ test("Cloud enjoys gentle petting and becomes a stationary storm cloud without s
   await expect(page.locator(".qq-cloud-lightning-strike")).toBeVisible();
   expect(await page.locator("#app").evaluate(node => getComputedStyle(node).animationName)).toBe("qq-cloud-screen-shake");
   await expect(mascot.locator(".qq-cloud-caption")).toBeHidden();
-  const stormPosition = await mascot.evaluate(el => ({ left: el.style.left, top: el.style.top }));
+  const stormPosition = await page.evaluate(() => window.QQCloudCompanion.getState().position);
   await page.waitForTimeout(250);
-  expect(await mascot.evaluate(el => ({ left: el.style.left, top: el.style.top }))).toEqual(stormPosition);
+  expect(await page.evaluate(() => window.QQCloudCompanion.getState().position)).toEqual(stormPosition);
 });
 
 
@@ -203,10 +203,12 @@ test("Cloud stops all autonomous motion for reduced-motion preference and resume
   expect(paused.animationName).toBe("none");
 
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.waitForFunction(() => window.QQCloudCompanion.getState().animationActive);
+  await page.waitForTimeout(160);
   const resumed = await page.evaluate(() => window.QQCloudCompanion.getState());
   expect(resumed.reducedMotion).toBe(false);
-  expect(resumed.animationActive).toBe(true);
+  expect(resumed.animationActive).toBe(false);
+  await page.waitForFunction(() => window.QQCloudCompanion.getState().animationActive, { timeout: 5000 });
+  await page.waitForFunction(() => !window.QQCloudCompanion.getState().animationActive, { timeout: 8000 });
 });
 
 test("Cloud scales to the available viewport and exposes live movement state", async ({ page }) => {
@@ -288,8 +290,7 @@ test("Cloud mascot moves away from controls even when reduced motion pauses anim
     control.hidden = true;
     control.style.cssText = "position:fixed;left:40px;top:110px;width:150px;height:64px;z-index:130";
     document.body.append(control);
-    mascot.style.left = "40px";
-    mascot.style.top = "110px";
+    window.QQCloudCompanion.setPosition(40, 110);
     requestAnimationFrame(() => { control.hidden = false; });
   });
   await expect.poll(() => page.evaluate(() => {
@@ -311,8 +312,7 @@ test("Cloud dragging cannot sweep across an interactive control", async ({ page 
     control.textContent = "Keep clickable";
     control.style.cssText = "position:fixed;left:150px;top:280px;width:120px;height:100px;z-index:200";
     document.body.append(control);
-    cloud.style.left = "12px";
-    cloud.style.top = "300px";
+    window.QQCloudCompanion.setPosition(12, 300);
     cloud.setPointerCapture = () => {};
     cloud.dispatchEvent(new PointerEvent("pointerdown", {
       bubbles: true, pointerId: 77, pointerType: "touch", button: 0,
@@ -379,8 +379,7 @@ test("Cloud passes clicks through when no safe position exists", async ({ page }
     control.addEventListener("click", () => {
       control.dataset.clicks = String(Number(control.dataset.clicks) + 1);
     });
-    cloud.style.left = "100px";
-    cloud.style.top = "100px";
+    window.QQCloudCompanion.setPosition(100, 100);
     document.body.append(control);
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const svg = cloud.querySelector(".qq-cloud-svg");
@@ -422,8 +421,7 @@ test("Cloud restores its hit target after an obstructing control disappears", as
   const cloud = page.locator("#qq-cloud-companion");
   await page.evaluate(() => {
     const mascot = document.querySelector("#qq-cloud-companion");
-    mascot.style.left = "100px";
-    mascot.style.top = "100px";
+    window.QQCloudCompanion.setPosition(100, 100);
     mascot.dataset.restoredClicks = "0";
     mascot.addEventListener("click", () => {
       mascot.dataset.restoredClicks = String(Number(mascot.dataset.restoredClicks) + 1);
@@ -450,6 +448,63 @@ test("Cloud restores its hit target after an obstructing control disappears", as
 
   const box = await cloud.boundingBox();
   expect(box).not.toBeNull();
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  const hitPoint = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await expect.poll(() => page.evaluate(({ x, y }) => {
+    const cloud = document.querySelector("#qq-cloud-companion");
+    const hit = document.elementFromPoint(x, y);
+    return {
+      rootPointerEvents: getComputedStyle(cloud).pointerEvents,
+      svgPointerEvents: getComputedStyle(cloud.querySelector(".qq-cloud-svg")).pointerEvents,
+      hitBelongsToCloud: Boolean(hit?.closest("#qq-cloud-companion"))
+    };
+  }, hitPoint)).toEqual({
+    rootPointerEvents: "none",
+    svgPointerEvents: "auto",
+    hitBelongsToCloud: true
+  });
+  await page.mouse.click(hitPoint.x, hitPoint.y);
   await expect(cloud).toHaveAttribute("data-restored-clicks", "1");
+});
+
+
+test("Cloud follows desktop pointer and returns its gaze when pointer leaves", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chromium", "Cursor-following is desktop-only");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const cloud = page.locator("#qq-cloud-companion");
+  await page.mouse.move(260, 180);
+  await expect.poll(() => page.evaluate(() => window.QQCloudCompanion.getState().cursorFollowing)).toBe(true);
+  await expect.poll(() => cloud.evaluate(el => {
+    const x = parseFloat(el.style.getPropertyValue("--cloud-gaze-x")) || 0;
+    const y = parseFloat(el.style.getPropertyValue("--cloud-gaze-y")) || 0;
+    return Math.abs(x) + Math.abs(y);
+  })).toBeGreaterThan(0.5);
+  const firstGaze = await cloud.evaluate(el => ({
+    x: parseFloat(el.style.getPropertyValue("--cloud-gaze-x")) || 0,
+    y: parseFloat(el.style.getPropertyValue("--cloud-gaze-y")) || 0
+  }));
+  await page.mouse.move(720, 420);
+  await expect.poll(() => cloud.evaluate((el, previous) => {
+    const x = parseFloat(el.style.getPropertyValue("--cloud-gaze-x")) || 0;
+    const y = parseFloat(el.style.getPropertyValue("--cloud-gaze-y")) || 0;
+    return Math.hypot(x - previous.x, y - previous.y);
+  }, firstGaze)).toBeGreaterThan(0.15);
+  await page.waitForTimeout(1250);
+  await expect.poll(() => page.evaluate(() => window.QQCloudCompanion.getState().cursorFollowing), { timeout: 3000 }).toBe(false);
+  await expect.poll(() => cloud.evaluate(el => {
+    const x = parseFloat(el.style.getPropertyValue("--cloud-gaze-x")) || 0;
+    const y = parseFloat(el.style.getPropertyValue("--cloud-gaze-y")) || 0;
+    const tilt = parseFloat(el.style.getPropertyValue("--cloud-head-tilt")) || 0;
+    return Math.abs(x) + Math.abs(y) + Math.abs(tilt) < 0.1;
+  })).toBe(true);
+});
+
+test("Cloud does not keep a JavaScript animation frame alive while stationary", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.waitForTimeout(300);
+  const state = await page.evaluate(() => window.QQCloudCompanion.getState());
+  expect(state.animationActive).toBe(false);
 });
