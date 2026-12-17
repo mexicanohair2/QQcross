@@ -235,7 +235,7 @@ class GateTests(unittest.TestCase):
         schema = v.json.loads(schema_path.read_text(encoding="utf-8"))
         url_schema = schema["properties"]["source_refs"]["items"]["properties"]["url"]
         pattern = url_schema.get("pattern")
-        self.assertEqual(pattern, r"^https?://[^/\\s?#]+(?:[/?#]|$)")
+        self.assertEqual(pattern, r"^https?://[^/\s?#]+(?:[/?#]|$)")
         for url in ("https://example.org/dict", "http://example.org/dict"):
             self.assertIsNotNone(v.re.search(pattern, url))
         for url in ("ftp://example.org/dict", "https://", "https:///dict"):
