@@ -14,7 +14,7 @@ DIFFICULTIES = {"easy", "medium", "hard", "unassigned"}
 PARTS = {"noun", "verb", "adjective", "adverb", "pronoun", "numeral", "interjection", "other", "unassigned"}
 LICENSES = {"CC0-1.0", "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC-BY-4.0", "CC-BY-SA-4.0", "public-domain", "proprietary-authorized", "unknown"}
 CHECKS = ("word_exists", "orthography", "lemma", "part_of_speech", "meaning", "length", "category", "difficulty", "definition", "clues", "ambiguity", "duplicates", "license_and_provenance", "generator_compatibility", "independent_editorial_review")
-ALLOWED_FIELDS = {"id", "answer", "normalized_answer", "lemma", "length", "part_of_speech", "category", "difficulty", "frequency_rank", "definitions", "clues", "semantic_notes", "source_refs", "license_status", "verification_status", "batch_id", "reviewer_status", "generator_compatibility", "created_at", "verification_checks"}
+ALLOWED_FIELDS = {"id", "answer", "normalized_answer", "lemma", "length", "part_of_speech", "category", "difficulty", "frequency_rank", "definitions", "clues", "semantic_notes", "source_refs", "license_status", "verification_status", "batch_id", "reviewer_status", "generator_compatibility", "created_at", "verification_checks", "created_by", "verification_evidence", "certification"}
 CYR = re.compile(r"^[А-ЯЁа-яё]+$")
 
 def norm(s: str) -> str:
@@ -23,11 +23,17 @@ def norm(s: str) -> str:
 def fail(errors: list[str], where: str, message: str) -> None:
     errors.append(f"{where}: {message}")
 
+RFC3339_DATETIME = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?(?:[Zz]|[+-][0-9]{2}:[0-9]{2})")
+
 def valid_datetime(value: object) -> bool:
-    if not isinstance(value, str) or not value.strip():
+    # datetime.fromisoformat is intentionally more permissive than JSON Schema's
+    # date-time/RFC 3339 format (for example, it accepts a space instead of T and
+    # timestamps without seconds). Apply the wire-format grammar before parsing.
+    if not isinstance(value, str) or RFC3339_DATETIME.fullmatch(value) is None:
         return False
+    normalized = value[:-1] + "+00:00" if value[-1:].lower() == "z" else value
     try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(normalized)
     except ValueError:
         return False
     return parsed.tzinfo is not None and parsed.utcoffset() is not None
@@ -69,6 +75,9 @@ def validate_record(r: object, i: int) -> list[str]:
     if isinstance(r["source_refs"], list):
         for s in r["source_refs"]:
             if isinstance(s, dict):
+                extra_source_fields = sorted(set(s) - {"name", "url", "license", "record_locator", "attribution", "commercial_use"})
+                if extra_source_fields:
+                    fail(e, p, f"unknown source reference fields: {extra_source_fields}")
                 source_license = s.get("license")
                 if not isinstance(source_license, str) or source_license not in LICENSES: fail(e, p, "source has unknown/unregistered license; quarantine required")
                 source_url = s.get("url")
@@ -86,23 +95,47 @@ def validate_record(r: object, i: int) -> list[str]:
     else:
         sense_ids = set()
         for j, d in enumerate(r["definitions"]):
-            if not isinstance(d, dict) or not isinstance(d.get("text"), str) or len(d["text"].strip()) < 8 or not isinstance(d.get("sense_id"), str) or not d["sense_id"].strip(): fail(e, p, f"definition[{j}] requires sense_id and meaningful text")
-            elif "source_ref" in d and d["source_ref"] is not None and not isinstance(d["source_ref"], str): fail(e, p, f"definition[{j}] source_ref must be a string or null")
-            elif answer_is_valid and contains_answer_token(d["text"], a): fail(e, p, f"definition[{j}] directly reveals the answer")
-            elif d["sense_id"] in sense_ids: fail(e, p, f"duplicate definition sense_id: {d['sense_id']}")
-            else: sense_ids.add(d["sense_id"])
+            if not isinstance(d, dict):
+                fail(e, p, f"definition[{j}] must be an object")
+                continue
+            extra_definition_fields = sorted(set(d) - {"sense_id", "text", "source_ref"})
+            if extra_definition_fields:
+                fail(e, p, f"unknown definition fields for definition[{j}]: {extra_definition_fields}")
+            if not isinstance(d.get("text"), str) or len(d["text"].strip()) < 8 or not isinstance(d.get("sense_id"), str) or not d["sense_id"].strip():
+                fail(e, p, f"definition[{j}] requires sense_id and meaningful text")
+            elif "source_ref" in d and d["source_ref"] is not None and not isinstance(d["source_ref"], str):
+                fail(e, p, f"definition[{j}] source_ref must be a string or null")
+            elif answer_is_valid and contains_answer_token(d["text"], a):
+                fail(e, p, f"definition[{j}] directly reveals the answer")
+            elif d["sense_id"] in sense_ids:
+                fail(e, p, f"duplicate definition sense_id: {d['sense_id']}")
+            else:
+                sense_ids.add(d["sense_id"])
     if not isinstance(r["clues"], list) or not r["clues"]: fail(e, p, "clues must be a non-empty array")
     else:
         for j, c in enumerate(r["clues"]):
-            if not isinstance(c, dict) or not isinstance(c.get("text"), str) or not 3 <= len(c["text"].strip()) <= 120: fail(e, p, f"clue[{j}] text must be 3..120 characters")
-            elif answer_is_valid and contains_answer_token(c["text"], a): fail(e, p, f"clue[{j}] directly reveals the answer")
-            elif not isinstance(c.get("clue_type"), str) or c.get("clue_type") not in {"definition", "synonym", "description", "function", "association", "general_knowledge"}: fail(e, p, f"clue[{j}] has invalid clue_type")
-            elif not isinstance(c.get("difficulty"), str) or c.get("difficulty") not in DIFFICULTIES: fail(e, p, f"clue[{j}] has invalid difficulty")
+            if not isinstance(c, dict):
+                fail(e, p, f"clue[{j}] must be an object")
+                continue
+            extra_clue_fields = sorted(set(c) - {"text", "clue_type", "difficulty"})
+            if extra_clue_fields:
+                fail(e, p, f"unknown clue fields for clue[{j}]: {extra_clue_fields}")
+            if not isinstance(c.get("text"), str) or not 3 <= len(c["text"].strip()) <= 120:
+                fail(e, p, f"clue[{j}] text must be 3..120 characters")
+            elif answer_is_valid and contains_answer_token(c["text"], a):
+                fail(e, p, f"clue[{j}] directly reveals the answer")
+            elif not isinstance(c.get("clue_type"), str) or c.get("clue_type") not in {"definition", "synonym", "description", "function", "association", "general_knowledge"}:
+                fail(e, p, f"clue[{j}] has invalid clue_type")
+            elif not isinstance(c.get("difficulty"), str) or c.get("difficulty") not in DIFFICULTIES:
+                fail(e, p, f"clue[{j}] has invalid difficulty")
     if not isinstance(r["semantic_notes"], str): fail(e, p, "semantic_notes must be a string")
     compatibility = r["generator_compatibility"]
     if not isinstance(compatibility, dict):
         fail(e, p, "generator_compatibility must be an object")
     else:
+        extra_compatibility_fields = sorted(set(compatibility) - {"reviewed", "scanword_eligible", "right_down_eligible", "notes"})
+        if extra_compatibility_fields:
+            fail(e, p, f"unknown generator_compatibility fields: {extra_compatibility_fields}")
         if "reviewed" not in compatibility or not isinstance(compatibility["reviewed"], bool):
             fail(e, p, "generator_compatibility.reviewed must be a boolean")
         for key in ("scanword_eligible", "right_down_eligible"):
@@ -123,6 +156,64 @@ def validate_record(r: object, i: int) -> list[str]:
         if extra: fail(e, p, f"unknown verification checks: {extra}")
         if r["verification_status"] == "verified" and missing_true: fail(e, p, f"verified blocked: checks not explicitly true: {missing_true}")
     if r["verification_status"] == "verified":
+        # A true flag is only a claim. Every gate must have traceable evidence.
+        evidence = r.get("verification_evidence")
+        if not isinstance(evidence, dict):
+            fail(e, p, "verified requires verification_evidence object")
+        else:
+            missing_evidence = [k for k in CHECKS if k not in evidence]
+            extra_evidence = sorted(set(evidence) - set(CHECKS))
+            if missing_evidence: fail(e, p, f"missing verification evidence: {missing_evidence}")
+            if extra_evidence: fail(e, p, f"unknown verification evidence: {extra_evidence}")
+            for check_name in CHECKS:
+                item = evidence.get(check_name)
+                if not isinstance(item, dict):
+                    fail(e, p, f"verification evidence {check_name} must be an object")
+                    continue
+                extra_item_fields = sorted(set(item) - {"reviewer_id", "reviewed_at", "evidence_refs"})
+                if extra_item_fields:
+                    fail(e, p, f"unknown verification evidence fields for {check_name}: {extra_item_fields}")
+                if not isinstance(item.get("reviewer_id"), str) or not item["reviewer_id"].strip():
+                    fail(e, p, f"verification evidence {check_name} requires reviewer_id")
+                if not valid_datetime(item.get("reviewed_at")):
+                    fail(e, p, f"verification evidence {check_name} requires timezone-aware reviewed_at")
+                refs = item.get("evidence_refs")
+                if not isinstance(refs, list) or not refs or any(not isinstance(ref, str) or not ref.strip() for ref in refs):
+                    fail(e, p, f"verification evidence {check_name} requires non-empty evidence_refs")
+        certification = r.get("certification")
+        if not isinstance(certification, dict):
+            fail(e, p, "verified requires certification object")
+        else:
+            extra_certification_fields = sorted(set(certification) - {"reviewer_id", "reviewed_at"})
+            if extra_certification_fields:
+                fail(e, p, f"unknown certification fields: {extra_certification_fields}")
+            if not isinstance(certification.get("reviewer_id"), str) or not certification["reviewer_id"].strip():
+                fail(e, p, "certification requires reviewer_id")
+            if not valid_datetime(certification.get("reviewed_at")):
+                fail(e, p, "certification requires timezone-aware reviewed_at")
+            creator = r.get("created_by")
+            reviewer = certification.get("reviewer_id")
+            independent_evidence = evidence.get("independent_editorial_review") if isinstance(evidence, dict) else None
+            if isinstance(independent_evidence, dict) and independent_evidence.get("reviewer_id") != reviewer:
+                fail(e, p, "certification reviewer must match independent_editorial_review evidence reviewer_id")
+            if not isinstance(creator, str) or not creator.strip():
+                fail(e, p, "verified requires created_by")
+            elif isinstance(reviewer, str) and reviewer == creator:
+                fail(e, p, "certification reviewer must differ from created_by")
+        if isinstance(r["source_refs"], list):
+            source_licenses = [
+                s.get("license") for s in r["source_refs"] if isinstance(s, dict)
+            ]
+            # Validate types before set membership: malformed JSON values such as
+            # arrays/objects are unhashable and must produce a validation error,
+            # never an uncaught TypeError that aborts the whole batch.
+            if (
+                not source_licenses
+                or any(not isinstance(license_id, str) for license_id in source_licenses)
+                or len(set(source_licenses)) != 1
+                or r["license_status"] not in source_licenses
+            ):
+                fail(e, p, "verified license_status must match the single license declared by all source_refs")
         if r["reviewer_status"] != "independent_approved": fail(e, p, "verified requires reviewer_status=independent_approved")
         if r["license_status"] == "unknown": fail(e, p, "verified cannot use unknown license")
         if isinstance(r["source_refs"], list) and any(isinstance(s, dict) and s.get("license") == "unknown" for s in r["source_refs"]): fail(e, p, "verified cannot cite a source with unknown license")

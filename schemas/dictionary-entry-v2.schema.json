@@ -1,39 +1,1342 @@
 {
-  "$schema":"https://json-schema.org/draft/2020-12/schema",
-  "$id":"https://qqcross.invalid/schemas/dictionary-entry-v2.schema.json",
-  "title":"QQCross Dictionary Entry v2","type":"object","additionalProperties":false,
-  "required":["id","answer","normalized_answer","lemma","length","part_of_speech","category","difficulty","definitions","clues","semantic_notes","source_refs","license_status","verification_status","batch_id","reviewer_status","generator_compatibility","created_at","verification_checks"],
-  "properties":{
-    "id":{"type":"string","minLength":1},
-    "answer":{"type":"string","pattern":"^[А-ЯЁа-яё]{2,64}$"},
-    "normalized_answer":{"type":"string","pattern":"^[а-яё]{2,64}$"},
-    "lemma":{"type":"string","minLength":1},
-    "length":{"type":"integer","minimum":2,"maximum":64},
-    "part_of_speech":{"enum":["noun","verb","adjective","adverb","pronoun","numeral","interjection","other","unassigned"]},
-    "category":{"type":"string","minLength":1},
-    "difficulty":{"enum":["easy","medium","hard","unassigned"]},
-    "frequency_rank":{"type":["integer","null"],"minimum":1},
-    "definitions":{"type":"array","minItems":1,"items":{"type":"object","required":["sense_id","text"],"properties":{"sense_id":{"type":"string","minLength":1},"text":{"type":"string","minLength":8},"source_ref":{"type":["string","null"]}}}},
-    "clues":{"type":"array","minItems":1,"items":{"type":"object","required":["text","clue_type","difficulty"],"properties":{"text":{"type":"string","minLength":3,"maxLength":120},"clue_type":{"enum":["definition","synonym","description","function","association","general_knowledge"]},"difficulty":{"enum":["easy","medium","hard","unassigned"]}}}},
-    "semantic_notes":{"type":"string"},
-    "source_refs":{"type":"array","minItems":1,"items":{"type":"object","required":["name","url","license","record_locator"],"properties":{"name":{"type":"string","minLength":1},"url":{"type":"string","format":"uri"},"license":{"type":"string","minLength":1},"record_locator":{"type":"string","minLength":1},"attribution":{"type":"string"},"commercial_use":{"type":"boolean"}}}},
-    "license_status":{"enum":["CC0-1.0","MIT","Apache-2.0","BSD-2-Clause","BSD-3-Clause","CC-BY-4.0","CC-BY-SA-4.0","public-domain","proprietary-authorized","unknown"]},
-    "verification_status":{"enum":["candidate","lexical_review","editorial_review","needs_revision","quarantine","rejected","verified"]},
-    "batch_id":{"type":"string","minLength":1},
-    "reviewer_status":{"enum":["not_reviewed","in_review","revision_required","independent_approved"]},
-    "generator_compatibility":{"type":"object","required":["reviewed"],"properties":{"reviewed":{"type":"boolean"},"scanword_eligible":{"type":"boolean"},"right_down_eligible":{"type":"boolean"},"notes":{"type":"string"}}},
-    "created_at":{"type":"string","format":"date-time"},
-    "verification_checks":{"type":"object","additionalProperties":false,"required":["word_exists","orthography","lemma","part_of_speech","meaning","length","category","difficulty","definition","clues","ambiguity","duplicates","license_and_provenance","generator_compatibility","independent_editorial_review"],"properties":{"word_exists":{"type":"boolean"},"orthography":{"type":"boolean"},"lemma":{"type":"boolean"},"part_of_speech":{"type":"boolean"},"meaning":{"type":"boolean"},"length":{"type":"boolean"},"category":{"type":"boolean"},"difficulty":{"type":"boolean"},"definition":{"type":"boolean"},"clues":{"type":"boolean"},"ambiguity":{"type":"boolean"},"duplicates":{"type":"boolean"},"license_and_provenance":{"type":"boolean"},"generator_compatibility":{"type":"boolean"},"independent_editorial_review":{"type":"boolean"}}}
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qqcross.invalid/schemas/dictionary-entry-v2.schema.json",
+  "title": "QQCross Dictionary Entry v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "answer",
+    "normalized_answer",
+    "lemma",
+    "length",
+    "part_of_speech",
+    "category",
+    "difficulty",
+    "definitions",
+    "clues",
+    "semantic_notes",
+    "source_refs",
+    "license_status",
+    "verification_status",
+    "batch_id",
+    "reviewer_status",
+    "generator_compatibility",
+    "created_at",
+    "verification_checks"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "answer": {
+      "type": "string",
+      "pattern": "^[А-ЯЁа-яё]{2,64}$"
+    },
+    "normalized_answer": {
+      "type": "string",
+      "pattern": "^[а-я]{2,64}$"
+    },
+    "lemma": {
+      "type": "string",
+      "minLength": 1
+    },
+    "length": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 64
+    },
+    "part_of_speech": {
+      "enum": [
+        "noun",
+        "verb",
+        "adjective",
+        "adverb",
+        "pronoun",
+        "numeral",
+        "interjection",
+        "other",
+        "unassigned"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1
+    },
+    "difficulty": {
+      "enum": [
+        "easy",
+        "medium",
+        "hard",
+        "unassigned"
+      ]
+    },
+    "frequency_rank": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "definitions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "sense_id",
+          "text"
+        ],
+        "properties": {
+          "sense_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 8
+          },
+          "source_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "clues": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "text",
+          "clue_type",
+          "difficulty"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120
+          },
+          "clue_type": {
+            "enum": [
+              "definition",
+              "synonym",
+              "description",
+              "function",
+              "association",
+              "general_knowledge"
+            ]
+          },
+          "difficulty": {
+            "enum": [
+              "easy",
+              "medium",
+              "hard",
+              "unassigned"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "semantic_notes": {
+      "type": "string"
+    },
+    "source_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "url",
+          "license",
+          "record_locator"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://[^/\\s?#]+(?:[/?#]|$)"
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1,
+            "enum": [
+              "CC0-1.0",
+              "MIT",
+              "Apache-2.0",
+              "BSD-2-Clause",
+              "BSD-3-Clause",
+              "CC-BY-4.0",
+              "CC-BY-SA-4.0",
+              "public-domain",
+              "proprietary-authorized",
+              "unknown"
+            ]
+          },
+          "record_locator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "attribution": {
+            "type": "string"
+          },
+          "commercial_use": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "license_status": {
+      "enum": [
+        "CC0-1.0",
+        "MIT",
+        "Apache-2.0",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "CC-BY-4.0",
+        "CC-BY-SA-4.0",
+        "public-domain",
+        "proprietary-authorized",
+        "unknown"
+      ]
+    },
+    "verification_status": {
+      "enum": [
+        "candidate",
+        "lexical_review",
+        "editorial_review",
+        "needs_revision",
+        "quarantine",
+        "rejected",
+        "verified"
+      ]
+    },
+    "batch_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewer_status": {
+      "enum": [
+        "not_reviewed",
+        "in_review",
+        "revision_required",
+        "independent_approved"
+      ]
+    },
+    "generator_compatibility": {
+      "type": "object",
+      "required": [
+        "reviewed"
+      ],
+      "properties": {
+        "reviewed": {
+          "type": "boolean"
+        },
+        "scanword_eligible": {
+          "type": "boolean"
+        },
+        "right_down_eligible": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "verification_checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "word_exists",
+        "orthography",
+        "lemma",
+        "part_of_speech",
+        "meaning",
+        "length",
+        "category",
+        "difficulty",
+        "definition",
+        "clues",
+        "ambiguity",
+        "duplicates",
+        "license_and_provenance",
+        "generator_compatibility",
+        "independent_editorial_review"
+      ],
+      "properties": {
+        "word_exists": {
+          "type": "boolean"
+        },
+        "orthography": {
+          "type": "boolean"
+        },
+        "lemma": {
+          "type": "boolean"
+        },
+        "part_of_speech": {
+          "type": "boolean"
+        },
+        "meaning": {
+          "type": "boolean"
+        },
+        "length": {
+          "type": "boolean"
+        },
+        "category": {
+          "type": "boolean"
+        },
+        "difficulty": {
+          "type": "boolean"
+        },
+        "definition": {
+          "type": "boolean"
+        },
+        "clues": {
+          "type": "boolean"
+        },
+        "ambiguity": {
+          "type": "boolean"
+        },
+        "duplicates": {
+          "type": "boolean"
+        },
+        "license_and_provenance": {
+          "type": "boolean"
+        },
+        "generator_compatibility": {
+          "type": "boolean"
+        },
+        "independent_editorial_review": {
+          "type": "boolean"
+        }
+      }
+    },
+    "created_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "certification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewer_id",
+        "reviewed_at"
+      ],
+      "properties": {
+        "reviewer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "verification_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "word_exists",
+        "orthography",
+        "lemma",
+        "part_of_speech",
+        "meaning",
+        "length",
+        "category",
+        "difficulty",
+        "definition",
+        "clues",
+        "ambiguity",
+        "duplicates",
+        "license_and_provenance",
+        "generator_compatibility",
+        "independent_editorial_review"
+      ],
+      "properties": {
+        "word_exists": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reviewer_id",
+            "reviewed_at",
+            "evidence_refs"
+          ],
+          "properties": {
+            "reviewer_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reviewed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "orthography": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reviewer_id",
+            "reviewed_at",
+            "evidence_refs"
+          ],
+          "properties": {
+            "reviewer_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reviewed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "lemma": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reviewer_id",
+            "reviewed_at",
+            "evidence_refs"
+          ],
+          "properties": {
+            "reviewer_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reviewed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "part_of_speech": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reviewer_id",
+            "reviewed_at",
+            "evidence_refs"
+          ],
+          "properties": {
+            "reviewer_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reviewed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "meaning": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reviewer_id",
+            "reviewed_at",
+            "evidence_refs"
+          ],
+          "properties": {
+            "reviewer_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reviewed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "length": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reviewer_id",
+            "reviewed_at",
+            "evidence_refs"
+          ],
+          "properties": {
+            "reviewer_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reviewed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "category": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reviewer_id",
+            "reviewed_at",
+            "evidence_refs"
+          ],
+          "properties": {
+            "reviewer_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reviewed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "difficulty": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reviewer_id",
+            "reviewed_at",
+            "evidence_refs"
+          ],
+          "properties": {
+            "reviewer_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reviewed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "definition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reviewer_id",
+            "reviewed_at",
+            "evidence_refs"
+          ],
+          "properties": {
+            "reviewer_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reviewed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "clues": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reviewer_id",
+            "reviewed_at",
+            "evidence_refs"
+          ],
+          "properties": {
+            "reviewer_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reviewed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "ambiguity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reviewer_id",
+            "reviewed_at",
+            "evidence_refs"
+          ],
+          "properties": {
+            "reviewer_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reviewed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "duplicates": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reviewer_id",
+            "reviewed_at",
+            "evidence_refs"
+          ],
+          "properties": {
+            "reviewer_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reviewed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "license_and_provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reviewer_id",
+            "reviewed_at",
+            "evidence_refs"
+          ],
+          "properties": {
+            "reviewer_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reviewed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "generator_compatibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reviewer_id",
+            "reviewed_at",
+            "evidence_refs"
+          ],
+          "properties": {
+            "reviewer_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reviewed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "independent_editorial_review": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reviewer_id",
+            "reviewed_at",
+            "evidence_refs"
+          ],
+          "properties": {
+            "reviewer_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reviewed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
   },
-  "allOf":[{
-    "if":{"properties":{"verification_status":{"const":"verified"}},"required":["verification_status"]},
-    "then":{"properties":{
-      "reviewer_status":{"const":"independent_approved"},
-      "license_status":{"not":{"const":"unknown"}},
-      "difficulty":{"not":{"const":"unassigned"}},
-      "part_of_speech":{"not":{"const":"unassigned"}},
-      "generator_compatibility":{"properties":{"reviewed":{"const":true}},"required":["reviewed"]},
-      "verification_checks":{"properties":{"word_exists":{"const":true},"orthography":{"const":true},"lemma":{"const":true},"part_of_speech":{"const":true},"meaning":{"const":true},"length":{"const":true},"category":{"const":true},"difficulty":{"const":true},"definition":{"const":true},"clues":{"const":true},"ambiguity":{"const":true},"duplicates":{"const":true},"license_and_provenance":{"const":true},"generator_compatibility":{"const":true},"independent_editorial_review":{"const":true}},"required":["word_exists","orthography","lemma","part_of_speech","meaning","length","category","difficulty","definition","clues","ambiguity","duplicates","license_and_provenance","generator_compatibility","independent_editorial_review"]}
-    }}
-  }]
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "verification_status": {
+            "const": "verified"
+          }
+        },
+        "required": [
+          "verification_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reviewer_status": {
+            "const": "independent_approved"
+          },
+          "license_status": {
+            "not": {
+              "const": "unknown"
+            }
+          },
+          "difficulty": {
+            "not": {
+              "const": "unassigned"
+            }
+          },
+          "part_of_speech": {
+            "not": {
+              "const": "unassigned"
+            }
+          },
+          "generator_compatibility": {
+            "properties": {
+              "reviewed": {
+                "const": true
+              }
+            },
+            "required": [
+              "reviewed"
+            ]
+          },
+          "verification_checks": {
+            "properties": {
+              "word_exists": {
+                "const": true
+              },
+              "orthography": {
+                "const": true
+              },
+              "lemma": {
+                "const": true
+              },
+              "part_of_speech": {
+                "const": true
+              },
+              "meaning": {
+                "const": true
+              },
+              "length": {
+                "const": true
+              },
+              "category": {
+                "const": true
+              },
+              "difficulty": {
+                "const": true
+              },
+              "definition": {
+                "const": true
+              },
+              "clues": {
+                "const": true
+              },
+              "ambiguity": {
+                "const": true
+              },
+              "duplicates": {
+                "const": true
+              },
+              "license_and_provenance": {
+                "const": true
+              },
+              "generator_compatibility": {
+                "const": true
+              },
+              "independent_editorial_review": {
+                "const": true
+              }
+            },
+            "required": [
+              "word_exists",
+              "orthography",
+              "lemma",
+              "part_of_speech",
+              "meaning",
+              "length",
+              "category",
+              "difficulty",
+              "definition",
+              "clues",
+              "ambiguity",
+              "duplicates",
+              "license_and_provenance",
+              "generator_compatibility",
+              "independent_editorial_review"
+            ]
+          },
+          "certification": {
+            "required": [
+              "reviewer_id",
+              "reviewed_at"
+            ],
+            "properties": {
+              "reviewer_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reviewed_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          "verification_evidence": {
+            "required": [
+              "word_exists",
+              "orthography",
+              "lemma",
+              "part_of_speech",
+              "meaning",
+              "length",
+              "category",
+              "difficulty",
+              "definition",
+              "clues",
+              "ambiguity",
+              "duplicates",
+              "license_and_provenance",
+              "generator_compatibility",
+              "independent_editorial_review"
+            ],
+            "properties": {
+              "word_exists": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reviewer_id",
+                  "reviewed_at",
+                  "evidence_refs"
+                ],
+                "properties": {
+                  "reviewer_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reviewed_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "evidence_refs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "orthography": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reviewer_id",
+                  "reviewed_at",
+                  "evidence_refs"
+                ],
+                "properties": {
+                  "reviewer_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reviewed_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "evidence_refs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "lemma": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reviewer_id",
+                  "reviewed_at",
+                  "evidence_refs"
+                ],
+                "properties": {
+                  "reviewer_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reviewed_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "evidence_refs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "part_of_speech": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reviewer_id",
+                  "reviewed_at",
+                  "evidence_refs"
+                ],
+                "properties": {
+                  "reviewer_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reviewed_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "evidence_refs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "meaning": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reviewer_id",
+                  "reviewed_at",
+                  "evidence_refs"
+                ],
+                "properties": {
+                  "reviewer_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reviewed_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "evidence_refs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "length": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reviewer_id",
+                  "reviewed_at",
+                  "evidence_refs"
+                ],
+                "properties": {
+                  "reviewer_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reviewed_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "evidence_refs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "category": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reviewer_id",
+                  "reviewed_at",
+                  "evidence_refs"
+                ],
+                "properties": {
+                  "reviewer_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reviewed_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "evidence_refs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "difficulty": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reviewer_id",
+                  "reviewed_at",
+                  "evidence_refs"
+                ],
+                "properties": {
+                  "reviewer_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reviewed_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "evidence_refs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "definition": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reviewer_id",
+                  "reviewed_at",
+                  "evidence_refs"
+                ],
+                "properties": {
+                  "reviewer_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reviewed_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "evidence_refs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "clues": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reviewer_id",
+                  "reviewed_at",
+                  "evidence_refs"
+                ],
+                "properties": {
+                  "reviewer_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reviewed_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "evidence_refs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "ambiguity": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reviewer_id",
+                  "reviewed_at",
+                  "evidence_refs"
+                ],
+                "properties": {
+                  "reviewer_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reviewed_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "evidence_refs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "duplicates": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reviewer_id",
+                  "reviewed_at",
+                  "evidence_refs"
+                ],
+                "properties": {
+                  "reviewer_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reviewed_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "evidence_refs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "license_and_provenance": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reviewer_id",
+                  "reviewed_at",
+                  "evidence_refs"
+                ],
+                "properties": {
+                  "reviewer_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reviewed_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "evidence_refs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "generator_compatibility": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reviewer_id",
+                  "reviewed_at",
+                  "evidence_refs"
+                ],
+                "properties": {
+                  "reviewer_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reviewed_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "evidence_refs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "independent_editorial_review": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reviewer_id",
+                  "reviewed_at",
+                  "evidence_refs"
+                ],
+                "properties": {
+                  "reviewer_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reviewed_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "evidence_refs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "created_by",
+          "certification",
+          "verification_evidence"
+        ]
+      }
+    }
+  ]
 }
