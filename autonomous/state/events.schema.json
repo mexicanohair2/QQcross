@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qqcross.invalid/schemas/autonomous-event-v1.schema.json",
+  "title": "QQCross Autonomous Audit Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "task_id",
+    "event_type",
+    "actor",
+    "occurred_at",
+    "idempotency_key",
+    "payload"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "event_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,99}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,99}$"
+    },
+    "event_type": {
+      "enum": [
+        "task.created",
+        "task.assigned",
+        "task.started",
+        "task.status_changed",
+        "task.result_recorded",
+        "task.error_recorded",
+        "task.checkpoint_saved",
+        "task.qa_recorded"
+      ]
+    },
+    "actor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "payload": {
+      "type": "object"
+    }
+  }
+}
