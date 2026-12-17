@@ -38,7 +38,7 @@ test("replay builds deterministic task projection", () => {
 
 test("replay rejects duplicate IDs and idempotency keys", () => {
   const first = event();
-  const second = event({ event_id: "event-0002" });
+  const second = event();
   const result = replayAuditEvents([first, second]);
   assert.ok(result.errors.some(x => x.includes("duplicate event_id")));
   assert.ok(result.errors.some(x => x.includes("duplicate idempotency_key")));
