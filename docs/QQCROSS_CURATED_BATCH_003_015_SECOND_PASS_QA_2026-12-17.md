@@ -415,3 +415,10 @@ Additional references:
 - Moscow State University botanical identification key, genus Scirpus (камыш): https://herba.msu.ru/shipunov/school/botanika/veg_key.pdf
 - Russian Language Institute, Anikin etymological dictionary entry for ботинки: https://etymolog.ruslang.ru/doc/anikin/Anikin-RES-IV.pdf
 - Natural History Museum, birds as the surviving dinosaur lineage: https://www.nhm.ac.uk/discover/why-are-birds-the-only-surviving-dinosaurs.html
+
+
+## Morphology follow-up — ГОЛЬФЫ
+
+The earlier morphology REVIEW flag is resolved for the current answer form. The curated answer `ГОЛЬФЫ` is the nominative plural of the noun `ГОЛЬФ`; the existing clue (“Длинные носки, которые доходят почти до колена”) is compatible with the clothing sense. The record's source note now points to the Gramota Metaslovar entry: https://gramota.ru/meta/golfy.
+
+This resolves the lemma/form question for this record only. It does not provide record-level licensing for the curated clue, does not certify the full V2 evidence gate, and does not change `editorial_reviewed` status. The `НАСТОЛЬЕ` hold remains unresolved.
