@@ -26,7 +26,11 @@ test("Cloud World dark palette does not override the independent light appearanc
         <div class="scan-cell scan-clue" id="cloud-theme-clue">?</div>
       </div>
     `;
+    const expectedTextProbe = document.createElement("span");
+    expectedTextProbe.style.color = "var(--qq-theme-text)";
+    probe.append(expectedTextProbe);
     document.body.append(probe);
+    const expectedText = getComputedStyle(expectedTextProbe).color;
     const read = selector => {
       const node = document.querySelector(selector);
       const style = getComputedStyle(node);
@@ -41,7 +45,8 @@ test("Cloud World dark palette does not override the independent light appearanc
       button: read("#cloud-theme-button"),
       pill: read("#cloud-theme-pill"),
       cell: read("#cloud-theme-cell"),
-      clue: read("#cloud-theme-clue")
+      clue: read("#cloud-theme-clue"),
+      expectedText
     };
   });
 
@@ -50,8 +55,8 @@ test("Cloud World dark palette does not override the independent light appearanc
     expect(surface.background).not.toContain("25, 17, 34");
     expect(surface.color).not.toBe("rgb(248, 240, 251)");
   }
-  expect(colors.card.color).toBe("rgb(38, 55, 70)");
-  expect(colors.input.color).toBe("rgb(38, 55, 70)");
+  expect(colors.card.color).toBe(colors.expectedText);
+  expect(colors.input.color).toBe(colors.expectedText);
 });
 
 test("Cloud World burgundy dark appearance keeps its dark palette", async ({ page }) => {
