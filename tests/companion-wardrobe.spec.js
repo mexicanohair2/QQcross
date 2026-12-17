@@ -555,3 +555,26 @@ test("saved looks persist independently when switching A to B and back", async (
   expect(stores["cloud-account-a"].looks.map(look => look.name)).toEqual(["Образ A"]);
   expect(stores["cloud-account-b"].looks.map(look => look.name)).toEqual(["Образ B"]);
 });
+
+
+test("exclusive wardrobe categories are enforced by server RPCs, not only the UI", () => {
+  const migration = readFileSync(
+    path.join(__dirname, "../supabase/migrations/202612140001_companion_wardrobe_foundation.sql"),
+    "utf8"
+  );
+  expect(migration).toContain("category <> 'extra'");
+  expect(migration).toContain("having count(*) > 1");
+  for (const functionName of [
+    "equip_companion_items",
+    "save_companion_look",
+    "activate_companion_look"
+  ]) {
+    const start = migration.indexOf(`create or replace function private.${functionName}`);
+    expect(start, `missing private.${functionName}`).toBeGreaterThanOrEqual(0);
+    const end = migration.indexOf("\n$$;", start);
+    expect(end, `unterminated private.${functionName}`).toBeGreaterThan(start);
+    expect(migration.slice(start, end)).toContain(
+      "perform private.validate_companion_item_categories(v_items);"
+    );
+  }
+});
