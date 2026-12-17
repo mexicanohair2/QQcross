@@ -211,7 +211,9 @@
   function updateCursorGaze(){
    if(!cursorFollowing)return;
    const dx=cursorX-(positionX+cloudWidth/2),dy=cursorY-(positionY+cloudHeight/2);
-   const gx=clamp(dx/95,-2.8,2.8),gy=clamp(dy/80,-2.2,2.2),tilt=clamp(dx/150,-3.2,3.2);
+   const screenBiasX=(cursorX-innerWidth/2)*.28,screenBiasY=(cursorY-innerHeight/2)*.28;
+   const gazeX=dx+screenBiasX,gazeY=dy+screenBiasY;
+   const gx=clamp(gazeX/95,-2.8,2.8),gy=clamp(gazeY/80,-2.2,2.2),tilt=clamp(gazeX/150,-3.2,3.2);
    if(Math.abs(gx-lastGazeX)>.06){lastGazeX=gx;el.style.setProperty("--cloud-gaze-x",gx.toFixed(2)+"px");}
    if(Math.abs(gy-lastGazeY)>.06){lastGazeY=gy;el.style.setProperty("--cloud-gaze-y",gy.toFixed(2)+"px");}
    if(Math.abs(tilt-lastHeadTilt)>.08){lastHeadTilt=tilt;el.style.setProperty("--cloud-head-tilt",tilt.toFixed(2)+"deg");}
