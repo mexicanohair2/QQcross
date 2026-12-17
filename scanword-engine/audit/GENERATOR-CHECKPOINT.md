@@ -148,3 +148,10 @@ Status: needs_review — independent static contract suite created; final harden
 - Workflow `50146044343` also ran the updated static validator suite: **19/19 PASS** (one overstrict regression test was removed with the generic rule).
 - Syntax check and no-production-import check: PASS.
 - Generated-output gate: FAIL as expected, with corrected 0/20 independent acceptance described above.
+
+
+## Corrected report coordinate breakdown
+- Duplicate clue starts occur at `(0,4)` on 15/20 boards and `(0,1)` on 5/20 boards.
+- All five `(0,1)` duplicate-start cases coincide with the five scheduled special 11-letter boards. The special DOWN answer and another outgoing answer are both assigned to the same clue cell.
+- The 10 right-edge actionable cells are exactly `(4,7)` and `(8,7)` on each of the five special boards; both have a registered terminal marker but also start an outgoing answer, which is forbidden by the right-edge contract.
+- The 10 center failures each have exactly four central question cells (minimum is five).
