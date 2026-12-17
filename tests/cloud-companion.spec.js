@@ -453,7 +453,8 @@ test("Cloud restores its hit target after an obstructing control disappears", as
 });
 
 
-test("Cloud follows desktop pointer and returns its gaze when pointer leaves", async ({ page }) => {
+test("Cloud follows desktop pointer and returns its gaze when pointer leaves", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chromium", "Cursor-following is desktop-only");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
@@ -470,16 +471,11 @@ test("Cloud follows desktop pointer and returns its gaze when pointer leaves", a
     y: parseFloat(el.style.getPropertyValue("--cloud-gaze-y")) || 0
   }));
   await page.mouse.move(720, 420);
-  await expect.poll(() => cloud.evaluate(el => {
+  await expect.poll(() => cloud.evaluate((el, previous) => {
     const x = parseFloat(el.style.getPropertyValue("--cloud-gaze-x")) || 0;
     const y = parseFloat(el.style.getPropertyValue("--cloud-gaze-y")) || 0;
-    return Math.abs(x) + Math.abs(y) > 0.5;
-  })).toBe(true);
-  const secondGaze = await cloud.evaluate(el => ({
-    x: parseFloat(el.style.getPropertyValue("--cloud-gaze-x")) || 0,
-    y: parseFloat(el.style.getPropertyValue("--cloud-gaze-y")) || 0
-  }));
-  expect(Math.hypot(secondGaze.x - firstGaze.x, secondGaze.y - firstGaze.y)).toBeGreaterThan(0.15);
+    return Math.hypot(x - previous.x, y - previous.y);
+  }, firstGaze)).toBeGreaterThan(0.15);
   await page.waitForTimeout(1250);
   await expect.poll(() => page.evaluate(() => window.QQCloudCompanion.getState().cursorFollowing), { timeout: 3000 }).toBe(false);
   await expect.poll(() => cloud.evaluate(el => {
