@@ -53,6 +53,15 @@ test("Cloud companion connects, keeps memory automatic, and supports follow-up q
   await expect(overlay.locator("#qqQuantumSearch")).toHaveCount(0);
   await expect(overlay.locator("#qqQuantumWiki")).toHaveCount(0);
 
+  // Freeze mascot movement and center it so bubble anchoring is not sampled
+  // while the Cloud crosses a screen-edge clamp during this dialogue test.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.evaluate(() => {
+    const cloud = document.querySelector("#qq-cloud-companion");
+    cloud.style.left = `${Math.max(14, (innerWidth - cloud.offsetWidth) / 2)}px`;
+    cloud.style.top = "160px";
+  });
+
   const initialBond = await page.evaluate(() => window.QQCloudCompanion.getBond());
   expect(initialBond.score).toBe(0);
   await page.evaluate(() => window.dispatchEvent(new CustomEvent("qqcross:cloud-event", { detail: { type: "correct", count: 1 } })));
