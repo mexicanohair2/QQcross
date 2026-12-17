@@ -99,9 +99,10 @@
   panel.addEventListener("keydown",resetIdle);
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)closePanel();});
   el.addEventListener("click",event=>{if(event.detail===0&&panel.hidden)openPanel();});
-  window.QQCloudCompanion={open:openPanel,close:closePanel,hideInput,showReply,getBond(){return{score:affection,level:affection>=80?"best":affection>=55?"close":affection>=25?"familiar":"new"}},getState(){return{mood:moodState,expression:ambientMood,pose:activePose,lastGameEvent,gameEventCount,awayGreeting,anger,stormCloudUntil,petCount,affection,ambientReplyCount:ambientReplies.length,poseCount:14,position:{x:parseFloat(el.style.left)||0,y:parseFloat(el.style.top)||0},velocity:{x:velocityX,y:velocityY},animationActive:Boolean(raf),reducedMotion:Boolean(motionQuery?.matches)}},setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed){loadAffection();loadPresence();if(!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}}};
-  let idleTimer=0,moveTimer=0,captionTimer=0,poseTimer=0,drag=null,lastTap=null,spinTimer=0,suppressClick=false,raf=0,lastFrame=0,velocityX=0,velocityY=0,targetX=0,targetY=0,wallCooldown=0,emotionTimer=0,ambientTimer=0;
+  window.QQCloudCompanion={open:openPanel,close:closePanel,hideInput,showReply,getBond(){return{score:affection,level:affection>=80?"best":affection>=55?"close":affection>=25?"familiar":"new"}},getState(){return{mood:moodState,expression:ambientMood,pose:activePose,lastGameEvent,gameEventCount,awayGreeting,anger,stormCloudUntil,petCount,affection,ambientReplyCount:ambientReplies.length,poseCount:14,position:{x:positionX,y:positionY},velocity:{x:velocityX,y:velocityY},cursorFollowing,animationActive:Boolean(raf),reducedMotion:Boolean(motionQuery?.matches)}},setPosition(x,y){const px=clamp(Number(x)||0,8,Math.max(8,innerWidth-cloudWidth-8)),py=clamp(Number(y)||0,65,Math.max(65,innerHeight-cloudHeight-70));setCloudPosition(px,py);targetX=px;targetY=py;velocityX=velocityY=0;positionReplyBubble();},setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed){loadAffection();loadPresence();if(!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}}};
+  let idleTimer=0,moveTimer=0,captionTimer=0,poseTimer=0,drag=null,lastTap=null,spinTimer=0,suppressClick=false,raf=0,lastFrame=0,velocityX=0,velocityY=0,targetX=0,targetY=0,positionX=0,positionY=0,cloudWidth=88,cloudHeight=76,wallCooldown=0,emotionTimer=0,ambientTimer=0,cursorX=0,cursorY=0,cursorFollowing=false,cursorDirty=false,cursorLastMoved=0,cursorIdleTimer=0,lastGazeX=0,lastGazeY=0,lastHeadTilt=0;
   const motionQuery=window.matchMedia?.("(prefers-reduced-motion: reduce)")||null;
+  const pointerQuery=window.matchMedia?.("(hover: hover) and (pointer: fine)")||null;
   const paused=()=>document.hidden||Boolean(motionQuery?.matches);
   const say=s=>{const c=el.querySelector(".qq-cloud-caption");c.textContent=s;c.classList.add("show");clearTimeout(captionTimer);captionTimer=setTimeout(()=>c.classList.remove("show"),3600)};
   let moodTimer=0;
@@ -135,6 +136,8 @@
   const wake=(talk=true)=>{moodState="awake";ambientMood="";el.classList.remove("is-sleeping","is-sleepy","is-thinking","is-worried");el.classList.add("is-awake");el.setAttribute("aria-label","Облачко — двойное нажатие, чтобы задать вопрос");if(talk)say("Привет! ☁");resetIdle()};
   function resetIdle(){clearTimeout(idleTimer);clearTimeout(window.__qqCloudSleepTimer);idleTimer=setTimeout(sleepy,42000)}
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+  function setCloudPosition(x,y){positionX=x;positionY=y;if("translate"in el.style)el.style.translate=x+"px "+y+"px";else el.style.transform="translate3d("+x+"px,"+y+"px,0)";}
+  function measureCloud(){cloudWidth=el.offsetWidth||88;cloudHeight=el.offsetHeight||76;}
   const SAFE_BLOCKERS=".scanword-board,.nav,.clue-popup,.keyboard,.modal,.modal-content,.qq-cloud-chat-panel,.qq-cloud-reply,.btn,button:not(#qq-cloud-companion),a,input,textarea,select,[role=button]";
   let safeBlockerCache=[],safeBlockerCacheAt=0;
   function getSafeBlockers(force=false){
@@ -146,13 +149,13 @@
    return safeBlockerCache;
   }
   function safeSpot(x,y,w,h,blockers=getSafeBlockers()){for(const r of blockers){if(x<r.right+8&&x+w>r.left-8&&y<r.bottom+8&&y+h>r.top-8)return false}return true}
-  function findSafeSpot(blockers=getSafeBlockers()){const w=el.offsetWidth||88,h=el.offsetHeight||76;for(let y=Math.max(72,innerHeight-h-82);y>=72;y-=18){for(let x=Math.max(12,innerWidth-w-12);x>=12;x-=18){if(safeSpot(x,y,w,h,blockers))return{x,y}}}return null}
-  function relocateSafely(){const spot=findSafeSpot();if(!spot)return;el.style.left=spot.x+"px";el.style.top=spot.y+"px";targetX=spot.x;targetY=spot.y;velocityX=velocityY=0}
+  function findSafeSpot(blockers=getSafeBlockers()){const w=cloudWidth,h=cloudHeight;for(let y=Math.max(72,innerHeight-h-82);y>=72;y-=18){for(let x=Math.max(12,innerWidth-w-12);x>=12;x-=18){if(safeSpot(x,y,w,h,blockers))return{x,y}}}return null}
+  function relocateSafely(){const spot=findSafeSpot();if(!spot)return;setCloudPosition(spot.x,spot.y);targetX=spot.x;targetY=spot.y;velocityX=velocityY=0;positionReplyBubble();}
   function ensureSafePlacement(){
-   const x=parseFloat(el.style.left)||targetX,y=parseFloat(el.style.top)||targetY,w=el.offsetWidth||88,h=el.offsetHeight||76,blockers=getSafeBlockers(),svg=el.querySelector(".qq-cloud-svg");
+   const x=positionX,y=positionY,w=cloudWidth,h=cloudHeight,blockers=getSafeBlockers(),svg=el.querySelector(".qq-cloud-svg");
    if(safeSpot(x,y,w,h,blockers)){el.style.pointerEvents="auto";svg.style.pointerEvents="auto";el.classList.remove("is-obstructed");return true}
    const safe=findSafeSpot(blockers);
-   if(safe){el.style.left=safe.x+"px";el.style.top=safe.y+"px";targetX=safe.x;targetY=safe.y;velocityX=velocityY=0;el.style.pointerEvents="auto";svg.style.pointerEvents="auto";el.classList.remove("is-obstructed");return true}
+   if(safe){setCloudPosition(safe.x,safe.y);targetX=safe.x;targetY=safe.y;velocityX=velocityY=0;el.style.pointerEvents="auto";svg.style.pointerEvents="auto";el.classList.remove("is-obstructed");positionReplyBubble();return true}
    // The mascot root is itself a button; disabling only the SVG still lets
    // the transparent button box intercept clicks meant for controls below.
    el.style.pointerEvents="none";svg.style.pointerEvents="none";el.classList.add("is-obstructed");return false;
@@ -169,9 +172,9 @@
   });
   placementObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden","style","aria-hidden"]});
   function chooseDestination(blockers=getSafeBlockers()){
-   if(paused()||drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy")||Date.now()<stormCloudUntil)return;
-   const w=el.offsetWidth||88,h=el.offsetHeight||76,pad=14,maxX=Math.max(pad,innerWidth-w-pad),maxY=Math.max(72,innerHeight-h-84);
-   for(let i=0;i<42;i++){let nx=pad+Math.random()*(maxX-pad),ny=72+Math.random()*(maxY-72);const edge=Math.random();if(edge<.12)nx=pad+2;else if(edge<.24)nx=maxX-2;else if(edge<.32)ny=74;else if(edge<.40)ny=maxY-2;if(safeSpot(nx,ny,w,h,blockers)){targetX=nx;targetY=ny;el.classList.add("is-gliding");return}}
+   if(paused()||drag||cursorFollowing||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy")||Date.now()<stormCloudUntil)return;
+   const w=cloudWidth,h=cloudHeight,pad=14,maxX=Math.max(pad,innerWidth-w-pad),maxY=Math.max(72,innerHeight-h-84);
+   for(let i=0;i<42;i++){let nx=pad+Math.random()*(maxX-pad),ny=72+Math.random()*(maxY-72);const edge=Math.random();if(edge<.12)nx=pad+2;else if(edge<.24)nx=maxX-2;else if(edge<.32)ny=74;else if(edge<.40)ny=maxY-2;if(safeSpot(nx,ny,w,h,blockers)){targetX=nx;targetY=ny;el.classList.add("is-gliding");startAnimation();return}}
   }
   function hitWall(side){
    if(performance.now()-wallCooldown<320)return;wallCooldown=performance.now();
@@ -180,33 +183,89 @@
    el.classList.add("is-surprised");clearTimeout(emotionTimer);emotionTimer=setTimeout(()=>el.classList.remove("is-surprised"),850);
    setTimeout(()=>el.classList.remove("wall-hit-left","wall-hit-right","wall-hit-top","wall-hit-bottom"),520);
   }
-  function animate(now){
-   raf=0;if(paused()){lastFrame=0;return;}raf=requestAnimationFrame(animate);positionReplyBubble();if(!lastFrame)lastFrame=now;const dt=Math.min(.034,(now-lastFrame)/1000);lastFrame=now;
-   if(drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy"))return;
-   let x=parseFloat(el.style.left)||targetX,y=parseFloat(el.style.top)||targetY;
-   const cloudW=el.offsetWidth||88,cloudH=el.offsetHeight||76,blockers=getSafeBlockers();
-   if(Date.now()<stormCloudUntil){velocityX=velocityY=0;targetX=x;targetY=y;return;}
-   // A screen can change while the Cloud is mid-flight (for example, when a
-   // game action bar appears). Never let its painted SVG cover a live control.
-   if(!safeSpot(x,y,cloudW,cloudH,blockers)){
-    const safe=findSafeSpot(blockers);
-    velocityX=velocityY=0;
-    if(safe){x=safe.x;y=safe.y;el.style.left=x+"px";el.style.top=y+"px";targetX=x;targetY=y;el.style.pointerEvents="auto";el.querySelector(".qq-cloud-svg").style.pointerEvents="auto";el.classList.remove("is-obstructed");}
-    else{el.style.pointerEvents="none";el.querySelector(".qq-cloud-svg").style.pointerEvents="none";el.classList.add("is-obstructed");return;}
+  function getCursorSpot(blockers){
+   const w=cloudWidth,h=cloudHeight,pad=10,maxX=Math.max(pad,innerWidth-w-pad),maxY=Math.max(65,innerHeight-h-70);
+   const cx=cursorX,cy=cursorY;
+   const candidates=[
+    {x:cx+24,y:cy-h/2-18},
+    {x:cx-w-24,y:cy-h/2-18},
+    {x:cx+22,y:cy+18},
+    {x:cx-w-22,y:cy+18},
+    {x:cx-w/2,y:cy-h-24},
+    {x:cx-w/2,y:cy+24},
+    {x:cx-w/2-42,y:cy-h/2},
+    {x:cx-w/2+42,y:cy-h/2}
+   ];
+   for(const candidate of candidates){
+    const x=clamp(candidate.x,pad,maxX),y=clamp(candidate.y,65,maxY);
+    const centerX=x+w/2,centerY=y+h/2;
+    if(Math.hypot(centerX-cx,centerY-cy)<Math.min(w,h)*.48)continue;
+    if(safeSpot(x,y,w,h,blockers))return{x,y};
    }
-   // A blocker can move away through CSS/layout without a DOM mutation.
-   // Restore hit-testing as soon as the current position becomes safe again.
+   return null;
+  }
+  function updateCursorGaze(){
+   if(!cursorFollowing)return;
+   const dx=cursorX-(positionX+cloudWidth/2),dy=cursorY-(positionY+cloudHeight/2);
+   const gx=clamp(dx/95,-2.8,2.8),gy=clamp(dy/80,-2.2,2.2),tilt=clamp(dx/150,-3.2,3.2);
+   if(Math.abs(gx-lastGazeX)>.06){lastGazeX=gx;el.style.setProperty("--cloud-gaze-x",gx.toFixed(2)+"px");}
+   if(Math.abs(gy-lastGazeY)>.06){lastGazeY=gy;el.style.setProperty("--cloud-gaze-y",gy.toFixed(2)+"px");}
+   if(Math.abs(tilt-lastHeadTilt)>.08){lastHeadTilt=tilt;el.style.setProperty("--cloud-head-tilt",tilt.toFixed(2)+"deg");}
+  }
+  function resetCursorTracking(){
+   if(cursorIdleTimer){clearTimeout(cursorIdleTimer);cursorIdleTimer=0;}
+   if(!cursorFollowing)return;
+   cursorFollowing=false;cursorDirty=false;
+   lastGazeX=lastGazeY=lastHeadTilt=0;
+   el.style.setProperty("--cloud-gaze-x","0px");
+   el.style.setProperty("--cloud-gaze-y","0px");
+   el.style.setProperty("--cloud-head-tilt","0deg");
+   targetX=positionX;targetY=positionY;
+   startAnimation();
+  }
+  function checkCursorIdle(){
+   const remaining=1120-(performance.now()-cursorLastMoved);
+   if(remaining>0){cursorIdleTimer=setTimeout(checkCursorIdle,remaining);return;}
+   cursorIdleTimer=0;resetCursorTracking();
+  }
+  function handleDesktopPointerMove(event){
+   if(!pointerQuery?.matches||event.pointerType!=="mouse"||paused()||drag||Date.now()<stormCloudUntil)return;
+   if(!panel.hidden||el.contains(event.target)||replyBubble.contains(event.target)){resetCursorTracking();return;}
+   cursorX=event.clientX;cursorY=event.clientY;cursorLastMoved=performance.now();cursorFollowing=true;cursorDirty=true;
+   if(!cursorIdleTimer)cursorIdleTimer=setTimeout(checkCursorIdle,1120);
+   startAnimation(true);
+  }
+  document.addEventListener("pointermove",handleDesktopPointerMove,{passive:true});
+  document.addEventListener("mouseleave",resetCursorTracking,{passive:true});
+  window.addEventListener("blur",resetCursorTracking);
+  function animate(now){
+   raf=0;
+   if(paused()){lastFrame=0;el.classList.remove("is-moving");return;}
+   if(drag||el.classList.contains("is-sleeping")||el.classList.contains("is-sleepy")||Date.now()<stormCloudUntil){lastFrame=0;el.classList.remove("is-moving");return;}
+   if(!lastFrame)lastFrame=now;
+   const dt=Math.min(.034,Math.max(.001,(now-lastFrame)/1000));lastFrame=now;
+   const blockers=getSafeBlockers(),cloudW=cloudWidth,cloudH=cloudHeight;
+   let x=positionX,y=positionY;
+   if(cursorFollowing){
+    updateCursorGaze();
+    if(cursorDirty){cursorDirty=false;const spot=getCursorSpot(blockers);if(spot){targetX=spot.x;targetY=spot.y;el.classList.add("is-gliding");}}
+   }
+   if(!safeSpot(x,y,cloudW,cloudH,blockers)){
+    const safe=findSafeSpot(blockers);velocityX=velocityY=0;
+    if(safe){x=safe.x;y=safe.y;setCloudPosition(x,y);targetX=x;targetY=y;el.style.pointerEvents="auto";el.querySelector(".qq-cloud-svg").style.pointerEvents="auto";el.classList.remove("is-obstructed");}
+    else{el.style.pointerEvents="none";el.querySelector(".qq-cloud-svg").style.pointerEvents="none";el.classList.add("is-obstructed");lastFrame=0;return;}
+   }
    if(el.classList.contains("is-obstructed")){el.style.pointerEvents="auto";el.querySelector(".qq-cloud-svg").style.pointerEvents="auto";el.classList.remove("is-obstructed");}
    const dx=targetX-x,dy=targetY-y;
-   velocityX+=(dx*.12-velocityX*2.4)*dt;velocityY+=(dy*.12-velocityY*2.4)*dt;
-   let nx=x+velocityX*dt*60,ny=y+velocityY*dt*60;
+   const spring=5.6,damping=2*spring;
+   velocityX=clamp(velocityX+(spring*spring*dx-damping*velocityX)*dt,-1200,1200);
+   velocityY=clamp(velocityY+(spring*spring*dy-damping*velocityY)*dt,-1200,1200);
+   let nx=x+velocityX*dt,ny=y+velocityY*dt;
    const maxX=Math.max(8,innerWidth-cloudW-8),maxY=Math.max(65,innerHeight-cloudH-70);
    if(!safeSpot(nx,ny,cloudW,cloudH,blockers)){
-    // Stop before crossing a control and choose another collision-free target.
-    velocityX=velocityY=0;
-    el.querySelector(".qq-cloud-svg").style.pointerEvents="auto";
-    el.classList.remove("is-obstructed");
+    velocityX=velocityY=0;el.querySelector(".qq-cloud-svg").style.pointerEvents="auto";el.classList.remove("is-obstructed");
     chooseDestination(blockers);
+    if(!raf)raf=requestAnimationFrame(animate);
     return;
    }
    if(nx<8){nx=8;velocityX=Math.abs(velocityX)*.58;hitWall("left")}
@@ -217,13 +276,24 @@
    else if(ny<=73&&velocityY<-.45){velocityY=Math.abs(velocityY)*.56;targetY=Math.max(88,targetY+24);hitWall("top")}
    if(ny>maxY){ny=maxY;velocityY=-Math.abs(velocityY)*.58;hitWall("bottom")}
    else if(ny>=maxY-8&&velocityY>.45){velocityY=-Math.abs(velocityY)*.56;targetY=Math.min(maxY-34,targetY-24);hitWall("bottom")}
-   el.style.left=nx+"px";el.style.top=ny+"px";
-   el.style.setProperty("--flight-lean",clamp(velocityX*.11,-13,13)+"deg");
-   el.style.setProperty("--flight-squash",String(clamp(1-Math.abs(velocityY)*.0007,.91,1.02)));
-   if(Math.abs(dx)+Math.abs(dy)<5){el.classList.remove("is-gliding");}
+   setCloudPosition(nx,ny);
+   el.style.setProperty("--flight-lean",clamp(velocityX*.045,-8,8)+"deg");
+   el.style.setProperty("--flight-squash",String(clamp(1-Math.abs(velocityY)*.00018,.94,1.02)));
+   if(!replyBubble.hidden)positionReplyBubble();
+   const settled=Math.abs(targetX-nx)<.35&&Math.abs(targetY-ny)<.35&&Math.abs(velocityX)<1.5&&Math.abs(velocityY)<1.5;
+   if(settled){
+    setCloudPosition(targetX,targetY);velocityX=velocityY=0;lastFrame=0;
+    el.classList.remove("is-gliding","is-moving");
+    if(!replyBubble.hidden)positionReplyBubble();
+    return;
+   }
+   raf=requestAnimationFrame(animate);
   }
-  function startAnimation(){if(!paused()&&!raf){lastFrame=0;raf=requestAnimationFrame(animate)}}
-  function stopAnimation(){if(raf){cancelAnimationFrame(raf);raf=0}lastFrame=0}
+  function startAnimation(force=false){
+   const moving=Math.abs(targetX-positionX)>.25||Math.abs(targetY-positionY)>.25||Math.abs(velocityX)>1.5||Math.abs(velocityY)>1.5;
+   if(!paused()&&!raf&&(force||moving)){lastFrame=0;el.classList.add("is-moving");raf=requestAnimationFrame(animate);}
+  }
+  function stopAnimation(){if(raf){cancelAnimationFrame(raf);raf=0}lastFrame=0;el.classList.remove("is-moving")}
   const onMotionPreferenceChange=()=>{if(paused()){stopAnimation();clearInterval(moveTimer);clearTimeout(ambientTimer);clearTimeout(poseTimer)}else{startAnimation();schedule();resetIdle()}};
   if(motionQuery?.addEventListener)motionQuery.addEventListener("change",onMotionPreferenceChange);else motionQuery?.addListener?.(onMotionPreferenceChange);
   let previousAmbientExpression="",previousAmbientPose="";
