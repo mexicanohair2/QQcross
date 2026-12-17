@@ -94,3 +94,16 @@ Create a fresh PR event for the refined head (or otherwise obtain a workflow run
   - Scanword verification: in progress; seeded topology and later gates not yet reported.
 - No current-head engine or independent 20-board result is yet claimed.
 - The previous mainline center-five candidate had 86/87 engine tests passing; topology diversity remains the key unresolved gate until PR #195 completes.
+
+
+## Verification update — PR #195 and special-profile compatibility
+- PR #195 tested head `57621e4aa3dcd2af5c0eae952660854b20b7690b`:
+  - Repository validation: PASS.
+  - Party tests: PASS.
+  - Wordle dictionary build: PASS.
+  - Scanword verification: FAIL before topology sampling/20-board gate. `generateScanword` threw `Cannot read properties of null (reading 'find')` at `scanword-engine/src/generator.js:421` during special-plan selection.
+  - Engine unit suite was still running when last inspected; no result is claimed here.
+- Root cause identified in topology-builder: expanding ordinary `SCAFFOLD_VARIANTS` changed `createScaffold()`'s modulo from the original three special-compatible masks to the full 16-mask pool. That silently changed the special 11-letter layout selected from split rows and made the previous dictionary-feasible special plan unavailable.
+- PR #196 candidate head `f59de136943a6f86c616922347de34a86abfe31e` restores the original modulo-three special mapping while keeping 16 masks for ordinary topology generation.
+- PR #196 CI was queued at the last observation. No test result for this fix is claimed.
+- The current center-five candidate is not accepted. The next verification must prove: engine tests green, scanword verification reaches the seeded topology and 20-board gates, independent acceptance 20/20, and right-edge terminal semantics remain valid.
