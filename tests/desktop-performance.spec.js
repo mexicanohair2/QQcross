@@ -8,6 +8,36 @@ test("Desktop render telemetry records frame pacing, long tasks and page weight"
   await expect(page.locator("#qq-cloud-companion")).toBeVisible();
   await page.waitForTimeout(350);
 
+  const controlPage = await page.context().newPage();
+  await controlPage.setViewportSize({ width: 1440, height: 900 });
+  await controlPage.setContent("<!doctype html><html><head><title>rAF control</title></head><body></body></html>");
+  const browserBaseline = await controlPage.evaluate(async () => {
+    const intervals = [];
+    await new Promise(resolve => {
+      let previous = 0;
+      let frames = 0;
+      const sample = now => {
+        if (previous) intervals.push(now - previous);
+        previous = now;
+        frames += 1;
+        if (frames >= 121) resolve();
+        else requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+    });
+    const sorted = [...intervals].sort((a, b) => a - b);
+    const mean = intervals.reduce((sum, value) => sum + value, 0) / Math.max(1, intervals.length);
+    return {
+      sampleCount: intervals.length,
+      meanFrameMs: Math.round(mean * 100) / 100,
+      medianFrameMs: Math.round((sorted[Math.floor(sorted.length / 2)] || 0) * 100) / 100,
+      p95FrameMs: Math.round((sorted[Math.floor((sorted.length - 1) * .95)] || 0) * 100) / 100,
+      averageFps: Math.round(1000 / Math.max(1, mean) * 10) / 10
+    };
+  });
+  await controlPage.close();
+  await page.bringToFront();
+
   const metrics = await page.evaluate(async () => {
     const longTasks = [];
     let observer = null;
@@ -85,9 +115,10 @@ test("Desktop render telemetry records frame pacing, long tasks and page weight"
     };
   });
 
-  console.info("QQCROSS_DESKTOP_PERF_METRICS", JSON.stringify(metrics));
+  const report = { ...metrics, browserBaseline };
+  console.info("QQCROSS_DESKTOP_PERF_METRICS", JSON.stringify(report));
   await testInfo.attach("qqcross-desktop-performance.json", {
-    body: JSON.stringify(metrics, null, 2),
+    body: JSON.stringify(report, null, 2),
     contentType: "application/json"
   });
   expect(metrics.sampleCount).toBeGreaterThanOrEqual(250);
