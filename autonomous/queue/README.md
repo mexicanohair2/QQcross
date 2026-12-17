@@ -16,7 +16,7 @@ Run:
 node --test autonomous/queue/validate-task.test.mjs
 ```
 
-The validator rejects unknown/missing fields, unsupported enums, malformed IDs and timestamps, self/duplicate dependencies, duplicate queue IDs, unresolved dependencies, and invalid attempt counts.
+The validator rejects unknown/missing fields, unsupported enums, malformed IDs and timestamps, self/duplicate dependencies, duplicate queue IDs, unresolved dependencies, dependency cycles, and invalid attempt counts.
 
 ## Deliberate limitations
 
