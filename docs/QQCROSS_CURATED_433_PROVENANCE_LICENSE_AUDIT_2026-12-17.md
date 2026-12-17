@@ -105,7 +105,37 @@ Verified ledger counts at creation:
 - 4 records have documented lexical follow-up (`КАМЫШ`, `БОТИНКИ`, `ДИНОЗАВР`, `ГОЛЬФЫ`).
 - 1 record is on lexical hold (`НАСТОЛЬЕ`).
 - 1 record has a corrected, referenced clue (`ШВЕЙКА`).
-- 5 records contain at least one URL in the unstructured source note.
+- 6 records contain at least one URL in the unstructured source note (8 URL occurrences across those records).
 - 433/433 explicitly retain `license_status: unknown`, `provenance_status: missing_record_level_provenance`, and `v2_verification_status: not_verified`.
 
 The ledger declares `AUDIT_ONLY_NOT_CONSUMED_BY_GENERATOR_OR_PRODUCTION`. It is not a production dictionary, does not certify any record, and does not change the curated batch schema or record statuses. The deterministic locator is a tracking key, not a claim that the source has a stable external identifier.
+
+
+## Targeted source-reference recheck — 2026-12-17
+
+Rechecked the six URL-bearing records against the current PR #166 head
+`b62fa9229b12602ffe925dfa3a662bc30ba4bf20`. All 433 ledger rows were compared
+with their corresponding records in batches 001–015: answer, clue and editorial
+status matched for **433/433** rows (0 mismatches). The ledger contains six
+URL-bearing records, matching its `sourceUrls: 6` count; the earlier five-record
+statement above was a documentation error and is corrected here.
+
+| Answer | Evidence result in this recheck | Limit |
+|---|---|---|
+| ШВЕЙКА | Gramota MetaDictionary identifies the noun as colloquial and points to «швея»; supports the corrected clue meaning. | Does not establish reuse rights for the curated clue text. |
+| КАМЫШ | MSU botanical key explicitly maps *Scirpus* to «камыш» and describes shoreline/shallow-water habitats. | Supports the plant-name and habitat context, but does not independently establish every taxonomic detail in the clue. The linked Moscow page was not independently retrievable in this pass. |
+| БОТИНКИ | Anikin's etymological dictionary entry explicitly records «ботинки» as plural of «ботинок» and defines the footwear as covering the foot to the ankle. | Supports the core definition and morphology; it does not license the curated wording. |
+| ДИНОЗАВР | Natural History Museum states that birds are the only surviving lineage of dinosaurs. | Supports the scientific correction in the clue, not the licence or provenance of the answer/clue pair. |
+| ГОЛЬФЫ | The source note points to the Gramota MetaDictionary for the plural form and lemma. | The linked page could not be independently retrieved in this pass; treat this as an unconfirmed reference until rechecked. |
+| НАСТОЛЬЕ | The two recorded usages remain insufficient to establish the proposed common-noun meaning. | Keep on lexical hold; neither use establishes the proposed ordinary Russian definition. |
+
+This pass independently retrieved the Gramota entry for ШВЕЙКА, the MSU botanical
+key, the Anikin PDF entry for БОТИНКИ, and the Natural History Museum explanation
+for ДИНОЗАВР. It did **not** establish licensing terms for any of the six records.
+The remaining linked pages were not all independently retrievable, so their
+claims are not upgraded by this pass.
+
+**Updated gate result:** 6/433 records have URL-bearing notes; 433/433 still have
+unknown licence status and missing record-level provenance. All 433 remain
+`editorial_reviewed`; no record is promoted to `verified`, and none is eligible
+for production integration on the evidence currently recorded.
