@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "autonomous/queue/**"
+      - "autonomous/state/**"
       - ".github/workflows/autonomous-queue-contract.yml"
   workflow_dispatch:
 
@@ -25,5 +26,5 @@ jobs:
           node-version: 22
       - name: Validate task schema JSON syntax
         run: node -e "JSON.parse(require('node:fs').readFileSync('autonomous/queue/task.schema.json', 'utf8'))"
-      - name: Run queue contract tests
-        run: node --test autonomous/queue/validate-task.test.mjs
+      - name: Run queue and audit event contract tests
+        run: node --test autonomous/queue/validate-task.test.mjs autonomous/state/event-store.test.mjs
