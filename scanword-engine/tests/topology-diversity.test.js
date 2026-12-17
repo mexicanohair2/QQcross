@@ -1,6 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateTopology, getTopologyScaffolds } from '../src/topology-builder.js';
+import { createEmptyGrid } from '../src/grid.js';
+import { deriveWordSlots, validateTopology } from '../src/topology.js';
+
+test('standard and special scaffold masks satisfy independent geometry and outgoing ownership', () => {
+  const scaffolds = getTopologyScaffolds();
+  for (const [index, includeSpecialEleven] of [[3, false], [4, true]]) {
+    const rows = scaffolds[index];
+    const grid = createEmptyGrid();
+    for (let row = 0; row < 12; row++) {
+      for (let col = 0; col < 8; col++) {
+        if (row === 0 && col === 0) continue;
+        grid[row][col].type = rows[row][col] === '#' ? 'question' : 'letter';
+        grid[row][col].letter = grid[row][col].type === 'letter' ? 'А' : null;
+      }
+    }
+    const options = { requireConnected: true, allowSpecialElevenBoundary: includeSpecialEleven };
+    const validation = validateTopology(grid, options);
+    const derived = deriveWordSlots(grid, options);
+    const starts = derived.slots.flatMap(slot => slot.directionOptions
+      .filter(option => option.direction === 'right' || option.direction === 'down')
+      .map(option => option.clueCell.row + ',' + option.clueCell.col));
+    assert.equal(validation.valid, true, 'scaffold=' + index + ' ' + JSON.stringify({ errors: validation.errors, metrics: validation.metrics, slots: derived.slots.map(slot => ({ id: slot.id, length: slot.length, starts: slot.directionOptions.filter(option => option.direction === 'right' || option.direction === 'down').map(option => option.clueCell) })) }));
+    assert.equal(derived.errors.length, 0, 'scaffold=' + index + ' ' + JSON.stringify(derived.errors));
+    assert.equal(new Set(starts).size, starts.length, 'scaffold=' + index + ' duplicate starts=' + JSON.stringify(starts));
+    const center = rows.slice(3, 9).reduce((sum, row) => sum + [...row.slice(3, 6)].filter(value => value === '#').length, 0);
+    assert.ok(center >= 5, 'scaffold=' + index + ' center=' + center);
+  }
+});
 
 test('seeded topology generation produces broad geometric variety while preserving the playable border contract', () => {
   const patterns = new Set();
