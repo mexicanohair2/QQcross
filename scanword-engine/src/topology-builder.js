@@ -355,7 +355,7 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
   // The right edge may close an answer as a terminal, but it must never start
   // an actionable DOWN answer. RIGHT is already impossible at the boundary.
   const actionableRightEdgeStart = derived.slots.some(slot =>
-    slot.directionOptions?.some(option => option.clueCell?.col === CONFIG.WIDTH - 1 && option.direction === 'down')
+    slot.directionOptions?.some(option => option.clueCell?.row > 0 && option.clueCell?.col === CONFIG.WIDTH - 1 && option.direction === 'down')
   );
   if (actionableRightEdgeStart) return null;
   // Production uses a cap of four short answers; the low-short scaffold starts
