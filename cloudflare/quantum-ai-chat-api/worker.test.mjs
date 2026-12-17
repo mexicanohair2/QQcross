@@ -583,6 +583,37 @@ test("Cloudlet search returns 429 when the per-user limiter denies a request", a
   assert.equal(providerCalls, 0);
 });
 
+test("Cloudlet page reader fails closed when the rate-limit binding is missing", async () => {
+  const validId = "123e4567-e89b-42d3-a456-426614174000";
+  let providerCalls = 0;
+  const fetchMock = async input => {
+    if (String(input).endsWith("/auth/v1/user")) return new Response(JSON.stringify({ id: validId, is_anonymous: false, email_confirmed_at: "2026-01-01T00:00:00Z" }), { status: 200, headers: { "Content-Type": "application/json" } });
+    providerCalls += 1;
+    throw new Error("Provider must not be called without the rate-limit binding");
+  };
+  const response = await withFetch(fetchMock, () => Worker.fetch(cloudletReadRequest({ url: "https://ru.wikipedia.org/" }), {
+    SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key", TAVILY_API_KEY: "test-tavily-key"
+  }));
+  assert.equal(response.status, 503);
+  assert.equal(providerCalls, 0);
+});
+
+test("Cloudlet page reader returns 429 when the per-user limiter denies a request", async () => {
+  const validId = "123e4567-e89b-42d3-a456-426614174000";
+  let providerCalls = 0;
+  const fetchMock = async input => {
+    if (String(input).endsWith("/auth/v1/user")) return new Response(JSON.stringify({ id: validId, is_anonymous: false, email_confirmed_at: "2026-01-01T00:00:00Z" }), { status: 200, headers: { "Content-Type": "application/json" } });
+    providerCalls += 1;
+    throw new Error("Provider must not be called after rate-limit denial");
+  };
+  const response = await withFetch(fetchMock, () => Worker.fetch(cloudletReadRequest({ url: "https://ru.wikipedia.org/" }), {
+    SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: "test-publishable-key", TAVILY_API_KEY: "test-tavily-key",
+    CLOUDLET_RATE_LIMITER: { limit: async ({ key }) => { assert.equal(key, validId); return { success: false }; } }
+  }));
+  assert.equal(response.status, 429);
+  assert.equal(providerCalls, 0);
+});
+
 test("Cloudlet page reader rejects oversized provider responses", async () => {
   const validId = "123e4567-e89b-42d3-a456-426614174000";
   const fetchMock = async input => {
