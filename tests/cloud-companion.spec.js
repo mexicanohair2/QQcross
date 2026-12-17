@@ -448,7 +448,21 @@ test("Cloud restores its hit target after an obstructing control disappears", as
 
   const box = await cloud.boundingBox();
   expect(box).not.toBeNull();
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  const hitPoint = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await expect.poll(() => page.evaluate(({ x, y }) => {
+    const cloud = document.querySelector("#qq-cloud-companion");
+    const hit = document.elementFromPoint(x, y);
+    return {
+      rootPointerEvents: getComputedStyle(cloud).pointerEvents,
+      svgPointerEvents: getComputedStyle(cloud.querySelector(".qq-cloud-svg")).pointerEvents,
+      hitBelongsToCloud: Boolean(hit?.closest("#qq-cloud-companion"))
+    };
+  }, hitPoint)).toEqual({
+    rootPointerEvents: "none",
+    svgPointerEvents: "auto",
+    hitBelongsToCloud: true
+  });
+  await page.mouse.click(hitPoint.x, hitPoint.y);
   await expect(cloud).toHaveAttribute("data-restored-clicks", "1");
 });
 
