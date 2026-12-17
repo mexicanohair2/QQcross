@@ -60,6 +60,22 @@ test("Cloud positioning does not retain obsolete left/top transitions or layer h
   expect(result.translate).toContain("160px");
 });
 
+test("Themed surfaces retain a reduced backdrop blur", async ({ page }) => {
+  await page.goto("/");
+  const result = await page.evaluate(() => {
+    const selector = "html[data-qq-theme] .card, html[data-qq-theme] .hero, html[data-qq-theme] .notice, html[data-qq-theme] .register-card, html[data-qq-theme] .settings-card, html[data-qq-theme] .clue-popup, html[data-qq-theme] .friend-pick, html[data-qq-theme] .qq-daily-task, html[data-qq-theme] .panel, html[data-qq-theme] .modal-content, html[data-qq-theme] .profile-card, html[data-qq-theme] .friend-card, html[data-qq-theme] .match-card, html[data-qq-theme] .inventory-panel, html[data-qq-theme] .shop-card, html[data-qq-theme] .leaderboard-row";
+    return [...document.querySelectorAll(selector)]
+      .map(element => ({
+        tag: element.tagName,
+        className: typeof element.className === "string" ? element.className : "",
+        backdropFilter: getComputedStyle(element).backdropFilter
+      }))
+      .filter(element => element.backdropFilter !== "none");
+  });
+  expect(result.length).toBeGreaterThan(0);
+  expect(result.every(element => element.backdropFilter === "blur(8px)")).toBe(true);
+});
+
 test("Desktop diagnostic isolates Cloud motion and visual-effect overhead", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-chromium", "Desktop performance diagnostic");
   test.skip(process.env.QQC_PERF_RUN !== "1", "Run in the isolated desktop benchmark step");
@@ -70,6 +86,7 @@ test("Desktop diagnostic isolates Cloud motion and visual-effect overhead", asyn
   const surfaceSelector = "html[data-qq-theme] .card, html[data-qq-theme] .hero, html[data-qq-theme] .notice, html[data-qq-theme] .register-card, html[data-qq-theme] .settings-card, html[data-qq-theme] .clue-popup, html[data-qq-theme] .friend-pick, html[data-qq-theme] .qq-daily-task, html[data-qq-theme] .panel, html[data-qq-theme] .modal-content, html[data-qq-theme] .profile-card, html[data-qq-theme] .friend-card, html[data-qq-theme] .match-card, html[data-qq-theme] .inventory-panel, html[data-qq-theme] .shop-card, html[data-qq-theme] .leaderboard-row";
   const scenarios = [
     { name: "normal", css: "" },
+    { name: "surface-blur-4px", css: surfaceSelector + " { backdrop-filter: blur(4px) !important; -webkit-backdrop-filter: blur(4px) !important; }" },
     { name: "surface-blur-disabled", css: surfaceSelector + " { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }" },
     { name: "navigation-blur-disabled", css: "html[data-qq-theme] .nav { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }" },
     { name: "reply-bubble-blur-disabled", css: ".qq-cloud-reply { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }" },
@@ -118,6 +135,17 @@ test("Desktop diagnostic isolates Cloud motion and visual-effect overhead", asyn
         averageFps: Math.round(1000 / Math.max(1, mean) * 10) / 10,
         activeBlurElements: {
           surfaces: blurCount(surfaceSelector),
+          surfaceDetails: [...document.querySelectorAll(surfaceSelector)]
+            .filter(element => getComputedStyle(element).backdropFilter !== "none")
+            .map(element => ({
+              tag: element.tagName,
+              className: typeof element.className === "string" ? element.className : "",
+              backdropFilter: getComputedStyle(element).backdropFilter,
+              rect: {
+                width: Math.round(element.getBoundingClientRect().width),
+                height: Math.round(element.getBoundingClientRect().height)
+              }
+            })),
           navigation: blurCount("html[data-qq-theme] .nav"),
           replyBubble: blurCount(".qq-cloud-reply"),
           allDocument: blurCount("*")
