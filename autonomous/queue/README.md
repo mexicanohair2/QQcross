@@ -22,5 +22,5 @@ The validator rejects unknown/missing fields, unsupported enums, malformed IDs a
 
 - No state is written to production Supabase, Cloudflare KV/D1, or any other live service.
 - No worker is launched and no model API is simulated.
-- Dependency cycle detection, persistence, locking/idempotency, scheduling, retry policy, worker adapters, independent result QA, and deployment are later stages.
+- Persistence, locking/idempotency, scheduling, retry policy, worker adapters, independent result QA, and deployment are later stages. Dependency-cycle detection is implemented in this contract.
 - A task is not considered completed by this schema; independent QA and durable audit evidence are still required.
