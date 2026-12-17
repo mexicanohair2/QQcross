@@ -13,7 +13,7 @@ test("Desktop workspace uses a board column and a separate control column", asyn
     const tools = screen.querySelector(".game-tools");
     const result = {
       display: getComputedStyle(screen).display,
-      columns: getComputedStyle(screen).gridTemplateColumns.trim().split(/\\s+/).length,
+      columns: getComputedStyle(screen).gridTemplateColumns.trim().split(" ").filter(Boolean).length,
       boardColumn: getComputedStyle(board).gridColumnStart,
       toolsColumn: getComputedStyle(tools).gridColumnStart,
       boardLeft: board.getBoundingClientRect().left,
