@@ -167,3 +167,11 @@ Status: needs_review — independent static contract suite created; final harden
   - `scanword-engine/src/topology-builder.js:119` still enforces only three central question cells, not the five required by Issue #141.
   - Existing PR #179 scanword verification run `50136710395` fails before topology/20-board gates on the special 11-letter slot `special-eleven:0,1>bottom-boundary`, with `EMPTY_CANDIDATE_DOMAIN`, `NO_CSP_SOLUTION` and `BACKTRACK_EXHAUSTED`.
 - These findings were handed off in PR #179 conversation comment `7819110161`.
+
+
+## Autonomous infrastructure inventory refresh
+- GitHub integration is connected and used for repository/CI operations. Supabase, Cloudflare, TinyFish, Replit, Railway, Vercel, Firecrawl, Exa, Context7, Figma, Canva, Notion, Dropbox, Box, PostHog, Lovable and Automations tools are also available; none were needed for this generator QA task.
+- PR #185 task-queue contract head `3aaac33bc4a32afaf1f7ed87c202238257b2c01e`: queue/schema/unit/repository validation/party tests/scanword verification PASS; Playwright browser tests FAIL. It remains Draft and does not by itself provide persistent scheduling or workers.
+- PR #187 GitHub Actions worker adapter head `c8b677487b3c1146f58db498e5a0ae91ebf2961a`: 32/33 adapter contract tests PASS; one test `returns HTTP status without exposing the token` fails because the thrown error exposes no `status` value (expected 403, received undefined). Adapter remains unprovisioned because `GITHUB_ACTIONS_DISPATCH_TOKEN` is not configured.
+- ChatGPT/Claude API workers are unavailable in this environment; ordinary chats are not callable worker adapters.
+- No always-on scheduler, persistent worker loop or level-3 autonomous operation is verified. Current work is session-driven plus GitHub Actions CI only.
