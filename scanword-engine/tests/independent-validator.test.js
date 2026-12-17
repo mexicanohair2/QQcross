@@ -366,3 +366,35 @@ test('independent audit permits a registered right-edge terminal but rejects it 
     error.code === 'RIGHT_COLUMN_ACTIONABLE_CLUE_FORBIDDEN' && error.row === 4 && error.col === 7
   ));
 });
+
+test('independent audit rejects a terminal question cell reused as an interior clue start', () => {
+  const scanword = fixture('right');
+  const terminalClue = { row: 5, col: 6 };
+  scanword.grid[5][6] = {
+    ...terminalClue, type: 'question', letter: null, questionIds: ['q2'], wordIds: []
+  };
+  const coordinates = [{ row: 6, col: 6 }, { row: 7, col: 6 }, { row: 8, col: 6 }];
+  coordinates.forEach((point, index) => {
+    scanword.grid[point.row][point.col] = {
+      ...point, type: 'letter', letter: 'ЛЕС'[index], questionIds: [], wordIds: ['w2']
+    };
+  });
+  scanword.grid[9][6] = {
+    row: 9, col: 6, type: 'question', letter: null, questionIds: [], wordIds: []
+  };
+  scanword.words.push({
+    id: 'w2', entryId: 'entry2', answer: 'ЛЕС', question: 'Место, покрытое деревьями.',
+    clue: terminalClue, direction: 'down', length: 3, coordinates
+  });
+  scanword.questions.push({
+    id: 'q2', wordId: 'w2', text: 'Место, покрытое деревьями.',
+    clue: terminalClue, direction: 'down', length: 3
+  });
+  const result = auditScanwordIndependently(scanword, [
+    ...dictionary,
+    { id: 'entry2', answer: 'ЛЕС', question: 'Место, покрытое деревьями.' }
+  ]);
+  assert.ok(result.errors.some(error =>
+    error.code === 'TERMINAL_CELL_ALSO_ACTIONABLE' && error.row === 5 && error.col === 6
+  ));
+});
