@@ -229,4 +229,16 @@ class GateTests(unittest.TestCase):
             with self.subTest(value=value):
                 self.assertTrue(v.valid_datetime(value))
 
+
+    def test_source_url_schema_restricts_http_and_https_hosts(self):
+        schema_path = v.Path(__file__).parents[1] / "schemas" / "dictionary-entry-v2.schema.json"
+        schema = v.json.loads(schema_path.read_text(encoding="utf-8"))
+        url_schema = schema["properties"]["source_refs"]["items"]["properties"]["url"]
+        pattern = url_schema.get("pattern")
+        self.assertEqual(pattern, r"^https?://[^/\\s?#]+(?:[/?#]|$)")
+        for url in ("https://example.org/dict", "http://example.org/dict"):
+            self.assertIsNotNone(v.re.search(pattern, url))
+        for url in ("ftp://example.org/dict", "https://", "https:///dict"):
+            self.assertIsNone(v.re.search(pattern, url))
+
 if __name__=="__main__": unittest.main()
