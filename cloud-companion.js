@@ -297,9 +297,9 @@
     el.style.top=clamp(drag.top+dy,65,innerHeight-el.offsetHeight-70)+"px";
     targetX=el.offsetLeft;targetY=el.offsetTop;
     el.classList.add("is-dragging");
-    const stretch=clamp((Math.abs(dx)+Math.abs(dy))*.00055,0,.14);
-    el.style.setProperty("--cloud-squash-x",String(clamp(1-stretch,.84,1)));
-    el.style.setProperty("--cloud-squash-y",String(clamp(1+stretch*.72,1,1.12)));
+    const pullX=Math.abs(dx),pullY=Math.abs(dy),stretch=clamp(Math.max(pullX,pullY)*.0022,0,.46),horizontal=pullX>=pullY;
+    el.style.setProperty("--cloud-squash-x",String(horizontal?1+stretch:1-stretch*.48));
+    el.style.setProperty("--cloud-squash-y",String(horizontal?1-stretch*.48:1+stretch));
     el.style.setProperty("--drag-x",clamp(dx*.16,-12,12)+"deg");
     el.style.setProperty("--drag-y",clamp(dy*.08,-7,7)+"deg");
    }
