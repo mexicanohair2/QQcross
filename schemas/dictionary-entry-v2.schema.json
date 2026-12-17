@@ -192,7 +192,8 @@
           "commercial_use": {
             "type": "boolean"
           }
-        }
+        },
+        "additionalProperties": false
       }
     },
     "license_status": {
