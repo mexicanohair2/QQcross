@@ -57,3 +57,25 @@ Status: in_progress — center-five topology repair submitted for CI; full gener
 4. Review the requireEveryClueStarts:false behavior against the terminal-endpoint contract before changing it; do not blindly set it true.
 5. After 20/20 independent acceptance, run 100 sequential boards, seeded reproducibility/diversity, then 10,000 seeded stress attempts.
 6. Keep PRs #179, #188, #189, #190 and #191 Draft/unmerged pending independent review and complete acceptance.
+
+
+## Verification update — first PR #191 CI cycle
+- Initial tested head: `942e0c7609e29d860c3a47353b3215056e31dc2c`.
+- Repository validation: PASS.
+- Party-game tests: PASS.
+- Scanword verification: FAIL before the 20-board gate. Seeded topology sampling generated only 7 distinct validated topologies where the existing gate requires at least 12; 20-board and 100-board stages were skipped.
+- Scanword engine unit suite: 83/87 PASS, 4 FAIL:
+  1. Topology diversity test: 6 distinct patterns, expected at least 12.
+  2. Low-short special scaffold: 3 two-letter slots, expected exactly 2.
+  3. A test-edit mistake placed a generated-topology metric assertion in a geometry-only `deriveWordSlots` test; corrected in a later unverified commit.
+  4. A special topology fixture starting from a four-center scaffold could not produce a valid fifth center clue within its current constraints; changed the fixture back to the default known-feasible special scaffold.
+- Refinement committed after this CI cycle:
+  - Increase ordinary topology mutation target to improve geometric diversity.
+  - Preserve the special topology's existing two-letter-slot count when adding a fifth center clue.
+  - Correct the misplaced test assertion and assert the center minimum on the generated special topology instead.
+- These refinements have not yet been executed by CI. Do not treat them as passing.
+- Latest branch commits after refinement: `e26255c1a2bc51fc4749e845b38e9e2c353a1849`, `8965b30654c8e4313eb9c1b2d8f90e8cfe788002`.
+- Checkpoint commit: `fb4f04ade4c36377ee370859d1fc73e35ff1c230`.
+
+## Immediate next action
+Create a fresh PR event for the refined head (or otherwise obtain a workflow run for the exact latest SHA), inspect the new unit and scanword verification results, and continue fixing the topology algorithm. The center-five patch is not accepted until both the unit suite and independent 20-board gate pass.
