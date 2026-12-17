@@ -57,12 +57,12 @@ const STANDARD_SCAFFOLD_VARIANT_3 = Object.freeze([
 
 const STANDARD_SCAFFOLD_VARIANT_4 = Object.freeze([
   '.#....##',
-  '#...#...',
-  '#....#..',
-  '#....#..',
-  '#....#..',
-  '#....##.',
   '#.....#.',
+  '#....#..',
+  '#....#..',
+  '#....#..',
+  '#.....#.',
+  '#..#..#.',
   '#...#...',
   '#...#...',
   '#....#..',
@@ -152,13 +152,13 @@ function inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots = 5, m
 
   const derived = deriveWordSlots(grid, { allowSpecialElevenBoundary: includeSpecialEleven });
   if (!hasUniqueOutgoingStarts(derived.slots)) return null;
-  const minimumSlots = 18 + (includeSpecialEleven ? 1 : 0);
+  const minimumSlots = 17 + (includeSpecialEleven ? 1 : 0);
   const twoLetterSlots = derived.slots.filter(slot => slot.length === 2).length;
   const longSlots = derived.slots.filter(slot => slot.length >= 3).length;
   if (derived.errors.length || derived.slots.length < minimumSlots) return null;
   // Production uses a cap of four short answers; the low-short scaffold starts
   // at two and allows seeded, validator-approved mutations for variety.
-  if (twoLetterSlots < 2 || twoLetterSlots > maxTwoLetterSlots || longSlots < 12) return null;
+  if (twoLetterSlots < (includeSpecialEleven ? 1 : 2) || twoLetterSlots > maxTwoLetterSlots || longSlots < 12) return null;
 
   return {
     grid,
