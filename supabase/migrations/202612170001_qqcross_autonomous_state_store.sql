@@ -65,7 +65,7 @@ declare
   v_sequence_no bigint;
   v_status text;
 begin
-  if p_event is null or jsonb_typeof(p_event) <> 'object' or jsonb_object_length(p_event) <> 8
+  if p_event is null or jsonb_typeof(p_event) <> 'object' or (p_event - array['schema_version','event_id','task_id','event_type','actor','occurred_at','idempotency_key','payload']) <> '{}'::jsonb
      or not (p_event ?& array['schema_version','event_id','task_id','event_type','actor','occurred_at','idempotency_key','payload']) then
     raise exception 'invalid autonomous event object' using errcode = '22023';
   end if;
