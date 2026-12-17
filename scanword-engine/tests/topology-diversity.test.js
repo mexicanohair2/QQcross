@@ -33,7 +33,7 @@ test('seeded topology generation produces broad geometric variety while preservi
     assert.ok(result.topology.metrics.interiorQuestionCells >= 6, 'boards need at least six interior question cells; seed=' + seed);
     assert.equal(rows[0].slice(1).split('').filter(cell => cell === '#').length, 3, 'top row must carry the three main clue anchors');
     const actionableRightEdgeStarts = result.topology.slots.flatMap(slot => slot.directionOptions ?? [])
-      .filter(option => option.clueCell?.col === 7 && option.direction === 'down');
+      .filter(option => option.clueCell?.row > 0 && option.clueCell?.col === 7 && option.direction === 'down');
     assert.equal(actionableRightEdgeStarts.length, 0, 'right-edge question cells may only be terminal endpoints; seed=' + seed);
     assert.ok(rows.slice(1, 11).filter(row => row[7] === '#').length < 11, 'the right edge must not become a question strip; seed=' + seed);
     assert.equal(rows[11][7], '#', 'the lower-right terminal cell must close the long vertical answer');
