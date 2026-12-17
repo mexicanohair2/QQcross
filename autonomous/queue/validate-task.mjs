@@ -53,10 +53,42 @@ export function validateTaskQueue(queue) {
       ids.add(id);
     }
   }
+  const graph = new Map();
   for (let i = 0; i < queue.tasks.length; i++) {
     const task = queue.tasks[i];
-    if (Array.isArray(task?.dependencies)) for (const dep of task.dependencies) if (typeof dep === "string" && !ids.has(dep)) errors.push(`tasks[${i}]: unresolved dependency: ${dep}`);
+    if (typeof task?.task_id !== "string" || !ID.test(task.task_id)) continue;
+    const dependencies = Array.isArray(task.dependencies)
+      ? task.dependencies.filter(dep => typeof dep === "string" && ids.has(dep))
+      : [];
+    graph.set(task.task_id, dependencies);
+    if (Array.isArray(task.dependencies)) {
+      for (const dep of task.dependencies) {
+        if (typeof dep === "string" && !ids.has(dep)) errors.push(`tasks[${i}]: unresolved dependency: ${dep}`);
+      }
+    }
   }
+
+  const visiting = new Set();
+  const visited = new Set();
+  const reportedCycles = new Set();
+  function visit(taskId, path = []) {
+    if (visiting.has(taskId)) {
+      const cycleStart = path.indexOf(taskId);
+      const cycle = [...path.slice(cycleStart), taskId];
+      const signature = [...new Set(cycle.slice(0, -1))].sort().join("|");
+      if (!reportedCycles.has(signature)) {
+        reportedCycles.add(signature);
+        errors.push(`dependency cycle detected: ${cycle.join(" -> ")}`);
+      }
+      return;
+    }
+    if (visited.has(taskId)) return;
+    visiting.add(taskId);
+    for (const dependency of graph.get(taskId) ?? []) visit(dependency, [...path, taskId]);
+    visiting.delete(taskId);
+    visited.add(taskId);
+  }
+  for (const taskId of graph.keys()) visit(taskId);
   return errors;
 }
 export { STATUSES, PRIORITIES, AREAS };
