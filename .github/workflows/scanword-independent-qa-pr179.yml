@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - qa/independent-pr179-20261217
+  pull_request:
+    branches:
+      - fix/generator-single-outgoing-clue-20261217
 
 permissions:
   contents: read
