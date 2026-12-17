@@ -2,6 +2,7 @@ const { test, expect } = require("@playwright/test");
 
 test("Desktop render telemetry records frame pacing, long tasks and page weight", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-chromium", "Desktop performance telemetry");
+  test.skip(process.env.QQC_PERF_RUN !== "1", "Run in the isolated desktop benchmark step");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await expect(page.locator("#qq-cloud-companion")).toBeVisible();
