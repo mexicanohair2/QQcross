@@ -1,5 +1,5 @@
 const ID = /^[a-z0-9][a-z0-9._-]{2,99}$/;
-const ISO_DATE = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 export const TASK_STATUSES = new Set(["queued", "assigned", "in_progress", "blocked", "needs_review", "failed", "completed", "cancelled"]);
 export const EVENT_TYPES = new Set([
   "task.created", "task.assigned", "task.started", "task.status_changed",
