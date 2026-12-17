@@ -1,0 +1,73 @@
+name: Cloud Companion browser tests
+
+on:
+  push:
+    branches:
+      - "cloudlet/**"
+    paths:
+      - "cloud-companion.js"
+      - "cloud-world.css"
+      - "cloudlet-search.js"
+      - "cloudlet-search.css"
+      - "quantum-ai-chat.js"
+      - "quantum-ai-chat.css"
+      - "tests/cloud-companion.spec.js"
+      - "playwright.config.js"
+      - "scripts/serve-static.cjs"
+      - "index.html"
+      - ".github/workflows/cloud-companion-e2e.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "cloud-companion.js"
+      - "cloud-world.css"
+      - "cloudlet-search.js"
+      - "cloudlet-search.css"
+      - "quantum-ai-chat.js"
+      - "quantum-ai-chat.css"
+      - "tests/cloud-companion.spec.js"
+      - "playwright.config.js"
+      - "scripts/serve-static.cjs"
+      - "index.html"
+      - ".github/workflows/cloud-companion-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  companion-e2e:
+    name: ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - desktop-chromium
+          - mobile-chromium
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Cloud Companion browser tests
+        run: npx playwright test tests/cloud-companion.spec.js --project=${{ matrix.project }}
+      - name: Upload browser failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloud-companion-${{ matrix.project }}-failure
+          path: |
+            playwright-report/
+            test-results/**/*.png
+            test-results/**/error-context.md
+          if-no-files-found: ignore
+          retention-days: 7
