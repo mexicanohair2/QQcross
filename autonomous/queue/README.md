@@ -18,6 +18,18 @@ node --test autonomous/queue/validate-task.test.mjs
 
 The validator rejects unknown/missing fields, unsupported enums, malformed IDs and timestamps, self/duplicate dependencies, duplicate queue IDs, unresolved dependencies, dependency cycles, and invalid attempt counts.
 
+## Audit event contract (stage B foundation)
+
+`../state/events.schema.json` defines versioned append-only event records with event IDs, task IDs, actor, timestamps, idempotency keys, and payloads. `../state/event-store.mjs` validates event batches and replays them into a deterministic in-memory task projection.
+
+Run both contract suites:
+
+```sh
+node --test autonomous/queue/validate-task.test.mjs autonomous/state/event-store.test.mjs
+```
+
+This is an event contract and pure replay layer only. It does not write to durable cloud storage, provide atomic append/locking, or survive process restarts by itself. A storage adapter and restart/concurrency tests are still required before persistent state can be considered implemented.
+
 ## Deliberate limitations
 
 - No state is written to production Supabase, Cloudflare KV/D1, or any other live service.
