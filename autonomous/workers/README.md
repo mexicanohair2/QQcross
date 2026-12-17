@@ -2,7 +2,7 @@
 
 ## GitHub Actions adapter
 
-`github-actions-adapter.mjs` dispatches a workflow through the GitHub REST API. It requires a token supplied by a trusted server-side secret with `actions:write`, an explicit workflow allowlist, and a validated branch/tag ref. It never accepts arbitrary API URLs or workflows and never logs the credential.
+`github-actions-adapter.mjs` dispatches a workflow through the GitHub REST API. It requires a token supplied by a trusted server-side secret with `actions:write`, an explicit workflow allowlist, and a validated non-production branch/tag ref. Protected refs (`main`, `master`, `production`, `prod`) are rejected before network access. It never accepts arbitrary API URLs or workflows and never logs the credential.
 
 Example server-side construction:
 
