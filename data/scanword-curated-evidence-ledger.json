@@ -2439,16 +2439,18 @@
       "clue": "Накладная верхняя плоскость стола.",
       "editorial_status": "editorial_reviewed",
       "lexical_followup": "lexical_hold",
-      "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка. Лексикографическое удержание: найденное употребление «настолье» в научном тексте поясняет коми выражение со значением «на столе/поверхность стола», но не подтверждает самостоятельную общеупотребительную русскую лексему в заявленном значении (https://www.booksite.ru/fulltext/uzcon/text.pdf#page=128). Отдельное употребление «Настолье» — название настольной игры, то есть имя собственное, не доказательство нарицательного значения (https://www.mosigra.ru/dektopia/rules). Не повышать статус без независимой словарной статьи.",
+      "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка. Лексикографическое удержание: найденное употребление «настолье» в научном тексте поясняет коми выражение со значением «на столе/поверхность стола», но не подтверждает самостоятельную общеупотребительную русскую лексему в заявленном значении (https://www.booksite.ru/fulltext/uzcon/text.pdf#page=128). Отдельное употребление «Настолье» — название настольной игры, то есть имя собственное, не доказательство нарицательного значения (https://www.mosigra.ru/dektopia/rules). Не повышать статус без независимой словарной статьи. Дополнительная проверка: диссертационный материал содержит «настолье» в единичной шуточной ассоциативной реакции информанта, а кроссвордная подборка использует его как игровой вариант ответа; ни один источник не является словарной статьёй и не подтверждает заявленное значение. Lexical hold сохранён.",
       "source_reference_urls": [
         "https://www.booksite.ru/fulltext/uzcon/text.pdf#page=128",
-        "https://www.mosigra.ru/dektopia/rules"
+        "https://www.mosigra.ru/dektopia/rules",
+        "https://www.dissercat.com/content/zastolnyi-ritual-i-kontsept-zastole-v-kitaiskoi-i-russkoi-lingvokulturakh",
+        "https://www.nzdr.ru/data/media/biblio/j/krokodil/2002/%D0%9D.%D0%9A%D1%80%D0%BE%D0%BA%D0%BE%D0%B4%2C%202002%20%2C%20%E2%84%96%2006.pdf#page=14"
       ],
-      "source_evidence_status": "unstructured_reference_present_not_confirming_target_definition",
+      "source_evidence_status": "unstructured_references_present_not_confirming_target_definition",
       "provenance_status": "missing_record_level_provenance",
       "license_status": "unknown",
       "v2_verification_status": "not_verified",
-      "next_action": "resolve_lexical_hold_then_collect_source_and_license"
+      "next_action": "find_authoritative_lexicographic_entry_or_reject_record_after_review"
     },
     {
       "record_id": "curated-002-0074",
