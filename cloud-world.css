@@ -274,7 +274,7 @@ body.qq-cloud-storming.qq-cloud-shake{animation:qq-cloud-screen-tremor .13s line
 /* The answer bubble follows the companion instead of being pinned to the viewport bottom. */
 .qq-cloud-reply{left:50%;right:auto;bottom:auto;top:8px;transform:translate(-50%,-100%);width:min(292px,calc(100vw - 20px));max-height:42dvh;border-radius:17px 17px 17px 7px;z-index:125}
 .qq-cloud-reply.is-below{transform:translate(-50%,0);border-radius:7px 17px 17px 17px}
-.qq-cloud-reply-tail{position:absolute;left:calc(50% - 8px);bottom:-8px;width:15px;height:15px;background:#30203d;border-right:1px solid rgba(220,194,243,.3);border-bottom:1px solid rgba(220,194,243,.3);transform:rotate(45deg);pointer-events:none}
+.qq-cloud-reply-tail{position:absolute;left:var(--qq-cloud-reply-tail-x,calc(50% - 8px));bottom:-8px;width:15px;height:15px;background:#30203d;border-right:1px solid rgba(220,194,243,.3);border-bottom:1px solid rgba(220,194,243,.3);transform:rotate(45deg);pointer-events:none}
 .qq-cloud-reply.is-below .qq-cloud-reply-tail{top:-8px;bottom:auto;transform:rotate(225deg)}
 .qq-cloud-mascot.is-speaking .qq-cloud-mouth{animation:qq-cloud-speaking-mouth .28s ease-in-out infinite alternate}
 .qq-cloud-mascot.is-speaking .qq-cloud-body{filter:drop-shadow(0 0 9px rgba(220,194,243,.5))}
