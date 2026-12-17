@@ -168,7 +168,7 @@ begin
   begin
     perform public.qqcross_autonomous_append_event(jsonb_build_object(
       'schema_version', 1, 'event_id', 'event-0007', 'task_id', 'task-0001',
-      'event_type', 'task.checkpoint_saved', 'actor', 'github-actions',
+      'event_type', 'task.error_recorded', 'actor', 'github-actions',
       'occurred_at', '2026-12-17T12:04:30Z', 'idempotency_key', 'task-0001-old-checkpoint',
       'payload', jsonb_build_object('sha', 'abc123')
     ));
