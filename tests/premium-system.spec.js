@@ -362,3 +362,54 @@ test("keyboard focus is visible on primary controls and follows the selected the
   expect(focus.outlineColor).toBe(focus.expected);
   await expectNoOverflow(page);
 });
+
+test("custom premium surfaces follow the light theme tokens on home, shop, and daily screens", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    localStorage.setItem("qqcross_theme_v1", "burgundy");
+    localStorage.setItem("qqcross_appearance_mode_v1", "light");
+  });
+  await enterHome(page);
+  await page.locator("html").evaluate(node => {
+    node.dataset.qqTheme = "burgundy";
+    node.dataset.qqMode = "light";
+  });
+
+  const expected = await page.evaluate(() => {
+    const card = document.createElement("span");
+    card.style.background = "var(--qq-theme-card)";
+    document.body.append(card);
+    const cardBackground = getComputedStyle(card).backgroundImage;
+    card.style.background = "var(--qq-theme-panel)";
+    const panelBackground = getComputedStyle(card).backgroundImage;
+    card.style.color = "var(--qq-theme-text)";
+    const text = getComputedStyle(card).color;
+    card.remove();
+    return { cardBackground, panelBackground, text };
+  });
+  const assertSurface = async (selector, background) => {
+    const surface = page.locator(selector).first();
+    await expect(surface).toBeVisible();
+    const actual = await surface.evaluate(node => {
+      const style = getComputedStyle(node);
+      return { background: style.backgroundImage, color: style.color };
+    });
+    expect(actual.background, selector).toBe(background);
+    expect(actual.color, selector).toBe(expected.text);
+  };
+
+  await assertSurface(".home-hero", expected.cardBackground);
+  await assertSurface(".qq-daily-profile", expected.cardBackground);
+  await assertSurface(".qq-game-launch", expected.cardBackground);
+
+  await page.locator('.nav button[data-tab="Магазин"]').click();
+  await assertSurface(".qq-shop-item", expected.cardBackground);
+
+  await page.locator("[data-qq-daily-open]").click();
+  await expect(page.locator(".qq-daily-screen")).toBeVisible();
+  const streak = page.locator(".qq-daily-streak");
+  await expect(streak).toBeVisible();
+  const streakBackground = await streak.evaluate(node => getComputedStyle(node).backgroundImage);
+  expect(streakBackground).toBe(expected.panelBackground);
+  await expectNoOverflow(page);
+});
