@@ -78,3 +78,14 @@ Status: needs_review — independent static contract suite created; final harden
   - No-production-import check: PASS.
 - The general scanword verification and desktop/mobile browser workflows on the previous PR head were cancelled before their 100-board/browser phases completed. They provide no additional acceptance evidence.
 - Next action: await Generator Core's topology/CSP repair before running independent 20-board production acceptance.
+
+
+## Expanded terminal ownership QA — verified
+- Added a general invariant: a registered terminal question cell anywhere on the board cannot simultaneously start another answer.
+- Added regression coverage for an interior terminal/clue collision.
+- Latest code commit: `bda68b08b539d73783bc96d89f06f917aeda8279`.
+- Independent workflow run `50145182151`: SUCCESS.
+  - Syntax check: PASS.
+  - Independent validator tests: **20/20 PASS**.
+  - No-production-import check: PASS.
+- This remains static validator verification, not a 20-board generated-output acceptance run.
