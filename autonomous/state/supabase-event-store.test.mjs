@@ -10,7 +10,7 @@ const validEvent = {
   actor: "github-actions",
   occurred_at: "2026-12-17T12:00:00Z",
   idempotency_key: "task-0001-created",
-  payload: { title: "Persist task" }
+  payload: { title: "Persist task", status: "queued" }
 };
 
 function response(body, status = 200) {
