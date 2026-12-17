@@ -1,0 +1,75 @@
+const ID = /^[a-z0-9][a-z0-9._-]{2,99}$/;
+const ISO_DATE = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/;
+export const EVENT_TYPES = new Set([
+  "task.created", "task.assigned", "task.started", "task.status_changed",
+  "task.result_recorded", "task.error_recorded", "task.checkpoint_saved", "task.qa_recorded"
+]);
+
+function isRecord(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+function isDateTime(value) {
+  return typeof value === "string" && ISO_DATE.test(value) && Number.isFinite(Date.parse(value));
+}
+
+export function validateAuditEvent(event) {
+  const errors = [];
+  if (!isRecord(event)) return ["event must be a JSON object"];
+  const required = ["schema_version", "event_id", "task_id", "event_type", "actor", "occurred_at", "idempotency_key", "payload"];
+  for (const key of required) if (!(key in event)) errors.push(`missing required field: ${key}`);
+  for (const key of Object.keys(event)) if (!required.includes(key)) errors.push(`unknown field: ${key}`);
+  if (event.schema_version !== 1) errors.push("schema_version must equal 1");
+  if (typeof event.event_id !== "string" || !ID.test(event.event_id)) errors.push("event_id has invalid format");
+  if (typeof event.task_id !== "string" || !ID.test(event.task_id)) errors.push("task_id has invalid format");
+  if (!EVENT_TYPES.has(event.event_type)) errors.push("event_type is unsupported");
+  if (typeof event.actor !== "string" || !event.actor.trim() || event.actor.length > 120) errors.push("actor must be a non-empty string up to 120 characters");
+  if (!isDateTime(event.occurred_at)) errors.push("occurred_at must be an ISO 8601 date-time");
+  if (typeof event.idempotency_key !== "string" || event.idempotency_key.length < 8 || event.idempotency_key.length > 160) errors.push("idempotency_key must contain 8 to 160 characters");
+  if (!isRecord(event.payload)) errors.push("payload must be a JSON object");
+  return errors;
+}
+
+/**
+ * Validates an append-only event batch and produces a deterministic projection.
+ * This is a pure in-memory replay function, not a durable or concurrent event store.
+ */
+export function replayAuditEvents(events) {
+  if (!Array.isArray(events)) return { errors: ["events must be an array"], tasks: {} };
+  const errors = [];
+  const eventIds = new Set();
+  const idempotencyKeys = new Set();
+  const lastTimestampByTask = new Map();
+  const tasks = {};
+  for (let index = 0; index < events.length; index++) {
+    const event = events[index];
+    for (const error of validateAuditEvent(event)) errors.push(`events[${index}]: ${error}`);
+    if (!isRecord(event)) continue;
+    if (typeof event.event_id === "string") {
+      if (eventIds.has(event.event_id)) errors.push(`events[${index}]: duplicate event_id: ${event.event_id}`);
+      eventIds.add(event.event_id);
+    }
+    if (typeof event.idempotency_key === "string") {
+      if (idempotencyKeys.has(event.idempotency_key)) errors.push(`events[${index}]: duplicate idempotency_key: ${event.idempotency_key}`);
+      idempotencyKeys.add(event.idempotency_key);
+    }
+    if (typeof event.task_id !== "string" || !ID.test(event.task_id) || !isDateTime(event.occurred_at)) continue;
+    const timestamp = Date.parse(event.occurred_at);
+    const previous = lastTimestampByTask.get(event.task_id);
+    if (previous !== undefined && timestamp < previous) errors.push(`events[${index}]: event timestamp moved backwards for task ${event.task_id}`);
+    lastTimestampByTask.set(event.task_id, Math.max(previous ?? timestamp, timestamp));
+    if (!tasks[event.task_id]) tasks[event.task_id] = { task_id: event.task_id, event_count: 0, last_event_id: null, last_event_type: null, last_event_at: null, status: null, result: null, last_error: null, last_checkpoint: null, qa: null };
+    const projection = tasks[event.task_id];
+    projection.event_count++;
+    projection.last_event_id = event.event_id ?? null;
+    projection.last_event_type = event.event_type ?? null;
+    projection.last_event_at = event.occurred_at;
+    if (isRecord(event.payload)) {
+      if (event.event_type === "task.status_changed" && typeof event.payload.status === "string") projection.status = event.payload.status;
+      if (event.event_type === "task.result_recorded") projection.result = event.payload;
+      if (event.event_type === "task.error_recorded") projection.last_error = event.payload;
+      if (event.event_type === "task.checkpoint_saved") projection.last_checkpoint = event.payload;
+      if (event.event_type === "task.qa_recorded") projection.qa = event.payload;
+    }
+  }
+  return { errors, tasks };
+}
