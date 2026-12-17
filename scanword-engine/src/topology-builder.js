@@ -409,18 +409,59 @@ function mutateValidatedScaffold(baseRows, includeSpecialEleven, random, budget 
   let candidate = inspectCandidate(matrix, includeSpecialEleven, maxTwoLetterSlots);
   if (!candidate) return { candidate: null, accepted: 0, tried: 0 };
 
-  // The special 11-letter layout keeps its crossing rows intact. Ordinary
-  // layouts receive a bounded number of seeded mutations.
-  const targetMutations = includeSpecialEleven
-    ? Math.max(0, 5 - candidate.metrics.centerQuestionCells)
-    : 8 + Math.floor(random() * 5);
   const touched = new Set();
   let accepted = 0;
   let tried = 0;
 
-  for (let attempt = 0; attempt < budget && accepted < targetMutations; attempt++) {
+  // Repair the center minimum incrementally. A candidate at four center clues
+  // must be allowed to pass through a validated five-clue state; requiring
+  // five on every intermediate mutation made the fourth-to-fifth transition
+  // impossible for scaffolds that started below the threshold.
+  const centerColumns = includeSpecialEleven ? [4, 5] : [3, 4, 5];
+  const centerCandidates = [];
+  for (let row = 3; row <= 8; row++) {
+    for (const col of centerColumns) centerCandidates.push({ row, col });
+  }
+  for (let index = centerCandidates.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(random() * (index + 1));
+    [centerCandidates[index], centerCandidates[swapIndex]] = [centerCandidates[swapIndex], centerCandidates[index]];
+  }
+
+  for (const { row, col } of centerCandidates) {
+    if (candidate.metrics.centerQuestionCells >= 5) break;
+    if (tried >= budget || matrix[row][col] !== '.') continue;
+    tried++;
+    const previous = matrix[row][col];
+    matrix[row][col] = '#';
+    const next = inspectCandidate(
+      matrix,
+      includeSpecialEleven,
+      maxTwoLetterSlots,
+      6,
+      candidate.metrics.centerQuestionCells + 1
+    );
+    const preservesSpecialShortSlots = !includeSpecialEleven
+      || next?.slots.filter(slot => slot.length === 2).length <= candidate.slots.filter(slot => slot.length === 2).length;
+
+    if (next && next.metrics.centerQuestionCells > candidate.metrics.centerQuestionCells && preservesSpecialShortSlots) {
+      candidate = next;
+      accepted++;
+    } else {
+      matrix[row][col] = previous;
+    }
+  }
+
+  if (candidate.metrics.centerQuestionCells < 5) {
+    return { candidate: null, accepted, tried };
+  }
+
+  // Special 11-letter layouts keep their crossing rows intact after the
+  // center repair. Ordinary layouts receive additional bounded mutations.
+  const targetMutations = includeSpecialEleven ? 0 : 8 + Math.floor(random() * 5);
+  const centerRepairAccepted = accepted;
+  for (let attempt = 0; attempt < budget && accepted - centerRepairAccepted < targetMutations; attempt++) {
+    if (tried >= budget) break;
     const row = 1 + Math.floor(random() * (CONFIG.HEIGHT - 1));
-    // Columns 1 and 2 stay letters. Special boards also keep column 3 clear.
     const minMutationColumn = includeSpecialEleven ? 4 : 3;
     const mutationColumnCount = CONFIG.WIDTH - 1 - minMutationColumn;
     const col = minMutationColumn + Math.floor(random() * mutationColumnCount);
