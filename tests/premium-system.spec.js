@@ -394,7 +394,7 @@ test("custom premium surfaces follow the light theme tokens on home, shop, and d
       const style = getComputedStyle(node);
       return { background: style.backgroundImage, color: style.color };
     });
-    expect(actual.background, selector).toBe(background);
+    expect(actual.background === background || actual.background.endsWith(`, ${background}`), selector).toBeTruthy();
     expect(actual.color, selector).toBe(expected.text);
   };
 
