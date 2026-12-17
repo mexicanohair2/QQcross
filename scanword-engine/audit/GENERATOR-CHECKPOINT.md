@@ -91,13 +91,13 @@ Status: needs_review — independent static contract suite created; final harden
 - This remains static validator verification, not a 20-board generated-output acceptance run.
 
 
-## Independent production-output gate added — pending execution
+## Independent production-output gate — executed
 - Added `scripts/verify-scanword-smoke.cjs` to run 20 seeded production generations through both the production validator and the independent serialized-board validator.
-- The report now records production acceptance, independent acceptance, joint acceptance and independent error-code counts separately.
+- The report records production acceptance, independent acceptance, joint acceptance and independent error-code counts separately.
 - Updated `.github/workflows/scanword-independent-qa-mainline.yml` to run this gate and upload `artifacts/scanword-20-report.json`.
-- This gate is intentionally strict and may fail while Issue #141 remains unresolved. It must not be changed to pass by weakening the independent validator.
+- The strict gate was executed and failed as expected while Issue #141 remains unresolved; it was not weakened.
 - Code commit: `e7fbee11fd86ae0aa487b844cc29e1393e88be0b`; workflow commit: `4789e5d163c57cdd334279a52d0622e6208d9498`.
-- Awaiting GitHub Actions execution on the latest branch head; no generated-board acceptance is claimed yet.
+- Authoritative corrected result: workflow `50146044343`, 20/20 production accepted, 0/20 independently accepted, 0/20 jointly accepted. See the corrected result section below.
 
 
 ## Fresh 20-board production audit — confirmed P0 failure
