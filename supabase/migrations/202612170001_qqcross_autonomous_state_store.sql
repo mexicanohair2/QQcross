@@ -70,7 +70,7 @@ begin
      or not (p_event ?& array['schema_version','event_id','task_id','event_type','actor','occurred_at','idempotency_key','payload']) then
     raise exception 'invalid autonomous event object' using errcode = '22023';
   end if;
-  if p_event->>'schema_version' <> '1' then
+  if p_event->>'schema_version' is distinct from '1' then
     raise exception 'unsupported autonomous event schema_version' using errcode = '22023';
   end if;
 
@@ -83,7 +83,7 @@ begin
 
   if v_event_id is null or v_event_id !~ '^[a-z0-9][a-z0-9._-]{2,99}$'
      or v_task_id is null or v_task_id !~ '^[a-z0-9][a-z0-9._-]{2,99}$'
-     or v_event_type not in (
+     or v_event_type is null or v_event_type not in (
        'task.created','task.assigned','task.started','task.status_changed',
        'task.result_recorded','task.error_recorded','task.checkpoint_saved','task.qa_recorded'
      )
@@ -102,7 +102,7 @@ begin
 
   if v_event_type = 'task.status_changed' then
     v_status := v_payload->>'status';
-    if v_status not in ('queued','assigned','in_progress','blocked','needs_review','failed','completed','cancelled') then
+    if v_status is null or v_status not in ('queued','assigned','in_progress','blocked','needs_review','failed','completed','cancelled') then
       raise exception 'unsupported task status' using errcode = '22023';
     end if;
   end if;
@@ -144,6 +144,9 @@ begin
     where task_id = v_task_id
     order by sequence_no desc
     limit 1;
+  if v_occurred_at is null then
+    raise exception 'occurred_at is required' using errcode = '22007';
+  end if;
   if v_last_at is not null and v_occurred_at < v_last_at then
     raise exception 'event timestamp moved backwards' using errcode = '22007';
   end if;
