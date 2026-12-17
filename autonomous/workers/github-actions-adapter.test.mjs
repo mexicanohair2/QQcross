@@ -67,7 +67,7 @@ test("returns HTTP status without exposing the token", async () => {
     status: 403,
     json: async () => ({ message: "Resource not accessible by integration" })
   }));
-  await assert.rejects(() => adapter.dispatch({ workflowId: "validate.yml", ref: "main" }), error => {
+  await assert.rejects(() => adapter.dispatch({ workflowId: "validate.yml", ref: "feature/qa" }), error => {
     assert.equal(error.status, 403);
     assert.match(error.message, /Resource not accessible/);
     assert.equal(error.message.includes(TOKEN), false);
