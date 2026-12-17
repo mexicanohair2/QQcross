@@ -45,6 +45,8 @@ The migration creates a private append-only event table and a task projection, e
 
 The JavaScript adapter accepts an injected `fetch` implementation, validates event shape before network access, enforces HTTPS for remote Supabase endpoints, bounds read pagination, and never logs or returns credentials. The service-role key must remain in a trusted server environment; it must never be embedded in browser code.
 
+The append RPC also enforces lifecycle transitions under the same per-task transaction lock: a task can be assigned only from `queued`, started only from `assigned`, and completed only after `needs_review`. A second scheduler cannot claim the same queued task with a different event/idempotency key. Result/checkpoint events require `in_progress`; QA events require `needs_review`. Invalid transitions are rejected without appending an event or changing the projection.
+
 Run the adapter contract tests with:
 
 ```sh
