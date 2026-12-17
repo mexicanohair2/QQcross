@@ -59,6 +59,14 @@ test("queue validation rejects duplicate IDs and unresolved dependencies", () =>
   assert.ok(errors.some(x => x.includes("unresolved dependency")));
 });
 
+test("queue validation rejects dependency cycles", () => {
+  const first = validTask({ task_id: "task-one", dependencies: ["task-two"] });
+  const second = validTask({ task_id: "task-two", dependencies: ["task-three"] });
+  const third = validTask({ task_id: "task-three", dependencies: ["task-one"] });
+  const errors = validateTaskQueue({ schema_version: 1, tasks: [first, second, third] });
+  assert.ok(errors.some(x => x.includes("dependency cycle detected")));
+});
+
 test("queue validation rejects malformed envelope", () => {
   assert.deepEqual(validateTaskQueue({ schema_version: 2, tasks: [] }), ["queue must be an object with schema_version 1 and a tasks array"]);
 });
