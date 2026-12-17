@@ -20,7 +20,7 @@ The validator rejects unknown/missing fields, unsupported enums, malformed IDs a
 
 ## Audit event contract (stage B foundation)
 
-`../state/events.schema.json` defines versioned append-only event records with event IDs, task IDs, actor, timestamps, idempotency keys, and payloads. `../state/event-store.mjs` validates event batches and replays them into a deterministic in-memory task projection.
+`../state/events.schema.json` defines versioned append-only event records with event IDs, task IDs, actor, timestamps, idempotency keys, and payloads. `../state/event-store.mjs` validates event batches, enforces task creation before later events, rejects duplicate creation and unsupported lifecycle statuses, and replays accepted event sequences into a deterministic in-memory task projection.
 
 Run both contract suites:
 
