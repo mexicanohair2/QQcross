@@ -8,6 +8,11 @@ on:
       - "cloudflare/quantum-ai-chat-api/**"
       - "cloudlet-search.js"
       - "cloudlet-search.css"
+      - "cloud-companion.js"
+      - "cloud-world.css"
+      - "quantum-ai-chat.js"
+      - "quantum-ai-chat.css"
+      - "tests/cloud-companion.spec.js"
       - "app.js"
       - "index.html"
       - "sw.js"
@@ -15,6 +20,13 @@ on:
   pull_request:
     paths:
       - "cloudflare/quantum-ai-chat-api/**"
+      - "cloudlet-search.js"
+      - "cloudlet-search.css"
+      - "cloud-companion.js"
+      - "cloud-world.css"
+      - "quantum-ai-chat.js"
+      - "quantum-ai-chat.css"
+      - "tests/cloud-companion.spec.js"
       - ".github/workflows/cloudlet-worker-tests.yml"
   workflow_dispatch:
 
