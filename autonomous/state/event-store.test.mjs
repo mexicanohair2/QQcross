@@ -52,6 +52,27 @@ test("replay rejects timestamps that move backwards", () => {
   assert.ok(result.errors.some(x => x.includes("timestamp moved backwards")));
 });
 
+
+test("rejects unsupported task status values", () => {
+  const errors = validateAuditEvent(event({ event_type: "task.status_changed", payload: { status: "running" } }));
+  assert.ok(errors.some(x => x.includes("payload.status")));
+});
+
+test("replay requires task.created before subsequent task events", () => {
+  const result = replayAuditEvents([
+    event({ event_type: "task.status_changed", payload: { status: "in_progress" } })
+  ]);
+  assert.ok(result.errors.some(x => x.includes("occurred before task.created")));
+});
+
+test("replay rejects a second task.created event", () => {
+  const result = replayAuditEvents([
+    event(),
+    event({ event_id: "event-0002", idempotency_key: "task-0001-created-again", occurred_at: "2026-12-17T12:01:00Z" })
+  ]);
+  assert.ok(result.errors.some(x => x.includes("duplicate task.created")));
+});
+
 test("replay rejects non-array input", () => {
   assert.deepEqual(replayAuditEvents(null), { errors: ["events must be an array"], tasks: {} });
 });
