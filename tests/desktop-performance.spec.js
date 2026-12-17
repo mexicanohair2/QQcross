@@ -60,6 +60,73 @@ test("Cloud positioning does not retain obsolete left/top transitions or layer h
   expect(result.translate).toContain("160px");
 });
 
+test("Desktop diagnostic isolates Cloud motion and visual-effect overhead", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chromium", "Desktop performance diagnostic");
+  test.skip(process.env.QQC_PERF_RUN !== "1", "Run in the isolated desktop benchmark step");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("#qq-cloud-companion")).toBeVisible();
+
+  const scenarios = [
+    { name: "normal", css: "" },
+    { name: "cloud-motion-paused", css: "#qq-cloud-companion, #qq-cloud-companion * { animation: none !important; transition: none !important; }" },
+    { name: "backdrop-blur-disabled", css: "* { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }" },
+    { name: "cloud-visual-effects-disabled", css: "#qq-cloud-companion, #qq-cloud-companion * { animation: none !important; transition: none !important; filter: none !important; }" }
+  ];
+
+  const samples = [];
+  for (const scenario of scenarios) {
+    const metrics = await page.evaluate(async css => {
+      let style = null;
+      if (css) {
+        style = document.createElement("style");
+        style.dataset.qqPerfDiagnostic = "true";
+        style.textContent = css;
+        document.head.append(style);
+        await new Promise(resolve => setTimeout(resolve, 250));
+      }
+      const intervals = [];
+      await new Promise(resolve => {
+        let previous = 0;
+        let frames = 0;
+        const sample = now => {
+          if (previous) intervals.push(now - previous);
+          previous = now;
+          frames += 1;
+          if (frames >= 181) resolve();
+          else requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
+      });
+      const sorted = [...intervals].sort((a, b) => a - b);
+      const mean = intervals.reduce((sum, value) => sum + value, 0) / Math.max(1, intervals.length);
+      const result = {
+        sampleCount: intervals.length,
+        meanFrameMs: Math.round(mean * 100) / 100,
+        medianFrameMs: Math.round((sorted[Math.floor(sorted.length / 2)] || 0) * 100) / 100,
+        p95FrameMs: Math.round((sorted[Math.floor((sorted.length - 1) * .95)] || 0) * 100) / 100,
+        averageFps: Math.round(1000 / Math.max(1, mean) * 10) / 10
+      };
+      style?.remove();
+      await new Promise(resolve => setTimeout(resolve, 250));
+      return result;
+    }, scenario.css);
+    samples.push({ scenario: scenario.name, ...metrics });
+  }
+
+  const report = {
+    viewport: { width: 1440, height: 900, devicePixelRatio: await page.evaluate(() => devicePixelRatio) },
+    purpose: "Diagnostic comparison only; not a physical-device benchmark or a performance pass threshold.",
+    samples
+  };
+  console.info("QQCROSS_DESKTOP_EFFECT_DIAGNOSTIC", JSON.stringify(report));
+  await testInfo.attach("qqcross-desktop-effect-diagnostic.json", {
+    body: JSON.stringify(report, null, 2),
+    contentType: "application/json"
+  });
+  expect(samples.every(sample => sample.sampleCount >= 150)).toBe(true);
+});
+
 test("Desktop render telemetry records frame pacing, long tasks and page weight", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-chromium", "Desktop performance telemetry");
   test.skip(process.env.QQC_PERF_RUN !== "1", "Run in the isolated desktop benchmark step");
