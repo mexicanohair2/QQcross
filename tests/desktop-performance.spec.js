@@ -442,3 +442,109 @@ test("Cloud visibility changes do not accumulate movement intervals", async ({ p
   )).toBe(true);
   expect(result.activeMovementIntervals).toBe(1);
 });
+
+
+test("Desktop gameplay frame telemetry samples the real scanword screen", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chromium", "Desktop gameplay performance telemetry");
+  test.skip(process.env.QQC_PERF_RUN !== "1", "Run in the isolated desktop benchmark step");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?debugTiming=1");
+  await expect(page.locator("#guestPlay")).toBeVisible({ timeout: 15_000 });
+  await page.locator("#guestPlay").click();
+  await expect(page.locator("#play-toggle")).toBeVisible();
+  await page.locator("#play-toggle").click();
+  await expect(page.locator("#practice")).toBeVisible();
+  await page.locator("#practice").click();
+  await expect(page.locator(".game-screen")).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator(".scanword-board")).toBeVisible();
+  await expect(page.locator(".letter.letter-enter")).toHaveCount(0, { timeout: 5_000 });
+  await page.waitForTimeout(500);
+
+  const metrics = await page.evaluate(async () => {
+    const longTasks = [];
+    let observer = null;
+    if ("PerformanceObserver" in window) {
+      try {
+        observer = new PerformanceObserver(list => {
+          for (const entry of list.getEntries()) {
+            if (entry.duration >= 50) longTasks.push({
+              startTime: Math.round(entry.startTime * 100) / 100,
+              duration: Math.round(entry.duration * 100) / 100
+            });
+          }
+        });
+        observer.observe({ type: "longtask", buffered: false });
+      } catch {
+        observer = null;
+      }
+    }
+
+    const started = performance.now();
+    const intervals = [];
+    await new Promise(resolve => {
+      let previous = 0;
+      let frames = 0;
+      const sample = now => {
+        if (previous) intervals.push(now - previous);
+        previous = now;
+        frames += 1;
+        if (frames >= 301) resolve();
+        else requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+    });
+    const elapsed = performance.now() - started;
+    observer?.disconnect();
+
+    const sorted = [...intervals].sort((a, b) => a - b);
+    const mean = intervals.reduce((sum, value) => sum + value, 0) / Math.max(1, intervals.length);
+    const percentile = p => sorted.length
+      ? Math.round(sorted[Math.min(sorted.length - 1, Math.floor((sorted.length - 1) * p))] * 100) / 100
+      : null;
+    const backdropSurfaces = [...document.querySelectorAll("body *")].map(element => {
+      const style = getComputedStyle(element);
+      if (style.backdropFilter === "none" && style.webkitBackdropFilter === "none") return null;
+      const rect = element.getBoundingClientRect();
+      return {
+        tag: element.tagName,
+        className: typeof element.className === "string" ? element.className : "",
+        backdropFilter: style.backdropFilter,
+        area: Math.round(rect.width * rect.height)
+      };
+    }).filter(Boolean).slice(0, 20);
+    const cloud = window.QQCloudCompanion?.getState?.() || null;
+    const runningAnimations = document.getAnimations().filter(animation => animation.playState === "running").length;
+    const memory = performance.memory ? {
+      usedJSHeapSize: performance.memory.usedJSHeapSize,
+      totalJSHeapSize: performance.memory.totalJSHeapSize,
+      jsHeapSizeLimit: performance.memory.jsHeapSizeLimit
+    } : null;
+
+    return {
+      scenario: "guest-practice-scanword",
+      viewport: { width: innerWidth, height: innerHeight, devicePixelRatio },
+      sampleCount: intervals.length,
+      elapsedMs: Math.round(elapsed),
+      meanFrameMs: Math.round(mean * 100) / 100,
+      medianFrameMs: percentile(0.5),
+      p95FrameMs: percentile(0.95),
+      maxFrameMs: sorted.length ? Math.round(sorted[sorted.length - 1] * 100) / 100 : null,
+      averageFps: mean ? Math.round(1000 / mean * 10) / 10 : null,
+      longTasks,
+      longTaskCount: longTasks.length,
+      domElements: document.querySelectorAll("*").length,
+      runningCssAnimations: runningAnimations,
+      cloudAnimationFramePending: cloud?.animationActive ?? null,
+      backdropSurfaces,
+      memory
+    };
+  });
+
+  console.info("QQCROSS_DESKTOP_GAMEPLAY_PERF", JSON.stringify(metrics));
+  await testInfo.attach("qqcross-desktop-gameplay-performance.json", {
+    body: JSON.stringify(metrics, null, 2),
+    contentType: "application/json"
+  });
+  expect(metrics.sampleCount).toBeGreaterThanOrEqual(250);
+  expect(metrics.domElements).toBeGreaterThan(0);
+});
