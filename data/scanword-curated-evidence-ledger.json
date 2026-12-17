@@ -19,7 +19,7 @@
       "corrected_and_referenced": 1,
       "followup_documented": 4
     },
-    "sourceUrls": 5,
+    "sourceUrls": 6,
     "licenses": {
       "unknown": 433
     },
@@ -2439,9 +2439,12 @@
       "clue": "Накладная верхняя плоскость стола.",
       "editorial_status": "editorial_reviewed",
       "lexical_followup": "lexical_hold",
-      "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка.",
-      "source_reference_urls": [],
-      "source_evidence_status": "missing",
+      "source_note": "Редакторский отбор; для сомнительных/редких терминов требуется отдельная словарная сверка. Лексикографическое удержание: найденное употребление «настолье» в научном тексте поясняет коми выражение со значением «на столе/поверхность стола», но не подтверждает самостоятельную общеупотребительную русскую лексему в заявленном значении (https://www.booksite.ru/fulltext/uzcon/text.pdf#page=128). Отдельное употребление «Настолье» — название настольной игры, то есть имя собственное, не доказательство нарицательного значения (https://www.mosigra.ru/dektopia/rules). Не повышать статус без независимой словарной статьи.",
+      "source_reference_urls": [
+        "https://www.booksite.ru/fulltext/uzcon/text.pdf#page=128",
+        "https://www.mosigra.ru/dektopia/rules"
+      ],
+      "source_evidence_status": "unstructured_reference_present_not_confirming_target_definition",
       "provenance_status": "missing_record_level_provenance",
       "license_status": "unknown",
       "v2_verification_status": "not_verified",
