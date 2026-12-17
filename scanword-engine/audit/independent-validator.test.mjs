@@ -234,3 +234,43 @@ test("deterministic mutation sweep rejects a shifted first letter in every answe
     ), "missing path diagnostic for " + original.id);
   }
 });
+
+test("ownership mutation sweep rejects missing question ownership at every clue cell", () => {
+  const baseline = buildValidFixture();
+  const clueCells = [];
+  for (let row = 0; row < 12; row++) {
+    for (let col = 0; col < 8; col++) {
+      if (baseline.grid[row][col].type === "question") clueCells.push({ row, col });
+    }
+  }
+  assert.ok(clueCells.length > 0);
+  for (const point of clueCells) {
+    const mutant = JSON.parse(JSON.stringify(baseline));
+    mutant.grid[point.row][point.col].questionIds = [];
+    const report = validateSerializedScanword(mutant);
+    assert.ok(report.errors.some(error =>
+      error.type === "QUESTION_OWNERSHIP_MISMATCH"
+      && error.row === point.row && error.col === point.col
+    ), "missing question ownership diagnostic at " + point.row + "," + point.col);
+  }
+});
+
+test("ownership mutation sweep rejects missing word ownership at every letter cell", () => {
+  const baseline = buildValidFixture();
+  const letterCells = [];
+  for (let row = 0; row < 12; row++) {
+    for (let col = 0; col < 8; col++) {
+      if (baseline.grid[row][col].type === "letter") letterCells.push({ row, col });
+    }
+  }
+  assert.ok(letterCells.length > 0);
+  for (const point of letterCells) {
+    const mutant = JSON.parse(JSON.stringify(baseline));
+    mutant.grid[point.row][point.col].wordIds = [];
+    const report = validateSerializedScanword(mutant);
+    assert.ok(report.errors.some(error =>
+      error.type === "LETTER_OWNERSHIP_MISMATCH"
+      && error.row === point.row && error.col === point.col
+    ), "missing letter ownership diagnostic at " + point.row + "," + point.col);
+  }
+});
