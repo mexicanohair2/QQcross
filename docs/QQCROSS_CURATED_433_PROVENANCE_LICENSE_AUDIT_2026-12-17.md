@@ -105,7 +105,7 @@ Verified ledger counts at creation:
 - 4 records have documented lexical follow-up (`КАМЫШ`, `БОТИНКИ`, `ДИНОЗАВР`, `ГОЛЬФЫ`).
 - 1 record is on lexical hold (`НАСТОЛЬЕ`).
 - 1 record has a corrected, referenced clue (`ШВЕЙКА`).
-- 6 records contain at least one URL in the unstructured source note (8 URL occurrences across those records).
+- 6 records contain at least one URL in the unstructured source note (10 URL occurrences across those records after the НАСТОЛЬЕ follow-up).
 - 433/433 explicitly retain `license_status: unknown`, `provenance_status: missing_record_level_provenance`, and `v2_verification_status: not_verified`.
 
 The ledger declares `AUDIT_ONLY_NOT_CONSUMED_BY_GENERATOR_OR_PRODUCTION`. It is not a production dictionary, does not certify any record, and does not change the curated batch schema or record statuses. The deterministic locator is a tracking key, not a claim that the source has a stable external identifier.
@@ -139,3 +139,24 @@ claims are not upgraded by this pass.
 unknown licence status and missing record-level provenance. All 433 remain
 `editorial_reviewed`; no record is promoted to `verified`, and none is eligible
 for production integration on the evidence currently recorded.
+
+
+## Additional lexical-hold review: НАСТОЛЬЕ — 2026-12-17
+
+Two additional search results were inspected and added to the record note and
+evidence ledger:
+
+- A dissertation on the concept «застолье» contains «настолье» in one respondent's
+  playful associative reaction (item 292), not as a dictionary definition and
+  not with the curated clue meaning. It is not lexical evidence for
+  «накладная верхняя плоскость стола»:
+  https://www.dissercat.com/content/zastolnyi-ritual-i-kontsept-zastole-v-kitaiskoi-i-russkoi-lingvokulturakh
+- A 2002 crossword page lists «настолье» as one option in a wordplay-style
+  multiple-choice clue. It does not define the word or establish a common-noun
+  meaning:
+  https://www.nzdr.ru/data/media/biblio/j/krokodil/2002/%D0%9D.%D0%9A%D1%80%D0%BE%D0%BA%D0%BE%D0%B4%2C%202002%20%2C%20%E2%84%96%2006.pdf#page=14
+
+**Disposition unchanged:** keep record `curated-002-0073` at
+`editorial_reviewed` with `lexical_hold`. These references document unusual
+or playful usage only. They do not prove the target definition, provenance,
+or licence. Do not promote the record to `verified`.
