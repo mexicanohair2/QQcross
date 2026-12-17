@@ -1,0 +1,75 @@
+# QQCross curated 433 — provenance and licensing inventory
+
+Date: 2026-12-17  
+Branch reviewed: `nexus/dictionary-curated-batch-003`  
+Reviewed PR head: `453e8ef5e7c7d328e84e5d929ca95e8d3d6b7924`  
+Scope: all 433 records in curated batches 001–015.
+
+## Executive result
+
+This is a structural metadata inventory, not a legal opinion and not an independent lexical certification.
+
+- 433/433 records have status `editorial_reviewed`.
+- 0/433 records have a dedicated record-level source URL/identifier field.
+- 0/433 records have a record-level licence field.
+- 0/433 records have a record-level provenance field.
+- 433/433 records have `validation.source_note`, but most notes describe editorial handling rather than traceable source evidence.
+- 4/433 notes contain external URLs. These support particular clue/word statements only; none establishes the licence for the curated record or its clue text.
+- No record is eligible for promotion to V2 `verified` on this inventory.
+
+## Batch metadata shape
+
+| Batches | Records | Top-level `source_basis` | Assessment |
+|---|---:|---|---|
+| 001–002 | 251 | Present | Names the legacy dictionary as a deduplication baseline and Digital Pushkin Lab frequency list as a frequency reference. The latter declares CC0-1.0, but its stated use is frequency ranking, not proof that each curated record or clue was sourced from it. |
+| 003–007 | 70 | Present | Lists legacy batches and manual editorial review. It explicitly says manual review is not external lexicographic certification. |
+| 008–015 | 112 | Missing | No top-level source-basis declaration. Record-level notes are generic editorial-review statements. |
+
+## Record-level source-note inventory
+
+| Note class | Records | Meaning |
+|---|---:|---|
+| Batch 001 generic editorial selection | 78 | Says editor selected the record; no external source or licence. |
+| Batch 002 generic editorial selection | 172 | Says rare/uncertain terms require separate dictionary checking; no evidence attached to these records. |
+| Batch 002 targeted Gramota reference | 1 | `ШВЕЙКА`; supports the corrected meaning only, not licence. |
+| Batches 003–015 generic manual editorial review | 179 | Explicitly disclaims independent academic/lexicographic certification. |
+| Targeted clue references | 3 | `КАМЫШ`, `БОТИНКИ`, `ДИНОЗАВР`; references support the specific clue formulations, not record-level licensing. |
+
+The four notes containing URLs are `ШВЕЙКА`, `КАМЫШ`, `БОТИНКИ`, and `ДИНОЗАВР`. The latter three each include one or more references. The `КАМЫШ` note contains two URLs.
+
+## Structural findings
+
+1. The curated batch format is not uniform: batches 001–007 have `dataset_id`, `version`, `minimum_target`, `batch_number`, `status`, `normalization`, and `source_basis`; batches 008–015 use a smaller `batch_id` envelope and omit `source_basis`.
+2. Each record currently exposes only `answer`, `clue`, `length`, `difficulty`, `category`, and `validation`. There are no dedicated record-level fields for source identity, source URL, licence, provenance, checked date, or reviewer identity.
+3. A CC0 licence declared for a frequency-list reference does not automatically license the curated answer/clue pairs. The stated usage is frequency reference, and the batches say their content is manually curated.
+4. A URL in `source_note` is unstructured evidence. It does not record which claim it supports, source edition/version, access date, quoted/paraphrased status, or applicable reuse terms.
+5. The 433 editorial statuses must remain unchanged. This inventory does not provide evidence to upgrade any record to `verified`.
+
+## Required next data-contract work
+
+Do not backfill unknown values with guesses. For each record, the eventual evidence model should separately capture:
+
+- source type and stable source identifier;
+- source URL or bibliographic reference;
+- exact claim supported (spelling, lemma, definition, clue fact, frequency, etc.);
+- source edition/version and access/check date;
+- licence identifier and licence URL, or explicit `unknown`;
+- provenance of the answer and clue text separately;
+- reviewer identity/role and review date;
+- evidence status, with unknown licence/source routed to `quarantine` under the project rules.
+
+The batch envelope should be normalised before any bulk import, preserving each existing record and its current status. A schema migration or status promotion requires review of the Dictionary v2 contract and must not be inferred from this report.
+
+## Verification method
+
+- Fetched all 15 JSON batch files from the reviewed branch.
+- Parsed each JSON document and enumerated all 433 records.
+- Counted statuses, record keys, dedicated source/licence/provenance fields, source-note classes and URLs, and batch-level `source_basis` presence.
+- No source records were rewritten during this inventory.
+
+## Decision
+
+**Provenance/licensing gate: NOT PASSED.**  
+**Lexical/editorial statuses: unchanged.**  
+**Production dictionary: unchanged.**  
+**V2 verified promotion: none.**
