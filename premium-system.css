@@ -616,3 +616,40 @@ html[data-qq-theme] #app .game-screen :where(input,select,textarea):focus-visibl
   border-color:var(--qq-theme-accent,#c7a8c9)!important;
   box-shadow:0 0 0 3px color-mix(in srgb,var(--qq-theme-accent,#c7a8c9) 22%,transparent)!important;
 }
+
+/* Light appearance: custom premium surfaces must follow the active theme tokens. */
+html[data-qq-mode="light"][data-qq-theme] #app .home-hero,
+html[data-qq-mode="light"][data-qq-theme] #app .qq-daily-profile,
+html[data-qq-mode="light"][data-qq-theme] #app .qq-game-launch,
+html[data-qq-mode="light"][data-qq-theme] #app .qq-frame-product,
+html[data-qq-mode="light"][data-qq-theme] #app .qq-shop-item,
+html[data-qq-mode="light"][data-qq-theme] #app #qqProgressionStats .grid2>div,
+html[data-qq-mode="light"][data-qq-theme] #app #matchInvites>.card,
+html[data-qq-mode="light"][data-qq-theme] #app #myOnlineMatches>.card,
+html[data-qq-mode="light"][data-qq-theme] #app #friendSearchResults>.card,
+html[data-qq-mode="light"][data-qq-theme] #app .qq-party-invite-card,
+html[data-qq-mode="light"][data-qq-theme] #app .screen:has(#lobbyFriends)>.card,
+html[data-qq-mode="light"][data-qq-theme] #app .screen:has(#partyStatus)>.card,
+html[data-qq-mode="light"][data-qq-theme] #app .qq-party-game-top,
+html[data-qq-mode="light"][data-qq-theme] #app .match-history-card,
+html[data-qq-mode="light"][data-qq-theme] #app .register-card{
+  background:var(--qq-theme-card)!important;
+  border-color:var(--qq-theme-border)!important;
+  color:var(--qq-theme-text)!important;
+}
+html[data-qq-mode="light"][data-qq-theme] #app .qq-daily-streak,
+html[data-qq-mode="light"][data-qq-theme] #app .toast{
+  background:var(--qq-theme-panel)!important;
+  border-color:var(--qq-theme-border)!important;
+  color:var(--qq-theme-text)!important;
+}
+html[data-qq-mode="light"][data-qq-theme] #app .home-hero .home-mark,
+html[data-qq-mode="light"][data-qq-theme] #app .register-splash .logo{
+  background:var(--qq-theme-panel-strong)!important;
+  border-color:var(--qq-theme-accent)!important;
+  color:var(--qq-theme-text)!important;
+}
+html[data-qq-mode="light"][data-qq-theme] #app .home-hero:before{
+  border-color:color-mix(in srgb,var(--qq-theme-accent) 30%,transparent);
+  box-shadow:0 0 0 22px color-mix(in srgb,var(--qq-theme-accent) 5%,transparent),0 0 0 48px color-mix(in srgb,var(--qq-theme-accent) 3%,transparent);
+}
