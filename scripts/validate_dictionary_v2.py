@@ -23,7 +23,7 @@ def norm(s: str) -> str:
 def fail(errors: list[str], where: str, message: str) -> None:
     errors.append(f"{where}: {message}")
 
-RFC3339_DATETIME = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?(?:[Zz]|[+-][0-9]{2}:[0-9]{2})")
+RFC3339_DATETIME = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?(?:[Zz]|[+-][0-9]{2}:[0-9]{2})")
 
 def valid_datetime(value: object) -> bool:
     # datetime.fromisoformat is intentionally more permissive than JSON Schema's
