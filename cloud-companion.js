@@ -103,7 +103,7 @@
   window.QQCloudCompanion={open:openPanel,close:closePanel,hideInput,showReply,getBond(){return{score:affection,level:affection>=80?"best":affection>=55?"close":affection>=25?"familiar":"new"}},getState(){return{mood:moodState,expression:ambientMood,pose:activePose,lastGameEvent,gameEventCount,awayGreeting,anger,stormCloudUntil,petCount,affection,ambientReplyCount:ambientReplies.length,poseCount:14,position:{x:positionX,y:positionY},velocity:{x:velocityX,y:velocityY},cursorFollowing,animationActive:Boolean(raf),reducedMotion:Boolean(motionQuery?.matches)}},setPosition(x,y){const px=clamp(Number(x)||0,8,Math.max(8,innerWidth-cloudWidth-8)),py=clamp(Number(y)||0,65,Math.max(65,innerHeight-cloudHeight-70));setCloudPosition(px,py);targetX=px;targetY=py;velocityX=velocityY=0;positionReplyBubble();},setContext(next){const updated={supabase:next?.supabase||null,userId:String(next?.userId||"")};const changed=updated.supabase!==context.supabase||updated.userId!==context.userId;context=updated;if(changed){loadAffection();loadPresence();if(!panel.hidden&&window.QQQuantumAI)window.QQQuantumAI.bind(context);}}};
   let idleTimer=0,moveTimer=0,captionTimer=0,poseTimer=0,drag=null,lastTap=null,spinTimer=0,suppressClick=false,raf=0,lastFrame=0,velocityX=0,velocityY=0,targetX=0,targetY=0,positionX=0,positionY=0,cloudWidth=88,cloudHeight=76,wallCooldown=0,emotionTimer=0,ambientTimer=0,cursorX=0,cursorY=0,cursorFollowing=false,cursorDirty=false,cursorLastMoved=0,cursorIdleTimer=0,lastGazeX=0,lastGazeY=0,lastHeadTilt=0;
   const motionQuery=window.matchMedia?.("(prefers-reduced-motion: reduce)")||null;
-  const pointerQuery=window.matchMedia?.("(hover: hover) and (pointer: fine)")||null;
+  const pointerQuery=window.matchMedia?.("(any-hover: hover) and (any-pointer: fine)")||null;
   const paused=()=>document.hidden||Boolean(motionQuery?.matches);
   const say=s=>{const c=el.querySelector(".qq-cloud-caption");c.textContent=s;c.classList.add("show");clearTimeout(captionTimer);captionTimer=setTimeout(()=>c.classList.remove("show"),3600)};
   let moodTimer=0;
@@ -257,7 +257,7 @@
    if(!safeSpot(x,y,cloudW,cloudH,blockers)){
     const safe=findSafeSpot(blockers);velocityX=velocityY=0;
     if(safe){x=safe.x;y=safe.y;setCloudPosition(x,y);targetX=x;targetY=y;el.style.pointerEvents="auto";el.querySelector(".qq-cloud-svg").style.pointerEvents="auto";el.classList.remove("is-obstructed");}
-    else{el.style.pointerEvents="none";el.querySelector(".qq-cloud-svg").style.pointerEvents="none";el.classList.add("is-obstructed");lastFrame=0;return;}
+    else{el.style.pointerEvents="none";el.querySelector(".qq-cloud-svg").style.pointerEvents="none";el.classList.add("is-obstructed");el.classList.remove("is-moving");lastFrame=0;return;}
    }
    if(el.classList.contains("is-obstructed")){el.style.pointerEvents="auto";el.querySelector(".qq-cloud-svg").style.pointerEvents="auto";el.classList.remove("is-obstructed");}
    const dx=targetX-x,dy=targetY-y;
@@ -268,7 +268,7 @@
    const maxX=Math.max(8,innerWidth-cloudW-8),maxY=Math.max(65,innerHeight-cloudH-70);
    if(!safeSpot(nx,ny,cloudW,cloudH,blockers)){
     velocityX=velocityY=0;el.querySelector(".qq-cloud-svg").style.pointerEvents="auto";el.classList.remove("is-obstructed");
-    if(cursorFollowing){targetX=positionX;targetY=positionY;el.classList.remove("is-gliding");lastFrame=0;return;}
+    if(cursorFollowing){targetX=positionX;targetY=positionY;el.classList.remove("is-gliding","is-moving");lastFrame=0;return;}
     chooseDestination(blockers);
     if(!raf)raf=requestAnimationFrame(animate);
     return;
