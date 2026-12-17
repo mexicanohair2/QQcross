@@ -598,3 +598,86 @@ test('assembler rejects using the lower-right terminal cell as a clue', () => {
   });
   assert.ok(validation.errors.some(error => error.type === 'INVALID_LOWER_RIGHT_TERMINAL_DIRECTION'));
 });
+
+
+test('validator accepts a registered terminal question but rejects an unlinked clue cell', () => {
+  const grid = createEmptyGrid().map(row => row.map(cell => ({
+    ...cell, type: 'letter', letter: 'А', questionIds: [], wordIds: []
+  })));
+  grid[0][0].type = 'corner';
+  grid[1][0] = {
+    row: 1, col: 0, type: 'question', letter: null,
+    questionIds: ['q1'], wordIds: []
+  };
+  grid[1][4] = {
+    row: 1, col: 4, type: 'question', letter: null,
+    questionIds: [], wordIds: []
+  };
+  grid[2][4] = {
+    row: 2, col: 4, type: 'question', letter: null,
+    questionIds: [], wordIds: []
+  };
+  const coordinates = [
+    { row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }
+  ];
+  coordinates.forEach((point, index) => {
+    grid[point.row][point.col] = {
+      row: point.row, col: point.col, type: 'letter',
+      letter: 'КОТ'[index], questionIds: [], wordIds: ['w1']
+    };
+  });
+  const word = {
+    id: 'w1', entryId: 'e1', answer: 'КОТ', question: 'Домашнее животное.',
+    clue: { row: 1, col: 0 }, direction: 'right', length: 3, coordinates
+  };
+  const result = validateScanword({
+    width: 8, height: 12, grid, words: [word],
+    questions: [{
+      id: 'q1', wordId: 'w1', text: word.question,
+      clue: word.clue, direction: 'right', length: 3
+    }]
+  }, [], { requireBorderClues: false, requireConnected: false });
+
+  assert.ok(!result.errors.some(item => item.type === 'QUESTION_CELL_WITHOUT_OUTGOING_ANSWER'));
+  assert.ok(result.errors.some(item => item.type === 'QUESTION_CELL_WITHOUT_QUESTION' && item.row === 2 && item.col === 4));
+});
+
+test('validator rejects two outgoing answers from one clue cell in different directions', () => {
+  const grid = createEmptyGrid().map(row => row.map(cell => ({ ...cell, questionIds: [], wordIds: [] })));
+  grid[0][0].type = 'corner';
+  const clue = { row: 1, col: 1 };
+  const words = [
+    {
+      id: 'w1', entryId: 'e1', answer: 'КОТ', question: 'Домашнее животное.',
+      clue, direction: 'right', length: 3,
+      coordinates: [{ row: 1, col: 2 }, { row: 1, col: 3 }, { row: 1, col: 4 }]
+    },
+    {
+      id: 'w2', entryId: 'e2', answer: 'ПЁС', question: 'Животное, которое охраняет дом.',
+      clue, direction: 'down', length: 3,
+      coordinates: [{ row: 2, col: 1 }, { row: 3, col: 1 }, { row: 4, col: 1 }]
+    }
+  ];
+  const questions = words.map((word, index) => ({
+    id: 'q' + (index + 1), wordId: word.id, text: word.question,
+    clue: word.clue, direction: word.direction, length: word.length
+  }));
+  for (const word of words) {
+    word.coordinates.forEach((point, index) => {
+      grid[point.row][point.col] = {
+        ...grid[point.row][point.col], row: point.row, col: point.col,
+        type: 'letter', letter: word.answer[index], questionIds: [], wordIds: [word.id]
+      };
+    });
+  }
+  grid[clue.row][clue.col] = {
+    row: clue.row, col: clue.col, type: 'question', letter: null,
+    questionIds: ['q1', 'q2'], wordIds: []
+  };
+
+  const result = validateScanword({
+    width: 8, height: 12, grid, words, questions
+  }, [], { requireBorderClues: false, requireConnected: false });
+
+  assert.ok(result.errors.some(item => item.type === 'MULTIPLE_OUTGOING_ANSWERS_FROM_CLUE'));
+});
