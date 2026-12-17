@@ -45,6 +45,12 @@ export function validateAuditEvent(event) {
   if (event.event_type === "task.created" && isRecord(event.payload) && event.payload.status !== "queued") {
     errors.push("task.created payload.status must be queued");
   }
+  if (event.event_type === "task.assigned" && isRecord(event.payload) && (typeof event.payload.worker_id !== "string" || !event.payload.worker_id.trim())) {
+    errors.push("task.assigned payload.worker_id must be a non-empty string");
+  }
+  if (event.event_type === "task.started" && isRecord(event.payload) && (typeof event.payload.run_id !== "string" || !event.payload.run_id.trim())) {
+    errors.push("task.started payload.run_id must be a non-empty string");
+  }
   if (event.event_type === "task.status_changed" && isRecord(event.payload) && !TASK_STATUSES.has(event.payload.status)) {
     errors.push("task.status_changed payload.status is unsupported");
   }
