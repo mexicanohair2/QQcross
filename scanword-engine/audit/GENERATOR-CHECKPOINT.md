@@ -11,7 +11,8 @@ Status: blocked on requirements and dictionary; independent QA maintenance in pr
 - Generator PR: #177, branch generator/g1-v23-ci-final-20261216
 - Generator head: 60490a7d158f1467606baa7629e1c9a415a76336
 - Independent QA PR: #178, branch qa/independent-validator-v23-20261217
-- QA head before this checkpoint: a271735f971267978d6a9bf65c131915c1fe4bdb
+- QA code head tested in CI: a271735f971267978d6a9bf65c131915c1fe4bdb
+- Checkpoint commit after the QA code: e6b927ddd6c7d6b45d277540e267711108f8de95
 - QA PR base points to the generator branch, but the branches diverge: QA is 20 commits ahead and 28 commits behind the current generator head. Do not merge until reconciled.
 
 ## Completed in this stage
@@ -27,7 +28,8 @@ Status: blocked on requirements and dictionary; independent QA maintenance in pr
 
 ## Test evidence
 - Earlier QA head fdf860bbff88e2dba2bed12259c1b09587e25333: workflow 50096085726 passed all workflow steps (independent-validator tests, smoke syntax check, no-production-import check).
-- New QA head a271735f971267978d6a9bf65c131915c1fe4bdb: no workflow run/status was returned at checkpoint time. The new threshold test is NOT yet verified by CI.
+- QA code head a271735f971267978d6a9bf65c131915c1fe4bdb: workflow 50128291196 passed; 18/18 independent-validator tests passed, including the five-center regression; smoke syntax and no-production-import checks passed.
+- Checkpoint-only commit e6b927ddd6c7d6b45d277540e267711108f8de95 was created after the test run; a new push-triggered workflow is expected for the checkpoint commit.
 - Generator head 60490a7d158f1467606baa7629e1c9a415a76336:
   - unit workflow 50096553628 failed;
   - scanword verification workflow 50096553634 failed at compatible 11-letter answer search; topology sampling, 20-board and 100-board gates were skipped;
