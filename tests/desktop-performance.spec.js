@@ -40,6 +40,26 @@ test("Desktop workspace uses a board column and a separate control column", asyn
   expect(mobileDisplay).toBe("flex");
 });
 
+test("Cloud positioning does not retain obsolete left/top transitions or layer hints", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chromium", "Desktop compositor positioning check");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const result = await page.evaluate(() => {
+    const cloud = document.querySelector("#qq-cloud-companion");
+    const style = getComputedStyle(cloud);
+    window.QQCloudCompanion.setPosition(160, 160);
+    return {
+      transitionProperty: style.transitionProperty,
+      willChange: style.willChange,
+      translate: getComputedStyle(cloud).translate
+    };
+  });
+  expect(result.transitionProperty.split(",").map(value => value.trim())).not.toContain("left");
+  expect(result.transitionProperty.split(",").map(value => value.trim())).not.toContain("top");
+  expect(result.willChange).not.toMatch(/(?:^|\\s)(?:left|top)(?:\\s|$)/);
+  expect(result.translate).toContain("160px");
+});
+
 test("Desktop render telemetry records frame pacing, long tasks and page weight", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-chromium", "Desktop performance telemetry");
   test.skip(process.env.QQC_PERF_RUN !== "1", "Run in the isolated desktop benchmark step");
