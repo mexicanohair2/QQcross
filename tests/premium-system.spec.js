@@ -405,6 +405,8 @@ test("custom premium surfaces follow the light theme tokens on home, shop, and d
   await page.locator('.nav button[data-tab="Магазин"]').click();
   await assertSurface(".qq-shop-item", expected.cardBackground);
 
+  await page.locator('.nav button[data-tab="Главная"]').click();
+  await expect(page.locator("[data-qq-daily-open]")).toBeVisible();
   await page.locator("[data-qq-daily-open]").click();
   await expect(page.locator(".qq-daily-screen")).toBeVisible();
   const streak = page.locator(".qq-daily-streak");
