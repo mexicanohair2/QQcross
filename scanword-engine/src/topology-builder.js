@@ -83,24 +83,24 @@ const SCAFFOLD_VARIANTS = Object.freeze([
  * question column.
  */
 const LOW_SHORT_SCAFFOLD = Object.freeze([
-  '.#...###',
+  '.##...##',
+  '#....#..',
   '#...#...',
   '#...#...',
   '#...#...',
-  '#......#',
-  '#....##.',
-  '#...#...',
-  '#...#...',
-  '#......#',
-  '#....##.',
   '#.....#.',
+  '#....#..',
+  '#...#...',
+  '#...#...',
+  '#.....#.',
+  '#....#..',
   '#......#'
 ]);
 
 function createScaffold(extraRows) {
-  // The same independently feasible mask is used for the optional 11-letter
-  // path; its (0,1) clue cell is reserved exclusively for that DOWN answer.
-  return STANDARD_SCAFFOLD_VARIANT_4.map(row => row);
+  // The special mask separates the (0,1) DOWN answer from the (0,2) RIGHT
+  // answer, so the two top clues never share an outgoing start.
+  return LOW_SHORT_SCAFFOLD.map(row => row);
 }
 
 const SCAFFOLDS = Object.freeze([
