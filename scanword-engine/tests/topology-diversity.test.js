@@ -2,113 +2,81 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateTopology, getTopologyScaffolds } from '../src/topology-builder.js';
 
-test('seeded topology generation produces broad geometric variety while preserving the playable border contract', () => {
+test('seeded generation selects only strict v2.3 masks with complete directed ownership', () => {
   const patterns = new Set();
-  const questionCounts = new Set();
 
   for (let seed = 1; seed <= 64; seed++) {
-    const result = generateTopology({
-      seed,
-      includeSpecialEleven: false,
-      maxAttempts: 192
-    });
-
+    const result = generateTopology({ seed, maxAttempts: 96, maxTwoLetterSlots: 6 });
     assert.equal(result.ok, true, 'seed=' + seed + ' ' + JSON.stringify(result));
     assert.equal(result.topology.validation.valid, true, 'seed=' + seed);
-    assert.equal(result.topology.metrics.totalCells, 96);
-    assert.equal(result.topology.pattern.length, 12);
-    assert.ok(result.topology.pattern.every(row => row.length === 8));
 
     const rows = result.topology.pattern;
-    assert.equal(rows[0][0], '.', 'the upper-left corner must remain the only blank corner');
-    assert.equal(rows[0][1], '#', 'the required top anchor must remain a question cell');
+    assert.equal(rows.length, 12);
+    assert.ok(rows.every(row => row.length === 8));
+    assert.equal(rows[0], '.#######');
     for (let row = 1; row < 12; row++) {
-      assert.equal(rows[row][0], '#', 'left border question missing at row ' + row + ', seed=' + seed);
+      assert.equal(rows[row][0], '#');
+      assert.equal(rows[row][1], '.');
+      assert.equal(rows[row][2], '.');
+      assert.notEqual(rows[row][7], '#', 'interior rightmost-column cells must remain letters');
     }
 
-    assert.ok(result.topology.slots.length >= 18, 'too few real answer slots on seed=' + seed);
-    assert.ok(result.topology.slots.every(slot => slot.length >= 2));
-    assert.ok(result.topology.validation.metrics.letterCells >= 30);
-    assert.ok(result.topology.validation.metrics.questionCells >= 20);
-    assert.ok(result.topology.metrics.interiorQuestionCells >= 6, 'boards need at least six interior question cells; seed=' + seed);
-    assert.equal(rows[0].slice(1).split('').filter(cell => cell === '#').length, 3, 'top row must carry the three main clue anchors');
-    for (let row = 1; row < 11; row++) {
-      assert.equal(rows[row][7], '.', 'the right edge must not remain a full clue column; row=' + row + ', seed=' + seed);
+    const questionCount = result.topology.validation.metrics.questionCells;
+    const slots = result.topology.slots;
+    assert.equal(slots.length, questionCount);
+    assert.ok(slots.length >= 28);
+    assert.ok(slots.every(slot => slot.length >= 2 && slot.length <= 11));
+    assert.ok(slots.every(slot => slot.directionOptions.length === 1));
+    assert.ok(slots.every(slot => ['right', 'down'].includes(slot.directionOptions[0].direction)));
+    assert.ok(result.topology.metrics.centerQuestionCells >= 6);
+    assert.ok(result.topology.metrics.interiorQuestionCells >= 6);
+    assert.ok(result.topology.metrics.twoLetterSlots <= 6);
+
+    const mandatory = slots.filter(slot =>
+      slot.length === 11 && slot.directionOptions[0].direction === 'down'
+      && slot.clueCell.row === 0 && [1, 2].includes(slot.clueCell.col)
+    );
+    assert.equal(mandatory.length, 2);
+    assert.equal(slots.filter(slot => slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY').length, 1);
+
+    const outgoing = new Map();
+    for (const slot of slots) {
+      const key = slot.clueCell.row + ',' + slot.clueCell.col;
+      outgoing.set(key, (outgoing.get(key) ?? 0) + 1);
     }
-    assert.equal(rows[11][7], '#', 'the lower-right terminal cell must close the long vertical answer');
+    for (let row = 0; row < 12; row++) {
+      for (let col = 0; col < 8; col++) {
+        if (rows[row][col] === '#') assert.equal(outgoing.get(row + ',' + col), 1);
+      }
+    }
+
+    assert.equal(result.topology.validation.metrics.coveredLetters, result.topology.validation.metrics.letterCells);
     patterns.add(rows.join('/'));
-    questionCounts.add(result.topology.validation.metrics.questionCells);
   }
 
-  assert.ok(
-    patterns.size >= 12,
-    '64 seeds should generate at least 12 distinct topologies; got ' + patterns.size
-  );
-  assert.ok(
-    questionCounts.size >= 2,
-    'topology clue density should retain more than one valid level after removing false edge starts; got ' + [...questionCounts].join(', ')
-  );
+  assert.equal(patterns.size, 4, 'all four vetted scaffold variants should be reachable');
 });
 
-test('topology generation is deterministic for a fixed seed', () => {
-  const options = { seed: 90317, includeSpecialEleven: true, maxAttempts: 192 };
-  const first = generateTopology(options);
-  const second = generateTopology(options);
-
-  assert.equal(first.ok, true, JSON.stringify(first));
-  assert.equal(second.ok, true, JSON.stringify(second));
-  assert.deepEqual(first.topology.pattern, second.topology.pattern);
-  assert.deepEqual(
-    first.topology.slots.map(slot => ({
-      id: slot.id,
-      directionOptions: slot.directionOptions.map(option => option.direction)
-    })),
-    second.topology.slots.map(slot => ({
-      id: slot.id,
-      directionOptions: slot.directionOptions.map(option => option.direction)
-    }))
-  );
-});
-
-
-test('low-short scaffold is accepted only with its mandatory 11-letter crossing chain', () => {
+test('all supplied scaffold masks pass independent geometry validation', () => {
   const scaffolds = getTopologyScaffolds();
   assert.equal(scaffolds.length, 4);
-  const specialPattern = scaffolds[3];
-  assert.deepEqual(specialPattern, [
-    '.#...###',
-    '#...#...',
-    '#...#...',
-    '#...#...',
-    '#......#',
-    '#....##.',
-    '#...#...',
-    '#...#...',
-    '#......#',
-    '#....##.',
-    '#.....#.',
-    '#......#'
-  ]);
+  for (const pattern of scaffolds) {
+    const result = generateTopology({ seed: 1, specialPattern: pattern, maxAttempts: 1, maxTwoLetterSlots: 6 });
+    assert.equal(result.ok, true);
+    assert.equal(result.topology.validation.valid, true);
+  }
+});
 
-  const result = generateTopology({
-    seed: 481516,
-    includeSpecialEleven: true,
-    specialPattern,
-    maxTwoLetterSlots: 4,
-    maxAttempts: 1
-  });
-
-  assert.equal(result.ok, true, JSON.stringify(result));
-  assert.equal(result.topology.validation.valid, true);
-  assert.ok(result.topology.metrics.interiorQuestionCells >= 3);
-  assert.equal(result.topology.metrics.totalCells, 96);
-  assert.equal(result.topology.pattern.length, 12);
-  assert.ok(result.topology.pattern.every(row => row.length === 8));
-  assert.equal(result.topology.pattern[0][0], '.');
-  assert.equal(result.topology.pattern[0][1], '#');
-  for (let row = 1; row < 12; row++) assert.equal(result.topology.pattern[row][0], '#');
-  assert.equal(result.topology.slots.filter(slot => slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY').length, 1);
-  const shortSlots = result.topology.slots.filter(slot => slot.length === 2).length;
-  assert.equal(shortSlots, 2);
-  assert.ok(result.topology.slots.length >= 20);
+test('thematic flag does not change mandatory structural slots', () => {
+  const ordinary = generateTopology({ seed: 17, includeSpecialEleven: false });
+  const marked = generateTopology({ seed: 17, includeSpecialEleven: true });
+  assert.equal(ordinary.ok, true);
+  assert.equal(marked.ok, true);
+  assert.deepEqual(ordinary.topology.pattern, marked.topology.pattern);
+  for (const result of [ordinary, marked]) {
+    const slots = result.topology.slots.filter(slot =>
+      slot.length === 11 && slot.clueCell.row === 0 && [1, 2].includes(slot.clueCell.col)
+    );
+    assert.equal(slots.length, 2);
+  }
 });

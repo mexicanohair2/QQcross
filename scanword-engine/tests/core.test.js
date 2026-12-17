@@ -4,7 +4,7 @@ import { CONFIG } from '../src/config.js';
 import { createEmptyGrid, assertGridDimensions } from '../src/grid.js';
 import { normalizeAnswer, normalizeQuestion, prepareDictionary, buildIndexes, findCandidates } from '../src/dictionary.js';
 import { getCoordinates, canPlaceWord, placeWord } from '../src/placement.js';
-import { generateScanword, enforceCrossingArcConsistency } from '../src/generator.js';
+import { generateScanword, enforceCrossingArcConsistency, analyzeMandatoryBorderCompatibility } from '../src/generator.js';
 import { validateScanword } from '../src/validator.js';
 import { createRng } from '../src/rng.js';
 import { GenerationHistory } from '../src/history.js';
@@ -36,6 +36,97 @@ test('AC-3 preserves a candidate when a reversed crossing arc has matching lette
 test('fixed grid is exactly 8 columns × 12 rows', () => {
   const grid = createEmptyGrid();
   assert.equal(CONFIG.TOTAL_CELLS, 96); assert.equal(grid.length, 12); assert.ok(grid.every(r => r.length === 8)); assert.ok(assertGridDimensions(grid));
+});
+test('mandatory border preflight accepts a synthetic dictionary compatible with all eleven slots of a vetted topology', () => {
+  const answers = [
+    'АВДЕЁИУКЯМЮ',
+    'БГЕЖЖЛМНДРГ',
+    'АБВГДЕЖ',
+    'ВГЖЗИЙК',
+    'ДЕАБВГД',
+    'ЕЖАБ',
+    'ЁЖ',
+    'ИЛА',
+    'УМ',
+    'КНА',
+    'ЯД',
+    'МРСТУФХ',
+    'ЮГ',
+    'ВЖА',
+    'ГЗБ',
+    'ДИВ',
+    'ЕЙГ',
+    'ЖКД'
+  ];
+  const result = analyzeMandatoryBorderCompatibility(answers.map((answer, index) => ({
+    id: 'border-' + index,
+    answer
+  })));
+
+  assert.equal(result.uniqueElevenLetterAnswers, 2);
+  assert.ok(result.orderedPairsWithViableLeftPrefixes > 0);
+  assert.ok(result.topologyLeftBorderCompatibility.some(item =>
+    item.topologyIndex === 0 && item.compatibleMandatoryPairs > 0
+  ));
+  assert.equal(result.necessaryStartFeasible, true);
+  assert.ok(result.firstCompatibleCandidate);
+});
+
+test('mandatory border preflight rejects a dictionary with no compatible 11-letter pair', () => {
+  const result = analyzeMandatoryBorderCompatibility([
+    { id: 'cat', answer: 'КОТ' },
+    { id: 'home', answer: 'ДОМ' }
+  ]);
+
+  assert.equal(result.necessaryStartFeasible, false);
+  assert.equal(result.uniqueElevenLetterAnswers, 0);
+});
+test('mandatory border preflight reports the first unsupported left-border prefix', () => {
+  const answers = [
+    'АБВГДЕЖЗИЙК',
+    'ЛМНОПРСТУФХ',
+    'АЛАБВЁК',
+    'БМАБВЖК'
+  ];
+  const result = analyzeMandatoryBorderCompatibility(answers.map((answer, index) => ({
+    id: 'prefix-' + index,
+    answer
+  })));
+
+  assert.equal(result.necessaryStartFeasible, false);
+  assert.equal(result.firstPrefixFailure.leftBorderRow, 3);
+  assert.equal(result.firstPrefixFailure.requiredPrefix, 'ВН');
+});
+test('mandatory border preflight reports an unapproved short top-answer termination', () => {
+  const answers = [
+    'АБВГДЕЖЗИЙК',
+    'ЛМНОПРСТУФХ',
+    'АЛАБВОК',
+    'БМАБВНК',
+    'ВНУКА',
+    'ААУ',
+    'ББК',
+    'ВВА',
+    'ОНА',
+    'ККА',
+    'ГОА',
+    'ДПА',
+    'ЕРА',
+    'ЖСА',
+    'ЗТА',
+    'ИУА',
+    'ЙФА',
+    'КХА'
+  ];
+  const result = analyzeMandatoryBorderCompatibility(answers.map((answer, index) => ({
+    id: 'termination-' + index,
+    answer
+  })));
+
+  assert.equal(result.necessaryStartFeasible, false);
+  assert.equal(result.firstRowThreeBlocker.blocker.reason, 'TERMINATION_PREFIX_NOT_APPROVED_SHORT');
+  assert.equal(result.firstRowThreeBlocker.blocker.topColumn, 6);
+  assert.equal(result.firstRowThreeBlocker.blocker.topPrefix, 'ОН');
 });
 test('normalization preserves Ё unless folding is explicitly enabled', () => {
   assert.equal(normalizeAnswer(' берёза '), 'БЕРЁЗА');
@@ -82,7 +173,7 @@ test('generator rejects a dictionary that cannot satisfy picture and logic quota
   assert.equal(result.dictionaryStats.withImages, 0);
   assert.equal(result.dictionaryStats.logicEntries, 0);
 });
-test('validator rejects an ordinary answer ending at the board boundary', () => {
+test('validator accepts a correctly marked ordinary answer ending at the board boundary', () => {
   const grid = createEmptyGrid().map(row => row.map(cell => ({ ...cell, questionIds: [], wordIds: [] })));
   grid[0][0].type = 'corner';
   const fake = {
@@ -97,6 +188,7 @@ test('validator rejects an ordinary answer ending at the board boundary', () => 
       clue: { row: 1, col: 0 },
       direction: 'right',
       length: 7,
+      special: 'BOARD_BOUNDARY',
       coordinates: [{ row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }, { row: 1, col: 4 }, { row: 1, col: 5 }, { row: 1, col: 6 }, { row: 1, col: 7 }]
     }],
     questions: []
@@ -105,7 +197,11 @@ test('validator rejects an ordinary answer ending at the board boundary', () => 
   grid[1][0] = { row: 1, col: 0, type: 'question', letter: null, questionIds: [], wordIds: [] };
 
   const result = validateScanword(fake, [], { requireBorderClues: false, requireConnected: false });
-  assert.ok(result.errors.some(item => item.type === 'ORDINARY_WORD_ENDS_AT_BOUNDARY'));
+  assert.equal(result.errors.some(item => [
+    'INVALID_BOARD_BOUNDARY_WORD',
+    'UNMARKED_BOARD_BOUNDARY_WORD',
+    'ORDINARY_WORD_ENDS_AT_BOUNDARY'
+  ].includes(item.type)), false, JSON.stringify(result.errors));
 });
 
 test('validator rejects duplicate clue directions and non-contiguous coordinates', () => {
@@ -295,7 +391,7 @@ test('independent validator reports malformed word records without throwing', ()
     questions: []
   }, [], { requireBorderClues: false, requireConnected: false });
   assert.equal(result.valid, false);
-  assert.ok(result.errors.some(item => item.type === 'INVALID_DIRECTION'));
+  assert.ok(result.errors.some(item => item.type === 'DISALLOWED_ANSWER_DIRECTION'));
 });
 
 test('independent validator rejects question references on a letter cell', () => {
@@ -312,7 +408,7 @@ test('independent validator rejects question references on a letter cell', () =>
 });
 
 
-test('assembler and independent validator recognize only the two exact left-border boundary exceptions', () => {
+test('assembler and independent validator accept ordinary right-edge boundary answers', () => {
   const dictionary = [{
     id: 'emerald',
     answer: 'ИЗУМРУД',
@@ -332,9 +428,9 @@ test('assembler and independent validator recognize only the two exact left-bord
       clue: { row: 1, col: 0 },
       direction: 'right',
       coordinates,
-      special: 'LEFT_BORDER_RIGHT_BOUNDARY'
+      special: 'BOARD_BOUNDARY'
     }]
-  }, { allowLeftBorderRightBoundary: true });
+  });
 
   assert.equal(assembled.ok, true, JSON.stringify(assembled.errors));
   assert.equal(assembled.scanword.grid[1][0].type, 'question');
@@ -343,14 +439,13 @@ test('assembler and independent validator recognize only the two exact left-bord
   const validation = validateScanword(assembled.scanword, dictionary, {
     requireBorderClues: false,
     requireConnected: false,
-    allowLeftBorderRightBoundary: true,
     requiredImageCount: 0,
     minimumLogicClueCells: 0
   });
   const boundaryErrors = validation.errors.filter(error => [
-    'ORDINARY_WORD_ENDS_AT_BOUNDARY',
+    'UNMARKED_BOARD_BOUNDARY_WORD',
     'UNKNOWN_SPECIAL_RULE',
-    'INVALID_SPECIAL_BOUNDARY_WORD'
+    'INVALID_BOARD_BOUNDARY_WORD'
   ].includes(error.type));
   assert.deepEqual(boundaryErrors, []);
 });
@@ -421,7 +516,7 @@ test('dictionary rejects answer leakage even when the clue uses the Е spelling 
 });
 
 
-test('connects answers that terminate at the same shared question cell', () => {
+test('does not treat a shared terminal question as a substitute for outgoing ownership', () => {
   const assembled = assembleScanword({
     seed: 71,
     words: [
@@ -445,19 +540,17 @@ test('connects answers that terminate at the same shared question cell', () => {
   });
   assert.equal(assembled.ok, true, JSON.stringify(assembled.errors));
   assert.equal(assembled.scanword.grid[4][4].type, 'question');
+
   const validation = validateScanword(assembled.scanword, [], {
     requireBorderClues: false,
     requireConnected: true,
     requiredImageCount: 0,
     minimumLogicClueCells: 0
   });
-  assert.equal(
-    validation.errors.some(item => item.type === 'DISCONNECTED_WORD_GRAPH'),
-    false,
-    JSON.stringify(validation.errors)
-  );
+  assert.equal(validation.valid, false);
+  assert.ok(validation.errors.some(item => item.type === 'QUESTION_CELL_WITHOUT_EXACTLY_ONE_QUESTION'));
+  assert.ok(validation.errors.some(item => item.type === 'DISCONNECTED_WORD_GRAPH'));
 });
-
 test('independent validator rejects a two-letter pronoun filler answer', () => {
   const assembled = assembleScanword({
     seed: 72,

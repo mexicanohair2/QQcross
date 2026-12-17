@@ -1,5 +1,5 @@
 import { CONFIG } from './config.js';
-import { buildIndexes, canonicalAnswerKey, findCandidates, prepareDictionary } from './dictionary.js';
+import { buildIndexes, canonicalAnswerKey, findCandidates, normalizeAnswer, prepareDictionary } from './dictionary.js';
 import { solveSlotsCsp } from './csp.js';
 import { assembleScanword } from './assembler.js';
 import { validateScanword } from './validator.js';
@@ -11,9 +11,197 @@ function now() {
   return globalThis.performance?.now ? globalThis.performance.now() : Date.now();
 }
 
-const ALLOWED_SPECIAL_SHORT_ANSWERS = new Set([
-  'ЁЖ', 'ЯД', 'УМ', 'ЮГ', 'УС'
-].map(answer => canonicalAnswerKey(answer)));
+const ALLOWED_SPECIAL_SHORT_ANSWERS = Object.freeze([
+  'ЁЖ', 'ЯД', 'УМ', 'ЮГ', 'УС', 'АС'
+]);
+
+/**
+ * Necessary lexical preflight for the two mandatory 11-letter DOWN answers.
+ *
+ * The first two left-border answers must span all seven letter columns. The
+ * preflight checks the first-three-row/top-anchor constraints and then checks
+ * every left-border answer length against each vetted topology mask. A mask is
+ * feasible only when both mandatory 11-letter answers can supply a dictionary
+ * prefix for all eleven horizontal border answers, including approved 2-letter
+ * entries. This is a necessary lexical condition before CSP search.
+ */
+export function analyzeMandatoryBorderCompatibility(inputEntries, options = {}) {
+  const foldYo = options.foldYo === true;
+  const allowedShortAnswers = new Set(
+    (options.allowedShortAnswers ?? ALLOWED_SPECIAL_SHORT_ANSWERS)
+      .map(answer => normalizeAnswer(answer, { foldYo }))
+  );
+  const answers = [...new Set((Array.isArray(inputEntries) ? inputEntries : [])
+    .map(entry => normalizeAnswer(entry?.answer, { foldYo }))
+    .filter(answer => /^[А-ЯЁ]+$/u.test(answer) && answer.length >= 2 && answer.length <= 11))];
+  const elevenAnswers = answers.filter(answer => answer.length === 11);
+  const sevenAnswers = answers.filter(answer => answer.length === 7);
+  const hasPrefix = (prefix, maxLength = 11) => answers.some(answer =>
+    answer.length >= prefix.length && answer.length <= maxLength && answer.startsWith(prefix)
+  );
+  const candidatePairs = [];
+  let topRowCombinations = 0;
+  let rowThreeCandidates = 0;
+  let firstPrefixFailure = null;
+  let firstRowThreeBlocker = null;
+
+  for (const first of elevenAnswers) {
+    for (const second of elevenAnswers) {
+      if (first === second) continue;
+
+      const rowOneWords = sevenAnswers.filter(answer => answer.startsWith(first[0] + second[0]));
+      const rowTwoWords = sevenAnswers.filter(answer => answer.startsWith(first[1] + second[1]));
+      if (!rowOneWords.length || !rowTwoWords.length) continue;
+
+      const leftPrefixes = Array.from({ length: 11 }, (_, index) => first[index] + second[index]);
+      const failedPrefixIndex = leftPrefixes.findIndex(prefix => !hasPrefix(prefix, 7));
+      if (failedPrefixIndex !== -1) {
+        if (!firstPrefixFailure) {
+          const prefix = leftPrefixes[failedPrefixIndex];
+          firstPrefixFailure = {
+            firstMandatoryDown: first,
+            secondMandatoryDown: second,
+            leftBorderRow: failedPrefixIndex + 1,
+            requiredPrefix: prefix,
+            availableAnswers: answers.filter(answer =>
+              answer.startsWith(prefix) && answer.length >= 2 && answer.length <= 7
+            ).slice(0, 20)
+          };
+        }
+        continue;
+      }
+
+      const rowThreePrefix = leftPrefixes[2];
+      const rowThreeWords = answers.filter(answer =>
+        answer.length >= 2 && answer.length <= 7 && answer.startsWith(rowThreePrefix)
+      );
+      if (!rowThreeWords.length) continue;
+
+      for (const rowOne of rowOneWords) {
+        for (const rowTwo of rowTwoWords) {
+          const topPrefixes = Array.from({ length: 5 }, (_, index) =>
+            rowOne[index + 2] + rowTwo[index + 2]
+          );
+          if (topPrefixes.some(prefix => !hasPrefix(prefix))) continue;
+          topRowCombinations++;
+
+          for (const rowThree of rowThreeWords) {
+            rowThreeCandidates++;
+            const length = rowThree.length;
+            let compatible = true;
+            let blocker = null;
+
+            for (let index = 0; index < 5; index++) {
+              const topPrefix = topPrefixes[index];
+              const topColumn = index + 3;
+
+              if (topColumn <= length) {
+                const requiredThirdLetter = rowThree[topColumn - 1];
+                const hasSupport = answers.some(answer =>
+                  answer.length >= 3
+                  && answer.startsWith(topPrefix)
+                  && answer[2] === requiredThirdLetter
+                );
+                if (!hasSupport) {
+                  compatible = false;
+                  blocker = {
+                    reason: 'NO_THIRD_LETTER_SUPPORT',
+                    topColumn,
+                    topPrefix,
+                    requiredThirdLetter
+                  };
+                  break;
+                }
+              } else if (topColumn === length + 1
+                && !allowedShortAnswers.has(topPrefix)) {
+                compatible = false;
+                blocker = {
+                  reason: 'TERMINATION_PREFIX_NOT_APPROVED_SHORT',
+                  topColumn,
+                  topPrefix,
+                  allowedShortAnswers: [...allowedShortAnswers]
+                };
+                break;
+              }
+            }
+
+            if (compatible) {
+              candidatePairs.push({
+                firstMandatoryDown: first,
+                secondMandatoryDown: second,
+                rowOne,
+                rowTwo,
+                rowThree,
+                topPrefixes
+              });
+            } else if (!firstRowThreeBlocker) {
+              firstRowThreeBlocker = {
+                firstMandatoryDown: first,
+                secondMandatoryDown: second,
+                rowOne,
+                rowTwo,
+                rowThree,
+                topPrefixes,
+                blocker
+              };
+            }
+          }
+        }
+      }
+    }
+  }
+
+  const prefixAvailability = new Set(
+    answers.map(answer => answer.length + ':' + answer.slice(0, 2))
+  );
+  const topologyLeftBorderCompatibility = getTopologyScaffolds().map((rows, topologyIndex) => {
+    const leftBorderAnswerLengths = rows.slice(1).map(row => {
+      const firstQuestion = row.indexOf('#', 1);
+      return firstQuestion === -1 ? 7 : firstQuestion - 1;
+    });
+    let compatibleMandatoryPairs = 0;
+    let firstCompatiblePair = null;
+
+    for (const first of elevenAnswers) {
+      for (const second of elevenAnswers) {
+        if (first === second) continue;
+        const compatible = leftBorderAnswerLengths.every((length, rowIndex) => {
+          const prefix = first[rowIndex] + second[rowIndex];
+          if (length === 2 && !allowedShortAnswers.has(prefix)) return false;
+          return prefixAvailability.has(length + ':' + prefix);
+        });
+        if (compatible) {
+          compatibleMandatoryPairs++;
+          if (!firstCompatiblePair) firstCompatiblePair = { first, second };
+        }
+      }
+    }
+
+    return {
+      topologyIndex,
+      leftBorderAnswerLengths,
+      compatibleMandatoryPairs,
+      firstCompatiblePair
+    };
+  });
+  const topologyCompatibleMandatoryPairs = topologyLeftBorderCompatibility
+    .reduce((total, item) => total + item.compatibleMandatoryPairs, 0);
+
+  return {
+    necessaryStartFeasible: candidatePairs.length > 0 && topologyCompatibleMandatoryPairs > 0,
+    uniqueAnswers: answers.length,
+    uniqueElevenLetterAnswers: elevenAnswers.length,
+    orderedPairsWithViableLeftPrefixes: candidatePairs.length,
+    topologyCompatibleMandatoryPairs,
+    topologyLeftBorderCompatibility,
+    topRowCombinations,
+    rowThreeCandidates,
+    firstPrefixFailure,
+    firstRowThreeBlocker,
+    allowedShortAnswers: [...allowedShortAnswers],
+    firstCompatibleCandidate: candidatePairs[0] ?? null
+  };
+}
 
 function canAssignDistinctShortAnswers(domains) {
   const ordered = domains
@@ -112,50 +300,23 @@ export function enforceCrossingArcConsistency(domains, foldYo = false, diagnosti
 function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requirements = {}) {
   if (!indexes) return null;
   const normalizeInitial = letter => foldYo && letter === 'Ё' ? 'Е' : letter;
-  const requiredImageCount = requirements.requiredImageCount ?? 4;
+  const requiredImageCount = requirements.requiredImageCount ?? 0;
   const minimumLogicClueCells = requirements.minimumLogicClueCells ?? 3;
-  const rowPatterns = [];
-
-  for (let first = 3; first <= 5; first++) {
-    for (let second = first + 3; second <= 8; second++) {
-      for (let third = second + 3; third <= 11; third++) {
-        rowPatterns.push([first, second, third]);
-      }
-    }
-  }
-
-  const topologies = rowPatterns.map(rows => ({
-    rows,
-    patternKey: 'split-' + rows.join('-'),
-    specialPattern: null,
+  const allowedShortAnswerKeys = new Set(ALLOWED_SPECIAL_SHORT_ANSWERS.map(answer =>
+    canonicalAnswerKey(answer, { foldYo })
+  ));
+  const topologies = getTopologyScaffolds().map((specialPattern, index) => ({
+    rows: [4, 8, index],
+    patternKey: 'v23-directed-' + index,
+    specialPattern,
     result: generateTopology({
-      seed: 1,
+      seed: index + 1,
       includeSpecialEleven: true,
-      specialSplitRows: rows,
+      specialPattern,
       maxAttempts: 1,
-      maxTwoLetterSlots: requirements.maxTwoLetterSlots ?? 5
+      maxTwoLetterSlots: requirements.maxTwoLetterSlots ?? 6
     })
   })).filter(item => item.result.ok);
-
-  // The independently audited two-short-slot layout is valid only when its
-  // eleven-letter boundary answer is present. Keep it as a dedicated CSP
-  // candidate instead of trying to use it for ordinary disconnected boards.
-  const lowShortPattern = getTopologyScaffolds()[3];
-  const lowShortTopology = generateTopology({
-    seed: 1,
-    includeSpecialEleven: true,
-    specialPattern: lowShortPattern,
-    maxAttempts: 1,
-    maxTwoLetterSlots: 4
-  });
-  if (lowShortTopology.ok) {
-    topologies.push({
-      rows: [3, 7, 11],
-      patternKey: 'low-short',
-      specialPattern: lowShortPattern,
-      result: lowShortTopology
-    });
-  }
 
   const plans = [];
   const uniqueAnswers = new Set();
@@ -190,6 +351,7 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
         if (slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY') continue;
 
         const candidatesById = new Map();
+        const orientationDiagnostics = [];
         for (const orientation of slot.directionOptions) {
           if (slot.requiredDirection && orientation.direction !== slot.requiredDirection) continue;
           if (!['right', 'down'].includes(orientation.direction)) continue;
@@ -200,21 +362,47 @@ function chooseSpecialElevenPlan(entries, random, foldYo = false, indexes, requi
           });
 
           const candidates = findCandidates(indexes, slot.length, constraints);
+          let acceptedCount = 0;
           for (const candidate of candidates) {
             if (slot.length === 2
-              && !ALLOWED_SPECIAL_SHORT_ANSWERS.has(canonicalAnswerKey(candidate.answer, { foldYo }))) {
+              && !allowedShortAnswerKeys.has(canonicalAnswerKey(candidate.answer, { foldYo }))) {
               continue;
             }
+            acceptedCount++;
             candidatesById.set(candidate.id + '|' + orientation.direction, {
               entry: candidate,
               coordinates: orientation.coordinates
             });
           }
+          orientationDiagnostics.push({
+            direction: orientation.direction,
+            constraints,
+            dictionaryCandidateCount: candidates.length,
+            acceptedCandidateCount: acceptedCount
+          });
         }
 
         const candidates = [...candidatesById.values()];
         if (!candidates.length) {
           valid = false;
+          const firstConstraint = Array.from(imposedLetters.entries())[0] ?? null;
+          if (planDiagnostics) {
+            planDiagnostics.missingSlotDomainCounts ??= {};
+            const failureKey = slot.id + '|' + (firstConstraint?.[1] ?? 'none');
+            planDiagnostics.missingSlotDomainCounts[failureKey] =
+              (planDiagnostics.missingSlotDomainCounts[failureKey] ?? 0) + 1;
+          }
+          if (!planDiagnostics.firstMissingSlotDomain) {
+            planDiagnostics.firstMissingSlotDomain = {
+              answer: entry.answer,
+              topologyRows: topology.rows,
+              slotId: slot.id,
+              slotLength: slot.length,
+              clueCell: slot.clueCell,
+              terminalCell: slot.terminalCell,
+              orientationDiagnostics
+            };
+          }
           break;
         }
         domains.push({ slot, options: candidates });
@@ -363,14 +551,15 @@ export function generateScanword(inputDictionary, options = {}) {
     maxCspTimeMs,
     Number.isFinite(options.specialMaxCspTimeMs) ? options.specialMaxCspTimeMs : 1500
   );
-  const requiredImageCount = options.requiredImageCount ?? 4;
+  const requestedImageCount = options.requiredImageCount;
   const minimumLogicClueCells = options.minimumLogicClueCells ?? 3;
   const rejectedReasons = Object.create(null);
   const attempts = [];
 
-  if (!Number.isInteger(requiredImageCount) || requiredImageCount < 0 || requiredImageCount > 4) {
+  if (requestedImageCount !== undefined
+    && (!Number.isInteger(requestedImageCount) || requestedImageCount < 0 || requestedImageCount > 4)) {
     return fail('INVALID_IMAGE_COUNT', seed, started, attempts, rejectedReasons, {
-      requiredImageCount,
+      requiredImageCount: requestedImageCount,
       allowedRange: { minimum: 0, maximum: 4 }
     });
   }
@@ -380,10 +569,24 @@ export function generateScanword(inputDictionary, options = {}) {
   }
 
   const prepared = prepareDictionary(inputDictionary, { foldYo: options.foldYo === true });
-  if (prepared.stats.withImages < requiredImageCount || prepared.stats.logicEntries < minimumLogicClueCells) {
+  const availableImageKeys = new Set(prepared.entries.map(entry => entry.imageKey).filter(Boolean)).size;
+  const requiredImageCount = requestedImageCount
+    ?? Math.floor(random() * (Math.min(4, availableImageKeys) + 1));
+  if (availableImageKeys < requiredImageCount || prepared.stats.logicEntries < minimumLogicClueCells) {
     return fail('INSUFFICIENT_DICTIONARY', seed, started, attempts, rejectedReasons, {
       dictionaryStats: prepared.stats,
       dictionaryErrors: prepared.errors.slice(0, 20)
+    });
+  }
+
+  const borderCompatibility = analyzeMandatoryBorderCompatibility(prepared.entries, {
+    foldYo: options.foldYo === true
+  });
+  if (!borderCompatibility.necessaryStartFeasible) {
+    countFailure(rejectedReasons, 'NO_COMPATIBLE_BORDER_DICTIONARY');
+    return fail('NO_COMPATIBLE_BORDER_DICTIONARY', seed, started, attempts, rejectedReasons, {
+      borderCompatibility,
+      dictionaryStats: prepared.stats
     });
   }
 
@@ -406,26 +609,37 @@ export function generateScanword(inputDictionary, options = {}) {
   // Build and rank the compatible special plan pool once per puzzle. Re-running
   // the full dictionary/topology arc-consistency pass for every retry was
   // unnecessary work and could consume most of the worker's 16-second limit.
-  const specialPlanDiagnostics = {};
+  const specialPlanDiagnostics = {
+    borderCompatibility: {
+      orderedPairsWithViableLeftPrefixes: borderCompatibility.orderedPairsWithViableLeftPrefixes,
+      topRowCombinations: borderCompatibility.topRowCombinations,
+      rowThreeCandidates: borderCompatibility.rowThreeCandidates,
+      firstCompatibleCandidate: borderCompatibility.firstCompatibleCandidate
+    }
+  };
   const specialPlanPool = wantsEleven
-    ? chooseSpecialElevenPlan(prepared.entries, random, options.foldYo === true, indexes, {
+    ? (chooseSpecialElevenPlan(prepared.entries, random, options.foldYo === true, indexes, {
         ...options,
+        requiredImageCount,
         returnAllPlans: true,
         planDiagnostics: options.capturePlanDiagnostics ? specialPlanDiagnostics : null
-      })
+      }) ?? [])
     : [];
 
-  // Prefer exactly one low-short topology attempt when it has a compatible
-  // dictionary/CSP domain, then retain the best conventional topology as the
-  // bounded fallback. Do not spend both retries on near-identical templates.
-  const firstLowShortPlan = specialPlanPool.find(plan => plan.patternKey === 'low-short');
-  const conventionalSpecialPlans = specialPlanPool.filter(plan => plan.patternKey !== 'low-short');
-  const specialPlanSequence = firstLowShortPlan
-    ? [firstLowShortPlan, ...conventionalSpecialPlans]
-    : specialPlanPool;
-  if (options.capturePlanDiagnostics) {
-    specialPlanDiagnostics.lowShortViablePlans = specialPlanPool.filter(plan => plan.patternKey === 'low-short').length;
+  // A requested thematic 11-letter puzzle must not silently degrade into an
+  // ordinary puzzle when its crossing-compatible plan pool is empty. Report
+  // the real constraint failure instead of dereferencing null or hiding it.
+  if (wantsEleven && specialPlanPool.length === 0) {
+    countFailure(rejectedReasons, 'NO_COMPATIBLE_SPECIAL_PLAN');
+    return fail('NO_COMPATIBLE_SPECIAL_PLAN', seed, started, attempts, rejectedReasons, {
+      specialPlanDiagnostics,
+      dictionaryStats: prepared.stats
+    });
   }
+
+  // The special marker is applied to the first mandatory 11-letter answer;
+  // the two structural 11-letter slots exist on every board.
+  const specialPlanSequence = specialPlanPool;
 
   // In the 100-seed production batch, four retries still left 11/33
   // requested special puzzles unsolved and pushed p95 generation beyond 6s.
@@ -454,7 +668,6 @@ export function generateScanword(inputDictionary, options = {}) {
         selectedPlanIndex: specialPlanOffset + attempt,
         excludedPlanCount: specialPlanOffset + attempt + 1,
         viablePlans: specialPlanPool.length,
-        lowShortViablePlans: specialPlanDiagnostics.lowShortViablePlans ?? null,
         ...(attempt === 0 ? specialPlanDiagnostics : {})
       });
     }
@@ -467,8 +680,8 @@ export function generateScanword(inputDictionary, options = {}) {
       specialPattern: specialPlan?.specialPattern,
       maxAttempts: options.topologyMutationAttempts ?? 96,
       maxTwoLetterSlots: useSpecialTopology
-        ? (specialPlan?.patternKey === 'low-short' ? 4 : options.specialMaxTwoLetterSlots ?? 5)
-        : (options.maxTwoLetterSlots ?? 5)
+        ? (options.specialMaxTwoLetterSlots ?? 6)
+        : (options.maxTwoLetterSlots ?? 6)
     });
 
     if (!topologyResult.ok) {
@@ -506,7 +719,8 @@ export function generateScanword(inputDictionary, options = {}) {
       maxTimeMs: useSpecialTopology ? specialMaxCspTimeMs : maxCspTimeMs,
       requiredImageCount,
       minimumLogicClueCells,
-      requireEveryClueStarts: false,
+      requireEveryClueStarts: true,
+      markThematicSpecial: Boolean(specialPlan),
       allowedDirections: ['right', 'down'],
       history: options.history,
       signal: options.signal,
@@ -567,7 +781,7 @@ export function generateScanword(inputDictionary, options = {}) {
       cspNodes: solved.nodes,
       cspElapsedMs: solved.elapsedMs,
       specialElevenLetterQuestion: scanword.words.some(
-        word => word.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY'
+        word => word.thematicSpecial === true
       ),
       valid: false,
       score: 0

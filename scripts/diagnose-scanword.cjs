@@ -34,6 +34,7 @@ async function main() {
     })) ?? [],
     rejectedReasons: result.rejectedReasons ?? {},
     diagnostics: result.lastDiagnostic ?? null,
+    borderCompatibility: result.borderCompatibility ?? null,
     dictionaryStats: result.dictionaryStats ?? null,
     success: result.ok ? {
       answers: result.scanword.words.length,
