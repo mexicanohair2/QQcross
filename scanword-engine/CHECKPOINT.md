@@ -106,3 +106,13 @@ Create a fresh PR event for the refined head (or otherwise obtain a workflow run
 - PR #197 head `d6b11a2a329314674e2dec4c2bb57f4ef98b4d53` exempts row 0 in both the topology guard and the seeded regression. Its CI was queued at the last observation; no result is claimed.
 - The special modulo-three compatibility repair remains in the PR #197 base.
 - Acceptance remains blocked until PR #197 engine tests and scanword verification pass, then independent 20-board acceptance reaches 20/20.
+
+
+## Recovery update — incremental center repair candidate
+- Restored PR #197 head: `fcc6b66b5ba58f1fb2a46cced917c242d7ad0536`; new isolated branch: `generator/p0-center-repair-incremental-20261218`.
+- Latest PR #197 CI evidence: engine tests 85/87, with failures in topology diversity (7 unique vs 12 required) and the legacy low-short special scaffold (rejected as NO_VALID_TOPOLOGY). Scanword verification failed at the 128-seed topology diversity gate (7 unique vs 12); the 20-board acceptance gate did not run.
+- Root cause in center mutation: the mutation loop required every intermediate candidate to already have five center clues, so a four-center scaffold could never advance to five. Candidate patch adds a bounded, seeded center-repair phase that adds center question cells one at a time and requires a fully validated five-center topology before general mutations.
+- The low-short special fixture has right-edge question cells that can start DOWN answers, which the independent validator explicitly forbids below row 0. The fixture test now asserts rejection rather than preserving an incompatible scaffold. The special planner already skips an invalid low-short candidate and can use conventional special plans.
+- Files changed in candidate: `scanword-engine/src/topology-builder.js`, `scanword-engine/tests/topology-diversity.test.js`.
+- No local execution is available here; CI is the execution authority. No pass result is claimed.
+- Next: trigger CI on this branch, inspect unit and 128-seed topology verification; if diversity remains below 12, add or revise validated scaffold masks without relaxing the independent right-edge rule. Then pursue duplicate outgoing clue ownership and 20/20 independent acceptance.
