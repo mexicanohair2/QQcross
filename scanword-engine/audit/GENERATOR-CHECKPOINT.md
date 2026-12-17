@@ -51,3 +51,18 @@ Status: needs_review — independent static contract suite created; final harden
 3. Coordinate with Generator Core owner on a topology redesign that yields one outgoing answer per clue and at least five central question cells.
 4. Once generator repair is ready, run independent 20-board gate, then 100-board and seeded stress checks.
 5. Keep PR #178 and #133 isolated as earlier QA profiles until they are explicitly reconciled; do not merge stale right-edge/two-special fixtures.
+
+
+## Verification update — PR #188 final hardening CI
+- Latest PR head before this checkpoint: `08f241955ee61afed1f021062e9a12d5926af095`.
+- Independent workflow run `50144589724`: SUCCESS.
+  - Validator syntax: PASS.
+  - Independent validator tests: **19/19 PASS**, including the new regression that a registered right-edge terminal cannot also start an answer.
+  - No-production-import check: PASS.
+- Same PR head general CI at observation:
+  - Scanword engine unit tests: PASS (`50144589802`).
+  - Repository validation: PASS (`50144589990`).
+  - Integrated party tests: PASS (`50144589737`).
+  - Scanword verification: queued (`50144589626`); not yet claimed.
+  - Desktop/mobile Playwright: in progress (`50144589806`); not yet claimed.
+- PR #188 is mergeable according to GitHub metadata but remains Draft. Static QA is green; generated-board acceptance remains unproven.
