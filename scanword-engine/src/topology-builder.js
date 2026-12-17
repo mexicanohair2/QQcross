@@ -184,7 +184,7 @@ function hasUniqueOutgoingStarts(slots) {
   for (const slot of slots) {
     const starts = slot.directionOptions
       .filter(option => option.direction === 'right' || option.direction === 'down')
-      .map(option => pointKey(option.clueCell));
+      .map(option => option.clueCell.row + ',' + option.clueCell.col);
     if (starts.length !== 1 || used.has(starts[0])) return false;
     used.add(starts[0]);
   }
