@@ -453,3 +453,49 @@ test("Cloud restores its hit target after an obstructing control disappears", as
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(cloud).toHaveAttribute("data-restored-clicks", "1");
 });
+
+
+test("Cloud disables hit testing when no safe position exists at initial boot", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    const blocker = document.createElement("button");
+    blocker.id = "cloud-boot-fullscreen-control";
+    blocker.className = "btn";
+    blocker.textContent = "Full-screen control";
+    blocker.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:130";
+    document.documentElement.append(blocker);
+  });
+  await page.goto("/");
+  const cloud = page.locator("#qq-cloud-companion");
+  await expect(cloud).toHaveClass(/is-obstructed/);
+  await expect.poll(() => cloud.evaluate(el =>
+    getComputedStyle(el).pointerEvents === "none" &&
+    getComputedStyle(el.querySelector(".qq-cloud-svg")).pointerEvents === "none"
+  )).toBe(true);
+});
+
+test("Cloud rechecks hit testing after a CSS-only resize exposes a full-screen control", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 900, height: 800 });
+  await page.goto("/");
+  const cloud = page.locator("#qq-cloud-companion");
+  const result = await page.evaluate(() => {
+    const blocker = document.createElement("button");
+    blocker.id = "cloud-resize-media-control";
+    blocker.className = "btn";
+    blocker.textContent = "Responsive full-screen control";
+    blocker.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:130;display:none";
+    const style = document.createElement("style");
+    style.textContent = "@media(max-width:500px){#cloud-resize-media-control{display:block}}";
+    document.head.append(style);
+    document.body.append(blocker);
+    return getComputedStyle(blocker).display;
+  });
+  expect(result).toBe("none");
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect.poll(() => cloud.evaluate(el =>
+    el.classList.contains("is-obstructed") &&
+    getComputedStyle(el).pointerEvents === "none" &&
+    getComputedStyle(el.querySelector(".qq-cloud-svg")).pointerEvents === "none"
+  )).toBe(true);
+});
