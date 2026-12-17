@@ -61,8 +61,8 @@ begin
 
   begin
     perform public.qqcross_autonomous_append_event(
-      jsonb_set(jsonb_set(v_event, '{event_id}', '"event-0002"'::jsonb),
-        '{idempotency_key}', '"task-0001-created-conflict"'::jsonb)
+      jsonb_set(jsonb_set(v_event, '{event_id}', '"event-0001"'::jsonb),
+        '{idempotency_key}', '"task-0001-event-id-conflict"'::jsonb)
     );
     raise exception 'duplicate event_id unexpectedly succeeded';
   exception when unique_violation then
