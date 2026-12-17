@@ -309,7 +309,7 @@ test('independent audit accepts exactly five central question cells', () => {
   assert.ok(!result.errors.some(error => error.code === 'INSUFFICIENT_CENTER_QUESTIONS'));
 });
  
-test('independent audit rejects a registered right-edge terminal that also starts an answer', () => {
+test('independent audit permits a registered right-edge terminal but rejects it when reused as a clue start', () => {
   const scanword = fixture('right');
   const topClue = { row: 0, col: 7 };
   const middleClue = { row: 4, col: 7 };
@@ -317,34 +317,52 @@ test('independent audit rejects a registered right-edge terminal that also start
     ...topClue, type: 'question', letter: null, questionIds: ['q2'], wordIds: []
   };
   scanword.grid[4][7] = {
-    ...middleClue, type: 'question', letter: null, questionIds: ['q3'], wordIds: []
+    ...middleClue, type: 'question', letter: null, questionIds: [], wordIds: []
   };
   const firstCoordinates = [{ row: 1, col: 7 }, { row: 2, col: 7 }, { row: 3, col: 7 }];
-  const secondCoordinates = [{ row: 5, col: 7 }, { row: 6, col: 7 }, { row: 7, col: 7 }];
-  for (const [points, answer, id] of [[firstCoordinates, 'КОТ', 'w2'], [secondCoordinates, 'ЛЕС', 'w3']]) {
-    points.forEach((point, index) => {
-      scanword.grid[point.row][point.col] = {
-        ...point, type: 'letter', letter: answer[index], questionIds: [], wordIds: [id]
-      };
-    });
-  }
-  scanword.grid[8][7] = {
-    row: 8, col: 7, type: 'question', letter: null, questionIds: [], wordIds: []
-  };
-  scanword.words.push(
-    { id: 'w2', entryId: 'entry2', answer: 'КОТ', question: 'Домашнее животное.', clue: topClue, direction: 'down', length: 3, coordinates: firstCoordinates },
-    { id: 'w3', entryId: 'entry3', answer: 'ЛЕС', question: 'Место, покрытое деревьями.', clue: middleClue, direction: 'down', length: 3, coordinates: secondCoordinates }
-  );
-  scanword.questions.push(
-    { id: 'q2', wordId: 'w2', text: 'Домашнее животное.', clue: topClue, direction: 'down', length: 3 },
-    { id: 'q3', wordId: 'w3', text: 'Место, покрытое деревьями.', clue: middleClue, direction: 'down', length: 3 }
-  );
-  const result = auditScanwordIndependently(scanword, [
+  firstCoordinates.forEach((point, index) => {
+    scanword.grid[point.row][point.col] = {
+      ...point, type: 'letter', letter: 'КОТ'[index], questionIds: [], wordIds: ['w2']
+    };
+  });
+  scanword.words.push({
+    id: 'w2', entryId: 'entry2', answer: 'КОТ', question: 'Домашнее животное.',
+    clue: topClue, direction: 'down', length: 3, coordinates: firstCoordinates
+  });
+  scanword.questions.push({
+    id: 'q2', wordId: 'w2', text: 'Домашнее животное.',
+    clue: topClue, direction: 'down', length: 3
+  });
+  const extendedDictionary = [
     ...dictionary,
     { id: 'entry2', answer: 'КОТ', question: 'Домашнее животное.' },
     { id: 'entry3', answer: 'ЛЕС', question: 'Место, покрытое деревьями.' }
-  ]);
-  assert.ok(result.errors.some(error =>
+  ];
+  const terminalOnly = auditScanwordIndependently(scanword, extendedDictionary);
+  assert.ok(!terminalOnly.errors.some(error =>
+    error.code === 'RIGHT_COLUMN_ACTIONABLE_CLUE_FORBIDDEN' && error.row === 4 && error.col === 7
+  ));
+
+  scanword.grid[4][7].questionIds = ['q3'];
+  const secondCoordinates = [{ row: 5, col: 7 }, { row: 6, col: 7 }, { row: 7, col: 7 }];
+  secondCoordinates.forEach((point, index) => {
+    scanword.grid[point.row][point.col] = {
+      ...point, type: 'letter', letter: 'ЛЕС'[index], questionIds: [], wordIds: ['w3']
+    };
+  });
+  scanword.grid[8][7] = {
+    row: 8, col: 7, type: 'question', letter: null, questionIds: [], wordIds: []
+  };
+  scanword.words.push({
+    id: 'w3', entryId: 'entry3', answer: 'ЛЕС', question: 'Место, покрытое деревьями.',
+    clue: middleClue, direction: 'down', length: 3, coordinates: secondCoordinates
+  });
+  scanword.questions.push({
+    id: 'q3', wordId: 'w3', text: 'Место, покрытое деревьями.',
+    clue: middleClue, direction: 'down', length: 3
+  });
+  const reusedTerminal = auditScanwordIndependently(scanword, extendedDictionary);
+  assert.ok(reusedTerminal.errors.some(error =>
     error.code === 'RIGHT_COLUMN_ACTIONABLE_CLUE_FORBIDDEN' && error.row === 4 && error.col === 7
   ));
 });
