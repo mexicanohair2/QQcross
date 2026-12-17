@@ -385,7 +385,7 @@
   el.addEventListener("pointerdown",e=>{
    if(Date.now()<stormCloudUntil)return;
    if(e.button!==0&&e.pointerType==="mouse")return;
-   drag={x:e.clientX,y:e.clientY,left:el.offsetLeft,top:el.offsetTop,moved:false,distance:0,reversals:0,lastX:0,lastY:0};
+   resetCursorTracking();drag={x:e.clientX,y:e.clientY,left:positionX,top:positionY,moved:false,distance:0,reversals:0,lastX:0,lastY:0};
    velocityX=velocityY=0;try{el.setPointerCapture?.(e.pointerId)}catch{}
    wake(false);el.classList.add("is-squished","is-touched");
   });
@@ -399,20 +399,19 @@
     const axis=Math.abs(stepX)>Math.abs(stepY)?"x":"y",step=axis==="x"?stepX:stepY,prev=axis==="x"?drag.lastX:drag.lastY;
     if(Math.abs(step)>5&&Math.abs(prev)>5&&Math.sign(step)!==Math.sign(prev))drag.reversals++;
     drag.lastX=stepX;drag.lastY=stepY;
-    const nextLeft=clamp(drag.left+dx,8,innerWidth-el.offsetWidth-8);
-    const nextTop=clamp(drag.top+dy,65,innerHeight-el.offsetHeight-70);
-    const blockers=getSafeBlockers(true),steps=Math.max(1,Math.ceil(Math.hypot(nextLeft-el.offsetLeft,nextTop-el.offsetTop)/12));
+    const nextLeft=clamp(drag.left+dx,8,innerWidth-cloudWidth-8);
+    const nextTop=clamp(drag.top+dy,65,innerHeight-cloudHeight-70);
+    const blockers=getSafeBlockers(true),steps=Math.max(1,Math.ceil(Math.hypot(nextLeft-positionX,nextTop-positionY)/12));
     let pathIsSafe=true;
     for(let i=1;i<=steps;i++){
-     const progress=i/steps,checkX=el.offsetLeft+(nextLeft-el.offsetLeft)*progress,checkY=el.offsetTop+(nextTop-el.offsetTop)*progress;
-     if(!safeSpot(checkX,checkY,el.offsetWidth||88,el.offsetHeight||76,blockers)){pathIsSafe=false;break;}
+     const progress=i/steps,checkX=positionX+(nextLeft-positionX)*progress,checkY=positionY+(nextTop-positionY)*progress;
+     if(!safeSpot(checkX,checkY,cloudWidth,cloudHeight,blockers)){pathIsSafe=false;break;}
     }
     // A drag must not sweep across a control, even when pointer events arrive
     // in large jumps. Keep the last safe position until the path is clear.
     if(!pathIsSafe)return;
-    el.style.left=nextLeft+"px";
-    el.style.top=nextTop+"px";
-    targetX=el.offsetLeft;targetY=el.offsetTop;
+    setCloudPosition(nextLeft,nextTop);
+    targetX=positionX;targetY=positionY;
     el.classList.add("is-dragging");
     const pullX=Math.abs(dx),pullY=Math.abs(dy),stretch=clamp(Math.max(pullX,pullY)*.0022,0,.46),horizontal=pullX>=pullY;
      el.style.setProperty("--cloud-squash-x",String(horizontal?1+stretch:1-stretch*.48));
@@ -443,16 +442,18 @@
    }else if(info.distance>190){
     lastTap=null;
     velocityX=(Math.random()-.5)*2;velocityY=-1.8;
-    targetX=el.offsetLeft+(Math.random()-.5)*90;targetY=el.offsetTop-25;
+    targetX=positionX+(Math.random()-.5)*90;targetY=positionY-25;
    }
    if(info.moved){if(info.distance>=40){clearTimeout(spinTimer);el.classList.add("is-spun");spinTimer=setTimeout(()=>el.classList.remove("is-spun"),800)}suppressClick=true;setTimeout(()=>{suppressClick=false},0)}
+   startAnimation();
    resetIdle();
   });
   el.addEventListener("pointercancel",()=>{drag=null;ensureSafePlacement();lastTap=null;clearTimeout(spinTimer);el.classList.remove("is-spun","is-touched","is-squished","is-dragging");el.style.setProperty("--cloud-squash-x","1");el.style.setProperty("--cloud-squash-y","1");el.style.setProperty("--drag-x","0deg");el.style.setProperty("--drag-y","0deg");resetIdle()});
-  document.addEventListener("visibilitychange",()=>{el.classList.toggle("is-paused",document.hidden);if(!document.hidden){startAnimation();schedule();resetIdle()}else{stopAnimation();clearInterval(moveTimer)}});
-  window.addEventListener("resize",()=>{positionReplyBubble();el.style.left=clamp(el.offsetLeft,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(el.offsetTop,65,innerHeight-el.offsetHeight-70)+"px";velocityX=velocityY=0;relocateSafely();targetX=parseFloat(el.style.left)||0;targetY=parseFloat(el.style.top)||0});
-  el.style.left=Math.max(10,innerWidth-(el.offsetWidth||90)-22)+"px";el.style.top=Math.max(76,innerHeight-(el.offsetHeight||76)-120)+"px";
-  targetX=parseFloat(el.style.left);targetY=parseFloat(el.style.top);relocateSafely();targetX=parseFloat(el.style.left);targetY=parseFloat(el.style.top);startAnimation();
+  document.addEventListener("visibilitychange",()=>{el.classList.toggle("is-paused",document.hidden);if(!document.hidden){startAnimation();schedule();resetIdle()}else{resetCursorTracking();stopAnimation();clearInterval(moveTimer)}});
+  window.addEventListener("resize",()=>{measureCloud();resetCursorTracking();setCloudPosition(clamp(positionX,8,innerWidth-cloudWidth-8),clamp(positionY,65,innerHeight-cloudHeight-70));velocityX=velocityY=0;safeBlockerCacheAt=0;relocateSafely();targetX=positionX;targetY=positionY;positionReplyBubble()});
+  measureCloud();
+  setCloudPosition(Math.max(10,innerWidth-cloudWidth-22),Math.max(76,innerHeight-cloudHeight-120));
+  targetX=positionX;targetY=positionY;relocateSafely();targetX=positionX;targetY=positionY;
   const appRoot=document.getElementById("app");
   if(appRoot&&window.MutationObserver){let layoutTimer=0;const layoutObserver=new MutationObserver(()=>{clearTimeout(layoutTimer);layoutTimer=setTimeout(relocateSafely,180)});layoutObserver.observe(appRoot,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden","aria-hidden"]})}
   resetIdle();schedule();
