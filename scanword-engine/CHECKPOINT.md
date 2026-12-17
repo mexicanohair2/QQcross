@@ -79,3 +79,18 @@ Status: in_progress — center-five topology repair submitted for CI; full gener
 
 ## Immediate next action
 Create a fresh PR event for the refined head (or otherwise obtain a workflow run for the exact latest SHA), inspect the new unit and scanword verification results, and continue fixing the topology algorithm. The center-five patch is not accepted until both the unit suite and independent 20-board gate pass.
+
+
+## Verification update — expanded scaffold candidate and right-edge semantics
+- PR #194 head `012efaa0d7e52a6cf5720ea5d87e2250de652d40` added 13 scaffold masks from earlier center-five work (16 ordinary masks total).
+- PR #194 engine suite: 86/87 passed. The sole failure was a seed-1 mask with a question cell at the right edge that could start a DOWN answer; the previous test also banned all right-edge question cells, including legitimate terminal endpoints.
+- PR #195 branch `generator/p0-center-five-right-edge-guard-20261218`, head before this checkpoint update `57621e4aa3dcd2af5c0eae952660854b20b7690b`:
+  - Production topology preflight now rejects a rightmost-column question cell that can start a DOWN answer.
+  - The seeded test now checks the semantic rule: no actionable right-edge starts, while sparse terminal-only right-edge cells remain allowed; it also rejects a full right-edge question strip.
+- PR #195 CI at observation:
+  - Party tests: PASS.
+  - Repository validation: in progress.
+  - Scanword unit tests: queued.
+  - Scanword verification: in progress; seeded topology and later gates not yet reported.
+- No current-head engine or independent 20-board result is yet claimed.
+- The previous mainline center-five candidate had 86/87 engine tests passing; topology diversity remains the key unresolved gate until PR #195 completes.
