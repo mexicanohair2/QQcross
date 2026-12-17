@@ -55,3 +55,31 @@ Status: blocked on requirements and dictionary; independent QA maintenance in pr
 3. Run the new independent-validator suite on the reconciled QA head and confirm the five-center regression test passes.
 4. Continue P0 duplicate-clue ownership and central-minimum checks without changing the validator to accept invalid geometry.
 5. Once dictionary feasibility and topology are approved, rerun unit, topology, independent QA, 20-board, 50/100-board, seeded stress and browser gates.
+
+
+## Fresh restore update — 2026-12-17 (after checkpoint commit 22a95e43)
+- Rechecked repository default branch (main), open PRs, open issues, branch names, PR #177/#178/#179 metadata, PR #179 patch/comments, and current-head workflow runs.
+- PR #179 is the active narrow P0 repair candidate:
+  - branch: fix/generator-single-outgoing-clue-20261217
+  - HEAD: d731f98c3f139be0424ddfab41ae40bf92dde96a
+  - base: main at 5fd79120f19a57fbe9bcf28e2e740b8f3365c570
+  - Draft, not merged.
+  - Changes: CSP reserves a clue cell after its first outgoing direction; generator sets requireEveryClueStarts=true; production validator rejects cross-axis duplicate starts and question cells without outgoing answers; regression tests added.
+- PR #179 CI evidence on that head:
+  - Scanword engine unit tests: PASS (workflow 50060433322).
+  - Validate QQcross: PASS (50060433395).
+  - Integrated party game tests: PASS (50060433298).
+  - Scanword verification: FAIL at compatible 11-letter answer/CSP generation before topology audit and 20-board gate (50060433394). Diagnostics include NO_VALID_SCANWORD, NO_CSP_SOLUTION, BACKTRACK_EXHAUSTED, EMPTY_CANDIDATE_DOMAIN and CLUE_WITHOUT_OUTGOING_SLOT.
+  - Desktop and mobile Playwright: FAIL (50060433510); 16 failures in each browser project, many blocked on missing .game-screen/.scanword-board. This is not accepted as a generator-only defect; classify with UI/integration owner.
+  - No 20/100 independent-board acceptance and no 10,000 seeded stress acceptance on this head.
+- PR #177 remains Draft, generator/g1-v23-ci-final-20261216 at 60490a7d158f1467606baa7629e1c9a415a76336; its documented v2.3 top-right third 11-letter structural path conflicts with the two-special-answer requirement and remains blocked.
+- PR #178 remains Draft; latest head 22a95e43f311a6c54879f5e6705b0b0ad4b3423e, base generator/g1-v23-ci-final-20261216. The validator code head a271735f... passed workflow 50128291196: 18/18 tests, smoke syntax and no-production-import checks. The later commit only updated this checkpoint. The PR branch remains divergent from current generator branch; no merge or rebase performed.
+- Independent validator currently enforces the five-central-clue minimum and checks one outgoing answer per clue, including cross-direction duplicates. Its fixtures also explicitly encode the structural right-edge 11-letter slot; this is a topology-profile decision that must be reconciled with the owner-approved specification before acceptance. No attempt was made to resolve that conflict.
+- No production/main/Pages/Supabase changes, merges, deployments, paid resources, or secret changes.
+
+## Next actionable sequence
+1. Keep PR #179 Draft; use its passing unit tests as targeted evidence only, not as full generator acceptance.
+2. Coordinate with generator/topology owner on redesign for single outgoing ownership and zero orphan clue cells; do not make further blind retries.
+3. Obtain owner decision on 11-letter count and top-right/right-edge contract; then align topology builder, production validator, independent validator, and fixtures to the same explicitly versioned profile.
+4. Ask Dictionary Engineering for verified 11-letter candidates and complete crossing feasibility only after the topology profile is approved.
+5. Re-run engine unit tests, scanword verification, topology preflight, independent 20-board gate, 100-board batch, seeded stress, and browser regression in that order.
