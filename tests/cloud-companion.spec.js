@@ -75,6 +75,13 @@ test("Cloud companion connects, keeps memory automatic, and supports follow-up q
   await expect(overlay).toBeHidden();
   const replyBubble = page.locator("#qq-cloud-reply");
   await expect(replyBubble).toBeVisible();
+  await expect.poll(async () => {
+    const bubble = await replyBubble.boundingBox();
+    const cloud = await page.locator("#qq-cloud-companion").boundingBox();
+    return !!bubble && !!cloud && Math.abs((bubble.x + bubble.width / 2) - (cloud.x + cloud.width / 2)) < 8;
+  }).toBe(true);
+  expect(await replyBubble.evaluate(node => Boolean(node.style.top) && !node.style.bottom)).toBe(true);
+  await expect(page.locator("#qq-cloud-companion")).toHaveClass(/is-speaking/);
   const firstTypedFrame = await replyBubble.locator(".qq-cloud-reply-text").textContent();
   expect(firstTypedFrame.length).toBeLessThan("Помню твои предпочтения.".length);
   await expect(replyBubble).toContainText("Помню твои предпочтения.");
