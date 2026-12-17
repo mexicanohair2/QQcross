@@ -1,0 +1,59 @@
+# Generator Core checkpoint
+
+Timestamp: 2026-12-18T00:25:00+03:00
+Area: Generator Core / Generator QA
+Status: in_progress — center-five topology repair submitted for CI; full generator acceptance remains blocked.
+
+## Restored source state
+- Repository: mexicanohair2/QQCross
+- Default branch: main
+- Main SHA at restore: 5fd79120f19a57fbe9bcf28e2e740b8f3365c570
+- Active mainline specification: docs/QQCROSS_SCANWORD_ENGINE_MASTER_PROMPT.md
+- Generator implementation: scanword-engine/src/{topology-builder.js,topology.js,csp.js,generator.js,validator.js}
+- Engine test command: `cd scanword-engine && npm test`
+- Root scripts: `npm run test:scanword`; CI also runs dictionary audit, repository validation, party tests and Playwright where configured.
+- No CHECKPOINT.md was present at repository root on main.
+
+## Specification conflict
+- Current mainline master prompt defines one optional 11-letter DOWN answer from (0,1), scheduled around 25% of successful boards.
+- Historical ETALON v2.3 / older QA branch defines two mandatory 11-letter DOWN answers from (0,1) and (0,2) on every board.
+- These profiles are incompatible. This repair does not alter special-answer policy; no historical profile was silently adopted. Owner-level reconciliation remains required before changing that contract.
+
+## P0 evidence
+- Issue #141 remains open: https://github.com/mexicanohair2/QQCross/issues/141
+- PR #179 remains Draft, head 69ef3ebfd0a5a6ac585f9f4d46b18d2cd67a8c3d.
+- PR #179 enforces one outgoing answer per clue cell in CSP and production validation, but current topology scaffolds can expose multiple geometric slots from one clue start.
+- PR #189 reports that the candidate still has requireEveryClueStarts:false and the topology builder's center minimum is three.
+- Independent mainline audit PR #188 reports the corrected 20-board gate at workflow 50146044343: production validator 20/20, independent validator 0/20, joint 0/20. Distinct boards 20/20; five special answers generated 5/5; median 301 ms, p95 425 ms. Independent failures include duplicate outgoing clue starts on 20/20, fewer than five center clues on 10/20, and actionable right-edge question cells on 10/20.
+- Static independent validator tests on PR #188 passed 19/19, but this is not generated-board acceptance.
+
+## Work performed in this checkpoint branch
+- Branch: generator/p0-center-five-mainline-20261218
+- Based on main SHA 5fd79120f19a57fbe9bcf28e2e740b8f3365c570
+- Draft PR #191: https://github.com/mexicanohair2/QQCross/pull/191
+- Code changes:
+  - scanword-engine/src/topology-builder.js: accepted mutated topology now requires at least five center question cells (rows 3–8, columns 3–5); seed masks can begin at the existing lower count so the bounded mutator can add a valid center clue; special layouts mutate only when needed.
+  - scanword-engine/tests/topology.test.js: seeded ordinary topologies now assert five center clues; special topology test starts from a four-center scaffold and asserts five after mutation.
+- No production generator merge, deployment, Pages, Supabase, dictionary, UI or secret changes.
+
+## Verification
+- GitHub Actions for PR #191 head 942e0c7609e29d860c3a47353b3215056e31dc2c were triggered.
+- At checkpoint creation, check runs were queued/in progress; no pass/fail results are claimed yet.
+- No local tests were run in this environment.
+- PR #179 earlier CI on head 69ef3ebfd0a5a6ac585f9f4d46b18d2cd67a8c3d: scanword unit PASS, repository validation PASS, party tests PASS, scanword verification FAIL, Playwright FAIL.
+- PR #179's earlier scanword verification run 50136710395 is reported as failing special slot special-eleven:0,1>bottom-boundary with EMPTY_CANDIDATE_DOMAIN / NO_CSP_SOLUTION / BACKTRACK_EXHAUSTED.
+
+## Risks and blockers
+1. The five-center topology patch has not yet passed CI.
+2. Five center clues alone do not repair duplicate outgoing ownership or right-edge clue starts.
+3. CSP's one-outgoing ownership rule must remain strict; do not weaken it to recover feasibility.
+4. The independent 20-board gate must pass 20/20 before acceptance.
+5. The 11-letter profile conflict remains a specification decision, not an engineering guess.
+
+## Next actions
+1. Read all PR #191 checks; fix failures without weakening invariants.
+2. Run the independent 20-board gate against the resulting generator candidate.
+3. Redesign scaffold/slot geometry to eliminate duplicate clue starts and forbidden actionable right-edge cells while preserving connected letter crossings.
+4. Review the requireEveryClueStarts:false behavior against the terminal-endpoint contract before changing it; do not blindly set it true.
+5. After 20/20 independent acceptance, run 100 sequential boards, seeded reproducibility/diversity, then 10,000 seeded stress attempts.
+6. Keep PRs #179, #188, #189, #190 and #191 Draft/unmerged pending independent review and complete acceptance.
