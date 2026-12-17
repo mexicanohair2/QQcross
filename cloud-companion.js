@@ -84,6 +84,7 @@
   const hideInput=()=>{if(panel.contains(document.activeElement))document.activeElement.blur();panel.hidden=true;panel.setAttribute("aria-hidden","true");};
   const closePanel=()=>{panel.hidden=true;panel.setAttribute("aria-hidden","true");const content=panel.querySelector(".qq-cloud-chat-content");if(content){content.replaceChildren();delete content.dataset.ready;}el.focus({preventScroll:true});resetIdle();};
   const openPanel=(prefillText="")=>{
+   resetCursorTracking();
    clearTimeout(replyTimer);replyBubble.hidden=true;el.classList.remove("is-speaking");
    const content=panel.querySelector(".qq-cloud-chat-content");
    if(content&&content.dataset.ready!=="true"){content.innerHTML=window.QQQuantumAI?.markup?.()||'<p class="qq-cloud-chat-unavailable">Не удалось загрузить чат. Обнови игру.</p>';content.dataset.ready="true";}
@@ -199,8 +200,11 @@
    for(const candidate of candidates){
     const x=clamp(candidate.x,pad,maxX),y=clamp(candidate.y,65,maxY);
     const centerX=x+w/2,centerY=y+h/2;
-    if(Math.hypot(centerX-cx,centerY-cy)<Math.min(w,h)*.48)continue;
-    if(safeSpot(x,y,w,h,blockers))return{x,y};
+    if(Math.hypot(centerX-cx,centerY-cy)<Math.min(w,h)*.48||!safeSpot(x,y,w,h,blockers))continue;
+    const steps=Math.max(1,Math.ceil(Math.hypot(x-positionX,y-positionY)/18));
+    let pathIsSafe=true;
+    for(let i=1;i<=steps;i++){const t=i/steps;if(!safeSpot(positionX+(x-positionX)*t,positionY+(y-positionY)*t,w,h,blockers)){pathIsSafe=false;break;}}
+    if(pathIsSafe)return{x,y};
    }
    return null;
   }
@@ -264,6 +268,7 @@
    const maxX=Math.max(8,innerWidth-cloudW-8),maxY=Math.max(65,innerHeight-cloudH-70);
    if(!safeSpot(nx,ny,cloudW,cloudH,blockers)){
     velocityX=velocityY=0;el.querySelector(".qq-cloud-svg").style.pointerEvents="auto";el.classList.remove("is-obstructed");
+    if(cursorFollowing){targetX=positionX;targetY=positionY;el.classList.remove("is-gliding");lastFrame=0;return;}
     chooseDestination(blockers);
     if(!raf)raf=requestAnimationFrame(animate);
     return;
@@ -294,7 +299,7 @@
    if(!paused()&&!raf&&(force||moving)){lastFrame=0;el.classList.add("is-moving");raf=requestAnimationFrame(animate);}
   }
   function stopAnimation(){if(raf){cancelAnimationFrame(raf);raf=0}lastFrame=0;el.classList.remove("is-moving")}
-  const onMotionPreferenceChange=()=>{if(paused()){stopAnimation();clearInterval(moveTimer);clearTimeout(ambientTimer);clearTimeout(poseTimer)}else{startAnimation();schedule();resetIdle()}};
+  const onMotionPreferenceChange=()=>{if(paused()){resetCursorTracking();stopAnimation();clearInterval(moveTimer);clearTimeout(ambientTimer);clearTimeout(poseTimer)}else{startAnimation();schedule();resetIdle()}};
   if(motionQuery?.addEventListener)motionQuery.addEventListener("change",onMotionPreferenceChange);else motionQuery?.addListener?.(onMotionPreferenceChange);
   let previousAmbientExpression="",previousAmbientPose="";
   const chooseVaried=(items,previous)=>{const choices=items.filter(item=>item!==previous);return choices[Math.floor(Math.random()*choices.length)]||items[0]};
@@ -364,7 +369,7 @@
    anger=100;stormCloudUntil=Date.now()+18000;clearTimeout(angerDecayTimer);
    el.classList.add("is-storm-cloud","is-furious");el.classList.remove("is-irritated","is-angry","is-happy","is-love");
    moodState="furious";ambientMood="furious";activePose="";say("ГР-Р-Р! ГРОЗА! ⚡");document.body.classList.add("qq-cloud-storming");
-   velocityX=velocityY=0;targetX=parseFloat(el.style.left)||targetX;targetY=parseFloat(el.style.top)||targetY;
+   velocityX=velocityY=0;targetX=positionX;targetY=positionY;
    clearInterval(stormStrikeTimer);strikeLightning();stormStrikeTimer=setInterval(strikeLightning,1650);
    clearTimeout(stormTimer);
    stormTimer=setTimeout(()=>{
