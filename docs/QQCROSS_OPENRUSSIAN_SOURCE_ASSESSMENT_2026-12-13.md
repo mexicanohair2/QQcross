@@ -79,3 +79,14 @@ The adapter accepts dated noun, verb and adjective TSV exports; computes SHA-256
 It intentionally does not copy English/German translations, create Russian definitions, generate clues, certify meanings, or write to production. All output is explicitly marked `quarantined_candidate_intake`.
 
 CI run #9 passed after the duplicate-row preservation correction. The test suite contains 16 tests in total. No real OpenRussian export was imported in this stage, so no dataset size or candidate count is claimed.
+
+
+## 7. Current public database link recheck — 2026-12-17
+
+The official [OpenRussian dictionary-data page](https://en.openrussian.org/dictionary-data) was rechecked on 2026-12-17. Its current TogetherDB link resolves to the public `openrussian_public` database at:
+
+- https://app.togetherdb.com/db/fwoedz5fvtwvq03v/openrussian_public
+
+The previous registry URL used a different database identifier and is now stale. The machine-readable source registry has been updated to the currently linked public database. The official page states that dumps are freshly produced nightly and confirms the CC BY-SA terms. The public database page exposes tables including `words`, `nouns`, `verbs`, `adjectives`, and `words_forms`.
+
+**Important:** this is a source-location recheck only. No table export was downloaded, no export date or checksum is claimed, and no OpenRussian records have been imported. The existing ingestion gate remains: obtain the actual CSV export, record its date, table, filename and SHA-256, then run the quarantined intake adapter. Definitions, QQCross clues, semantic certification and generator suitability remain separate review tasks.
