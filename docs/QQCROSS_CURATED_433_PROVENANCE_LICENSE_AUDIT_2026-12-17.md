@@ -14,7 +14,7 @@ This is a structural metadata inventory, not a legal opinion and not an independ
 - 0/433 records have a record-level licence field.
 - 0/433 records have a record-level provenance field.
 - 433/433 records have `validation.source_note`, but most notes describe editorial handling rather than traceable source evidence.
-- 5/433 notes contain external URLs. These support particular clue/word statements only; none establishes the licence for the curated record or its clue text.
+- 6/433 notes contain external URLs. These support particular clue/word statements only; none establishes the licence for the curated record or its clue text.
 - No record is eligible for promotion to V2 `verified` on this inventory.
 
 ## Batch metadata shape
@@ -35,8 +35,9 @@ This is a structural metadata inventory, not a legal opinion and not an independ
 | Batches 003–015 generic manual editorial review | 179 | Explicitly disclaims independent academic/lexicographic certification. |
 | Targeted clue references | 3 | `КАМЫШ`, `БОТИНКИ`, `ДИНОЗАВР`; references support the specific clue formulations, not record-level licensing. |
 | Targeted morphology reference | 1 | `ГОЛЬФЫ`; supports the lemma `ГОЛЬФ` and plural form, not record-level licensing. |
+| Lexical-hold references | 1 | `НАСТОЛЬЕ`; the found usages do not establish the proposed common-noun meaning. |
 
-The five notes containing URLs are `ШВЕЙКА`, `КАМЫШ`, `БОТИНКИ`, `ДИНОЗАВР`, and `ГОЛЬФЫ`. The `КАМЫШ` note contains two URLs. The `ГОЛЬФЫ` reference supports the lemma and inflection only.
+The six notes containing URLs are `ШВЕЙКА`, `КАМЫШ`, `БОТИНКИ`, `ДИНОЗАВР`, `ГОЛЬФЫ`, and `НАСТОЛЬЕ`. The `КАМЫШ` note contains two URLs. The `ГОЛЬФЫ` reference supports the lemma and inflection only. The two `НАСТОЛЬЕ` references document why the current candidate evidence does not establish the proposed Russian lexical meaning.
 
 ## Structural findings
 
