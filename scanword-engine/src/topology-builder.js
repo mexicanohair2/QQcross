@@ -155,9 +155,9 @@ const STANDARD_SCAFFOLD_VARIANT_10 = Object.freeze([
   '#...#..#',
   '#..#...#',
   '#...#...',
-  '#....##.',
+  '#......#',
   '#.....#.',
-  '#...#..#'
+  '#...#..#',
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_11 = Object.freeze([
@@ -170,9 +170,9 @@ const STANDARD_SCAFFOLD_VARIANT_11 = Object.freeze([
   '#...#..#',
   '#..#...#',
   '#...#...',
-  '#....##.',
+  '#......#',
   '#.....#.',
-  '#...#..#'
+  '#...#..#',
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_12 = Object.freeze([
@@ -185,9 +185,9 @@ const STANDARD_SCAFFOLD_VARIANT_12 = Object.freeze([
   '#...#..#',
   '#..#...#',
   '#...#...',
-  '#....#..',
+  '#......#',
   '#.....#.',
-  '#...#..#'
+  '#...#..#',
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_13 = Object.freeze([
@@ -200,9 +200,9 @@ const STANDARD_SCAFFOLD_VARIANT_13 = Object.freeze([
   '#...#..#',
   '#..#...#',
   '#...#...',
-  '#....#..',
+  '#......#',
   '#....##.',
-  '#...#..#'
+  '#...#..#',
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_14 = Object.freeze([
@@ -215,9 +215,9 @@ const STANDARD_SCAFFOLD_VARIANT_14 = Object.freeze([
   '#...#..#',
   '#..#...#',
   '#...#...',
-  '#....#..',
+  '#......#',
   '#.....#.',
-  '#...#..#'
+  '#...#..#',
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_15 = Object.freeze([
@@ -230,9 +230,9 @@ const STANDARD_SCAFFOLD_VARIANT_15 = Object.freeze([
   '#...#..#',
   '#..#...#',
   '#...#...',
-  '#....#..',
+  '#......#',
   '#....##.',
-  '#...#..#'
+  '#...#..#',
 ]);
 
 const STANDARD_SCAFFOLD_VARIANT_16 = Object.freeze([
@@ -245,9 +245,9 @@ const STANDARD_SCAFFOLD_VARIANT_16 = Object.freeze([
   '#...#..#',
   '#..##..#',
   '#...#...',
-  '#....##.',
+  '#......#',
   '#.....#.',
-  '#..#...#'
+  '#..#...#',
 ]);
 
 const SCAFFOLD_VARIANTS = Object.freeze([
