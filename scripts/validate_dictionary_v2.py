@@ -63,7 +63,10 @@ def validate_record(r: object, i: int) -> list[str]:
     if not answer_is_valid: fail(e, p, "answer must contain Cyrillic letters only")
     else:
         if not 2 <= len(a) <= 64: fail(e, p, "answer length must be 2..64; scanword filtering is separate")
-        if r["length"] != len(a): fail(e, p, "length mismatch")
+        if type(r["length"]) is not int:
+            fail(e, p, "length must be an integer")
+        elif r["length"] != len(a):
+            fail(e, p, "length mismatch")
         if not isinstance(n, str) or n != norm(a): fail(e, p, "normalized_answer mismatch (lowercase, ё→е)")
     if not isinstance(r["part_of_speech"], str) or r["part_of_speech"] not in PARTS: fail(e, p, "invalid part_of_speech")
     if not isinstance(r["difficulty"], str) or r["difficulty"] not in DIFFICULTIES: fail(e, p, "invalid difficulty")

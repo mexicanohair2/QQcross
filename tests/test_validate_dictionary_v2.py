@@ -85,6 +85,13 @@ class GateTests(unittest.TestCase):
     def test_bad_length(self):
         r=row(); r["length"]=5
         self.assertTrue(any("length mismatch" in x for x in v.validate_record(r,1)))
+
+    def test_length_must_be_an_integer_not_float_or_boolean(self):
+        for invalid_length in (4.0, True, "4"):
+            with self.subTest(length=invalid_length):
+                r = row()
+                r["length"] = invalid_length
+                self.assertTrue(any("length must be an integer" in x for x in v.validate_record(r, 1)))
     def test_non_cyrillic_answer(self):
         r=row(); r["answer"]="TREE"
         self.assertTrue(any("Cyrillic" in x for x in v.validate_record(r,1)))
