@@ -116,3 +116,11 @@ Create a fresh PR event for the refined head (or otherwise obtain a workflow run
 - Files changed in candidate: `scanword-engine/src/topology-builder.js`, `scanword-engine/tests/topology-diversity.test.js`.
 - No local execution is available here; CI is the execution authority. No pass result is claimed.
 - Next: trigger CI on this branch, inspect unit and 128-seed topology verification; if diversity remains below 12, add or revise validated scaffold masks without relaxing the independent right-edge rule. Then pursue duplicate outgoing clue ownership and 20/20 independent acceptance.
+
+
+## Topology diversity refinement — pending CI
+- The first PR #199 CI run after incremental center repair removed the low-short test failure: engine suite now has only one failing test, the seeded diversity gate (7 distinct topologies vs 12). Scanword verification likewise reaches the 128-seed gate and reports 7 distinct topologies; it still does not reach 20-board acceptance.
+- Source inspection found that scaffold variants 10–16 each placed right-edge question cells at rows 6, 7 and 11. The row-7 to row-11 gap created an actionable DOWN slot from the right edge, so the independent right-edge guard rejected all seven variants.
+- Follow-up commit `73db7b127882397c0a4ab6ccf012dd35eb2ceff5` changes row 9 of each of those seven masks to `#......#`. This yields right-edge question markers at rows 6, 7, 9 and 11; successive gaps are 0, 1, and 1 letter cells, so no right-edge DOWN answer can start. The new row-9 question is also the terminal of a six-letter horizontal slot from the left border. This is designed to preserve the sparse four-marker right-edge contract without weakening the independent validator.
+- This is a geometry-derived hypothesis pending CI; do not claim the seven masks pass until unit and seeded topology workflows confirm them.
+- Next: inspect the CI triggered by commit `73db7b127882397c0a4ab6ccf012dd35eb2ceff5`; if the diversity threshold passes, proceed to the independent 20-board gate. If not, inspect exact rejected scaffold diagnostics and revise masks rather than lowering the threshold.
