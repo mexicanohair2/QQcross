@@ -125,3 +125,20 @@ Status: needs_review — independent static contract suite created; final harden
 - Updated validator commit: `9418e009ebe2da40c346f7a803666277393faa8d`.
 - Updated test commit: `57723f48d693aab52abd869ae07e5ad9dd3f48e1`.
 - Fresh static and 20-board CI rerun is pending. Previous 20-board findings still confirm duplicate starts on 20/20, center minimum failures on 10/20, and right-edge actionable cells on 10/20; these must be reconfirmed after rerun.
+
+
+## Corrected independent 20-board rerun — authoritative result
+- Workflow run `50146044343` supersedes the first report `50145631669`; it ran after removing the overstrict generic terminal rule.
+- Production validator: **20/20 accepted**.
+- Independent validator: **0/20 accepted**.
+- Joint acceptance: **0/20**.
+- All 20 boards distinct; special 11-letter requested/generated **5/5**.
+- Median generation: **301 ms**; p95: **425 ms**.
+- Corrected independent error counts:
+  - `MULTIPLE_WORDS_FROM_CLUE_CELL`: 20 (one or more duplicate clue starts on every board).
+  - `QUESTION_CELL_MUST_HAVE_ONE_ANSWER`: 20.
+  - `INSUFFICIENT_CENTER_QUESTIONS`: 10 (10/20 boards).
+  - `RIGHT_COLUMN_ACTIONABLE_CLUE_FORBIDDEN`: 10 (10/20 boards).
+- The corrected report contains no generic terminal/actionable collision finding. The earlier 126 count is superseded and must not be reported as a defect.
+- The independent gate failed at the strict 20/20 assertion; artifact upload succeeded (artifact ID `17157564549`).
+- Root P0 remains confirmed: duplicate outgoing starts on every board, center-five failure on half, and right-edge actionable cells on half.
