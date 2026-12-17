@@ -220,4 +220,13 @@ class GateTests(unittest.TestCase):
         r["certification"]["reviewer_id"]="editor-3"
         self.assertTrue(any("must match independent_editorial_review" in x for x in v.validate_record(r,1)))
 
+
+    def test_created_at_accepts_rfc3339_fractional_seconds(self):
+        for value in (
+            "2026-12-17T12:00:00.123Z",
+            "2026-12-17T12:00:00.123456+03:00",
+        ):
+            with self.subTest(value=value):
+                self.assertTrue(v.valid_datetime(value))
+
 if __name__=="__main__": unittest.main()
