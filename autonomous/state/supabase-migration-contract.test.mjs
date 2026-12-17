@@ -28,7 +28,13 @@ test("append RPC uses fixed search_path, task-level transaction lock and atomic 
   assert.match(sql, /insert into private\.qqcross_autonomous_events[\s\S]*?insert into private\.qqcross_autonomous_task_projection/i);
   assert.match(sql, /update private\.qqcross_autonomous_task_projection/i);
   assert.match(sql, /idempotency key already used for a different event/i);
-  assert.match(sql, /event timestamp moved backwards/i);\n  assert.match(sql, /task\.assigned requires queued status/i);\n  assert.match(sql, /task\.started requires assigned status/i);\n  assert.match(sql, /task\.assigned requires worker_id/i);\n  assert.match(sql, /task\.started requires run_id/i);\n  assert.match(sql, /invalid task status transition/i);\n  assert.match(sql, /pg_advisory_xact_lock[\\s\\S]*?for update/i);
+  assert.match(sql, /event timestamp moved backwards/i);
+  assert.match(sql, /task\.assigned requires queued status/i);
+  assert.match(sql, /task\.started requires assigned status/i);
+  assert.match(sql, /task\.assigned requires worker_id/i);
+  assert.match(sql, /task\.started requires run_id/i);
+  assert.match(sql, /invalid task status transition/i);
+  assert.match(sql, /pg_advisory_xact_lock[\s\S]*?for update/i);
 });
 
 test("RPC input validation rejects null schema, event type and status", () => {
