@@ -1,5 +1,6 @@
 const SAFE_REF = /^[A-Za-z0-9._/-]{1,255}$/;
 const SAFE_INPUT_KEY = /^[A-Za-z_][A-Za-z0-9_-]{0,63}$/;
+const PROTECTED_REFS = new Set(["main", "master", "production", "prod"]);
 
 function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -32,6 +33,9 @@ export function createGitHubActionsAdapter({ owner, repo, token, allowedWorkflow
       if (!allowlist.has(id)) throw new Error("workflow is not in the configured allowlist");
       if (typeof ref !== "string" || !SAFE_REF.test(ref) || ref.startsWith("/") || ref.endsWith("/") || ref.includes("..") || ref.includes("//")) {
         throw new TypeError("ref must be a valid branch or tag name");
+      }
+      if (PROTECTED_REFS.has(ref.toLowerCase())) {
+        throw new Error("dispatch to protected production refs is prohibited");
       }
       const safeInputs = validateInputs(inputs);
       const response = await fetchImpl(
