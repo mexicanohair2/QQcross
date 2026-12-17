@@ -358,3 +358,87 @@ test("Desktop render telemetry records frame pacing, long tasks and page weight"
   expect(metrics.sampleCount).toBeGreaterThanOrEqual(250);
   expect(metrics.domElements).toBeGreaterThan(0);
 });
+
+
+test("Cloud visibility changes do not accumulate movement intervals", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chromium", "Desktop companion visibility lifecycle check");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("#qq-cloud-companion")).toBeVisible();
+
+  const result = await page.evaluate(async () => {
+    const cloud = document.querySelector("#qq-cloud-companion");
+    const companion = window.QQCloudCompanion;
+    if (!cloud || !companion) return { available: false };
+
+    let hidden = false;
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      get: () => hidden
+    });
+
+    const nativeSetInterval = window.setInterval.bind(window);
+    const nativeClearInterval = window.clearInterval.bind(window);
+    const movementIntervals = new Set();
+    window.setInterval = (callback, delay, ...args) => {
+      const id = nativeSetInterval(callback, delay, ...args);
+      if (Number(delay) === 15000) movementIntervals.add(id);
+      return id;
+    };
+    window.clearInterval = id => {
+      movementIntervals.delete(id);
+      return nativeClearInterval(id);
+    };
+
+    const cycles = [];
+    for (let cycle = 0; cycle < 8; cycle += 1) {
+      hidden = true;
+      document.dispatchEvent(new Event("visibilitychange"));
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      const hiddenState = {
+        pausedClass: cloud.classList.contains("is-paused"),
+        animationActive: companion.getState().animationActive,
+        movementIntervals: movementIntervals.size
+      };
+
+      hidden = false;
+      document.dispatchEvent(new Event("visibilitychange"));
+      await new Promise(resolve => setTimeout(resolve, 40));
+      const visibleState = {
+        pausedClass: cloud.classList.contains("is-paused"),
+        animationActive: companion.getState().animationActive,
+        movementIntervals: movementIntervals.size
+      };
+      cycles.push({ hidden: hiddenState, visible: visibleState });
+    }
+
+    const stableReferences =
+      document.querySelector("#qq-cloud-companion") === cloud &&
+      window.QQCloudCompanion === companion;
+    const finalState = {
+      stableReferences,
+      cycles,
+      activeMovementIntervals: movementIntervals.size
+    };
+
+    hidden = true;
+    document.dispatchEvent(new Event("visibilitychange"));
+    for (const id of movementIntervals) nativeClearInterval(id);
+    movementIntervals.clear();
+    window.setInterval = nativeSetInterval;
+    window.clearInterval = nativeClearInterval;
+    return finalState;
+  });
+
+  expect(result.available).not.toBe(false);
+  expect(result.stableReferences).toBe(true);
+  expect(result.cycles).toHaveLength(8);
+  expect(result.cycles.every(cycle =>
+    cycle.hidden.pausedClass &&
+    !cycle.hidden.animationActive &&
+    cycle.hidden.movementIntervals === 0 &&
+    !cycle.visible.pausedClass &&
+    cycle.visible.movementIntervals === 1
+  )).toBe(true);
+  expect(result.activeMovementIntervals).toBe(1);
+});
