@@ -79,6 +79,7 @@ test('recognizes only the exact eleven-letter bottom boundary exception', () => 
   const special = result.slots.find(item => item.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY');
 
   assert.ok(special);
+  assert.ok(result.topology.metrics.centerQuestionCells >= 5);
   assert.equal(special.length, 11);
   assert.deepEqual(special.coordinates[0], { row: 1, col: 1 });
   assert.deepEqual(special.coordinates[10], { row: 11, col: 1 });
@@ -206,7 +207,7 @@ test('generates varied, connected topologies rather than one fixed board layout'
 });
 
 test('offers the exact optional eleven-letter vertical boundary slot', () => {
-  const result = generateTopology({ seed: 123, includeSpecialEleven: true, maxAttempts: 128 });
+  const result = generateTopology({ seed: 123, includeSpecialEleven: true, maxAttempts: 128, specialSplitRows: [1, 2, 3] });
   assert.equal(result.ok, true);
   const special = result.topology.slots.find(slot => slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY');
   assert.ok(special);
