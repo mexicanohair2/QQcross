@@ -69,6 +69,16 @@ test("Cloud companion connects, keeps memory automatic, and supports follow-up q
 
 
   await expect(overlay.locator("#qqQuantumVoice")).toBeVisible();
+  // Observe every rendered reply frame instead of sampling one arbitrary
+  // wall-clock instant; the 18 ms typewriter timer may finish between awaits.
+  await page.evaluate(() => {
+    const target = document.querySelector("#qq-cloud-reply .qq-cloud-reply-text");
+    window.__cloudTypingFrames = [];
+    window.__cloudTypingObserver = new MutationObserver(() => {
+      window.__cloudTypingFrames.push(target.textContent || "");
+    });
+    window.__cloudTypingObserver.observe(target, { childList: true, characterData: true, subtree: true });
+  });
   await overlay.locator("#qqQuantumPrompt").fill("Что ты помнишь?");
   await overlay.locator("#qqQuantumSend").click();
   await expect(overlay.locator(".qq-quantum-message.is-assistant").last()).toContainText("Помню твои предпочтения.");
@@ -78,8 +88,11 @@ test("Cloud companion connects, keeps memory automatic, and supports follow-up q
   await expect.poll(async()=>{const bubble=await replyBubble.boundingBox(),cloud=await page.locator("#qq-cloud-companion").boundingBox();return !!bubble&&!!cloud&&Math.abs((bubble.x+bubble.width/2)-(cloud.x+cloud.width/2))<8;}).toBe(true);
   expect(await replyBubble.evaluate(el=>Boolean(el.style.top)&&!el.style.bottom)).toBe(true);
   await expect(page.locator("#qq-cloud-companion")).toHaveClass(/is-speaking/);
-  const firstTypedFrame = await replyBubble.locator(".qq-cloud-reply-text").textContent();
-  expect(firstTypedFrame.length).toBeLessThan("Помню твои предпочтения.".length);
+  const typingFrames = await page.evaluate(() => {
+    window.__cloudTypingObserver?.disconnect();
+    return window.__cloudTypingFrames || [];
+  });
+  expect(typingFrames.some(frame => frame.length > 0 && frame.length < "Помню твои предпочтения.".length)).toBe(true);
   await expect(replyBubble).toContainText("Помню твои предпочтения.");
   const automaticWrite = await page.evaluate(() => window.__cloudMemoryWrites.at(-1));
   expect(automaticWrite.memory_enabled).toBe(true);
