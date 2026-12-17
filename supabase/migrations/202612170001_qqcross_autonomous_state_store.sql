@@ -103,6 +103,12 @@ begin
   if v_event_type = 'task.created' and v_payload->>'status' is distinct from 'queued' then
     raise exception 'new tasks must start queued' using errcode = '22023';
   end if;
+  if v_event_type = 'task.assigned' and nullif(btrim(v_payload->>'worker_id'), '') is null then
+    raise exception 'task.assigned requires worker_id' using errcode = '22023';
+  end if;
+  if v_event_type = 'task.started' and nullif(btrim(v_payload->>'run_id'), '') is null then
+    raise exception 'task.started requires run_id' using errcode = '22023';
+  end if;
 
   if v_event_type = 'task.status_changed' then
     v_status := v_payload->>'status';
