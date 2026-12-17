@@ -146,6 +146,11 @@ test('every scaffold satisfies full borders, exact clue ownership, two 11-letter
       && slot.clueCell.row === 0 && [1, 2].includes(slot.clueCell.col)
     );
     assert.equal(mandatory.length, 2);
+    assert.equal(
+      slots.filter(slot => slot.length === 11).length,
+      2,
+      'No top-row clue outside columns 1 and 2 may create a third 11-letter slot.'
+    );
     assert.ok(result.metrics.centerQuestionCells >= 6);
   }
 });
