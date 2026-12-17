@@ -600,7 +600,7 @@ test('assembler rejects using the lower-right terminal cell as a clue', () => {
 });
 
 
-test('validator rejects a question cell used only as an answer terminal', () => {
+test('validator accepts a registered terminal question but rejects an unlinked clue cell', () => {
   const grid = createEmptyGrid().map(row => row.map(cell => ({
     ...cell, type: 'letter', letter: 'А', questionIds: [], wordIds: []
   })));
@@ -611,6 +611,10 @@ test('validator rejects a question cell used only as an answer terminal', () => 
   };
   grid[1][4] = {
     row: 1, col: 4, type: 'question', letter: null,
+    questionIds: [], wordIds: []
+  };
+  grid[2][4] = {
+    row: 2, col: 4, type: 'question', letter: null,
     questionIds: [], wordIds: []
   };
   const coordinates = [
@@ -634,7 +638,8 @@ test('validator rejects a question cell used only as an answer terminal', () => 
     }]
   }, [], { requireBorderClues: false, requireConnected: false });
 
-  assert.ok(result.errors.some(item => item.type === 'QUESTION_CELL_WITHOUT_OUTGOING_ANSWER'));
+  assert.ok(!result.errors.some(item => item.type === 'QUESTION_CELL_WITHOUT_OUTGOING_ANSWER'));
+  assert.ok(result.errors.some(item => item.type === 'QUESTION_CELL_WITHOUT_QUESTION' && item.row === 2 && item.col === 4));
 });
 
 test('validator rejects two outgoing answers from one clue cell in different directions', () => {
