@@ -67,6 +67,11 @@ test("queue validation rejects dependency cycles", () => {
   assert.ok(errors.some(x => x.includes("dependency cycle detected")));
 });
 
-test("rejects acceptance criteria longer than schema maximum", () => {\n  const errors = validateTask(validTask({ acceptance_criteria: ["x".repeat(1001)] }));\n  assert.ok(errors.some(x => x.includes("acceptance_criteria")));\n});\n\ntest("queue validation rejects malformed envelope", () => {
+test("rejects acceptance criteria longer than schema maximum", () => {
+  const errors = validateTask(validTask({ acceptance_criteria: ["x".repeat(1001)] }));
+  assert.ok(errors.some(x => x.includes("acceptance_criteria")));
+});
+
+test("queue validation rejects malformed envelope", () => {
   assert.deepEqual(validateTaskQueue({ schema_version: 2, tasks: [] }), ["queue must be an object with schema_version 1 and a tasks array"]);
 });
