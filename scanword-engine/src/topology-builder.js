@@ -326,9 +326,11 @@ function toRoleGrid(matrix) {
 // This is a feasibility check for the CSP's one-outgoing-answer ownership rule.
 function hasUniqueClueOwnership(slots) {
   const options = slots.map(slot => [...new Set(
-    (slot.directionOptions ?? []).map(option =>
-      option.clueCell.row + ',' + option.clueCell.col
-    )
+    (slot.directionOptions ?? [])
+      // Match only production directions. LEFT/UP are not valid fallback
+      // owners and must never make an impossible topology look feasible.
+      .filter(option => option.direction === 'right' || option.direction === 'down')
+      .map(option => option.clueCell.row + ',' + option.clueCell.col)
   )]);
   if (options.some(cells => cells.length === 0)) return false;
   options.sort((a, b) => a.length - b.length);
