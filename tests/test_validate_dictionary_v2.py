@@ -30,6 +30,30 @@ class GateTests(unittest.TestCase):
         schema=v.json.loads(schema_path.read_text(encoding="utf-8"))
         self.assertIs(schema["properties"]["source_refs"]["items"].get("additionalProperties"), False)
 
+    def test_definitions_clues_and_generator_compatibility_reject_unknown_fields(self):
+        cases = (
+            ("definitions", "unexpected_definition_field", "unknown definition fields"),
+            ("clues", "unexpected_clue_field", "unknown clue fields"),
+            ("generator_compatibility", "unexpected_compatibility_field", "unknown generator_compatibility fields"),
+        )
+        for field, extra, expected in cases:
+            with self.subTest(field=field):
+                r=row()
+                if field == "definitions":
+                    r[field][0][extra] = True
+                elif field == "clues":
+                    r[field][0][extra] = True
+                else:
+                    r[field][extra] = True
+                errors=v.validate_record(r,1)
+                self.assertTrue(any(expected in x for x in errors))
+
+        schema_path=v.Path(__file__).parents[1]/"schemas"/"dictionary-entry-v2.schema.json"
+        schema=v.json.loads(schema_path.read_text(encoding="utf-8"))
+        self.assertIs(schema["properties"]["definitions"]["items"].get("additionalProperties"), False)
+        self.assertIs(schema["properties"]["clues"]["items"].get("additionalProperties"), False)
+        self.assertIs(schema["properties"]["generator_compatibility"].get("additionalProperties"), False)
+
     def test_candidate_valid(self): self.assertEqual(v.validate_record(row(),1),[])
     def test_all_non_verified_statuses_keep_legacy_minimum_fields(self):
         for status in ("candidate", "lexical_review", "editorial_review", "needs_revision", "quarantine", "rejected"):
