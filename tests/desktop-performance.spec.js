@@ -56,7 +56,7 @@ test("Cloud positioning does not retain obsolete left/top transitions or layer h
   });
   expect(result.transitionProperty.split(",").map(value => value.trim())).not.toContain("left");
   expect(result.transitionProperty.split(",").map(value => value.trim())).not.toContain("top");
-  expect(result.willChange).not.toMatch(/(?:^|\\s)(?:left|top)(?:\\s|$)/);
+  expect(result.willChange).not.toMatch(/(?:^|\s)(?:left|top)(?:\s|$)/);
   expect(result.translate).toContain("160px");
 });
 
