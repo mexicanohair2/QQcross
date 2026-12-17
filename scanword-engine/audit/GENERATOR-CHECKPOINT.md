@@ -155,3 +155,15 @@ Status: needs_review — independent static contract suite created; final harden
 - All five `(0,1)` duplicate-start cases coincide with the five scheduled special 11-letter boards. The special DOWN answer and another outgoing answer are both assigned to the same clue cell.
 - The 10 right-edge actionable cells are exactly `(4,7)` and `(8,7)` on each of the five special boards; both have a registered terminal marker but also start an outgoing answer, which is forbidden by the right-edge contract.
 - The 10 center failures each have exactly four central question cells (minimum is five).
+
+
+## Candidate branch QA — PR #179
+- Created isolated QA branch `qa/independent-pr179-20261217` from PR #179 head `69ef3ebfd0a5a6ac585f9f4d46b18d2cd67a8c3d`.
+- Opened Draft child PR #189 targeting only PR #179's branch (not main): https://github.com/mexicanohair2/QQcross/pull/189
+- It copies the corrected independent validator, 19-test suite and strict 20-seed production audit harness; no PR #179 files were edited.
+- Candidate audit workflow run `50146721313` is running; final result pending.
+- Static review of PR #179 candidate:
+  - `scanword-engine/src/generator.js:509` still passes `requireEveryClueStarts: false`, disabling CSP's all-clue completeness guard.
+  - `scanword-engine/src/topology-builder.js:119` still enforces only three central question cells, not the five required by Issue #141.
+  - Existing PR #179 scanword verification run `50136710395` fails before topology/20-board gates on the special 11-letter slot `special-eleven:0,1>bottom-boundary`, with `EMPTY_CANDIDATE_DOMAIN`, `NO_CSP_SOLUTION` and `BACKTRACK_EXHAUSTED`.
+- These findings were handed off in PR #179 conversation comment `7819110161`.
