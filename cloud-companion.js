@@ -380,9 +380,9 @@
   });
   el.addEventListener("pointercancel",()=>{drag=null;ensureSafePlacement();lastTap=null;clearTimeout(spinTimer);el.classList.remove("is-spun","is-touched","is-squished","is-dragging");el.style.setProperty("--cloud-squash-x","1");el.style.setProperty("--cloud-squash-y","1");el.style.setProperty("--drag-x","0deg");el.style.setProperty("--drag-y","0deg");resetIdle()});
   document.addEventListener("visibilitychange",()=>{el.classList.toggle("is-paused",document.hidden);if(!document.hidden){startAnimation();schedule();resetIdle()}else{stopAnimation();clearInterval(moveTimer)}});
-  window.addEventListener("resize",()=>{positionReplyBubble();el.style.left=clamp(el.offsetLeft,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(el.offsetTop,65,innerHeight-el.offsetHeight-70)+"px";velocityX=velocityY=0;relocateSafely();targetX=parseFloat(el.style.left)||0;targetY=parseFloat(el.style.top)||0});
+  window.addEventListener("resize",()=>{positionReplyBubble();el.style.left=clamp(el.offsetLeft,8,innerWidth-el.offsetWidth-8)+"px";el.style.top=clamp(el.offsetTop,65,innerHeight-el.offsetHeight-70)+"px";velocityX=velocityY=0;relocateSafely();targetX=parseFloat(el.style.left)||0;targetY=parseFloat(el.style.top)||0;ensureSafePlacement()});
   el.style.left=Math.max(10,innerWidth-(el.offsetWidth||90)-22)+"px";el.style.top=Math.max(76,innerHeight-(el.offsetHeight||76)-120)+"px";
-  targetX=parseFloat(el.style.left);targetY=parseFloat(el.style.top);relocateSafely();targetX=parseFloat(el.style.left);targetY=parseFloat(el.style.top);startAnimation();
+  targetX=parseFloat(el.style.left);targetY=parseFloat(el.style.top);relocateSafely();targetX=parseFloat(el.style.left);targetY=parseFloat(el.style.top);ensureSafePlacement();startAnimation();
   const appRoot=document.getElementById("app");
   if(appRoot&&window.MutationObserver){let layoutTimer=0;const layoutObserver=new MutationObserver(()=>{clearTimeout(layoutTimer);layoutTimer=setTimeout(relocateSafely,180)});layoutObserver.observe(appRoot,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden","aria-hidden"]})}
   resetIdle();schedule();
