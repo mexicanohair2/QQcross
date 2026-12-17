@@ -136,7 +136,7 @@ jobs:
         run: npx playwright test --project=${{ matrix.project }}
       - name: Run isolated desktop frame benchmark
         if: matrix.project == 'desktop-chromium'
-        run: npx playwright test tests/desktop-performance.spec.js --project=desktop-chromium --workers=1 --grep "Desktop render telemetry|Desktop diagnostic isolates"
+        run: npx playwright test tests/desktop-performance.spec.js --project=desktop-chromium --workers=1 --grep "Desktop render telemetry|Desktop diagnostic isolates|Desktop gameplay frame telemetry"
         env:
           QQC_PERF_RUN: '1'
       - name: Upload test report and failure artifacts
