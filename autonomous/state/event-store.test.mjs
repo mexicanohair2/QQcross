@@ -26,6 +26,19 @@ test("rejects malformed event fields", () => {
   assert.ok(errors.some(x => x.includes("payload")));
 });
 
+test("assignment and start events require worker and run identifiers", () => {
+  const assignmentErrors = validateAuditEvent(event({
+    event_type: "task.assigned",
+    payload: { worker_id: " " }
+  }));
+  const startErrors = validateAuditEvent(event({
+    event_type: "task.started",
+    payload: { run_id: "" }
+  }));
+  assert.ok(assignmentErrors.some(x => x.includes("worker_id")));
+  assert.ok(startErrors.some(x => x.includes("run_id")));
+});
+
 test("replay enforces atomic assignment, start, result review and QA completion", () => {
   const events = [
     event(),
