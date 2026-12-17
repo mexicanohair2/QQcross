@@ -142,3 +142,9 @@ Status: needs_review — independent static contract suite created; final harden
 - The corrected report contains no generic terminal/actionable collision finding. The earlier 126 count is superseded and must not be reported as a defect.
 - The independent gate failed at the strict 20/20 assertion; artifact upload succeeded (artifact ID `17157564549`).
 - Root P0 remains confirmed: duplicate outgoing starts on every board, center-five failure on half, and right-edge actionable cells on half.
+
+
+## Latest corrected CI counts
+- Workflow `50146044343` also ran the updated static validator suite: **19/19 PASS** (one overstrict regression test was removed with the generic rule).
+- Syntax check and no-production-import check: PASS.
+- Generated-output gate: FAIL as expected, with corrected 0/20 independent acceptance described above.
