@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-17T18:43:00Z",
+  "agents": [
+    {
+      "agent_id": "github-actions-ci",
+      "kind": "github_actions",
+      "status": "available",
+      "capabilities": ["pull_request_ci", "unit_tests", "browser_tests", "disposable_postgresql_integration"],
+      "execution_scope": "Repository workflows triggered by commits and pull requests",
+      "limitations": ["Not a general-purpose coding model", "Does not autonomously choose or implement arbitrary code changes"]
+    },
+    {
+      "agent_id": "github-actions-dispatch",
+      "kind": "github_actions",
+      "status": "unavailable",
+      "capabilities": ["workflow_dispatch"],
+      "adapter": "autonomous/workers/github-actions-adapter.mjs",
+      "required_secret": "GITHUB_ACTIONS_DISPATCH_TOKEN",
+      "required_permissions": ["actions:write"],
+      "availability_reason": "No external dispatch credential has been provisioned; the adapter is implemented but cannot be invoked from the current worker runtime."
+    },
+    {
+      "agent_id": "supabase-control-plane",
+      "kind": "connected_application",
+      "status": "available_limited",
+      "capabilities": ["read_project_status", "list_tables", "list_migrations", "read_schema"],
+      "limitations": ["Production DDL and data mutations require explicit approval", "No development database branch currently exists"]
+    },
+    {
+      "agent_id": "cloudflare-control-plane",
+      "kind": "connected_application",
+      "status": "available_limited",
+      "capabilities": ["inspect_worker_settings", "inspect_worker_metadata"],
+      "limitations": ["Production deployments, bindings and secret changes require explicit approval"]
+    },
+    {
+      "agent_id": "chatgpt-api",
+      "kind": "model_api",
+      "status": "unavailable",
+      "capabilities": [],
+      "availability_reason": "The current chat session is not a callable OpenAI API worker and no API credential or worker endpoint is configured."
+    },
+    {
+      "agent_id": "claude-api",
+      "kind": "model_api",
+      "status": "unavailable",
+      "capabilities": [],
+      "availability_reason": "No Anthropic API integration or credential is configured in the available environment."
+    },
+    {
+      "agent_id": "tinyfish-browser",
+      "kind": "cloud_browser",
+      "status": "available_limited",
+      "capabilities": ["browser_navigation", "web_extraction"],
+      "limitations": ["Not a repository coding worker by itself"]
+    },
+    {
+      "agent_id": "replit-agent",
+      "kind": "cloud_coding_agent",
+      "status": "unverified",
+      "capabilities": [],
+      "availability_reason": "Integration tools are present, but no repository worker session has been provisioned or tested for this orchestrator."
+    }
+  ]
+}
