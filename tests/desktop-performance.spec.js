@@ -67,23 +67,28 @@ test("Desktop diagnostic isolates Cloud motion and visual-effect overhead", asyn
   await page.goto("/");
   await expect(page.locator("#qq-cloud-companion")).toBeVisible();
 
+  const surfaceSelector = "html[data-qq-theme] .card, html[data-qq-theme] .hero, html[data-qq-theme] .notice, html[data-qq-theme] .register-card, html[data-qq-theme] .settings-card, html[data-qq-theme] .clue-popup, html[data-qq-theme] .friend-pick, html[data-qq-theme] .qq-daily-task, html[data-qq-theme] .panel, html[data-qq-theme] .modal-content, html[data-qq-theme] .profile-card, html[data-qq-theme] .friend-card, html[data-qq-theme] .match-card, html[data-qq-theme] .inventory-panel, html[data-qq-theme] .shop-card, html[data-qq-theme] .leaderboard-row";
   const scenarios = [
     { name: "normal", css: "" },
+    { name: "surface-blur-disabled", css: surfaceSelector + " { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }" },
+    { name: "navigation-blur-disabled", css: "html[data-qq-theme] .nav { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }" },
+    { name: "reply-bubble-blur-disabled", css: ".qq-cloud-reply { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }" },
+    { name: "all-backdrop-blur-disabled", css: "* { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }" },
     { name: "cloud-motion-paused", css: "#qq-cloud-companion, #qq-cloud-companion * { animation: none !important; transition: none !important; }" },
-    { name: "backdrop-blur-disabled", css: "* { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }" },
     { name: "cloud-visual-effects-disabled", css: "#qq-cloud-companion, #qq-cloud-companion * { animation: none !important; transition: none !important; filter: none !important; }" }
   ];
-
+  const order = [...scenarios, ...scenarios.slice().reverse()];
   const samples = [];
-  for (const scenario of scenarios) {
-    const metrics = await page.evaluate(async css => {
+
+  for (const scenario of order) {
+    const metrics = await page.evaluate(async ({ css, surfaceSelector }) => {
       let style = null;
       if (css) {
         style = document.createElement("style");
         style.dataset.qqPerfDiagnostic = "true";
         style.textContent = css;
         document.head.append(style);
-        await new Promise(resolve => setTimeout(resolve, 250));
+        await new Promise(resolve => setTimeout(resolve, 300));
       }
       const intervals = [];
       await new Promise(resolve => {
@@ -93,38 +98,62 @@ test("Desktop diagnostic isolates Cloud motion and visual-effect overhead", asyn
           if (previous) intervals.push(now - previous);
           previous = now;
           frames += 1;
-          if (frames >= 181) resolve();
+          if (frames >= 121) resolve();
           else requestAnimationFrame(sample);
         };
         requestAnimationFrame(sample);
       });
       const sorted = [...intervals].sort((a, b) => a - b);
       const mean = intervals.reduce((sum, value) => sum + value, 0) / Math.max(1, intervals.length);
+      const blurCount = selector => [...document.querySelectorAll(selector)]
+        .filter(element => {
+          const value = getComputedStyle(element).backdropFilter;
+          return value && value !== "none";
+        }).length;
       const result = {
         sampleCount: intervals.length,
         meanFrameMs: Math.round(mean * 100) / 100,
         medianFrameMs: Math.round((sorted[Math.floor(sorted.length / 2)] || 0) * 100) / 100,
         p95FrameMs: Math.round((sorted[Math.floor((sorted.length - 1) * .95)] || 0) * 100) / 100,
-        averageFps: Math.round(1000 / Math.max(1, mean) * 10) / 10
+        averageFps: Math.round(1000 / Math.max(1, mean) * 10) / 10,
+        activeBlurElements: {
+          surfaces: blurCount(surfaceSelector),
+          navigation: blurCount("html[data-qq-theme] .nav"),
+          replyBubble: blurCount(".qq-cloud-reply"),
+          allDocument: blurCount("*")
+        }
       };
       style?.remove();
-      await new Promise(resolve => setTimeout(resolve, 250));
+      await new Promise(resolve => setTimeout(resolve, 200));
       return result;
-    }, scenario.css);
+    }, { css: scenario.css, surfaceSelector });
     samples.push({ scenario: scenario.name, ...metrics });
   }
 
+  const grouped = scenarios.map(scenario => {
+    const entries = samples.filter(sample => sample.scenario === scenario.name);
+    const mean = entries.reduce((sum, sample) => sum + sample.meanFrameMs, 0) / Math.max(1, entries.length);
+    return {
+      scenario: scenario.name,
+      repetitions: entries.length,
+      meanOfMeansFrameMs: Math.round(mean * 100) / 100,
+      averageFpsFromMean: Math.round(1000 / Math.max(1, mean) * 10) / 10,
+      samples: entries
+    };
+  });
   const report = {
     viewport: { width: 1440, height: 900, devicePixelRatio: await page.evaluate(() => devicePixelRatio) },
-    purpose: "Diagnostic comparison only; not a physical-device benchmark or a performance pass threshold.",
-    samples
+    purpose: "Repeated diagnostic comparison only; not a physical-device benchmark or a performance pass threshold.",
+    grouped,
+    sequence: samples
   };
-  console.info("QQCROSS_DESKTOP_EFFECT_DIAGNOSTIC", JSON.stringify(report));
-  await testInfo.attach("qqcross-desktop-effect-diagnostic.json", {
+  console.info("QQCROSS_DESKTOP_EFFECT_DIAGNOSTIC_V2", JSON.stringify(report));
+  await testInfo.attach("qqcross-desktop-effect-diagnostic-v2.json", {
     body: JSON.stringify(report, null, 2),
     contentType: "application/json"
   });
-  expect(samples.every(sample => sample.sampleCount >= 150)).toBe(true);
+  expect(samples.length).toBe(scenarios.length * 2);
+  expect(samples.every(sample => sample.sampleCount >= 100)).toBe(true);
 });
 
 test("Desktop render telemetry records frame pacing, long tasks and page weight", async ({ page }, testInfo) => {
