@@ -64,6 +64,7 @@ declare
   v_last_at timestamptz;
   v_sequence_no bigint;
   v_status text;
+  v_current_status text;
 begin
   if p_event is null or jsonb_typeof(p_event) <> 'object' or (p_event - array['schema_version','event_id','task_id','event_type','actor','occurred_at','idempotency_key','payload']) <> '{}'::jsonb
      or not (p_event ?& array['schema_version','event_id','task_id','event_type','actor','occurred_at','idempotency_key','payload']) then
@@ -99,6 +100,10 @@ begin
     raise exception 'occurred_at must be a valid ISO date-time' using errcode = '22007';
   end;
 
+  if v_event_type = 'task.created' and v_payload->>'status' is distinct from 'queued' then
+    raise exception 'new tasks must start queued' using errcode = '22023';
+  end if;
+
   if v_event_type = 'task.status_changed' then
     v_status := v_payload->>'status';
     if v_status is null or v_status not in ('queued','assigned','in_progress','blocked','needs_review','failed','completed','cancelled') then
@@ -133,8 +138,37 @@ begin
       raise exception 'task already exists' using errcode = '23505';
     end if;
   else
-    if not exists (select 1 from private.qqcross_autonomous_task_projection where task_id = v_task_id) then
+    select state->>'status' into v_current_status
+      from private.qqcross_autonomous_task_projection
+      where task_id = v_task_id
+      for update;
+    if not found then
       raise exception 'task event occurred before task.created' using errcode = '23503';
+    end if;
+
+    if v_event_type = 'task.assigned' and v_current_status is distinct from 'queued' then
+      raise exception 'task.assigned requires queued status' using errcode = '55000';
+    end if;
+    if v_event_type = 'task.started' and v_current_status is distinct from 'assigned' then
+      raise exception 'task.started requires assigned status' using errcode = '55000';
+    end if;
+    if v_event_type = 'task.status_changed' then
+      if not (
+        (v_current_status = 'queued' and v_status in ('blocked','cancelled')) or
+        (v_current_status = 'assigned' and v_status in ('queued','blocked','failed','cancelled')) or
+        (v_current_status = 'in_progress' and v_status in ('needs_review','blocked','failed','cancelled')) or
+        (v_current_status = 'needs_review' and v_status in ('completed','queued','failed','blocked','cancelled')) or
+        (v_current_status = 'blocked' and v_status in ('queued','cancelled')) or
+        (v_current_status = 'failed' and v_status in ('queued','cancelled'))
+      ) then
+        raise exception 'invalid task status transition: % -> %', v_current_status, v_status using errcode = '55000';
+      end if;
+    end if;
+    if v_event_type in ('task.result_recorded','task.checkpoint_saved') and v_current_status is distinct from 'in_progress' then
+      raise exception '% requires in_progress status', v_event_type using errcode = '55000';
+    end if;
+    if v_event_type = 'task.qa_recorded' and v_current_status is distinct from 'needs_review' then
+      raise exception 'task.qa_recorded requires needs_review status' using errcode = '55000';
     end if;
   end if;
 
@@ -167,7 +201,7 @@ begin
           when v_event_type = 'task.status_changed'
             then jsonb_set(state, '{status}', to_jsonb(v_status), true)
           when v_event_type = 'task.assigned'
-            then jsonb_set(state, '{assignment}', v_payload, true)
+            then jsonb_set(jsonb_set(state, '{status}', to_jsonb('assigned'::text), true), '{assignment}', v_payload, true)
           when v_event_type = 'task.started'
             then jsonb_set(state, '{status}', to_jsonb('in_progress'::text), true)
           when v_event_type = 'task.result_recorded'
