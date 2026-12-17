@@ -102,7 +102,7 @@ html[data-qq-theme] a{color:#dec5f8}
 
 
 /* Living Cloud v2: soft-body reactions, expressive face and autonomous motion */
-.qq-cloud-mascot{transition:left 0s linear,top 0s linear,filter .35s ease,opacity .8s ease;will-change:left,top;touch-action:none}
+.qq-cloud-mascot{transition:filter .35s ease,opacity .8s ease;touch-action:none}
 .qq-cloud-mascot .qq-cloud-svg{transform-origin:50% 70%;filter:drop-shadow(0 5px 4px rgba(255,255,255,.16))}
 .qq-cloud-mascot .qq-cloud-body{transform-origin:50% 78%;transition:filter .25s ease}
 .qq-cloud-mascot.is-gliding .qq-cloud-svg{animation:qq-cloud-float-gentle 5.2s ease-in-out infinite}
