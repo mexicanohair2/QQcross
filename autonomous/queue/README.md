@@ -51,4 +51,6 @@ Run the adapter contract tests with:
 node --test autonomous/state/supabase-event-store.test.mjs
 ```
 
-**Not yet activated:** the migration has not been applied to any database, no service-role secret was read or configured, and no Worker is wired to this adapter. Database execution, RLS behavior, concurrent append, idempotent retry, and process-restart recovery still require isolated staging integration tests before this can be called production-ready.
+**Verification boundary:** GitHub Actions applies the migration to a disposable PostgreSQL 16 service and runs `supabase-migration.integration.sql`. That integration test currently verifies real SQL execution, table grants/RLS flags, service-role-only RPC access, atomic event/projection updates, exact idempotent retry, conflicting event/idempotency keys, backwards timestamps, and bounded state reads. The Node suite separately tests the HTTP adapter contract.
+
+**Not yet activated:** the migration has not been applied to the Supabase project, no service-role secret was read or configured, and no Worker is wired to this adapter. Concurrent multi-session append stress, database server restart/failover recovery, Supabase/PostgREST-specific role behavior, and live staging behavior remain unverified. Do not treat this as production-ready or apply the migration without approval.
