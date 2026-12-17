@@ -27,7 +27,7 @@ test("append RPC uses fixed search_path, task-level transaction lock and atomic 
   assert.match(sql, /pg_advisory_xact_lock\(hashtextextended\(v_task_id, 0\)\)/i);
   assert.match(sql, /insert into private\.qqcross_autonomous_events[\s\S]*?insert into private\.qqcross_autonomous_task_projection/i);
   assert.match(sql, /update private\.qqcross_autonomous_task_projection/i);
-  assert.match(sql, /idempotency_key already used for a different event/i);
+  assert.match(sql, /idempotency key already used for a different event/i);
   assert.match(sql, /event timestamp moved backwards/i);
 });
 
