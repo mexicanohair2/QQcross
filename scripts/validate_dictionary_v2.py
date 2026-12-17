@@ -75,6 +75,9 @@ def validate_record(r: object, i: int) -> list[str]:
     if isinstance(r["source_refs"], list):
         for s in r["source_refs"]:
             if isinstance(s, dict):
+                extra_source_fields = sorted(set(s) - {"name", "url", "license", "record_locator", "attribution", "commercial_use"})
+                if extra_source_fields:
+                    fail(e, p, f"unknown source reference fields: {extra_source_fields}")
                 source_license = s.get("license")
                 if not isinstance(source_license, str) or source_license not in LICENSES: fail(e, p, "source has unknown/unregistered license; quarantine required")
                 source_url = s.get("url")
