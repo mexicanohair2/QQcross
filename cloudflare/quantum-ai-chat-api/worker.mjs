@@ -297,53 +297,19 @@ function actualNeurons(result, messages, extraInputTokens = 0) {
   return estimateModelNeurons(messages, resultTextForUsage(result).length, extraInputTokens);
 }
 
-async function searchWeb(query, topic = "general") {
+async function searchWeb(env, userId, query, topic = "general") {
   const cleanQuery = String(query || "").trim().slice(0, 240);
   if (!cleanQuery) throw new HttpError(400, "Модель передала пустой поисковый запрос.");
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12000);
-  try {
-    const response = await fetch("https://api.tavily.com/search", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Tavily-Access-Mode": "keyless"
-      },
-      body: JSON.stringify({
-        query: cleanQuery,
-        topic: topic === "news" ? "news" : "general",
-        search_depth: "basic",
-        max_results: 4,
-        include_answer: false,
-        include_raw_content: false
-      }),
-      signal: controller.signal
-    });
-
-    if (!response.ok) {
-      if (response.status === 429) throw new HttpError(503, "Веб-поиск временно ограничен. Попробуй позже.");
-      throw new HttpError(503, "Веб-поиск сейчас недоступен.");
-    }
-
-    const data = await response.json();
-    const results = Array.isArray(data.results) ? data.results : [];
-    return {
-      query: cleanQuery,
-      results: results.map((item) => ({
-        title: String(item.title || "Источник").slice(0, 180),
-        url: String(item.url || ""),
-        snippet: String(item.content || "").slice(0, 500),
-        publishedDate: item.published_date ? String(item.published_date).slice(0, 40) : null
-      })).filter((item) => /^https?:\/\//i.test(item.url)).slice(0, 4)
-    };
-  } catch (error) {
-    if (error instanceof HttpError) throw error;
-    if (error?.name === "AbortError") throw new HttpError(503, "Веб-поиск не успел ответить.");
-    throw new HttpError(503, "Не удалось связаться с сервисом веб-поиска.");
-  } finally {
-    clearTimeout(timeout);
-  }
+  await enforceCloudletRateLimit(env, userId);
+  return requestTavilySearch(env, {
+    query: cleanQuery,
+    topic: topic === "news" ? "news" : "general",
+    search_depth: "basic",
+    max_results: 4,
+    include_answer: false,
+    include_raw_content: false,
+    safe_search: true
+  }, cleanQuery, 4);
 }
 
 function parseToolArguments(value) {
@@ -472,7 +438,7 @@ export async function handleChat(request, env, user) {
       let search;
       let searchError = null;
       try {
-        search = await searchWeb(args.query, args.topic);
+        search = await searchWeb(env, user.id, args.query, args.topic);
       } catch (error) {
         searchError = error instanceof Error ? error.message : "Веб-поиск временно недоступен.";
         search = { query: String(args.query || "").trim().slice(0, 240), results: [], error: searchError };
@@ -504,7 +470,7 @@ export async function handleChat(request, env, user) {
       actual += finalCall.neurons;
       const reply = responseText(finalCall.result);
       if (!reply) throw new HttpError(502, "Модель не смогла подготовить итоговый ответ.");
-      const sources = search.results.map(({ title, url, publishedDate }) => ({ title, url, publishedDate }));
+      const sources = search.results.map(({ title, url, publishedAt, publishedDate }) => ({ title, url, publishedDate: publishedAt || publishedDate || null }));
       responseBody = {
         reply,
         sources,
@@ -593,6 +559,36 @@ async function enforceCloudletRateLimit(env, userId) {
   if (!outcome?.success) throw new HttpError(429, "Слишком много запросов. Подожди немного и попробуй снова.");
 }
 
+async function requestTavilySearch(env, payload, query, maxResults) {
+  const apiKey = typeof env.TAVILY_API_KEY === "string" ? env.TAVILY_API_KEY.trim() : "";
+  if (!apiKey) throw new HttpError(503, "Поиск временно не настроен: отсутствует серверный ключ поставщика.");
+  let response;
+  try {
+    response = await fetchWithTimeout("https://api.tavily.com/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + apiKey },
+      body: JSON.stringify(payload)
+    }, 12000);
+  } catch (error) {
+    if (error?.name === "AbortError") throw new HttpError(503, "Поиск не успел ответить. Попробуй ещё раз.");
+    throw new HttpError(503, "Не удалось связаться с поисковым сервисом.");
+  }
+  if (!response.ok) {
+    if (response.status === 429) throw new HttpError(503, "Поиск временно ограничен. Попробуй позже.");
+    throw new HttpError(503, "Поисковый сервис временно недоступен.");
+  }
+  const raw = await readJsonLimited(response, 1_000_000);
+  return normalizeSearchResponse({
+    query,
+    results: (Array.isArray(raw?.results) ? raw.results : []).map((item) => ({
+      title: item.title,
+      url: item.url,
+      snippet: item.content,
+      publishedDate: item.published_date
+    }))
+  }, { query, providerId: "tavily", maxResults });
+}
+
 async function handleCloudletSearch(request, env) {
   const rawBody = await readRequestTextLimited(request, 4096);
   let body;
@@ -604,14 +600,7 @@ async function handleCloudletSearch(request, env) {
   let scopes;
   try { scopes = resolveSiteScopes(body.siteIds); } catch { throw new HttpError(400, "Выбран неизвестный сайт."); }
   const payload = { query, topic: "general", search_depth: "basic", max_results: 10, include_answer: false, include_raw_content: false, safe_search: true, language: "ru", filter_by_language: false, ...(scopes.length ? { include_domains: scopes.map((site) => site.domain) } : {}) };
-  const apiKey = typeof env.TAVILY_API_KEY === "string" ? env.TAVILY_API_KEY.trim() : "";
-  if (!apiKey) throw new HttpError(503, "Поиск временно не настроен: отсутствует серверный ключ поставщика.");
-  let response;
-  try { response = await fetchWithTimeout("https://api.tavily.com/search", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + apiKey }, body: JSON.stringify(payload) }, 12000); }
-  catch (error) { if (error?.name === "AbortError") throw new HttpError(503, "Поиск не успел ответить. Попробуй ещё раз."); throw new HttpError(503, "Не удалось связаться с поисковым сервисом."); }
-  if (!response.ok) { if (response.status === 429) throw new HttpError(503, "Поиск временно ограничен. Попробуй позже."); throw new HttpError(503, "Поисковый сервис временно недоступен."); }
-  const raw = await readJsonLimited(response, 1_000_000);
-  const normalized = normalizeSearchResponse({ query, results: (Array.isArray(raw.results) ? raw.results : []).map((item) => ({ title: item.title, url: item.url, snippet: item.content, publishedDate: item.published_date })) }, { query, providerId: "tavily", maxResults: 10 });
+  const normalized = await requestTavilySearch(env, payload, query, 10);
   return { ...normalized, safeSearch: true, scopes: scopes.map((site) => site.id) };
 }
 async function handleCloudletRead(request, env) {
