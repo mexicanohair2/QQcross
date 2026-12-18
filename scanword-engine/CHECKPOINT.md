@@ -124,3 +124,30 @@ Create a fresh PR event for the refined head (or otherwise obtain a workflow run
 - Follow-up commit `73db7b127882397c0a4ab6ccf012dd35eb2ceff5` changes row 9 of each of those seven masks to `#......#`. This yields right-edge question markers at rows 6, 7, 9 and 11; successive gaps are 0, 1, and 1 letter cells, so no right-edge DOWN answer can start. The new row-9 question is also the terminal of a six-letter horizontal slot from the left border. This is designed to preserve the sparse four-marker right-edge contract without weakening the independent validator.
 - This is a geometry-derived hypothesis pending CI; do not claim the seven masks pass until unit and seeded topology workflows confirm them.
 - Next: inspect the CI triggered by commit `73db7b127882397c0a4ab6ccf012dd35eb2ceff5`; if the diversity threshold passes, proceed to the independent 20-board gate. If not, inspect exact rejected scaffold diagnostics and revise masks rather than lowering the threshold.
+
+
+## Recovery checkpoint — PR #200 autonomous restore (2026-12-18)
+- Project identity: QQCross / Generator Core; repository `mexicanohair2/QQcross`; no project switch.
+- Main remains `5fd79120f19a57fbe9bcf28e2e740b8f3365c570`.
+- Active branch: `generator/p0-unique-clue-ownership-20261218`.
+- Draft PR #200: https://github.com/mexicanohair2/QQcross/pull/200
+- Initial PR #200 head `b08151211251a635373020b225205f6d751e7d41` CI evidence:
+  - scanword engine unit: 105/106 PASS; topology diversity failed at 7 distinct masks vs 12 required.
+  - scanword verification: FAIL; `diagnose-special-candidates.cjs` could not produce any 11-letter board accepted by production validation.
+  - independent validator unit tests: 19/19 PASS; its generated 20-board smoke job was cancelled before a report was written.
+  - desktop/mobile Playwright: both FAIL; mobile log shows 50 passed / 17 failed, including multiple scanword and unrelated cloud-companion tests.
+  - repository validation, party tests and dictionary build: PASS.
+- Log-level root cause: current special-plan topology has an ordinary horizontal slot from top clue (0,1) to the next top-row clue, while the special 11-letter answer also starts at (0,1). The planner's slot-domain pass filters to RIGHT/DOWN, but the topology preflight ownership matcher previously considered LEFT/UP options; this can falsely assign the horizontal slot to its right endpoint even though LEFT is forbidden in production. CSP correctly enforces one outgoing answer and rejects the conflict.
+- Follow-up correction committed:
+  - `scanword-engine/src/topology-builder.js`: ownership feasibility now considers only RIGHT/DOWN options.
+  - `scanword-engine/tests/topology-diversity.test.js`: generated topology test independently checks a one-to-one assignment of all slots to distinct legal clue owners.
+  - Current branch head: `089be9e34441c4baa3ebc23e711b66d507120ca6`.
+  - Fresh PR checks were queued at restore; results not yet available.
+- Important contract conflict requiring owner-level resolution: the active passport requires top-row question cells (at least three anchors in the current production test), a single outgoing answer per clue, RIGHT/DOWN only, and an optional 11-letter DOWN answer from (0,1). If another top-row question exists to the right of (0,1), the intervening horizontal slot is forced RIGHT from (0,1); the special DOWN answer already consumes that clue's one outgoing answer. No LEFT fallback is legal. Therefore the special 11-letter board cannot satisfy all four constraints simultaneously under the current top-row anchor geometry. Do not weaken the one-outgoing rule, add LEFT, change the special start/direction/frequency, or silently remove top anchors. Preserve the blocker pending an explicit owner decision on which geometry invariant is intended to yield.
+- No merge, production deployment, Pages, Supabase, dictionary, UI or secrets changed.
+
+## Next actions
+1. Inspect CI for head `089be9e34441c4baa3ebc23e711b66d507120ca6`.
+2. If ordinary topology diversity still fails, inspect scaffold selection and mutation acceptance per seed; do not lower the 12/64 or 12/128 threshold.
+3. Keep the special 11-letter contract blocked pending owner decision on the proven geometric conflict.
+4. Once a feasible contract is confirmed, run 20-board dual validation, then 100 boards, 400+ successful special-frequency sampling, and 10,000 seeded stress attempts.
