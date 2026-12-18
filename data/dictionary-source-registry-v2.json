@@ -7,7 +7,7 @@
       "display_name": "OpenRussian Dictionary Data",
       "maintainer": "Badestrand / OpenRussian.org",
       "source_url": "https://github.com/Badestrand/russian-dictionary",
-      "canonical_data_url": "https://app.togetherdb.com/db/o9puugtgtauo1ih5/russian3/words",
+      "canonical_data_url": "https://app.togetherdb.com/db/fwoedz5fvtwvq03v/openrussian_public",
       "repository_default_branch": "master",
       "repository_license_spdx": "CC-BY-SA-4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
@@ -42,7 +42,7 @@
         "Do not import sentences or audio references as part of this source assessment; sentence and audio materials have separate source/rights considerations.",
         "Any adapted or redistributed OpenRussian-derived dictionary material must satisfy CC BY-SA 4.0, including attribution, change notices, and ShareAlike requirements."
       ],
-      "evidence_checked_at": "2026-12-13",
+      "evidence_checked_at": "2026-12-17",
       "evidence": [
         {
           "type": "github_repository_license_metadata",
@@ -63,6 +63,11 @@
           "type": "data_file_headers",
           "url": "https://github.com/Badestrand/russian-dictionary",
           "finding": "Checked nouns.csv, verbs.csv, adjectives.csv, and others.csv headers and samples. These contain Russian headwords/morphology and English/German translations, not Russian clue definitions."
+        },
+        {
+          "type": "official_data_page_current_togetherdb_link",
+          "url": "https://en.openrussian.org/dictionary-data",
+          "finding": "Checked 2026-12-17: the official OpenRussian data page links to the public TogetherDB database https://app.togetherdb.com/db/fwoedz5fvtwvq03v/openrussian_public. This supersedes the older canonical database URL recorded in the 2026-12-13 registry. The public database was identified, but no CSV export was downloaded in this audit."
         }
       ]
     }
