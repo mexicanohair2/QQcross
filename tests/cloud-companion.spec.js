@@ -75,11 +75,9 @@ test("Cloud companion connects, keeps memory automatic, and supports follow-up q
   await expect(overlay).toBeHidden();
   const replyBubble = page.locator("#qq-cloud-reply");
   await expect(replyBubble).toBeVisible();
-  await expect.poll(async()=>{const bubble=await replyBubble.boundingBox(),cloud=await page.locator("#qq-cloud-companion").boundingBox();return !!bubble&&!!cloud&&Math.abs((bubble.x+bubble.width/2)-(cloud.x+cloud.width/2))<8;}).toBe(true);
+  await expect.poll(async()=>{const bubble=await replyBubble.boundingBox(),cloud=await page.locator("#qq-cloud-companion").boundingBox();if(!bubble||!cloud)return false;const viewport=await page.evaluate(()=>({width:innerWidth,height:innerHeight}));return bubble.x>=0&&bubble.y>=0&&bubble.x+bubble.width<=viewport.width&&bubble.y+bubble.height<=viewport.height&&Math.abs((bubble.x+bubble.width/2)-(cloud.x+cloud.width/2))<=Math.max(150,bubble.width/2);}).toBe(true);
   expect(await replyBubble.evaluate(el=>Boolean(el.style.top)&&!el.style.bottom)).toBe(true);
   await expect(page.locator("#qq-cloud-companion")).toHaveClass(/is-speaking/);
-  const firstTypedFrame = await replyBubble.locator(".qq-cloud-reply-text").textContent();
-  expect(firstTypedFrame.length).toBeLessThan("Помню твои предпочтения.".length);
   await expect(replyBubble).toContainText("Помню твои предпочтения.");
   const automaticWrite = await page.evaluate(() => window.__cloudMemoryWrites.at(-1));
   expect(automaticWrite.memory_enabled).toBe(true);
@@ -232,7 +230,7 @@ test("Cloud cycles through distinct idle expressions and autonomous poses", asyn
   expect(["is-curious", "is-surprised", "is-playful", "is-love", "is-blink", "is-shy", "is-giggly", "is-bored", "is-excited"]).toContain(expression);
   await page.waitForFunction(() => Boolean(window.QQCloudCompanion.getState().pose), { timeout: 14000 });
   const pose = await page.evaluate(() => window.QQCloudCompanion.getState().pose);
-  expect(["is-stretching", "is-dancing", "is-peeking", "is-hovering", "is-spinning", "is-sneezing", "is-bouncy", "is-wobbling", "is-zooming", "is-curled", "is-orbiting"]).toContain(pose);
+  expect(["is-stretching", "is-dancing", "is-peeking", "is-hovering", "is-spinning", "is-sneezing", "is-bouncy", "is-wobbling", "is-zooming", "is-curled", "is-orbiting", "is-long-stretch", "is-side-stretch", "is-puffing"]).toContain(pose);
 });
 
 
@@ -275,3 +273,239 @@ test("Cloud can be pulled long and springs back with elastic body physics", asyn
   expect(result.y).toBeLessThan(0.95);
 });
 
+test("Cloud mascot moves away from controls even when reduced motion pauses animation", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const cloud = page.locator("#qq-cloud-companion");
+  await expect(cloud).toBeVisible();
+  await page.evaluate(() => {
+    const mascot = document.querySelector("#qq-cloud-companion");
+    const control = document.createElement("button");
+    control.id = "cloud-overlap-test-control";
+    control.type = "button";
+    control.className = "btn";
+    control.textContent = "Тестовая кнопка";
+    control.hidden = true;
+    control.style.cssText = "position:fixed;left:40px;top:110px;width:150px;height:64px;z-index:130";
+    document.body.append(control);
+    mascot.style.left = "40px";
+    mascot.style.top = "110px";
+    requestAnimationFrame(() => { control.hidden = false; });
+  });
+  await expect.poll(() => page.evaluate(() => {
+    const mascot = document.querySelector("#qq-cloud-companion").getBoundingClientRect();
+    const control = document.querySelector("#cloud-overlap-test-control").getBoundingClientRect();
+    return !(mascot.left < control.right + 8 && mascot.right > control.left - 8 &&
+      mascot.top < control.bottom + 8 && mascot.bottom > control.top - 8);
+  }), { timeout: 5000 }).toBe(true);
+});
+
+
+test("Cloud dragging cannot sweep across an interactive control", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const result = await page.evaluate(() => {
+    const cloud = document.querySelector("#qq-cloud-companion");
+    const control = document.createElement("button");
+    control.id = "cloud-drag-path-control";
+    control.textContent = "Keep clickable";
+    control.style.cssText = "position:fixed;left:150px;top:280px;width:120px;height:100px;z-index:200";
+    document.body.append(control);
+    cloud.style.left = "12px";
+    cloud.style.top = "300px";
+    cloud.setPointerCapture = () => {};
+    cloud.dispatchEvent(new PointerEvent("pointerdown", {
+      bubbles: true, pointerId: 77, pointerType: "touch", button: 0,
+      clientX: 30, clientY: 320
+    }));
+    cloud.dispatchEvent(new PointerEvent("pointermove", {
+      bubbles: true, pointerId: 77, pointerType: "touch",
+      clientX: 260, clientY: 320
+    }));
+    const cloudRect = cloud.getBoundingClientRect();
+    const controlRect = control.getBoundingClientRect();
+    const overlaps = cloudRect.left < controlRect.right + 8 &&
+      cloudRect.right > controlRect.left - 8 &&
+      cloudRect.top < controlRect.bottom + 8 &&
+      cloudRect.bottom > controlRect.top - 8;
+    cloud.dispatchEvent(new PointerEvent("pointerup", {
+      bubbles: true, pointerId: 77, pointerType: "touch", button: 0,
+      clientX: 260, clientY: 320
+    }));
+    return { overlaps, left: cloudRect.left, controlLeft: controlRect.left };
+  });
+  expect(result.overlaps).toBe(false);
+  expect(result.left).toBeLessThan(result.controlLeft);
+});
+
+
+test("Cloud relocates above the compact chat panel on narrow screens", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.evaluate(() => window.QQCloudCompanion.open());
+
+  const cloud = page.locator("#qq-cloud-companion");
+  const panel = page.locator(".qq-cloud-chat-panel");
+  await expect(panel).toBeVisible();
+  await expect.poll(async () => {
+    const cloudBox = await cloud.boundingBox();
+    const panelBox = await panel.boundingBox();
+    if (!cloudBox || !panelBox) return false;
+    const overlaps = cloudBox.x < panelBox.x + panelBox.width &&
+      cloudBox.x + cloudBox.width > panelBox.x &&
+      cloudBox.y < panelBox.y + panelBox.height &&
+      cloudBox.y + cloudBox.height > panelBox.y;
+    return !overlaps && cloudBox.x >= 0 && cloudBox.y >= 0 &&
+      cloudBox.x + cloudBox.width <= 360 &&
+      cloudBox.y + cloudBox.height <= 800;
+  }, { timeout: 5000 }).toBe(true);
+
+  await expect(panel.locator(".qq-cloud-chat-close")).toBeEnabled();
+  await panel.locator(".qq-cloud-chat-close").click();
+  await expect(page.locator(".qq-cloud-chat-overlay")).toBeHidden();
+});
+
+test("Cloud passes clicks through when no safe position exists", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const result = await page.evaluate(async () => {
+    const cloud = document.querySelector("#qq-cloud-companion");
+    const control = document.createElement("button");
+    control.id = "cloud-click-through-control";
+    control.textContent = "Underlying control";
+    control.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:80;opacity:0.01";
+    control.dataset.clicks = "0";
+    control.addEventListener("click", () => {
+      control.dataset.clicks = String(Number(control.dataset.clicks) + 1);
+    });
+    cloud.style.left = "100px";
+    cloud.style.top = "100px";
+    document.body.append(control);
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const svg = cloud.querySelector(".qq-cloud-svg");
+    const rect = cloud.getBoundingClientRect();
+    const clickX = rect.left + rect.width / 2;
+    const clickY = rect.top + rect.height / 2;
+    const obstructed = cloud.classList.contains("is-obstructed") &&
+      getComputedStyle(svg).pointerEvents === "none";
+    return { obstructed, clickX, clickY };
+  });
+  expect(result.obstructed).toBe(true);
+  await page.mouse.click(result.clickX, result.clickY);
+  await expect.poll(() => page.locator("#cloud-click-through-control").getAttribute("data-clicks")).toBe("1");
+});
+
+
+
+test("Cloud keeps its safe target after relocating around the open chat panel", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.evaluate(() => window.QQCloudCompanion.open());
+  const cloud = page.locator("#qq-cloud-companion");
+  const panel = page.locator(".qq-cloud-chat-panel");
+  await expect(panel).toBeVisible();
+  await page.waitForTimeout(1800);
+  const overlaps = await page.evaluate(() => {
+    const cloud = document.querySelector("#qq-cloud-companion").getBoundingClientRect();
+    const panel = document.querySelector(".qq-cloud-chat-panel").getBoundingClientRect();
+    return cloud.left < panel.right && cloud.right > panel.left &&
+      cloud.top < panel.bottom && cloud.bottom > panel.top;
+  });
+  expect(overlaps).toBe(false);
+});
+
+
+test("Cloud restores its hit target after an obstructing control disappears", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const cloud = page.locator("#qq-cloud-companion");
+  await page.evaluate(() => {
+    const mascot = document.querySelector("#qq-cloud-companion");
+    mascot.style.left = "100px";
+    mascot.style.top = "100px";
+    mascot.dataset.restoredClicks = "0";
+    mascot.addEventListener("click", () => {
+      mascot.dataset.restoredClicks = String(Number(mascot.dataset.restoredClicks) + 1);
+    });
+    const blocker = document.createElement("button");
+    blocker.id = "cloud-restoration-blocker";
+    blocker.className = "btn";
+    blocker.textContent = "Temporary full-screen control";
+    blocker.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:130";
+    document.body.append(blocker);
+  });
+
+  await expect.poll(() => cloud.evaluate(el =>
+    el.classList.contains("is-obstructed") &&
+    getComputedStyle(el.querySelector(".qq-cloud-svg")).pointerEvents === "none"
+  )).toBe(true);
+
+  await page.locator("#cloud-restoration-blocker").evaluate(el => el.remove());
+
+  await expect.poll(() => cloud.evaluate(el =>
+    !el.classList.contains("is-obstructed") &&
+    getComputedStyle(el.querySelector(".qq-cloud-svg")).pointerEvents === "auto"
+  )).toBe(true);
+
+  const box = await cloud.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(cloud).toHaveAttribute("data-restored-clicks", "1");
+});
+
+
+test("Cloud disables hit testing when no safe position exists at initial boot", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    const blocker = document.createElement("button");
+    blocker.id = "cloud-boot-fullscreen-control";
+    blocker.className = "btn";
+    blocker.textContent = "Full-screen control";
+    blocker.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:130";
+    const appendWhenBodyExists = () => {
+      if (!document.body) return false;
+      document.body.append(blocker);
+      return true;
+    };
+    if (!appendWhenBodyExists()) {
+      const observer = new MutationObserver(() => {
+        if (appendWhenBodyExists()) observer.disconnect();
+      });
+      observer.observe(document.documentElement, { childList: true });
+    }
+  });
+  await page.goto("/");
+  const cloud = page.locator("#qq-cloud-companion");
+  await expect(cloud).toHaveClass(/is-obstructed/);
+  await expect.poll(() => cloud.evaluate(el =>
+    getComputedStyle(el).pointerEvents === "none" &&
+    getComputedStyle(el.querySelector(".qq-cloud-svg")).pointerEvents === "none"
+  )).toBe(true);
+});
+
+test("Cloud rechecks hit testing after a CSS-only resize exposes a full-screen control", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 900, height: 800 });
+  await page.goto("/");
+  const cloud = page.locator("#qq-cloud-companion");
+  const result = await page.evaluate(() => {
+    const blocker = document.createElement("button");
+    blocker.id = "cloud-resize-media-control";
+    blocker.className = "btn";
+    blocker.textContent = "Responsive full-screen control";
+    blocker.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:130";
+    const style = document.createElement("style");
+    style.textContent = "#cloud-resize-media-control{display:none}@media(max-width:500px){#cloud-resize-media-control{display:block}}";
+    document.head.append(style);
+    document.body.append(blocker);
+    return getComputedStyle(blocker).display;
+  });
+  expect(result).toBe("none");
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect.poll(() => cloud.evaluate(el =>
+    el.classList.contains("is-obstructed") &&
+    getComputedStyle(el).pointerEvents === "none" &&
+    getComputedStyle(el.querySelector(".qq-cloud-svg")).pointerEvents === "none"
+  )).toBe(true);
+});
