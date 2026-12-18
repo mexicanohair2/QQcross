@@ -284,6 +284,26 @@ test('eleven-letter preference never bypasses mandatory dictionary content quota
   assert.equal(result.dictionaryStats.withImages, 0);
 });
 
+test('requested eleven-letter generation reports an unavailable special plan without throwing or falling back', () => {
+  const result = generateScanword([
+    { id: 'electronics', answer: 'ЭЛЕКТРОНИКА', question: 'Область техники, связанная с электрическими сигналами.' },
+    { id: 'cat', answer: 'КОТ', question: 'Домашнее животное из семейства кошачьих.' },
+    { id: 'home', answer: 'ДОМ', question: 'Место, где живут люди.' },
+    { id: 'forest', answer: 'ЛЕС', question: 'Большая территория, покрытая деревьями.' }
+  ], {
+    seed: 9,
+    specialElevenLetterChance: 1,
+    requiredImageCount: 0,
+    minimumLogicClueCells: 0,
+    maxNodes: 100,
+    maxCspTimeMs: 100
+  });
+
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'NO_VALID_SPECIAL_ELEVEN_PLAN');
+  assert.equal(result.specialElevenRequested, true);
+});
+
 test('independent validator reports malformed word records without throwing', () => {
   const grid = createEmptyGrid();
   grid[0][0].type = 'corner';

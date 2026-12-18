@@ -199,7 +199,7 @@ test('generates varied, connected topologies rather than one fixed board layout'
     assert.ok(result.topology.slots.length >= 19);
     assert.ok(result.topology.slots.filter(slot => slot.length === 2).length <= 8);
     assert.ok(result.topology.metrics.questionCells >= 20);
-    assert.ok(result.topology.metrics.centerQuestionCells >= 3);
+    assert.ok(result.topology.metrics.centerQuestionCells >= 5, 'seed=' + seed + ' center=' + result.topology.metrics.centerQuestionCells);
     patterns.add(result.topology.pattern.join('/'));
   }
   assert.ok(patterns.size >= 3, 'expected multiple distinct topologies, got ' + patterns.size);
@@ -208,6 +208,7 @@ test('generates varied, connected topologies rather than one fixed board layout'
 test('offers the exact optional eleven-letter vertical boundary slot', () => {
   const result = generateTopology({ seed: 123, includeSpecialEleven: true, maxAttempts: 128 });
   assert.equal(result.ok, true);
+  assert.ok(result.topology.metrics.centerQuestionCells >= 5);
   const special = result.topology.slots.find(slot => slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY');
   assert.ok(special);
   assert.equal(special.length, 11);
