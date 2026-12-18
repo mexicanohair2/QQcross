@@ -463,7 +463,17 @@ test("Cloud disables hit testing when no safe position exists at initial boot", 
     blocker.className = "btn";
     blocker.textContent = "Full-screen control";
     blocker.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:130";
-    document.documentElement.append(blocker);
+    const appendWhenBodyExists = () => {
+      if (!document.body) return false;
+      document.body.append(blocker);
+      return true;
+    };
+    if (!appendWhenBodyExists()) {
+      const observer = new MutationObserver(() => {
+        if (appendWhenBodyExists()) observer.disconnect();
+      });
+      observer.observe(document.documentElement, { childList: true });
+    }
   });
   await page.goto("/");
   const cloud = page.locator("#qq-cloud-companion");
@@ -484,9 +494,9 @@ test("Cloud rechecks hit testing after a CSS-only resize exposes a full-screen c
     blocker.id = "cloud-resize-media-control";
     blocker.className = "btn";
     blocker.textContent = "Responsive full-screen control";
-    blocker.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:130;display:none";
+    blocker.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:130";
     const style = document.createElement("style");
-    style.textContent = "@media(max-width:500px){#cloud-resize-media-control{display:block}}";
+    style.textContent = "#cloud-resize-media-control{display:none}@media(max-width:500px){#cloud-resize-media-control{display:block}}";
     document.head.append(style);
     document.body.append(blocker);
     return getComputedStyle(blocker).display;
