@@ -420,7 +420,7 @@ export function generateScanword(inputDictionary, options = {}) {
   if (wantsEleven && specialPlanPool.length === 0) {
     return fail('NO_VALID_SPECIAL_ELEVEN_PLAN', seed, started, attempts, rejectedReasons, {
       specialElevenRequested: true,
-      specialElevenPlanDiagnostics,
+      specialElevenPlanDiagnostics: specialPlanDiagnostics,
       dictionaryStats: prepared.stats
     });
   }
