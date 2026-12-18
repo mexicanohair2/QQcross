@@ -114,3 +114,23 @@ A record may become `verified` only after all 15 mandatory gates, traceable prov
 5. Prepare a 100–250-record candidate batch only from the actual export; write original Russian definitions/clues in a separate editorial pass.
 6. Keep imported records quarantined/candidate until all required gates and independent review are complete.
 7. Separately schedule integration review of #171's 2-commit divergence and stacked PR dependency chain. Do not merge in this task.
+
+
+## Export mechanics and intake compatibility review — 2026-12-18
+
+- TogetherDB's official roadmap documents export of individual tables and SQL query results as CSV.
+- The TogetherDB OpenRussian case study states that the public database allows anyone with the link to download each table as CSV.
+- This confirms a documented non-authenticated public export capability in principle; it does not mean QQCross has acquired or verified an export file.
+- The current web-indexed `words` table exposes fields including `id`, `bare`, `accented`, and `type`; observed examples show POS values such as `noun`, `verb`, and `adjective`.
+- The current web-indexed `adjectives` table exposes `word_id` and `incomparable`, rather than a `bare` headword column.
+- Existing `scripts/import_openrussian_candidates.py` expects three TSV files (`nouns`, `verbs`, `adjectives`) and requires a `bare` column in each. It uses a tab delimiter.
+- Therefore, do not feed a direct export of the normalized `adjectives` table into the existing adapter: its required `bare` column is not present in the indexed table schema. The same compatibility question must be checked for `nouns` and `verbs`.
+- Likely safe preparation path, subject to schema confirmation: export a SQL query result from `words` filtered to the needed POS values, or join POS-specific tables to `words` so each output row contains the original `bare` headword and an explicit POS field. The adapter may need a reviewed update to accept the actual CSV/TSV format and relational schema.
+- No SQL query was executed and no export was downloaded. Do not treat this proposed path as tested.
+
+Evidence:
+- TogetherDB roadmap: https://togetherdb.com/roadmap
+- TogetherDB public database documentation: https://togetherdb.com/docs/collaboration/public
+- TogetherDB OpenRussian case study: https://togetherdb.com/docs/case-studies/openrussian
+- Current public words table: https://app.togetherdb.com/db/fwoedz5fvtwvq03v/openrussian_public/words
+- Current public adjectives table: https://app.togetherdb.com/db/fwoedz5fvtwvq03v/openrussian_public/adjectives
