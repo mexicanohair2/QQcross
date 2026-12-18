@@ -178,3 +178,27 @@ Create a fresh PR event for the refined head (or otherwise obtain a workflow run
 ## Next action / blocker
 - Do not continue scaffold mutations blindly. The current contract contains a geometric contradiction around the optional special answer; the formal proof is appended to `docs/QQCROSS_TOPOLOGY_FEASIBILITY_BLOCKER.md`.
 - Await an owner decision on the conflicting top-row / left-border / special-frequency rules. After the contract is resolved, redesign feasible topology masks and resume 20/20 independent acceptance.
+
+## Verification update — strict legal ownership and geometry blocker (2026-12-18)
+- Current inspected PR #200 head: `989b2b435a1ecc3fa8cf7bc848fa7d2d712b0e2a`.
+- Main remains `5fd79120f19a57fbe9bcf28e2e740b8f3365c570`; PR #200 remains Draft/open/unmerged.
+- The topology ownership preflight now matches production directions RIGHT/DOWN only. This correctly rejects the previous false-positive masks that relied on LEFT/UP.
+- The special-plan pool now handles null safely and returns `NO_VALID_SPECIAL_ELEVEN_PLAN` rather than throwing or silently falling back to an ordinary board.
+- CI for this head:
+  - Repository validation: PASS.
+  - Party-game tests: PASS.
+  - Independent validator unit tests: 19/19 PASS.
+  - Scanword engine unit tests: 103/107 PASS; four topology-generation tests fail because current scaffolds do not admit a distinct RIGHT/DOWN-only clue owner for every slot.
+  - Independent 20-board gate: 0/20 accepted; 20/20 failed. Fifteen ordinary requests ended with `NO_VALID_SCANWORD` after 16 `NO_VALID_TOPOLOGY` attempts; five scheduled special requests ended with `NO_VALID_SPECIAL_ELEVEN_PLAN`.
+  - Scanword verification: FAIL before topology sampling / 20-board acceptance could proceed.
+  - Playwright: in progress at the time of this checkpoint update; no result claimed.
+- The formal geometry analysis is recorded in `docs/QQCROSS_TOPOLOGY_FEASIBILITY_BLOCKER.md`. It proves that interpreting “all top-row cells except (0,0) are question cells” literally forces the (0,1) DOWN answer to occupy all eleven cells below it on every board, conflicting with the optional ~25% mechanic.
+- The active mainline master prompt instead describes top-row anchors selected according to a feasible topology. The current special scaffold still conflicts when a second non-adjacent top anchor creates a RIGHT slot from (0,1), because the same clue cell is also reserved for the special DOWN answer.
+- No acceptance threshold was reduced. No UP/LEFT direction or second outgoing answer was enabled. No merge, production deployment, Pages, Supabase, dictionary, UI or secret changes were made.
+
+## Owner decision required before the next topology implementation
+Confirm whether the top-row rule means:
+- **Dynamic anchors:** selected question cells in the top row according to a feasible topology (the current mainline master-prompt interpretation), or
+- **Full question row:** all seven cells (0,1)..(0,7) must be question cells.
+
+This decision is required because the full-question-row interpretation makes the special 11-letter DOWN answer mandatory on every board, not approximately 25%. Do not silently change either requirement.
