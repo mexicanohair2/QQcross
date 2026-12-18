@@ -45,3 +45,11 @@ This is a deliberate, documented deviation from the strict full-top-row requirem
 - Verify direction, answer spelling, crossings, duplicate answers, question links, image and logic constraints.
 - Validate the complete board before it enters gameplay.
 - Measure actual 11-letter frequency across deterministic seed batches; do not infer it from the configured random probability.
+
+
+## Additional P0: one-outgoing clue ownership conflicts with the optional eleven-letter top anchor
+The current ordinary topology fixtures expose three top-row clue anchors, including (0,1) and another clue to its right. The cells between those two questions form a horizontal answer slot. With RIGHT/DOWN-only answers, that slot can only start at (0,1); starting it from the right endpoint would require LEFT. The optional special answer also starts DOWN at (0,1). A clue cell cannot own both answers under the one-outgoing-answer contract.
+
+A feasibility matcher that includes LEFT/UP as possible owners is unsound for production because the CSP explicitly excludes those directions. Such a matcher can report a perfect assignment that the production solver cannot realize. The topology preflight must consider only RIGHT/DOWN.
+
+This is an actual geometry/contract conflict, not a dictionary shortage or a search-budget issue. Do not repair it by enabling LEFT/UP, allowing two outgoing answers, moving the special answer, changing its frequency, or silently deleting top anchors. The project owner must decide which of the conflicting geometry requirements is authoritative before special-board acceptance can be restored.
