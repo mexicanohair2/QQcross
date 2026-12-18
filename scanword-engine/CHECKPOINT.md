@@ -151,3 +151,30 @@ Create a fresh PR event for the refined head (or otherwise obtain a workflow run
 2. If ordinary topology diversity still fails, inspect scaffold selection and mutation acceptance per seed; do not lower the 12/64 or 12/128 threshold.
 3. Keep the special 11-letter contract blocked pending owner decision on the proven geometric conflict.
 4. Once a feasible contract is confirmed, run 20-board dual validation, then 100 boards, 400+ successful special-frequency sampling, and 10,000 seeded stress attempts.
+
+
+## Verification update — legal-direction ownership preflight (2026-12-18)
+- Current tested head: `1a93dbb735c3b13f8280a68df43496839c831ce4`.
+- `hasUniqueClueOwnership` now considers only RIGHT/DOWN options; topology tests independently verify one-to-one assignment using legal directions.
+- A runtime null-plan defect was also fixed: when no special plan exists, generation now returns `NO_VALID_SPECIAL_ELEVEN_PLAN` with diagnostics instead of throwing on `.find()`.
+- CI for head `1a93dbb735c3b13f8280a68df43496839c831ce4`:
+  - repository validation: PASS.
+  - party-game tests: PASS.
+  - Team Word / QQ Draw unit tests: PASS.
+  - independent validator's own tests: 19/19 PASS.
+  - independent generated-board gate: FAIL; 0/20 accepted. Ordinary seeds fail with `NO_VALID_TOPOLOGY` (16 topology attempts exhausted); scheduled special seeds fail with `NO_VALID_SPECIAL_ELEVEN_PLAN`.
+  - scanword engine unit tests: 103/107 PASS; four topology-generation tests fail because no existing scaffold passes legal unique clue ownership.
+  - scanword verification: FAIL before board batch acceptance because no feasible production topology / special plan is available.
+  - dictionary build was still in progress at last observation; no result claimed.
+- This is not a regression to hide: the previous preflight accepted invalid ownership by assigning some slots to LEFT/UP clue endpoints that production CSP forbids. Filtering those directions exposes that the current scaffold set is not feasible under the one-outgoing-answer contract.
+- No thresholds were reduced and no direction/ownership invariant was weakened.
+- Latest branch commits:
+  - legal-direction preflight + topology ownership test: `089be9e34441c4baa3ebc23e711b66d507120ca6`
+  - explicit no-special-plan failure + regression test: `8a46eefcab5c0f32a272cb2eb284adc527039e13`
+  - diagnostics initialization correction: `1a93dbb735c3b13f8280a68df43496839c831ce4`
+- Current branch head at checkpoint write: `1a93dbb735c3b13f8280a68df43496839c831ce4`.
+- Draft PR #200 remains open and unmerged. Main remains unchanged.
+
+## Next action / blocker
+- Do not continue scaffold mutations blindly. The current contract contains a geometric contradiction around the optional special answer; the formal proof is appended to `docs/QQCROSS_TOPOLOGY_FEASIBILITY_BLOCKER.md`.
+- Await an owner decision on the conflicting top-row / left-border / special-frequency rules. After the contract is resolved, redesign feasible topology masks and resume 20/20 independent acceptance.
