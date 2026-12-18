@@ -144,3 +144,18 @@ Evidence:
 - A fresh GitHub compare reports 7 commits ahead / 0 behind the actual PR base. This supersedes the earlier 3-ahead observation recorded before additional checkpoint commits.
 - Workflow lookup for the `b69194f391a7ed34a37ea9d24560df41cfa1322b` head with event `pull_request` returned no runs. This means no matching run was returned; it is not a CI pass.
 - No source export was acquired, no importer was changed, and no dictionary records were added.
+
+
+## Session restore verification — 2026-12-18 (latest)
+
+- Repository identity reconfirmed: `mexicanohair2/QQcross`; dictionary-only scope.
+- #184 remains open / Draft. Its actual base remains `dictionary-v2-infrastructure`.
+- Latest known #184 branch commit before this checkpoint refresh: `364c7283aaaa8a2fcdd038bc2047770875546990`.
+- Fresh compare of #184 against its actual base `c18fe8880f2ab974f0ef160472ec5c8653cdb7f6`: 8 ahead / 0 behind.
+- Workflow lookup for #184 latest known head returned no matching `pull_request` runs; no CI success is inferred.
+- #171 remains open / Draft. Fresh compare against `main` confirms 51 ahead / 2 behind; merge base is `725acee567af80f0b9966ed6d1dc9a1bf146ed60`. Main HEAD remains `5fd79120f19a57fbe9bcf28e2e740b8f3365c570`.
+- Exact-head workflow lookup for #171 (`c18fe8880f2ab974f0ef160472ec5c8653cdb7f6`) confirms five successful workflows and one failed Playwright workflow (run `49671311927`). Dictionary v2 QA run `49671311995` succeeded. The overall browser gate is not green.
+- Current public TogetherDB table page still renders only a JS shell through the available non-metered web reader; no downloadable export bytes, full schema, or complete row counts were obtained.
+- Metered TinyFish browser automation was not invoked because the prior project checkpoint explicitly requires owner authorization before paid browser usage.
+- No importer changes, source imports, candidate records, production edits, merges, or deployments were performed.
+- Next action remains DIC-005: acquire an actual dated export via a non-metered route or user-provided files; then verify schema and hashes before changing the importer.
