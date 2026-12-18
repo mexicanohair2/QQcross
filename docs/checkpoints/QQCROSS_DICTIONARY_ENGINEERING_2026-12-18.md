@@ -38,7 +38,7 @@ Previously checked GitHub Compare results:
 - #171: 51 ahead / 2 behind main.
 - #174: 26 ahead / 0 behind its #171 parent.
 - #183: 2 ahead / 0 behind its #174 parent.
-- #184: 3 ahead / 0 behind its #171 parent before checkpoint update.
+- #184: live compare at the start of checkpoint reconciliation: 7 ahead / 0 behind its #171 parent (`dictionary-v2-infrastructure`).
 - #166: 82 ahead / 2 behind main.
 - #155: 23 ahead / 2 behind main.
 
@@ -134,3 +134,13 @@ Evidence:
 - TogetherDB OpenRussian case study: https://togetherdb.com/docs/case-studies/openrussian
 - Current public words table: https://app.togetherdb.com/db/fwoedz5fvtwvq03v/openrussian_public/words
 - Current public adjectives table: https://app.togetherdb.com/db/fwoedz5fvtwvq03v/openrussian_public/adjectives
+
+
+## Live reconciliation after checkpoint review — 2026-12-18
+
+- PR #184 remains open and Draft; this was rechecked through GitHub issue/PR metadata.
+- Its actual base is still `dictionary-v2-infrastructure`, whose observed head is `c18fe8880f2ab974f0ef160472ec5c8653cdb7f6`.
+- Immediately before this checkpoint refresh, PR #184 head was `b69194f391a7ed34a37ea9d24560df41cfa1322b`.
+- A fresh GitHub compare reports 7 commits ahead / 0 behind the actual PR base. This supersedes the earlier 3-ahead observation recorded before additional checkpoint commits.
+- Workflow lookup for the `b69194f391a7ed34a37ea9d24560df41cfa1322b` head with event `pull_request` returned no runs. This means no matching run was returned; it is not a CI pass.
+- No source export was acquired, no importer was changed, and no dictionary records were added.
