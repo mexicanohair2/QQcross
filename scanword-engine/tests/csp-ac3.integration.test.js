@@ -48,3 +48,34 @@ test('AC-3 detects incompatible crossing domains before backtracking', () => {
   assert.equal(result.arcConsistency.contradiction, true);
   assert.ok(result.arcConsistency.removedValues > 0);
 });
+
+
+test('AC-3 retains supported crossing placements and the MRV search completes', () => {
+  const horizontal = slot('horizontal-supported', { row: 2, col: 1 }, { row: 2, col: 5 }, [
+    { row: 2, col: 2 }, { row: 2, col: 3 }, { row: 2, col: 4 }
+  ], 'right', 'left');
+  const vertical = slot('vertical-supported', { row: 0, col: 3 }, { row: 4, col: 3 }, [
+    { row: 1, col: 3 }, { row: 2, col: 3 }, { row: 3, col: 3 }
+  ], 'down', 'up');
+
+  const result = solveSlotsCsp([horizontal, vertical], [
+    entry('horizontal-supported-word', 'КОТ', 'Домашнее животное из семейства кошачьих.'),
+    entry('vertical-supported-word', 'СОН', 'Состояние отдыха сновидца.')
+  ], {
+    seed: 102,
+    requiredImageCount: 0,
+    minimumLogicClueCells: 0,
+    requireEveryClueStarts: false,
+    allowedDirections: ['right', 'down'],
+    maxNodes: 100,
+    maxTimeMs: 1000
+  });
+
+  assert.equal(result.ok, true);
+  assert.equal(result.arcConsistency.enabled, true);
+  assert.equal(result.arcConsistency.contradiction, false);
+  assert.ok(result.arcConsistency.remainingDomainValues > 0);
+  assert.equal(result.words.length, 2);
+  assert.equal(result.words[0].direction, 'right');
+  assert.equal(result.words[1].direction, 'down');
+});
