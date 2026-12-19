@@ -47,8 +47,18 @@ export function enforceArcConsistency({
     revisions++;
     const left = nextDomains.get(arc.leftId) ?? [];
     const right = nextDomains.get(arc.rightId) ?? [];
+    // Account for both support-index construction and every left-domain check
+    // before starting this revision. Never exceed the configured operation cap.
+    if (operations + right.length + left.length > maxOperations) {
+      budgetExceeded = true;
+      break;
+    }
     const supportIndex = buildSupportIndex(right, arc);
     operations += right.length;
+    if (now() - started >= maxTimeMs) {
+      budgetExceeded = true;
+      break;
+    }
 
     const revised = [];
     for (const value of left) {
