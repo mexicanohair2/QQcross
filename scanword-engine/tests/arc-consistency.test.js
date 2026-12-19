@@ -25,7 +25,7 @@ test('AC-3 removes unsupported values and propagates revisions to neighboring ar
     arcs,
     buildSupportIndex: values => new Set(values),
     hasSupport: (value, support, arc) => [...support].some(candidate =>
-      compatibility[value + ':' + candidate] === true
+      compatibility[[value, candidate].sort().join(':')] === true
     )
   });
 
