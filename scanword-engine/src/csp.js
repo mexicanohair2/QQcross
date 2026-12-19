@@ -476,7 +476,7 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
   let arcConsistency = {
     enabled: false,
     complete: true,
-    skippedReason: 'NOT_RUN',
+    skippedReason: options.arcConsistency === false ? 'DISABLED_BY_OPTION' : 'NOT_RUN',
     revisions: 0,
     removedValues: 0,
     initialDomainValues: 0,
