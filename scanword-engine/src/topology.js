@@ -337,7 +337,7 @@ export function validateTopology(grid, options = {}) {
     if (grid[row][CONFIG.WIDTH - 1]?.type === 'question') {
       errors.push({
         type: 'RIGHTMOST_COLUMN_QUESTION_FORBIDDEN',
-        message: 'Вопросные клетки запрещены в крайнем правом столбце ниже верхней строки.',
+        message: 'Вопросные клетки запрещены во всём крайнем правом столбце.',
         row,
         col: CONFIG.WIDTH - 1
       });
