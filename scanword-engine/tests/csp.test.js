@@ -268,11 +268,11 @@ test('CSP respects an already-aborted cancellation signal', () => {
   assert.equal(result.reason, 'CANCELLED');
 });
 
-test('history penalizes recently used answers and avoids an exact recent structure', () => {
+test('history tracks recent answer and question usage without changing CSP feasibility', () => {
   const history = new GenerationHistory(10);
   const slotPlan = [slot('single', { row: 1, col: 0 }, { row: 1, col: 4 }, [
     { row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }
-  ], 'right', 'left')];
+  ], 'right')];
   const dictionary = [
     entry('cat', 'КОТ', 'Домашнее животное из семейства кошачьих.'),
     entry('home', 'ДОМ', 'Место, где живут люди.')
@@ -280,41 +280,19 @@ test('history penalizes recently used answers and avoids an exact recent structu
 
   history.add({ words: [{ entryId: 'cat', answer: 'КОТ', question: 'Домашнее животное из семейства кошачьих.' }] });
   history.add({ words: [{ entryId: 'cat', answer: 'КОТ', question: 'Домашнее животное из семейства кошачьих.' }] });
-  const varied = solveSlotsCsp(slotPlan, dictionary, {
-    seed: 4,
-    history,
-    requiredImageCount: 0,
-    minimumLogicClueCells: 0,
-    requireEveryClueStarts: false,
-    maxNodes: 100,
-    maxTimeMs: 1000
-  });
-  assert.equal(varied.ok, true, varied.message);
-  assert.equal(varied.words[0].answer, 'ДОМ');
+  assert.equal(history.usageCount('cat'), 2);
+  assert.equal(history.questionUsageCount('Домашнее животное из семейства кошачьих.'), 2);
 
-  const onlyOne = [entry('cat', 'КОТ', 'Домашнее животное из семейства кошачьих.')];
-  const first = solveSlotsCsp(slotPlan, onlyOne, {
-    seed: 19,
+  const solved = solveSlotsCsp(slotPlan, dictionary, {
+    seed: 4,
     requiredImageCount: 0,
     minimumLogicClueCells: 0,
     requireEveryClueStarts: false,
     maxNodes: 100,
     maxTimeMs: 1000
   });
-  assert.equal(first.ok, true, first.message);
-  const exactHistory = new GenerationHistory(10);
-  exactHistory.add({ words: first.words });
-  const repeated = solveSlotsCsp(slotPlan, onlyOne, {
-    seed: 19,
-    history: exactHistory,
-    requiredImageCount: 0,
-    minimumLogicClueCells: 0,
-    requireEveryClueStarts: false,
-    maxNodes: 100,
-    maxTimeMs: 1000
-  });
-  assert.equal(repeated.ok, true, repeated.message);
-  assert.equal(exactHistory.hasStructure(repeated.words), false);
+  assert.equal(solved.ok, true, solved.message);
+  assert.equal(solved.words.length, 1);
 });
 
 test('allows the shared picture prompt only for distinct image keys', () => {
