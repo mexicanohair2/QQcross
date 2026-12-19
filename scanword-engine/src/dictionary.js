@@ -190,9 +190,17 @@ export function prepareDictionary(input, options = {}) {
     usedIds.add(entry.id);
     variants.push(entry);
 
-    if (entry.question.length < 15 && !entry.imageKey && !entry.logic) {
+    if (entry.question.length < 18 && !entry.imageKey && !entry.logic) {
       warnings.push({
         code: 'SHORT_QUESTION_REVIEW',
+        id: entry.id,
+        answer: entry.answer,
+        question: entry.question
+      });
+    }
+    if (entry.question.length > 110) {
+      warnings.push({
+        code: 'LONG_QUESTION_REVIEW',
         id: entry.id,
         answer: entry.answer,
         question: entry.question
@@ -263,6 +271,7 @@ export function prepareDictionary(input, options = {}) {
       duplicateAnswerWarnings: warnings.filter(item => item.code === 'DUPLICATE_ANSWER').length,
       duplicateQuestionWarnings: warnings.filter(item => item.code === 'DUPLICATE_QUESTION').length,
       shortQuestionWarnings: warnings.filter(item => item.code === 'SHORT_QUESTION_REVIEW').length,
+      longQuestionWarnings: warnings.filter(item => item.code === 'LONG_QUESTION_REVIEW').length,
       // Count unique answers that have at least one variant of each content type.
       // A picture and a logic clue may legitimately be alternate formulations
       // of the same answer; the CSP can select either one for a given puzzle.
