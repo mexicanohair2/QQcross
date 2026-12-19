@@ -63,8 +63,8 @@ The propagation is bounded by `maxArcRevisions` (default 10,000), `maxArcOperati
 
 Solver results that reach domain initialization include an additive `arcConsistency` diagnostic object:
 - `enabled`, `complete`, `budgetExceeded`, `skippedReason`
-- `revisions`, `operations`, `removedValues`
-- `initialDomainValues`, `remainingDomainValues`, `elapsedMs`
+- `revisions`, `operations`, `removedValues`, `arcCount`
+- `initialDomainSizes`, `initialDomainValues`, `remainingDomainValues`, `elapsedMs`
 - `contradiction`, `emptiedSlotId`
 
 An AC-3 contradiction returns `ok: false`, `reason: 'NO_CSP_SOLUTION'`, and `lastDeadEnd.reason: 'AC3_EMPTY_DOMAIN'`; no partial board is emitted. Set `arcConsistency: false` only for controlled diagnostics or comparison runs, not as a production workaround.
