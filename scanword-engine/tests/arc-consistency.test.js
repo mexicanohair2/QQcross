@@ -64,6 +64,7 @@ test('AC-3 stops within its operation budget and preserves sound partial pruning
   assert.equal(result.consistent, true);
   assert.equal(result.budgetExceeded, true);
   assert.equal(result.complete, false);
+  assert.ok(result.operations <= 1, 'operation count must stay within the configured cap');
 });
 
 
