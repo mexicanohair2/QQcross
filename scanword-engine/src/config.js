@@ -3,7 +3,7 @@ export const CONFIG = Object.freeze({
   HEIGHT: 12,
   TOTAL_CELLS: 96,
   REQUIRED_TOP_QUESTION_COLUMNS: Object.freeze([1, 2, 3, 4, 5, 6, 7]),
-  FORBIDDEN_RIGHT_QUESTION_ROWS: Object.freeze(Array.from({ length: 11 }, (_, index) => index + 1)),
+  FORBIDDEN_RIGHT_QUESTION_ROWS: Object.freeze(Array.from({ length: 12 }, (_, index) => index)),
   SPECIAL_ELEVEN_LETTER_CHANCE: 0.25,
   MAX_SEARCH_NODES: 120000,
   MAX_GENERATION_MS: 2500,
