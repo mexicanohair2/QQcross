@@ -155,19 +155,21 @@ test('supports dynamic top-row clue omissions while covering all 96 cells', () =
   assert.ok(result.errors.length === 0);
 });
 
-test('requires the top-left anchor and complete left border, but not every top-row cell', () => {
+test('validator exposes the contradictory top-right cell while enforcing seven top clues', () => {
   const grid = makeGrid('letter');
   grid[0][0] = { row: 0, col: 0, type: 'corner', letter: null, questionIds: [], wordIds: [] };
-  setQuestion(grid, 0, 1);
+  for (let col = 1; col < 8; col++) setQuestion(grid, 0, col);
   for (let row = 1; row < 12; row++) setQuestion(grid, row, 0);
+  setQuestion(grid, 1, 7);
 
   const result = validateTopology(grid);
-  assert.ok(result.errors.some(item => item.type === 'QUESTION_WITHOUT_SLOT'));
-  assert.ok(!result.errors.some(item => item.type === 'TOP_ROW_NOT_QUESTION'));
+  assert.ok(!result.errors.some(item => item.type === 'TOP_ROW_REQUIRES_SEVEN_QUESTION_CELLS'));
+  assert.ok(result.errors.some(item => item.type === 'RIGHTMOST_COLUMN_QUESTION_FORBIDDEN' && item.row === 1 && item.col === 7));
 
-  grid[0][1] = { row: 0, col: 1, type: 'letter', letter: 'А', questionIds: [], wordIds: [] };
-  const missingAnchor = validateTopology(grid);
-  assert.ok(missingAnchor.errors.some(item => item.type === 'TOP_LEFT_BORDER_ANCHOR_MISSING'));
+  grid[0][7].type = 'letter';
+  grid[0][7].letter = 'А';
+  const missingSeventh = validateTopology(grid);
+  assert.ok(missingSeventh.errors.some(item => item.type === 'TOP_ROW_REQUIRES_SEVEN_QUESTION_CELLS'));
 });
 
 test('fails closed on the mandatory top-right/right-column contradiction', () => {
