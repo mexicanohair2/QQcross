@@ -515,6 +515,15 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
 
     if (totalDomainValues <= maxArcDomainValues) {
       const model = buildPlacementArcNeighbors(slots);
+      const arcSamples = model.arcs.slice(0, 8).map(arc => ({
+        leftId: arc.leftId,
+        rightId: arc.rightId,
+        sharedCoordinates: arc.sharedCoordinates,
+        leftSignatures: (initialDomains.get(arc.leftId) ?? []).slice(0, 4)
+          .map(candidate => placementSignature(candidate, arc.sharedCoordinates)),
+        rightSignatures: (initialDomains.get(arc.rightId) ?? []).slice(0, 4)
+          .map(candidate => placementSignature(candidate, arc.sharedCoordinates))
+      }));
       const propagated = enforceArcConsistency({
         domains: initialDomains,
         arcs: model.arcs,
@@ -535,6 +544,9 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
         revisions: propagated.revisions,
         operations: propagated.operations,
         removedValues: propagated.removedValues,
+        arcCount: model.arcs.length,
+        initialDomainSizes: Object.fromEntries([...initialDomains].map(([slotId, domain]) => [slotId, domain.length])),
+        arcSamples,
         initialDomainValues: totalDomainValues,
         remainingDomainValues: [...propagated.domains.values()].reduce((sum, domain) => sum + domain.length, 0),
         elapsedMs: propagated.elapsedMs,
