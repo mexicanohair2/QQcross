@@ -67,20 +67,18 @@ test('seeded random generator is reproducible', () => {
   const a = createRng(123), b = createRng(123);
   assert.deepEqual([a(),a(),a()], [b(),b(),b()]);
 });
-test('generator rejects a dictionary that cannot satisfy picture and logic quotas', () => {
+test('generator fails before dictionary work when immutable border requirements contradict', () => {
   const dictionary = [
-    { id: 'cat', answer: 'КОТ', question: 'Домашнее животное из семейства кошачьих.' },
-    { id: 'home', answer: 'ДОМ', question: 'Место, где живут люди.' },
-    { id: 'forest', answer: 'ЛЕС', question: 'Большая территория, покрытая деревьями.' }
+    { id: 'cat', answer: 'КОТ', question: 'Домашнее животное из семейства кошачьих.' }
   ];
   const result = generateScanword(dictionary, { seed: 1, specialElevenLetterChance: 0 });
 
-  assert.equal(analyzeRequiredBorderFeasibility().feasible, true);
+  assert.equal(analyzeRequiredBorderFeasibility().feasible, false);
   assert.equal(result.ok, false);
-  assert.equal(result.reason, 'INSUFFICIENT_DICTIONARY');
-  assert.equal(result.dictionaryStats.accepted, 3);
-  assert.equal(result.dictionaryStats.withImages, 0);
-  assert.equal(result.dictionaryStats.logicEntries, 0);
+  assert.equal(result.reason, 'CONTRADICTORY_TOP_RIGHT_CLUE');
+  assert.equal(result.attempts, 0);
+  assert.equal(result.geometry.conflicts[0].coordinate.row, 0);
+  assert.equal(result.geometry.conflicts[0].coordinate.col, 7);
 });
 test('validator rejects an ordinary answer ending at the board boundary', () => {
   const grid = createEmptyGrid().map(row => row.map(cell => ({ ...cell, questionIds: [], wordIds: [] })));
