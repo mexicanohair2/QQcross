@@ -80,3 +80,29 @@ test('AC-3 reports an initially empty domain even when the variable has no arcs'
   assert.equal(result.complete, true);
   assert.equal(result.emptiedVariable, 'isolated');
 });
+
+
+test('AC-3 honors revision and elapsed-time budgets before processing arcs', () => {
+  const base = {
+    domains: new Map([['a', ['A']], ['b', ['B']]]),
+    arcs: [{ leftId: 'a', rightId: 'b' }],
+    buildSupportIndex: values => new Set(values),
+    hasSupport: () => true
+  };
+  const revisionLimited = enforceArcConsistency({
+    ...base,
+    maxRevisions: 0
+  });
+  assert.equal(revisionLimited.budgetExceeded, true);
+  assert.equal(revisionLimited.revisions, 0);
+  assert.equal(revisionLimited.complete, false);
+
+  const timeLimited = enforceArcConsistency({
+    ...base,
+    maxTimeMs: 0,
+    now: () => 100
+  });
+  assert.equal(timeLimited.budgetExceeded, true);
+  assert.equal(timeLimited.revisions, 0);
+  assert.equal(timeLimited.complete, false);
+});
