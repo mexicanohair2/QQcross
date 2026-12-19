@@ -47,3 +47,24 @@ The production sampler now proposes seeded 8×12 role masks directly instead of 
 ## QQCross brand tile integration
 
 The universal brand assets are local repository files: `icon.svg`, `assets/qqcross-logo.svg`, `assets/brand-tile.svg`, styled through `brand.css`. The scanword's reserved top-left coordinate (0,0) remains a logical `corner` cell; the renderer may display the signature tile there as decorative, non-interactive art. This is strictly presentation-only: it must never become a clue, answer, letter, word slot, image clue, hint target or scoring cell. Never put the tile into arbitrary empty cells or use it to hide topology gaps. Keep the 8×12/96-cell contract, all 95 other logical cell roles, validator rules, zero-to-four-picture-clue quota and every game mechanic unchanged. Missing SVGs must gracefully fall back to the normal corner background. Use the same universal icon/logo family across all game modes and adapt only surrounding theme colors/contrast.
+
+
+## CSP arc consistency and diagnostics
+
+The solver uses a bounded AC-3 pass before ordinary backtracking when the topology contains no specialized boundary slot:
+
+- Each variable is a geometric answer slot; each domain value is a dictionary-backed placement (entry, legal clue endpoint, direction and ordered coordinates).
+- Binary arcs are created for intersecting slots and for slot pairs that can compete for the same clue cell.
+- A placement remains in its domain only when the neighboring domain contains at least one placement with matching letters at every shared cell and a different outgoing clue owner.
+- Arc revisions are re-queued only for neighboring arcs affected by a domain reduction. The search then uses the reduced placement allowlists with the existing MRV/degree selection and reversible backtracking.
+- Duplicate answer, duplicate question, image/logic quotas, and full-board validation remain enforced by the existing search and validator; AC-3 is not a substitute for those global constraints.
+
+The propagation is bounded by `maxArcRevisions` (default 10,000), `maxArcOperations` (default 2,000,000), `maxArcTimeMs` (default 150 ms), and `maxArcDomainValues` (default 40,000). If the initial domains exceed the domain-value limit, AC-3 is skipped rather than truncating domains. If the operation/time budget is reached, only values already proven unsupported are removed; the bounded search continues with the remaining domain values. Specialized 11-letter slots retain their dedicated candidate-ranking path until their topology contract is reconciled.
+
+Every solver result now includes an additive `arcConsistency` diagnostic object:
+- `enabled`, `complete`, `budgetExceeded`, `skippedReason`
+- `revisions`, `operations`, `removedValues`
+- `initialDomainValues`, `remainingDomainValues`, `elapsedMs`
+- `contradiction`, `emptiedSlotId`
+
+An AC-3 contradiction returns `ok: false`, `reason: 'NO_CSP_SOLUTION'`, and `lastDeadEnd.reason: 'AC3_EMPTY_DOMAIN'`; no partial board is emitted. Set `arcConsistency: false` only for controlled diagnostics or comparison runs, not as a production workaround.
