@@ -31,7 +31,7 @@ export function enforceArcConsistency({
   let operations = 0;
   let removedValues = 0;
   let budgetExceeded = false;
-  const emptiedVariable = [...nextDomains].find(([, values]) => values.length === 0)?.[0] ?? null;
+  let emptiedVariable = [...nextDomains].find(([, values]) => values.length === 0)?.[0] ?? null;
 
   while (emptiedVariable === null && queueIndex < queue.length) {
     if (
