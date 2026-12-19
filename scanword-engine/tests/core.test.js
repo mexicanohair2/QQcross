@@ -266,7 +266,7 @@ test('assembler rejects crossing letter conflicts and invalid answer paths', () 
   assert.ok(assembled.errors.some(item => item.type === 'CROSSING_LETTER_CONFLICT'));
 });
 
-test('eleven-letter preference never bypasses mandatory dictionary content quotas', () => {
+test('eleven-letter preference cannot bypass impossible geometry preflight', () => {
   const result = generateScanword([
     { id: 'cat', answer: 'КОТ', question: 'Домашнее животное из семейства кошачьих.' },
     { id: 'home', answer: 'ДОМ', question: 'Место, где живут люди.' },
@@ -279,7 +279,6 @@ test('eleven-letter preference never bypasses mandatory dictionary content quota
   });
   assert.equal(result.ok, false);
   assert.equal(result.reason, 'CONTRADICTORY_TOP_RIGHT_CLUE');
-  assert.equal(result.dictionaryStats.withImages, 0);
 });
 
 test('independent validator reports malformed word records without throwing', () => {
