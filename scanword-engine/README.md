@@ -30,7 +30,7 @@ The engine has seed-based randomness and explicit limits for topology attempts, 
 
 ## Production dictionary status
 
-The repository dictionary currently has 2,287 source records, 46 picture-key records, 83 answer records of exactly 11 letters, and 709 records tagged as logic before runtime normalization. Runtime counts are reported by prepareDictionary() and the CI scanword verification. This is not a 25,000- or 50,000-word scanword dictionary.
+The repository dictionary currently contains 2,536 source records: the legacy bank plus 247 manually curated additions from the two tracked batches. The curated additions carry stable IDs, category tags, editorial difficulty labels mapped to the engine's numeric scale, a per-record provenance pointer and their editorial-review status. Two 12-letter candidates are excluded by the current 2–11-letter engine contract; two additional low-confidence/rare candidates remain held outside production pending lexical review. Existing 46 picture-key records and legacy logic-clue metadata are preserved. Runtime counts and warnings are emitted by prepareDictionary() and the CI audit. The 100,000-word general lexicon and 25,000-word frequency list remain candidate-ranking resources, not scanword answer banks.
 
 ## Verification
 
