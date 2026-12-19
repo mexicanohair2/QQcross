@@ -119,3 +119,53 @@ test('AC-3 prunes unsupported values from the live MRV candidate lists', () => {
   assert.equal(result.words.find(word => word.id === 'w1').answer, 'КОТ');
   assert.equal(result.nodes, 3, 'only the two selected placements and the completed state are visited');
 });
+
+
+test('AC-3 detects a specialized 11-letter answer competing for the same clue cell', () => {
+  const specialCoordinates = Array.from({ length: 11 }, (_, index) => ({
+    row: index + 1,
+    col: 1
+  }));
+  const special = {
+    id: 'special-eleven',
+    special: 'ELEVEN_LETTER_BOTTOM_BOUNDARY',
+    length: 11,
+    endpoints: [
+      { row: 0, col: 1 },
+      { row: 12, col: 1, boundary: true }
+    ],
+    coordinates: specialCoordinates,
+    directionOptions: [{
+      clueCell: { row: 0, col: 1 },
+      terminalCell: { row: 12, col: 1, boundary: true },
+      direction: 'down',
+      coordinates: specialCoordinates
+    }]
+  };
+  const horizontal = slot('horizontal-shared-clue', { row: 0, col: 1 }, { row: 0, col: 5 }, [
+    { row: 0, col: 2 }, { row: 0, col: 3 }, { row: 0, col: 4 }
+  ], 'right', 'left');
+
+  const result = solveSlotsCsp([special, horizontal], [
+    entry('special-eleven-entry', 'ЭЛЕКТРОНИКА', 'Область техники, связанная с электронными устройствами.'),
+    entry('horizontal-entry', 'КОТ', 'Домашнее животное из семейства кошачьих.')
+  ], {
+    seed: 104,
+    requiredImageCount: 0,
+    minimumLogicClueCells: 0,
+    requireEveryClueStarts: false,
+    allowedDirections: ['right', 'down'],
+    allowedEntryIdsBySlot: new Map([
+      ['special-eleven', new Set(['special-eleven-entry'])],
+      ['horizontal-shared-clue', new Set(['horizontal-entry'])]
+    ]),
+    maxNodes: 100,
+    maxTimeMs: 1000
+  });
+
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'NO_CSP_SOLUTION');
+  assert.equal(result.arcConsistency.enabled, true);
+  assert.equal(result.arcConsistency.contradiction, true);
+  assert.equal(result.lastDeadEnd.reason, 'AC3_EMPTY_DOMAIN');
+});
