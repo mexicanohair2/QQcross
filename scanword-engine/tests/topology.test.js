@@ -156,6 +156,7 @@ test('validator exposes the contradictory top-right cell while enforcing seven t
 
   const result = validateTopology(grid);
   assert.ok(!result.errors.some(item => item.type === 'TOP_ROW_REQUIRES_SEVEN_QUESTION_CELLS'));
+  assert.ok(result.errors.some(item => item.type === 'RIGHTMOST_COLUMN_QUESTION_FORBIDDEN' && item.row === 0 && item.col === 7));
   assert.ok(result.errors.some(item => item.type === 'RIGHTMOST_COLUMN_QUESTION_FORBIDDEN' && item.row === 1 && item.col === 7));
 
   grid[0][7].type = 'letter';
@@ -170,7 +171,7 @@ test('fails closed on the mandatory top-right/right-column contradiction', () =>
   assert.equal(result.reason, 'CONTRADICTORY_TOP_RIGHT_CLUE');
   assert.deepEqual(result.conflicts[0].coordinate, { row: 0, col: 7 });
   assert.equal(result.requiredTopQuestionCells.length, 7);
-  assert.equal(result.forbiddenRightQuestionCells.length, 11);
+  assert.equal(result.forbiddenRightQuestionCells.length, 12);
 
   const unsupported = analyzeRequiredBorderFeasibility({ width: 9, height: 12 });
   assert.equal(unsupported.feasible, null);
