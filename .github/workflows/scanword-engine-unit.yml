@@ -28,3 +28,6 @@ jobs:
         run: npm test
       - name: Audit the real QQCross dictionary
         run: npm run audit
+      - name: Verify production dictionary and seeded scanword generation
+        working-directory: .
+        run: npm run test:scanword

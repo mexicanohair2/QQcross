@@ -19,7 +19,19 @@ let overlengthAnswers = 0;
 let emptyAnswers = 0;
 let imageRecords = 0;
 let logicRecords = 0;
-let shortClues = 0;
+let shortCluesUnder15 = 0;
+let shortCluesUnder18 = 0;
+const shortClueReview = [];
+const longClueReview = [];
+let recordsWithCategory = 0;
+let recordsWithEditorialDifficulty = 0;
+let recordsWithProvenance = 0;
+let recordsMarkedEditoriallyReviewed = 0;
+let duplicateIds = 0;
+const seenIds = new Set();
+const categories = {};
+const validationStatuses = {};
+const difficultySources = {};
 let longClues = 0;
 
 for (const item of raw) {
@@ -33,10 +45,29 @@ for (const item of raw) {
   if (answer.length === 1) oneLetterAnswers++;
   if (answer.length > 11) overlengthAnswers++;
   if (!clue) emptyClues++;
-  if (clue.length > 0 && clue.length < 15) shortClues++;
-  if (clue.length > 110) longClues++;
+  if (clue.length > 0 && clue.length < 15) shortCluesUnder15++;
+  if (clue.length > 0 && clue.length < 18) {
+    shortCluesUnder18++;
+    shortClueReview.push({ answer, clue, length: clue.length });
+  }
+  if (clue.length > 110) {
+    longClues++;
+    longClueReview.push({ answer, clue, length: clue.length });
+  }
   if (item?.imageKey) imageRecords++;
   if (item?.logic === true) logicRecords++;
+  if (String(item?.category ?? '').trim()) {
+    recordsWithCategory++;
+    categories[String(item.category).trim()] = (categories[String(item.category).trim()] ?? 0) + 1;
+  }
+  if (item?.difficulty !== undefined && item?.difficulty !== null && item?.difficulty !== '') recordsWithEditorialDifficulty++;
+  if (item?.provenance) recordsWithProvenance++;
+  if (item?.validation?.status === 'editorial_reviewed') recordsMarkedEditoriallyReviewed++;
+  const id = item?.id == null ? null : String(item.id);
+  if (id && seenIds.has(id)) duplicateIds++;
+  if (id) seenIds.add(id);
+  const status = String(item?.validation?.status ?? item?.validationStatus ?? 'legacy_unverified');
+  validationStatuses[status] = (validationStatuses[status] ?? 0) + 1;
 
   if (!answerGroups.has(answer)) answerGroups.set(answer, []);
   answerGroups.get(answer).push({ answer, clue, imageKey: item?.imageKey ?? null });
@@ -86,8 +117,21 @@ const report = {
   rawAnswerLengths: lengthCounts,
   entriesWithImages: imageRecords,
   entriesMarkedLogic: logicRecords,
-  shortCluesUnder15Characters: shortClues,
+  recordsWithCategory,
+  categoryCount: Object.keys(categories).length,
+  categories,
+  recordsWithSuppliedDifficulty: recordsWithEditorialDifficulty,
+  recordsWithProvenance,
+  recordsMarkedEditoriallyReviewed,
+  validationStatuses,
+  duplicateIds,
+  shortCluesUnder15Characters: shortCluesUnder15,
+  shortCluesUnder18Characters: shortCluesUnder18,
   longCluesOver110Characters: longClues,
+  clueReviewSamples: {
+    short: shortClueReview.slice(0, 25),
+    long: longClueReview.slice(0, 25)
+  },
   oneLetterAnswers: oneLetterAnswers,
   answersOver11Letters: overlengthAnswers,
   emptyAnswers,
@@ -97,7 +141,8 @@ const report = {
   warningCounts: {
     duplicateAnswers: prepared.stats.duplicateAnswerWarnings,
     duplicateQuestions: prepared.stats.duplicateQuestionWarnings,
-    shortQuestionReview: prepared.stats.shortQuestionWarnings
+    shortQuestionReview: prepared.stats.shortQuestionWarnings,
+    longQuestionReview: prepared.stats.longQuestionWarnings
   }
 };
 
@@ -109,3 +154,6 @@ if (prepared.entries.length < 1500) {
 if (!prepared.entries.some(item => item.answer.length === 11)) {
   throw new Error('Production dictionary has no usable 11-letter answer.');
 }
+if (duplicateIds > 0) throw new Error('Production dictionary contains duplicate stable IDs.');
+if (recordsWithCategory < 200) throw new Error('Curated category metadata unexpectedly missing.');
+if (recordsWithProvenance < 200) throw new Error('Curated provenance metadata unexpectedly missing.');
