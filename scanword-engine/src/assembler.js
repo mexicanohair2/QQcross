@@ -50,17 +50,17 @@ export function assembleScanword(assignments, options = {}) {
     seenWordIds.add(sourceWord.id);
 
     const answer = normalizeAnswer(sourceWord.answer, { foldYo: options.foldYo === true });
-    const vector = DIRECTIONS[sourceWord.direction];
     const clue = sourceWord.clue;
-    if (!vector || !inBounds(clue?.row, clue?.col) || answer.length < 2 || answer.length > CONFIG.MAX_WORD_LENGTH) {
-      fail('INVALID_WORD_GEOMETRY', 'Ответ имеет некорректное направление, вопрос или длину.', {
-        wordId: sourceWord.id, direction: sourceWord.direction, clue, length: answer.length
-      });
-      continue;
-    }
     if (!['right', 'down'].includes(sourceWord.direction)) {
       fail('DISALLOWED_ANSWER_DIRECTION', 'Ответы QQCross могут идти только вправо или вниз.', {
         wordId: sourceWord.id, direction: sourceWord.direction
+      });
+      continue;
+    }
+    const vector = DIRECTIONS[sourceWord.direction];
+    if (!vector || !inBounds(clue?.row, clue?.col) || answer.length < 2 || answer.length > CONFIG.MAX_WORD_LENGTH) {
+      fail('INVALID_WORD_GEOMETRY', 'Ответ имеет некорректное направление, вопрос или длину.', {
+        wordId: sourceWord.id, direction: sourceWord.direction, clue, length: answer.length
       });
       continue;
     }

@@ -4,6 +4,7 @@ import { solveSlotsCsp } from './csp.js';
 import { assembleScanword } from './assembler.js';
 import { validateScanword } from './validator.js';
 import { generateTopology, getTopologyScaffolds } from './topology-builder.js';
+import { analyzeRequiredBorderFeasibility } from './topology.js';
 import { scoreScanword } from './scoring.js';
 import { createRng } from './rng.js';
 
@@ -338,7 +339,9 @@ function fail(reason, seed, started, attempts, rejectedReasons, extra = {}) {
     elapsedMs: Math.round(now() - started),
     message: reason === 'INSUFFICIENT_DICTIONARY'
       ? 'В словаре недостаточно качественных ответов, картинок или логических вопросов.'
-      : 'Не удалось собрать полностью проверенный сканворд в заданных пределах поиска.',
+      : reason === 'CONTRADICTORY_TOP_RIGHT_CLUE'
+        ? (extra.geometry?.message ?? 'Противоречивые обязательные ограничения геометрии.')
+        : 'Не удалось собрать полностью проверенный сканворд в заданных пределах поиска.',
     ...extra
   };
 }
@@ -351,6 +354,12 @@ function fail(reason, seed, started, attempts, rejectedReasons, extra = {}) {
  */
 export function generateScanword(inputDictionary, options = {}) {
   const started = now();
+  const feasibility = analyzeRequiredBorderFeasibility();
+  if (!feasibility.feasible) {
+    return fail(feasibility.reason, Number(options.seed ?? 0) >>> 0, started, [], {}, {
+      geometry: feasibility
+    });
+  }
   const seed = Number.isFinite(Number(options.seed)) ? Number(options.seed) >>> 0 : Date.now() >>> 0;
   const random = createRng(seed);
   const maxTopologies = Math.max(1, Math.min(64, options.maxTopologyAttempts ?? 16));

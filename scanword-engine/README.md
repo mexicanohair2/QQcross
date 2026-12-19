@@ -7,8 +7,8 @@ The scanword engine is the only production path for creating scanword boards in 
 - Exactly 8 columns × 12 rows = 96 cells.
 - The upper-left cell (0,0) is the only reserved blank corner.
 - The left border (rows 1–11, column 0) contains question/end cells.
-- (0,1) is the required top-left anchor.
-- Other top-row cells may be question cells or letters, but every letter must belong to a complete horizontal answer slot between question cells.
+- Exactly seven top-row question cells are required at columns 1–7.
+- Question cells are forbidden in the rightmost column (column 7).
 - Question cells may start an answer, terminate one, or do both. Terminal-only question cells remain associated with their incoming answer and are validated independently.
 - Horizontal answers run right; vertical answers run down. Reverse directions are disabled in the production generator.
 - The optional 11-letter special answer begins at (0,1), proceeds down column 1, and ends at the lower boundary. It is requested at about 25% frequency, not on every board.
@@ -47,3 +47,12 @@ The production sampler now proposes seeded 8×12 role masks directly instead of 
 ## QQCross brand tile integration
 
 The universal brand assets are local repository files: `icon.svg`, `assets/qqcross-logo.svg`, `assets/brand-tile.svg`, styled through `brand.css`. The scanword's reserved top-left coordinate (0,0) remains a logical `corner` cell; the renderer may display the signature tile there as decorative, non-interactive art. This is strictly presentation-only: it must never become a clue, answer, letter, word slot, image clue, hint target or scoring cell. Never put the tile into arbitrary empty cells or use it to hide topology gaps. Keep the 8×12/96-cell contract, all 95 other logical cell roles, validator rules, zero-to-four-picture-clue quota and every game mechanic unchanged. Missing SVGs must gracefully fall back to the normal corner background. Use the same universal icon/logo family across all game modes and adapt only surrounding theme colors/contrast.
+
+
+## Strict border-contract preflight
+
+The current literal requirements are mutually exclusive on an 8-column board:
+- Seven mandatory top-row clues occupy (0,1) through (0,7).
+- The rightmost-column prohibition also forbids (0,7).
+
+The topology preflight therefore returns `CONTRADICTORY_TOP_RIGHT_CLUE` with zero search attempts. The production generator fails before dictionary preparation or CSP; it does not emit a board that silently violates either requirement. Resolving this requires changing one of those two requirements. No implicit exception is assumed.

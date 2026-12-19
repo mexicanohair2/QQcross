@@ -25,7 +25,7 @@ function setQuestion(grid, row, col) {
   };
 }
 
-test('derives horizontal slots and both horizontal orientations', () => {
+test('derives horizontal slots in RIGHT direction only', () => {
   const grid = makeGrid();
   setQuestion(grid, 2, 0);
   setQuestion(grid, 2, 4);
@@ -35,20 +35,15 @@ test('derives horizontal slots and both horizontal orientations', () => {
 
   assert.ok(slot);
   assert.equal(slot.length, 3);
-  assert.deepEqual(slot.directionOptions.map(item => item.direction), ['right', 'left']);
+  assert.deepEqual(slot.directionOptions.map(item => item.direction), ['right']);
   assert.deepEqual(slot.directionOptions[0].coordinates, [
     { row: 2, col: 1 },
     { row: 2, col: 2 },
     { row: 2, col: 3 }
   ]);
-  assert.deepEqual(slot.directionOptions[1].coordinates, [
-    { row: 2, col: 3 },
-    { row: 2, col: 2 },
-    { row: 2, col: 1 }
-  ]);
 });
 
-test('derives vertical slots and both vertical orientations', () => {
+test('derives vertical slots in DOWN direction only', () => {
   const grid = makeGrid();
   setQuestion(grid, 0, 4);
   setQuestion(grid, 5, 4);
@@ -58,7 +53,7 @@ test('derives vertical slots and both vertical orientations', () => {
 
   assert.ok(slot);
   assert.equal(slot.length, 4);
-  assert.deepEqual(slot.directionOptions.map(item => item.direction), ['down', 'up']);
+  assert.deepEqual(slot.directionOptions.map(item => item.direction), ['down']);
 });
 
 test('does not turn a one-letter gap into an answer', () => {
@@ -112,19 +107,15 @@ test('coordinate helper obeys the canonical four-direction table', () => {
   assert.deepEqual(getAnswerCoordinates({ row: 2, col: 2 }, 'right', 2), [
     { row: 2, col: 3 }, { row: 2, col: 4 }
   ]);
-  assert.deepEqual(getAnswerCoordinates({ row: 2, col: 2 }, 'left', 2), [
-    { row: 2, col: 1 }, { row: 2, col: 0 }
-  ]);
+  assert.equal(getAnswerCoordinates({ row: 2, col: 2 }, 'left', 2), null);
   assert.deepEqual(getAnswerCoordinates({ row: 2, col: 2 }, 'down', 2), [
     { row: 3, col: 2 }, { row: 4, col: 2 }
   ]);
-  assert.deepEqual(getAnswerCoordinates({ row: 2, col: 2 }, 'up', 2), [
-    { row: 1, col: 2 }, { row: 0, col: 2 }
-  ]);
+  assert.equal(getAnswerCoordinates({ row: 2, col: 2 }, 'up', 2), null);
   assert.equal(getAnswerCoordinates({ row: 0, col: 0 }, 'up', 1), null);
 });
 
-test('supports dynamic top-row clue omissions while covering all 96 cells', () => {
+test('validator rejects dynamic top-row omissions and actionable right-edge clues', () => {
   const rows = [
     '.#..#..#',
     '#..#.##.',
@@ -151,69 +142,63 @@ test('supports dynamic top-row clue omissions while covering all 96 cells', () =
   }
 
   const result = validateTopology(grid, { requireConnected: true });
-  assert.equal(result.valid, true, JSON.stringify(result.errors));
-  assert.equal(result.metrics.totalCells, 96);
-  assert.equal(result.metrics.questionCells, 34);
-  assert.ok(result.metrics.horizontalSlots + result.metrics.verticalSlots >= 25);
-  assert.ok(result.slots.some(slot => slot.axis === 'horizontal' && slot.endpoints[0].row === 0));
-  assert.ok(result.errors.length === 0);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(item => item.type === 'TOP_ROW_REQUIRES_SEVEN_QUESTION_CELLS'));
+  assert.ok(result.errors.some(item => item.type === 'RIGHTMOST_COLUMN_QUESTION_FORBIDDEN'));
 });
 
-test('requires the top-left anchor and complete left border, but not every top-row cell', () => {
+test('validator exposes the contradictory top-right cell while enforcing seven top clues', () => {
   const grid = makeGrid('letter');
   grid[0][0] = { row: 0, col: 0, type: 'corner', letter: null, questionIds: [], wordIds: [] };
-  setQuestion(grid, 0, 1);
+  for (let col = 1; col < 8; col++) setQuestion(grid, 0, col);
   for (let row = 1; row < 12; row++) setQuestion(grid, row, 0);
+  setQuestion(grid, 1, 7);
 
   const result = validateTopology(grid);
-  assert.ok(result.errors.some(item => item.type === 'QUESTION_WITHOUT_SLOT'));
-  assert.ok(!result.errors.some(item => item.type === 'TOP_ROW_NOT_QUESTION'));
+  assert.ok(!result.errors.some(item => item.type === 'TOP_ROW_REQUIRES_SEVEN_QUESTION_CELLS'));
+  assert.ok(result.errors.some(item => item.type === 'RIGHTMOST_COLUMN_QUESTION_FORBIDDEN' && item.row === 0 && item.col === 7));
+  assert.ok(result.errors.some(item => item.type === 'RIGHTMOST_COLUMN_QUESTION_FORBIDDEN' && item.row === 1 && item.col === 7));
 
-  grid[0][1] = { row: 0, col: 1, type: 'letter', letter: 'А', questionIds: [], wordIds: [] };
-  const missingAnchor = validateTopology(grid);
-  assert.ok(missingAnchor.errors.some(item => item.type === 'TOP_LEFT_BORDER_ANCHOR_MISSING'));
+  grid[0][7].type = 'letter';
+  grid[0][7].letter = 'А';
+  const missingSeventh = validateTopology(grid);
+  assert.ok(missingSeventh.errors.some(item => item.type === 'TOP_ROW_REQUIRES_SEVEN_QUESTION_CELLS'));
 });
 
-test('the 8x12 preflight permits the dynamically generated top border', () => {
+test('fails closed on the mandatory top-right/right-column contradiction', () => {
   const result = analyzeRequiredBorderFeasibility();
-  assert.equal(result.feasible, true);
-  assert.equal(result.reason, 'DYNAMIC_TOP_BORDER_SUPPORTED');
-  assert.equal(result.width, 8);
-  assert.equal(result.height, 12);
-  assert.deepEqual(result.requiredTopAnchor, { row: 0, col: 1 });
-  assert.deepEqual(result.requiredLeftBorderRows, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  assert.equal(result.feasible, false);
+  assert.equal(result.reason, 'CONTRADICTORY_TOP_RIGHT_CLUE');
+  assert.deepEqual(result.conflicts[0].coordinate, { row: 0, col: 7 });
+  assert.equal(result.requiredTopQuestionCells.length, 7);
+  assert.equal(result.forbiddenRightQuestionCells.length, 12);
 
   const unsupported = analyzeRequiredBorderFeasibility({ width: 9, height: 12 });
   assert.equal(unsupported.feasible, null);
   assert.equal(unsupported.reason, 'UNSUPPORTED_DIMENSIONS');
 });
 
-test('generates varied, connected topologies rather than one fixed board layout', () => {
-  const patterns = new Set();
-  for (let seed = 1; seed <= 24; seed++) {
-    const result = generateTopology({ seed, includeSpecialEleven: false, maxAttempts: 128 });
-    assert.equal(result.ok, true, 'seed=' + seed + ' ' + JSON.stringify(result));
-    assert.equal(result.topology.validation.valid, true);
-    assert.equal(result.topology.metrics.totalCells, 96);
-    assert.equal(result.topology.pattern.length, 12);
-    assert.ok(result.topology.slots.length >= 19);
-    assert.ok(result.topology.slots.filter(slot => slot.length === 2).length <= 8);
-    assert.ok(result.topology.metrics.questionCells >= 20);
-    assert.ok(result.topology.metrics.centerQuestionCells >= 3);
-    patterns.add(result.topology.pattern.join('/'));
-  }
-  assert.ok(patterns.size >= 3, 'expected multiple distinct topologies, got ' + patterns.size);
+test('topology generation fails before search while the immutable geometry contract conflicts', () => {
+  const result = generateTopology({ seed: 1, maxAttempts: 128 });
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'CONTRADICTORY_TOP_RIGHT_CLUE');
+  assert.equal(result.attempts, 0);
 });
 
-test('offers the exact optional eleven-letter vertical boundary slot', () => {
+test('ordinary topology requests fail before seed sampling while border requirements conflict', () => {
+  for (let seed = 1; seed <= 24; seed++) {
+    const result = generateTopology({ seed, includeSpecialEleven: false, maxAttempts: 128 });
+    assert.equal(result.ok, false, 'seed=' + seed);
+    assert.equal(result.reason, 'CONTRADICTORY_TOP_RIGHT_CLUE');
+    assert.equal(result.attempts, 0);
+  }
+});
+
+test('special eleven-letter topology also fails before sampling under the same border conflict', () => {
   const result = generateTopology({ seed: 123, includeSpecialEleven: true, maxAttempts: 128 });
-  assert.equal(result.ok, true);
-  const special = result.topology.slots.find(slot => slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY');
-  assert.ok(special);
-  assert.equal(special.length, 11);
-  assert.deepEqual(special.directionOptions.map(item => item.direction), ['down']);
-  assert.deepEqual(special.coordinates[0], { row: 1, col: 1 });
-  assert.deepEqual(special.coordinates[10], { row: 11, col: 1 });
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'CONTRADICTORY_TOP_RIGHT_CLUE');
+  assert.equal(result.attempts, 0);
 });
 
 
