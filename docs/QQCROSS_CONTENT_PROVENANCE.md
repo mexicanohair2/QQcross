@@ -54,7 +54,7 @@ The CI audit of the integrated production dictionary reports:
 - 487 raw clues shorter than 18 characters, of which 484 trigger runtime review warnings after image/logic exemptions;
 - 13 clues longer than 110 characters.
 
-The 2,274 playable unique answers are the current verified engine-accepted count, not 10,000. The 247 new entries are editorially reviewed, while the 2,289 legacy records remain explicitly `legacy_unverified`. The target of 10,000 verified entries is not yet met.
+The 2,274 playable unique answers are the current engine-accepted count, not a count of independently verified entries and not 10,000. The 247 new entries are editorially reviewed, while the 2,289 legacy records remain explicitly `legacy_unverified`. The target of 10,000 verified entries is not yet met.
 
 ## Difficulty and category mapping
 
