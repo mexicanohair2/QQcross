@@ -1,4 +1,3 @@
-import { analyzeRequiredBorderFeasibility } from '../src/topology.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
