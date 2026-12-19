@@ -84,3 +84,38 @@ test('AC-3 retains supported crossing placements and the MRV search completes', 
   assert.equal(result.words[0].direction, 'right');
   assert.equal(result.words[1].direction, 'down');
 });
+
+
+test('AC-3 prunes unsupported values from the live MRV candidate lists', () => {
+  const horizontal = slot('horizontal-pruned', { row: 2, col: 1 }, { row: 2, col: 5 }, [
+    { row: 2, col: 2 }, { row: 2, col: 3 }, { row: 2, col: 4 }
+  ], 'right', 'left');
+  const vertical = slot('vertical-pruned', { row: 0, col: 3 }, { row: 4, col: 3 }, [
+    { row: 1, col: 3 }, { row: 2, col: 3 }, { row: 3, col: 3 }
+  ], 'down', 'up');
+
+  const result = solveSlotsCsp([horizontal, vertical], [
+    entry('horizontal-good', 'КОТ', 'Домашнее животное из семейства кошачьих.'),
+    entry('horizontal-bad', 'ЛЕС', 'Большая территория, покрытая деревьями.'),
+    entry('vertical-good', 'СОН', 'Состояние отдыха сновидца.')
+  ], {
+    seed: 103,
+    requiredImageCount: 0,
+    minimumLogicClueCells: 0,
+    requireEveryClueStarts: false,
+    allowedDirections: ['right', 'down'],
+    allowedEntryIdsBySlot: new Map([
+      ['horizontal-pruned', new Set(['horizontal-good', 'horizontal-bad'])],
+      ['vertical-pruned', new Set(['vertical-good'])]
+    ]),
+    maxNodes: 100,
+    maxTimeMs: 1000
+  });
+
+  assert.equal(result.ok, true);
+  assert.equal(result.arcConsistency.enabled, true);
+  assert.equal(result.arcConsistency.contradiction, false);
+  assert.equal(result.arcConsistency.removedValues, 1);
+  assert.equal(result.words.find(word => word.id === 'w1').answer, 'КОТ');
+  assert.equal(result.nodes, 2, 'the pruned candidate must never enter backtracking');
+});
