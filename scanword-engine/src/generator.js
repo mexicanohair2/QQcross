@@ -408,12 +408,22 @@ export function generateScanword(inputDictionary, options = {}) {
   // unnecessary work and could consume most of the worker's 16-second limit.
   const specialPlanDiagnostics = {};
   const specialPlanPool = wantsEleven
-    ? chooseSpecialElevenPlan(prepared.entries, random, options.foldYo === true, indexes, {
+    ? (chooseSpecialElevenPlan(prepared.entries, random, options.foldYo === true, indexes, {
         ...options,
         returnAllPlans: true,
         planDiagnostics: options.capturePlanDiagnostics ? specialPlanDiagnostics : null
-      })
+      }) ?? [])
     : [];
+
+  // A requested special board must never crash on a null plan pool or silently
+  // fall back to an ordinary board. Report the geometric/content blocker.
+  if (wantsEleven && specialPlanPool.length === 0) {
+    return fail('NO_VALID_SPECIAL_ELEVEN_PLAN', seed, started, attempts, rejectedReasons, {
+      specialElevenRequested: true,
+      specialElevenPlanDiagnostics: specialPlanDiagnostics,
+      dictionaryStats: prepared.stats
+    });
+  }
 
   // Prefer exactly one low-short topology attempt when it has a compatible
   // dictionary/CSP domain, then retain the best conventional topology as the
@@ -512,6 +522,10 @@ export function generateScanword(inputDictionary, options = {}) {
       signal: options.signal,
       repeatWordPenalty: options.repeatWordPenalty,
       repeatQuestionPenalty: options.repeatQuestionPenalty,
+      maxArcRevisions: options.maxArcRevisions,
+      maxArcOperations: options.maxArcOperations,
+      maxArcTimeMs: options.maxArcTimeMs,
+      maxArcDomainValues: options.maxArcDomainValues,
       preferredSpecialAnswer: specialPlan?.answer,
       allowedEntryIdsBySlot: specialPlan?.allowedEntryIdsBySlot,
       captureTrace: options.captureTrace === true
@@ -530,6 +544,7 @@ export function generateScanword(inputDictionary, options = {}) {
         elapsedMs: solved.elapsedMs,
         lastDeadEnd: solved.lastDeadEnd,
         deepestDeadEnd: solved.deepestDeadEnd,
+        arcConsistency: solved.arcConsistency ?? null,
         ...(options.captureTrace && solved.searchTrace ? { searchTrace: solved.searchTrace } : {})
       });
       bestDiagnostic = solved;
@@ -629,6 +644,7 @@ export function generateScanword(inputDictionary, options = {}) {
         deepest: solved.deepest,
         elapsedMs: Math.round(now() - started),
         cspElapsedMs: solved.elapsedMs,
+        arcConsistency: solved.arcConsistency ?? null,
         score,
         specialElevenLetterQuestion: scanword.metadata.specialElevenLetterQuestion,
         specialElevenRequested: wantsEleven,
