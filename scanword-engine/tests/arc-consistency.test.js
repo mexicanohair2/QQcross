@@ -65,3 +65,17 @@ test('AC-3 stops within its operation budget and preserves sound partial pruning
   assert.equal(result.budgetExceeded, true);
   assert.equal(result.complete, false);
 });
+
+
+test('AC-3 reports an initially empty domain even when the variable has no arcs', () => {
+  const result = enforceArcConsistency({
+    domains: new Map([['isolated', []], ['other', ['X']]]),
+    arcs: [],
+    buildSupportIndex: values => new Set(values),
+    hasSupport: () => true
+  });
+
+  assert.equal(result.consistent, false);
+  assert.equal(result.complete, true);
+  assert.equal(result.emptiedVariable, 'isolated');
+});
