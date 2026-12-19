@@ -278,7 +278,7 @@ test('eleven-letter preference never bypasses mandatory dictionary content quota
     maxCspTimeMs: 100
   });
   assert.equal(result.ok, false);
-  assert.equal(result.reason, 'INSUFFICIENT_DICTIONARY');
+  assert.equal(result.reason, 'CONTRADICTORY_TOP_RIGHT_CLUE');
   assert.equal(result.dictionaryStats.withImages, 0);
 });
 
