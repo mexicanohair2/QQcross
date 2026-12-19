@@ -9,16 +9,18 @@
     {
       "path": "data/scanword-curated-batch-001.json",
       "records": 78,
-      "commit": "(verified in repository)"
+      "commit": "(verified in repository)",
+      "integrated_records": 77
     },
     {
       "path": "data/scanword-curated-batch-002.json",
       "records": 173,
-      "commit": "0d07faaf06216b06b5916534075a78cd10d9b51b"
+      "commit": "0d07faaf06216b06b5916534075a78cd10d9b51b",
+      "integrated_records": 170
     }
   ],
-  "status": "in_progress_not_integrated_into_live_dictionary",
-  "integration_policy": "Do not append these batches to data/scanword-dictionary.json until the full batch validation and generator compatibility review are complete.",
+  "status": "partially_integrated_editorially_reviewed",
+  "integration_policy": "Only 247 records with 2–11 letter answers, unique lexical identity, unique normalized clues and complete editorial check metadata were integrated. Two rare/uncertain candidates remain held for lexical review; two 12-letter candidates remain excluded by the engine contract. Editorial review is not represented as external lexicographic certification.",
   "required_record_fields": [
     "answer",
     "clue",
@@ -56,5 +58,29 @@
     "Accepted means editorially selected and structurally validated, not independently certified by a lexicographic authority.",
     "The 100,000-word general lexicon and 25,000-word common-frequency list are candidate sources, not approved scanword answer banks.",
     "Existing legacy bank contains duplicate answers and many entries without difficulty metadata; it must not be blindly merged."
+  ],
+  "editorially_selected_total": 251,
+  "integrated_total": 247,
+  "held_for_review": [
+    {
+      "answer": "УКЛЮЧИНА",
+      "reason": "Редкий термин; пакет сам требует отдельной словарной сверки."
+    },
+    {
+      "answer": "ШВЕЙКА",
+      "reason": "Разговорное/регионально неоднозначное обозначение; нужна словарная проверка."
+    }
+  ],
+  "excluded_by_engine_length": [
+    {
+      "answer": "СОЛНЦЕЗАЩИТА",
+      "length": 12,
+      "reason": "Текущий production engine accepts 2–11 letters."
+    },
+    {
+      "answer": "ОГНЕТУШИТЕЛЬ",
+      "length": 12,
+      "reason": "Текущий production engine accepts 2–11 letters."
+    }
   ]
 }
