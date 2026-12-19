@@ -4,6 +4,7 @@ import { solveSlotsCsp } from './csp.js';
 import { assembleScanword } from './assembler.js';
 import { validateScanword } from './validator.js';
 import { generateTopology, getTopologyScaffolds } from './topology-builder.js';
+import { analyzeRequiredBorderFeasibility } from './topology.js';
 import { scoreScanword } from './scoring.js';
 import { createRng } from './rng.js';
 
@@ -351,6 +352,13 @@ function fail(reason, seed, started, attempts, rejectedReasons, extra = {}) {
  */
 export function generateScanword(inputDictionary, options = {}) {
   const started = now();
+  const feasibility = analyzeRequiredBorderFeasibility();
+  if (!feasibility.feasible) {
+    return fail(feasibility.reason, Number(options.seed ?? 0) >>> 0, started, [], {}, {
+      geometry: feasibility,
+      attempts: 0
+    });
+  }
   const seed = Number.isFinite(Number(options.seed)) ? Number(options.seed) >>> 0 : Date.now() >>> 0;
   const random = createRng(seed);
   const maxTopologies = Math.max(1, Math.min(64, options.maxTopologyAttempts ?? 16));
