@@ -20,16 +20,26 @@ export function analyzeRequiredBorderFeasibility(options = {}) {
       message: 'Генератор QQCross поддерживает только поле 8×12.'
     };
   }
+
+  // Seven mandatory top-row clues occupy columns 1..7. The simultaneous
+  // prohibition on every clue in the rightmost column forbids (0,7).
+  // This is a mathematical contract conflict, not a search failure.
+  const conflicts = [{
+    type: 'TOP_RIGHT_QUESTION_CONTRADICTION',
+    coordinate: { row: 0, col: CONFIG.WIDTH - 1 },
+    requiredBy: 'SEVEN_MANDATORY_TOP_QUESTION_CELLS',
+    forbiddenBy: 'NO_QUESTION_CELLS_IN_RIGHTMOST_COLUMN',
+    message: 'Клетка (0,7) одновременно обязательна как седьмая верхняя вопросная клетка и запрещена как клетка крайнего правого столбца.'
+  }];
   return {
-    feasible: true,
-    reason: 'DYNAMIC_TOP_BORDER_SUPPORTED',
+    feasible: false,
+    reason: 'CONTRADICTORY_TOP_RIGHT_CLUE',
     width,
     height,
-    requiredTopAnchor: { row: 0, col: 1 },
-    requiredLeftBorderRows: Array.from({ length: height - 1 }, (_, index) => index + 1),
-    optionalTopCells: Array.from({ length: width - 2 }, (_, index) => ({ row: 0, col: index + 2 })),
-    conflicts: [],
-    message: 'Верхняя строка может содержать буквы между корректными горизонтальными вопросными границами; расположение внутренних вопросных клеток генерируется динамически.'
+    requiredTopQuestionCells: CONFIG.REQUIRED_TOP_QUESTION_COLUMNS.map(col => ({ row: 0, col })),
+    forbiddenRightQuestionCells: CONFIG.FORBIDDEN_RIGHT_QUESTION_ROWS.map(row => ({ row, col: CONFIG.WIDTH - 1 })),
+    conflicts,
+    message: conflicts[0].message
   };
 }
 
@@ -68,20 +78,12 @@ function makeSlot(axis, first, last, coordinates) {
     length: coordinates.length,
     endpoints: [{ ...first }, { ...last }],
     coordinates: forward,
-    directionOptions: [
-      {
-        clueCell: { ...first },
-        terminalCell: { ...last },
-        direction: forwardDirection,
-        coordinates: forward.map(item => ({ ...item }))
-      },
-      {
-        clueCell: { ...last },
-        terminalCell: { ...first },
-        direction: reverseDirection,
-        coordinates: reverse.map(item => ({ ...item }))
-      }
-    ],
+    directionOptions: [{
+      clueCell: { ...first },
+      terminalCell: { ...last },
+      direction: forwardDirection,
+      coordinates: forward.map(item => ({ ...item }))
+    }],
     special: null
   };
 }
@@ -322,6 +324,26 @@ export function validateTopology(grid, options = {}) {
       row: 0,
       col: 0
     });
+  }
+
+  const topQuestionColumns = CONFIG.REQUIRED_TOP_QUESTION_COLUMNS.filter(col => grid[0][col]?.type === 'question');
+  if (topQuestionColumns.length !== CONFIG.REQUIRED_TOP_QUESTION_COLUMNS.length) {
+    errors.push({
+      type: 'TOP_ROW_REQUIRES_SEVEN_QUESTION_CELLS',
+      message: 'Верхняя строка должна содержать семь обязательных вопросных клеток в столбцах 1–7.',
+      expected: CONFIG.REQUIRED_TOP_QUESTION_COLUMNS.length,
+      actual: topQuestionColumns.length
+    });
+  }
+  for (const row of CONFIG.FORBIDDEN_RIGHT_QUESTION_ROWS) {
+    if (grid[row][CONFIG.WIDTH - 1]?.type === 'question') {
+      errors.push({
+        type: 'RIGHTMOST_COLUMN_QUESTION_FORBIDDEN',
+        message: 'Вопросные клетки запрещены в крайнем правом столбце ниже верхней строки.',
+        row,
+        col: CONFIG.WIDTH - 1
+      });
+    }
   }
 
   if (grid[0][1].type !== 'question') {
