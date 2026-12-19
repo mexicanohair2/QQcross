@@ -248,3 +248,18 @@ test('rejects duplicate stable IDs without corrupting answer indexes', () => {
   assert.equal(prepared.entries[0].answer, 'КОТ');
   assert.ok(prepared.errors.some(item => item.codes.includes('DUPLICATE_ID')));
 });
+
+
+test('flags short and overlong clues for editorial review without auto-rejecting them', () => {
+  const longClue = 'Домашнее животное, которое живёт рядом с человеком, нуждается в уходе, общении и регулярном кормлении каждый день.';
+  const prepared = prepareDictionary([
+    { id: 'short-review', answer: 'КОТ', clue: 'Млекопитающее.' },
+    { id: 'long-review', answer: 'ПЁС', clue: longClue },
+    { id: 'normal', answer: 'ЛИСА', clue: 'Хищное животное с рыжей шерстью и пушистым хвостом.' }
+  ]);
+  assert.equal(prepared.entries.length, 3);
+  assert.ok(prepared.warnings.some(item => item.code === 'SHORT_QUESTION_REVIEW' && item.id === 'short-review'));
+  assert.ok(prepared.warnings.some(item => item.code === 'LONG_QUESTION_REVIEW' && item.id === 'long-review'));
+  assert.equal(prepared.stats.shortQuestionWarnings, 1);
+  assert.equal(prepared.stats.longQuestionWarnings, 1);
+});
