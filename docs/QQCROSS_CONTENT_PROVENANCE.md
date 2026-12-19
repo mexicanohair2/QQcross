@@ -40,7 +40,21 @@ These four records remain in their original source batches and were not deleted.
 - No candidate clue was shorter than 18 characters or longer than 100 characters.
 - Two rare/uncertain candidates were held back despite passing the batch's own editorial flags.
 
-These are structural and consistency checks. They do not prove that every clue is semantically perfect or constitute a human lexicographic certification. The legacy bank still has an editorial backlog: the current audit flags 266 clues shorter than 15 characters and 13 clues longer than 110 characters. These remain review warnings rather than automatic deletions. The remaining production dictionary is still subject to ongoing semantic review.
+These are structural and consistency checks. They do not prove that every clue is semantically perfect or constitute a human lexicographic certification. The legacy bank still has an editorial backlog: the current audit flags 487 source clues shorter than 18 characters (484 runtime review warnings after image/logic exemptions) and 13 clues longer than 110 characters. These remain review warnings rather than automatic deletions. The remaining production dictionary is still subject to ongoing semantic review.
+
+## Current production audit snapshot
+
+The CI audit of the integrated production dictionary reports:
+- 2,536 raw source records;
+- 2,458 valid answer/clue variants;
+- 2,274 playable unique answers;
+- 78 rejected records (71 length violations, 6 function-word clues and 2 answer-leakage codes; reason totals overlap);
+- 161 repeated-answer groups representing 184 additional answer variants;
+- zero suspicious repeated clue groups (one shared generic image prompt group is allowed because image assets differ);
+- 487 raw clues shorter than 18 characters, of which 484 trigger runtime review warnings after image/logic exemptions;
+- 13 clues longer than 110 characters.
+
+The 2,274 playable unique answers are the current verified engine-accepted count, not 10,000. The 247 new entries are editorially reviewed, while the 2,289 legacy records remain explicitly `legacy_unverified`. The target of 10,000 verified entries is not yet met.
 
 ## Difficulty and category mapping
 
