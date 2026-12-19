@@ -19,11 +19,12 @@ export function enforceArcConsistency({
     [...domains].map(([key, values]) => [key, [...values]])
   );
   const queue = [...arcs];
+  let queueIndex = 0;
   const incoming = new Map();
 
   for (const arc of arcs) {
-    if (!incoming.has(arc.leftId)) incoming.set(arc.leftId, []);
-    incoming.get(arc.leftId).push(arc);
+    if (!incoming.has(arc.rightId)) incoming.set(arc.rightId, []);
+    incoming.get(arc.rightId).push(arc);
   }
 
   let revisions = 0;
@@ -32,7 +33,7 @@ export function enforceArcConsistency({
   let budgetExceeded = false;
   let emptiedVariable = null;
 
-  while (queue.length) {
+  while (queueIndex < queue.length) {
     if (
       revisions >= maxRevisions
       || operations >= maxOperations
@@ -42,7 +43,7 @@ export function enforceArcConsistency({
       break;
     }
 
-    const arc = queue.shift();
+    const arc = queue[queueIndex++];
     revisions++;
     const left = nextDomains.get(arc.leftId) ?? [];
     const right = nextDomains.get(arc.rightId) ?? [];
@@ -77,13 +78,13 @@ export function enforceArcConsistency({
 
   return {
     consistent: emptiedVariable === null,
-    complete: !budgetExceeded && queue.length === 0,
+    complete: !budgetExceeded && queueIndex === queue.length,
     budgetExceeded,
     emptiedVariable,
     revisions,
     operations,
     removedValues,
-    remainingArcs: queue.length,
+    remainingArcs: queue.length - queueIndex,
     elapsedMs: now() - started,
     domains: nextDomains
   };
