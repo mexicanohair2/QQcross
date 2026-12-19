@@ -200,3 +200,51 @@ test('production answer identity treats ЕЖ and ЁЖ as one unique lexical answ
   assert.equal(prepared.entries[0].answer, 'ЁЖ');
 });
 
+
+
+test('maps curated Russian difficulty labels and preserves category/provenance metadata', () => {
+  const prepared = prepareDictionary([
+    {
+      id: 'curated-easy',
+      answer: 'АВТОР',
+      clue: 'Человек, создавший книгу или другое произведение.',
+      difficulty: 'лёгкая',
+      category: 'культура',
+      validation: { status: 'editorial_reviewed', source_note: 'Редакторский отбор.' },
+      provenance: { datasetId: 'qqcross_scanword_curated_001', batch: 1, record: 1 }
+    },
+    { id: 'curated-medium', answer: 'КОМПАС', clue: 'Прибор для определения сторон света в пути.', difficulty: 'средняя', category: 'наука' },
+    { id: 'curated-hard', answer: 'УКЛЮЧИНА', clue: 'Деталь на борту лодки, в которую упирается весло.', difficulty: 'сложная', category: 'спорт' }
+  ]);
+  const byId = Object.fromEntries(prepared.entries.map(entry => [entry.id, entry]));
+  assert.equal(byId['curated-easy'].difficulty, 2);
+  assert.equal(byId['curated-medium'].difficulty, 3);
+  assert.equal(byId['curated-hard'].difficulty, 4);
+  assert.equal(byId['curated-easy'].difficultySource, 'editorial');
+  assert.equal(byId['curated-easy'].category, 'культура');
+  assert.ok(byId['curated-easy'].tags.includes('культура'));
+  assert.equal(byId['curated-easy'].validationStatus, 'editorial_reviewed');
+  assert.equal(byId['curated-easy'].provenance.datasetId, 'qqcross_scanword_curated_001');
+  assert.equal(byId['curated-easy'].sourceNote, 'Редакторский отбор.');
+});
+
+test('rejects phrase and punctuation answers instead of compacting them into fake words', () => {
+  const prepared = prepareDictionary([
+    { answer: 'КОТ ПЁС', clue: 'Домашние животные.' },
+    { answer: 'КОТ!', clue: 'Домашнее животное.' },
+    { answer: 'КОТ', clue: 'Домашнее животное из семейства кошачьих.' }
+  ]);
+  assert.deepEqual(prepared.entries.map(entry => entry.answer), ['КОТ']);
+  assert.equal(prepared.stats.rejected, 2);
+  assert.ok(prepared.errors.every(item => item.codes.includes('INVALID_ANSWER_CHARACTERS')));
+});
+
+test('rejects duplicate stable IDs without corrupting answer indexes', () => {
+  const prepared = prepareDictionary([
+    { id: 'same-id', answer: 'КОТ', clue: 'Домашнее животное из семейства кошачьих.' },
+    { id: 'same-id', answer: 'КИТ', clue: 'Крупное морское млекопитающее.' }
+  ]);
+  assert.equal(prepared.entries.length, 1);
+  assert.equal(prepared.entries[0].answer, 'КОТ');
+  assert.ok(prepared.errors.some(item => item.codes.includes('DUPLICATE_ID')));
+});
