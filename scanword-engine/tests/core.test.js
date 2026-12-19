@@ -76,7 +76,7 @@ test('generator fails before dictionary work when immutable border requirements 
   assert.equal(analyzeRequiredBorderFeasibility().feasible, false);
   assert.equal(result.ok, false);
   assert.equal(result.reason, 'CONTRADICTORY_TOP_RIGHT_CLUE');
-  assert.equal(result.attempts, 0);
+  assert.deepEqual(result.attempts, []);
   assert.equal(result.geometry.conflicts[0].coordinate.row, 0);
   assert.equal(result.geometry.conflicts[0].coordinate.col, 7);
 });
