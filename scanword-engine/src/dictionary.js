@@ -1,4 +1,11 @@
 const ANSWER_RE = /^[А-ЯЁ]+$/u;
+const EDITORIAL_DIFFICULTY = new Map([
+  ['очень легкая', 1], ['очень лёгкая', 1],
+  ['легкая', 2], ['лёгкая', 2],
+  ['средняя', 3],
+  ['сложная', 4],
+  ['очень сложная', 5], ['экспертная', 5]
+]);
 
 export function normalizeAnswer(value, { foldYo = false } = {}) {
   let result = String(value ?? '')
@@ -42,8 +49,12 @@ function questionContainsWholeAnswer(question, answer) {
 
 export function inferDifficulty(raw, question, imageKey = null) {
   const supplied = raw?.difficulty;
-  if (supplied !== undefined && supplied !== null && supplied !== '' && Number.isFinite(Number(supplied))) {
-    return Math.max(1, Math.min(5, Math.round(Number(supplied))));
+  if (supplied !== undefined && supplied !== null && supplied !== '') {
+    const numeric = Number(supplied);
+    if (Number.isFinite(numeric)) return Math.max(1, Math.min(5, Math.round(numeric)));
+    const label = String(supplied).normalize('NFC').trim().toLocaleLowerCase('ru-RU');
+    const editorial = EDITORIAL_DIFFICULTY.get(label);
+    if (editorial !== undefined) return editorial;
   }
   if (imageKey) return 2;
   if (raw?.logic === true) return 3;
@@ -89,19 +100,36 @@ export function validateEntry(raw, index = 0, options = {}) {
     return { valid: false, errors: ['ENTRY_NOT_OBJECT'], entry: null };
   }
 
-  const answer = normalizeAnswer(raw.answer, options);
+  const rawAnswer = String(raw.answer ?? '').normalize('NFC').trim();
+  const answer = normalizeAnswer(rawAnswer, options);
   const question = String(raw.question ?? raw.clue ?? '').normalize('NFC').trim();
   const clueShort = String(raw.clueShort ?? raw.shortClue ?? question).normalize('NFC').trim();
   const imageKey = typeof raw.imageKey === 'string' && raw.imageKey.trim()
     ? raw.imageKey.trim()
     : (typeof raw.image?.key === 'string' ? raw.image.key : null);
 
-  if (!answer || !ANSWER_RE.test(answer)) errors.push('INVALID_ANSWER_CHARACTERS');
+  // Do not silently turn multi-word phrases or punctuated strings into a different answer.
+  if (!rawAnswer || !/^[А-ЯЁа-яё]+$/u.test(rawAnswer) || !answer || !ANSWER_RE.test(answer)) {
+    errors.push('INVALID_ANSWER_CHARACTERS');
+  }
   if (answer.length < 2 || answer.length > 11) errors.push('ANSWER_LENGTH_OUT_OF_RANGE');
   if (!question) errors.push('EMPTY_QUESTION');
   // Grammar-only entries (pronouns, prepositions and interjections) make weak filler clues in this scanword format.
   if (/местоимени|предлог|междомет/iu.test(question)) errors.push('FUNCTION_WORD_CLUE');
   if (questionContainsWholeAnswer(question, answer)) errors.push('ANSWER_LEAKS_INTO_QUESTION');
+
+  const category = String(raw.category ?? '').normalize('NFC').trim();
+  const tags = [...new Set([
+    ...(Array.isArray(raw.tags) ? raw.tags : []),
+    ...(category ? [category] : [])
+  ].map(tag => String(tag).trim()).filter(Boolean))];
+  const suppliedDifficulty = raw.difficulty !== undefined && raw.difficulty !== null && raw.difficulty !== '';
+  const numericDifficulty = Number(raw.difficulty);
+  const labelDifficulty = EDITORIAL_DIFFICULTY.has(
+    String(raw.difficulty ?? '').normalize('NFC').trim().toLocaleLowerCase('ru-RU')
+  );
+  const difficultySource = raw.difficultySource
+    ?? (suppliedDifficulty && (Number.isFinite(numericDifficulty) || labelDifficulty) ? 'editorial' : 'heuristic');
 
   const entry = {
     id: String(raw.id ?? ('dictionary_' + String(index + 1).padStart(4, '0'))),
@@ -110,12 +138,18 @@ export function validateEntry(raw, index = 0, options = {}) {
     question,
     clueShort: clueShort || question,
     difficulty: inferDifficulty(raw, question, imageKey),
+    difficultySource,
+    category,
     partOfSpeech: String(raw.partOfSpeech ?? ''),
-    tags: Array.isArray(raw.tags) ? raw.tags : [],
+    tags,
     logic: raw.logic === true,
     type: raw.type === 'image' || imageKey ? 'image' : 'text',
     imageKey,
-    image: raw.image ?? null
+    image: raw.image ?? null,
+    validationStatus: String(raw.validation?.status ?? raw.validationStatus ?? 'legacy_unverified'),
+    provenance: raw.provenance ?? null,
+    sourceNote: String(raw.sourceNote ?? raw.validation?.source_note ?? ''),
+    validation: raw.validation ?? null
   };
 
   return { valid: errors.length === 0, errors, entry };
@@ -133,6 +167,7 @@ export function prepareDictionary(input, options = {}) {
   const variants = [];
   const byAnswer = new Map();
   const questionOwners = new Map();
+  const usedIds = new Set();
   const source = Array.isArray(input) ? input : [];
 
   for (let index = 0; index < source.length; index++) {
@@ -148,6 +183,11 @@ export function prepareDictionary(input, options = {}) {
     }
 
     const entry = result.entry;
+    if (usedIds.has(entry.id)) {
+      errors.push({ index, id: entry.id, answer: entry.answer, codes: ['DUPLICATE_ID'] });
+      continue;
+    }
+    usedIds.add(entry.id);
     variants.push(entry);
 
     if (entry.question.length < 15 && !entry.imageKey && !entry.logic) {
