@@ -7,28 +7,19 @@ function entry(id, answer, question) {
   return { id, answer, clue: question };
 }
 
-function slot(id, first, last, coordinates, forwardDirection, reverseDirection) {
+function slot(id, first, last, coordinates, forwardDirection) {
   const forward = coordinates.map(point => ({ ...point }));
-  const reverse = [...coordinates].reverse().map(point => ({ ...point }));
   return {
     id,
     length: coordinates.length,
     endpoints: [{ ...first }, { ...last }],
     coordinates: forward,
-    directionOptions: [
-      {
-        clueCell: { ...first },
-        terminalCell: { ...last },
-        direction: forwardDirection,
-        coordinates: forward
-      },
-      {
-        clueCell: { ...last },
-        terminalCell: { ...first },
-        direction: reverseDirection,
-        coordinates: reverse
-      }
-    ]
+    directionOptions: [{
+      clueCell: { ...first },
+      terminalCell: { ...last },
+      direction: forwardDirection,
+      coordinates: forward
+    }]
   };
 }
 
@@ -39,32 +30,26 @@ const fourWords = [
   entry('forest', 'ЛЕС', 'Большая территория, покрытая деревьями.')
 ];
 
-test('solves a cyclic four-clue topology and assigns all clue cells an outgoing answer', () => {
-  const a = { row: 1, col: 1 };
-  const b = { row: 1, col: 5 };
-  const c = { row: 5, col: 1 };
-  const d = { row: 5, col: 5 };
+test('rejects reverse-only clue directions in production topology slots', () => {
+  const reverseHorizontal = slot('reverse-horizontal',
+    { row: 1, col: 5 }, { row: 1, col: 1 },
+    [{ row: 1, col: 4 }, { row: 1, col: 3 }, { row: 1, col: 2 }],
+    'left'
+  );
+  const reverseVertical = slot('reverse-vertical',
+    { row: 5, col: 5 }, { row: 1, col: 5 },
+    [{ row: 4, col: 5 }, { row: 3, col: 5 }, { row: 2, col: 5 }],
+    'up'
+  );
 
-  const slots = [
-    slot('ab', a, b, [{ row: 1, col: 2 }, { row: 1, col: 3 }, { row: 1, col: 4 }], 'right', 'left'),
-    slot('bd', b, d, [{ row: 2, col: 5 }, { row: 3, col: 5 }, { row: 4, col: 5 }], 'down', 'up'),
-    slot('dc', d, c, [{ row: 5, col: 4 }, { row: 5, col: 3 }, { row: 5, col: 2 }], 'left', 'right'),
-    slot('ca', c, a, [{ row: 4, col: 1 }, { row: 3, col: 1 }, { row: 2, col: 1 }], 'up', 'down')
-  ];
-
-  const result = solveSlotsCsp(slots, fourWords, {
-    seed: 42,
-    requiredImageCount: 0,
-    minimumLogicClueCells: 0,
-    maxNodes: 1000,
-    maxTimeMs: 1000
-  });
-
-  assert.equal(result.ok, true, result.message);
-  assert.equal(result.words.length, 4);
-  assert.equal(new Set(result.words.map(word => word.answer)).size, 4);
-  for (const key of ['1,1', '1,5', '5,1', '5,5']) {
-    assert.ok(result.clueDirections.get(key)?.size > 0, 'missing outgoing clue at ' + key);
+  for (const candidate of [reverseHorizontal, reverseVertical]) {
+    const result = solveSlotsCsp([candidate], fourWords, {
+      requiredImageCount: 0,
+      minimumLogicClueCells: 0,
+      requireEveryClueStarts: false
+    });
+    assert.equal(result.ok, false);
+    assert.equal(result.reason, 'INVALID_SLOT');
   }
 });
 
