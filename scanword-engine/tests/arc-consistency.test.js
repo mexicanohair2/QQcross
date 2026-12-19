@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { enforceArcConsistency } from '../src/arc-consistency.js';
+
+test('AC-3 removes unsupported values and propagates revisions to neighboring arcs', () => {
+  const domains = new Map([
+    ['a', ['A1', 'A2']],
+    ['b', ['B1', 'B2']],
+    ['c', ['C1']]
+  ]);
+  const arcs = [
+    { leftId: 'a', rightId: 'b' },
+    { leftId: 'b', rightId: 'a' },
+    { leftId: 'b', rightId: 'c' },
+    { leftId: 'c', rightId: 'b' }
+  ];
+  const compatibility = {
+    'A1:B1': true,
+    'A2:B2': true,
+    'B1:C1': false,
+    'B2:C1': true
+  };
+  const result = enforceArcConsistency({
+    domains,
+    arcs,
+    buildSupportIndex: values => new Set(values),
+    hasSupport: (value, support, arc) => [...support].some(candidate =>
+      compatibility[value + ':' + candidate] === true
+    )
+  });
+
+  assert.equal(result.consistent, true);
+  assert.equal(result.complete, true);
+  assert.deepEqual(result.domains.get('a'), ['A2']);
+  assert.deepEqual(result.domains.get('b'), ['B2']);
+  assert.deepEqual(result.domains.get('c'), ['C1']);
+  assert.ok(result.removedValues >= 2);
+  assert.deepEqual(domains.get('a'), ['A1', 'A2'], 'input domains remain unchanged');
+});
+
+test('AC-3 reports an empty domain as a contradiction', () => {
+  const result = enforceArcConsistency({
+    domains: new Map([['a', ['A']], ['b', ['B']]]),
+    arcs: [{ leftId: 'a', rightId: 'b' }],
+    buildSupportIndex: values => new Set(values),
+    hasSupport: () => false
+  });
+
+  assert.equal(result.consistent, false);
+  assert.equal(result.complete, true);
+  assert.equal(result.emptiedVariable, 'a');
+  assert.equal(result.domains.get('a').length, 0);
+});
+
+test('AC-3 stops within its operation budget and preserves sound partial pruning', () => {
+  const result = enforceArcConsistency({
+    domains: new Map([['a', ['A1', 'A2']], ['b', ['B1', 'B2']]]),
+    arcs: [{ leftId: 'a', rightId: 'b' }],
+    buildSupportIndex: values => new Set(values),
+    hasSupport: () => true,
+    maxOperations: 1
+  });
+
+  assert.equal(result.consistent, true);
+  assert.equal(result.budgetExceeded, true);
+  assert.equal(result.complete, false);
+});
