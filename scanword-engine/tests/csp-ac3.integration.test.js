@@ -169,3 +169,53 @@ test('AC-3 detects a specialized 11-letter answer competing for the same clue ce
   assert.equal(result.arcConsistency.contradiction, true);
   assert.equal(result.lastDeadEnd.reason, 'AC3_EMPTY_DOMAIN');
 });
+
+
+test('AC-3 preserves a compatible special boundary answer and its crossing word', () => {
+  const specialCoordinates = Array.from({ length: 11 }, (_, index) => ({
+    row: index + 1,
+    col: 1
+  }));
+  const special = {
+    id: 'special-compatible',
+    special: 'ELEVEN_LETTER_BOTTOM_BOUNDARY',
+    length: 11,
+    endpoints: [
+      { row: 0, col: 1 },
+      { row: 12, col: 1, boundary: true }
+    ],
+    coordinates: specialCoordinates,
+    directionOptions: [{
+      clueCell: { row: 0, col: 1 },
+      terminalCell: { row: 12, col: 1, boundary: true },
+      direction: 'down',
+      coordinates: specialCoordinates
+    }]
+  };
+  const horizontal = slot('horizontal-special-crossing', { row: 1, col: 0 }, { row: 1, col: 4 }, [
+    { row: 1, col: 1 }, { row: 1, col: 2 }, { row: 1, col: 3 }
+  ], 'right', 'left');
+
+  const result = solveSlotsCsp([special, horizontal], [
+    entry('special-compatible-entry', 'ЭЛЕКТРОНИКА', 'Область техники, связанная с электронными устройствами.'),
+    entry('horizontal-compatible-entry', 'ЭРА', 'Период времени, отмеченный важными событиями.')
+  ], {
+    seed: 105,
+    requiredImageCount: 0,
+    minimumLogicClueCells: 0,
+    requireEveryClueStarts: false,
+    allowedDirections: ['right', 'down'],
+    allowedEntryIdsBySlot: new Map([
+      ['special-compatible', new Set(['special-compatible-entry'])],
+      ['horizontal-special-crossing', new Set(['horizontal-compatible-entry'])]
+    ]),
+    maxNodes: 100,
+    maxTimeMs: 1000
+  });
+
+  assert.equal(result.ok, true);
+  assert.equal(result.arcConsistency.enabled, true);
+  assert.equal(result.arcConsistency.contradiction, false);
+  assert.equal(result.words[0].answer, 'ЭЛЕКТРОНИКА');
+  assert.equal(result.words[1].answer, 'ЭРА');
+});
