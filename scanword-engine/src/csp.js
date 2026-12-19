@@ -476,14 +476,14 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
   let arcConsistency = {
     enabled: false,
     complete: true,
-    skippedReason: slots.some(slot => slot.special) ? 'SPECIALIZED_SLOT_PRESENT' : 'NOT_RUN',
+    skippedReason: 'NOT_RUN',
     revisions: 0,
     removedValues: 0,
     initialDomainValues: 0,
     remainingDomainValues: 0
   };
 
-  if (options.arcConsistency !== false && !slots.some(slot => slot.special)) {
+  if (options.arcConsistency !== false) {
     const initialDomains = new Map();
     const emptyState = {
       letters: new Map(),
