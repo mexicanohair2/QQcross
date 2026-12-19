@@ -61,7 +61,7 @@ The solver uses a bounded AC-3 pass before ordinary backtracking when the topolo
 
 The propagation is bounded by `maxArcRevisions` (default 10,000), `maxArcOperations` (default 2,000,000), `maxArcTimeMs` (default 150 ms), and `maxArcDomainValues` (default 40,000). If the initial domains exceed the domain-value limit, AC-3 is skipped rather than truncating domains. If the operation/time budget is reached, only values already proven unsupported are removed; the bounded search continues with the remaining domain values. Specialized 11-letter slots retain their dedicated candidate-ranking path until their topology contract is reconciled.
 
-Every solver result now includes an additive `arcConsistency` diagnostic object:
+Solver results that reach domain initialization include an additive `arcConsistency` diagnostic object:
 - `enabled`, `complete`, `budgetExceeded`, `skippedReason`
 - `revisions`, `operations`, `removedValues`
 - `initialDomainValues`, `remainingDomainValues`, `elapsedMs`
