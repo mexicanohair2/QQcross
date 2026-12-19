@@ -37,11 +37,11 @@ test('AC-3 detects incompatible crossing domains before backtracking', () => {
     requiredImageCount: 0,
     minimumLogicClueCells: 0,
     requireEveryClueStarts: false,
+    allowedDirections: ['right', 'down'],
     maxNodes: 100,
     maxTimeMs: 1000
   });
 
-  console.log('AC3_DIAGNOSTIC', JSON.stringify(result.arcConsistency), JSON.stringify(result.lastDeadEnd));
   assert.equal(result.ok, false);
   assert.equal(result.reason, 'NO_CSP_SOLUTION');
   assert.equal(result.arcConsistency.contradiction, true);
