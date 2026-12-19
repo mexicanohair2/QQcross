@@ -293,7 +293,7 @@ test('independent validator reports malformed word records without throwing', ()
     questions: []
   }, [], { requireBorderClues: false, requireConnected: false });
   assert.equal(result.valid, false);
-  assert.ok(result.errors.some(item => item.type === 'INVALID_DIRECTION'));
+  assert.ok(result.errors.some(item => item.type === 'DISALLOWED_ANSWER_DIRECTION'));
 });
 
 test('independent validator rejects question references on a letter cell', () => {
