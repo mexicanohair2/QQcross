@@ -40,7 +40,7 @@ These four records remain in their original source batches and were not deleted.
 - No candidate clue was shorter than 18 characters or longer than 100 characters.
 - Two rare/uncertain candidates were held back despite passing the batch's own editorial flags.
 
-These are structural and consistency checks. They do not prove that every clue is semantically perfect or constitute a human lexicographic certification. The remaining production dictionary is still subject to ongoing semantic review.
+These are structural and consistency checks. They do not prove that every clue is semantically perfect or constitute a human lexicographic certification. The legacy bank still has an editorial backlog: the current audit flags 266 clues shorter than 15 characters and 13 clues longer than 110 characters. These remain review warnings rather than automatic deletions. The remaining production dictionary is still subject to ongoing semantic review.
 
 ## Difficulty and category mapping
 
