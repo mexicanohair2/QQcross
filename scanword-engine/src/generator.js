@@ -339,7 +339,9 @@ function fail(reason, seed, started, attempts, rejectedReasons, extra = {}) {
     elapsedMs: Math.round(now() - started),
     message: reason === 'INSUFFICIENT_DICTIONARY'
       ? 'В словаре недостаточно качественных ответов, картинок или логических вопросов.'
-      : 'Не удалось собрать полностью проверенный сканворд в заданных пределах поиска.',
+      : reason === 'CONTRADICTORY_TOP_RIGHT_CLUE'
+        ? (extra.geometry?.message ?? 'Противоречивые обязательные ограничения геометрии.')
+        : 'Не удалось собрать полностью проверенный сканворд в заданных пределах поиска.',
     ...extra
   };
 }
@@ -355,8 +357,7 @@ export function generateScanword(inputDictionary, options = {}) {
   const feasibility = analyzeRequiredBorderFeasibility();
   if (!feasibility.feasible) {
     return fail(feasibility.reason, Number(options.seed ?? 0) >>> 0, started, [], {}, {
-      geometry: feasibility,
-      attempts: 0
+      geometry: feasibility
     });
   }
   const seed = Number.isFinite(Number(options.seed)) ? Number(options.seed) >>> 0 : Date.now() >>> 0;
