@@ -1,0 +1,37 @@
+name: Dictionary v2 QA
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/import_openrussian_candidates.py"
+      - "scripts/validate_dictionary_v2.py"
+      - "schemas/dictionary-entry-v2.schema.json"
+      - "tests/test_import_openrussian_candidates.py"
+      - "tests/test_validate_dictionary_v2.py"
+      - ".github/workflows/dictionary-v2-qa.yml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/import_openrussian_candidates.py"
+      - "scripts/validate_dictionary_v2.py"
+      - "schemas/dictionary-entry-v2.schema.json"
+      - "tests/test_import_openrussian_candidates.py"
+      - "tests/test_validate_dictionary_v2.py"
+      - ".github/workflows/dictionary-v2-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  dictionary-v2-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate JSON Schema syntax
+        run: python -m json.tool schemas/dictionary-entry-v2.schema.json > /dev/null
+      - name: Run provenance intake and 15-gate validator tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
