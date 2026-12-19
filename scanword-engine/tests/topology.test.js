@@ -25,7 +25,7 @@ function setQuestion(grid, row, col) {
   };
 }
 
-test('derives horizontal slots and both horizontal orientations', () => {
+test('derives horizontal slots in RIGHT direction only', () => {
   const grid = makeGrid();
   setQuestion(grid, 2, 0);
   setQuestion(grid, 2, 4);
@@ -35,20 +35,15 @@ test('derives horizontal slots and both horizontal orientations', () => {
 
   assert.ok(slot);
   assert.equal(slot.length, 3);
-  assert.deepEqual(slot.directionOptions.map(item => item.direction), ['right', 'left']);
+  assert.deepEqual(slot.directionOptions.map(item => item.direction), ['right']);
   assert.deepEqual(slot.directionOptions[0].coordinates, [
     { row: 2, col: 1 },
     { row: 2, col: 2 },
     { row: 2, col: 3 }
   ]);
-  assert.deepEqual(slot.directionOptions[1].coordinates, [
-    { row: 2, col: 3 },
-    { row: 2, col: 2 },
-    { row: 2, col: 1 }
-  ]);
 });
 
-test('derives vertical slots and both vertical orientations', () => {
+test('derives vertical slots in DOWN direction only', () => {
   const grid = makeGrid();
   setQuestion(grid, 0, 4);
   setQuestion(grid, 5, 4);
@@ -58,7 +53,7 @@ test('derives vertical slots and both vertical orientations', () => {
 
   assert.ok(slot);
   assert.equal(slot.length, 4);
-  assert.deepEqual(slot.directionOptions.map(item => item.direction), ['down', 'up']);
+  assert.deepEqual(slot.directionOptions.map(item => item.direction), ['down']);
 });
 
 test('does not turn a one-letter gap into an answer', () => {
@@ -120,7 +115,7 @@ test('coordinate helper obeys the canonical four-direction table', () => {
   assert.equal(getAnswerCoordinates({ row: 0, col: 0 }, 'up', 1), null);
 });
 
-test('supports dynamic top-row clue omissions while covering all 96 cells', () => {
+test('validator rejects dynamic top-row omissions and actionable right-edge clues', () => {
   const rows = [
     '.#..#..#',
     '#..#.##.',
@@ -147,12 +142,9 @@ test('supports dynamic top-row clue omissions while covering all 96 cells', () =
   }
 
   const result = validateTopology(grid, { requireConnected: true });
-  assert.equal(result.valid, true, JSON.stringify(result.errors));
-  assert.equal(result.metrics.totalCells, 96);
-  assert.equal(result.metrics.questionCells, 34);
-  assert.ok(result.metrics.horizontalSlots + result.metrics.verticalSlots >= 25);
-  assert.ok(result.slots.some(slot => slot.axis === 'horizontal' && slot.endpoints[0].row === 0));
-  assert.ok(result.errors.length === 0);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(item => item.type === 'TOP_ROW_REQUIRES_SEVEN_QUESTION_CELLS'));
+  assert.ok(result.errors.some(item => item.type === 'RIGHTMOST_COLUMN_QUESTION_FORBIDDEN'));
 });
 
 test('validator exposes the contradictory top-right cell while enforcing seven top clues', () => {
