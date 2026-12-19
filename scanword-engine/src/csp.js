@@ -1,9 +1,63 @@
 import { CONFIG, DIRECTIONS } from './config.js';
 import { buildIndexes, canonicalAnswerKey, findCandidates, getDifficultyFitScore, normalizeQuestion, prepareDictionary } from './dictionary.js';
 import { createRng, shuffle } from './rng.js';
+import { enforceArcConsistency } from './arc-consistency.js';
 
 function pointKey(point) {
   return point.row + ',' + point.col;
+}
+
+function placementKey(candidate) {
+  return candidate.entry.id + '\u0000' + pointKey(candidate.clueCell) + '\u0000' + candidate.direction;
+}
+
+function placementSignature(candidate, sharedCoordinates) {
+  if (!sharedCoordinates.length) return '';
+  const positions = new Map(candidate.coordinates.map((point, index) => [pointKey(point), index]));
+  return sharedCoordinates.map(key => {
+    const index = positions.get(key);
+    return index === undefined ? '?' : candidate.entry.answer[index];
+  }).join('');
+}
+
+function buildPlacementArcNeighbors(slots) {
+  const neighbors = new Map(slots.map(slot => [slot.id, []]));
+  const arcs = [];
+  for (let firstIndex = 0; firstIndex < slots.length; firstIndex++) {
+    const first = slots[firstIndex];
+    const firstCoordinates = new Set(first.coordinates.map(pointKey));
+    const firstClues = new Set(first.directionOptions.map(option => pointKey(option.clueCell)));
+    for (let secondIndex = firstIndex + 1; secondIndex < slots.length; secondIndex++) {
+      const second = slots[secondIndex];
+      const sharedCoordinates = second.coordinates.map(pointKey).filter(key => firstCoordinates.has(key));
+      const secondClues = new Set(second.directionOptions.map(option => pointKey(option.clueCell)));
+      const sharedClues = [...firstClues].some(key => secondClues.has(key));
+      if (!sharedCoordinates.length && !sharedClues) continue;
+      const forward = { leftId: first.id, rightId: second.id, sharedCoordinates };
+      const reverse = { leftId: second.id, rightId: first.id, sharedCoordinates };
+      arcs.push(forward, reverse);
+      neighbors.get(first.id).push(reverse);
+      neighbors.get(second.id).push(forward);
+    }
+  }
+  return { arcs, neighbors };
+}
+
+function buildPlacementSupportIndex(domain, arc) {
+  const index = new Map();
+  for (const candidate of domain) {
+    const signature = placementSignature(candidate, arc.sharedCoordinates);
+    if (!index.has(signature)) index.set(signature, new Set());
+    index.get(signature).add(pointKey(candidate.clueCell));
+  }
+  return index;
+}
+
+function hasPlacementSupport(candidate, supportIndex, arc) {
+  const clueKeys = supportIndex.get(placementSignature(candidate, arc.sharedCoordinates));
+  if (!clueKeys?.size) return false;
+  const clueKey = pointKey(candidate.clueCell);
+  return clueKeys.size > 1 || !clueKeys.has(clueKey);
 }
 
 function crossingConstraints(orientation, letters) {
@@ -261,6 +315,8 @@ function makePlacementCandidates(slot, state, indexes, options, random) {
     const candidates = findCandidates(indexes, slot.length, constraints);
 
     for (const entry of candidates) {
+      const allowedPlacements = options.allowedPlacementKeysBySlot?.get(slot.id);
+      if (allowedPlacements && !allowedPlacements.has(entry.id + '\u0000' + clueKey + '\u0000' + orientation.direction)) continue;
       const plannedDomain = options.allowedEntryIdsBySlot?.get(slot.id);
       if (plannedDomain && !plannedDomain.has(entry.id)) continue;
       if (slot.length === 2 && !allowedShortAnswers.has(canonicalAnswerKey(entry.answer))) continue;
@@ -416,6 +472,102 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
     assignments: new Map()
   };
 
+  let allowedPlacementKeysBySlot = null;
+  let arcConsistency = {
+    enabled: false,
+    complete: true,
+    skippedReason: slots.some(slot => slot.special) ? 'SPECIALIZED_SLOT_PRESENT' : 'NOT_RUN',
+    revisions: 0,
+    removedValues: 0,
+    initialDomainValues: 0,
+    remainingDomainValues: 0
+  };
+
+  if (options.arcConsistency !== false && !slots.some(slot => slot.special)) {
+    const initialDomains = new Map();
+    const emptyState = {
+      letters: new Map(),
+      directionUse: new Map(),
+      usedAnswers: new Set(),
+      usedQuestions: new Map(),
+      usedImages: new Set(),
+      usedImageClueCells: new Set(),
+      usedLogicClues: new Set()
+    };
+    let totalDomainValues = 0;
+    const maxArcDomainValues = options.maxArcDomainValues ?? 40000;
+
+    for (const slot of slots) {
+      const domain = makePlacementCandidates(slot, emptyState, indexes, {
+        requiredImageCount,
+        minimumLogicClueCells,
+        history: options.history,
+        allowedDirections,
+        repeatWordPenalty: options.repeatWordPenalty,
+        repeatQuestionPenalty: options.repeatQuestionPenalty,
+        allowedEntryIdsBySlot: options.allowedEntryIdsBySlot,
+        allowedPlacementKeysBySlot
+      }, random);
+      initialDomains.set(slot.id, domain);
+      totalDomainValues += domain.length;
+      if (totalDomainValues > maxArcDomainValues) break;
+    }
+
+    if (totalDomainValues <= maxArcDomainValues) {
+      const model = buildPlacementArcNeighbors(slots);
+      const propagated = enforceArcConsistency({
+        domains: initialDomains,
+        arcs: model.arcs,
+        buildSupportIndex: buildPlacementSupportIndex,
+        hasSupport: hasPlacementSupport,
+        maxRevisions: options.maxArcRevisions ?? 10000,
+        maxOperations: options.maxArcOperations ?? 2000000,
+        maxTimeMs: options.maxArcTimeMs ?? 150
+      });
+      allowedPlacementKeysBySlot = new Map();
+      for (const [slotId, domain] of propagated.domains) {
+        allowedPlacementKeysBySlot.set(slotId, new Set(domain.map(placementKey)));
+      }
+      arcConsistency = {
+        enabled: true,
+        complete: propagated.complete,
+        budgetExceeded: propagated.budgetExceeded,
+        revisions: propagated.revisions,
+        operations: propagated.operations,
+        removedValues: propagated.removedValues,
+        initialDomainValues: totalDomainValues,
+        remainingDomainValues: [...propagated.domains.values()].reduce((sum, domain) => sum + domain.length, 0),
+        elapsedMs: propagated.elapsedMs,
+        contradiction: !propagated.consistent,
+        emptiedSlotId: propagated.emptiedVariable
+      };
+
+      if (!propagated.consistent) {
+        const elapsedMs = Date.now() - started;
+        return {
+          ok: false,
+          reason: 'NO_CSP_SOLUTION',
+          message: 'AC-3 обнаружил пустую область допустимых размещений до начала поиска.',
+          seed,
+          nodes: 0,
+          deepest: 0,
+          elapsedMs,
+          lastDeadEnd: { reason: 'AC3_EMPTY_DOMAIN', slotId: propagated.emptiedVariable },
+          deepestDeadEnd: { reason: 'AC3_EMPTY_DOMAIN', slotId: propagated.emptiedVariable, depth: 0, assignedSlots: 0, remainingSlots: slots.length },
+          arcConsistency,
+          dictionaryStats: prepared.stats
+        };
+      }
+    } else {
+      arcConsistency = {
+        ...arcConsistency,
+        skippedReason: 'DOMAIN_VALUE_LIMIT',
+        initialDomainValues: totalDomainValues,
+        remainingDomainValues: totalDomainValues
+      };
+    }
+  }
+
   const degrees = calculateSlotDegrees(slots);
   let nodes = 0;
   let deepest = 0;
@@ -542,7 +694,8 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
         allowedDirections,
         repeatWordPenalty: options.repeatWordPenalty,
         repeatQuestionPenalty: options.repeatQuestionPenalty,
-        allowedEntryIdsBySlot: options.allowedEntryIdsBySlot
+        allowedEntryIdsBySlot: options.allowedEntryIdsBySlot,
+        allowedPlacementKeysBySlot
       }, random);
 
       if (candidates.length === 0) {
@@ -664,7 +817,8 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
         allowedDirections,
         repeatWordPenalty: options.repeatWordPenalty,
         repeatQuestionPenalty: options.repeatQuestionPenalty,
-        allowedEntryIdsBySlot: options.allowedEntryIdsBySlot
+        allowedEntryIdsBySlot: options.allowedEntryIdsBySlot,
+        allowedPlacementKeysBySlot
       }, random);
       if (candidates.length === 0) {
         recordDeadEnd({ reason: 'EMPTY_CANDIDATE_DOMAIN', slotId: specialElevenSlot.id, slotLength: specialElevenSlot.length });
@@ -785,6 +939,7 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
       lastDeadEnd,
       deepestDeadEnd,
       ...(options.captureTrace ? { searchTrace } : {}),
+      arcConsistency,
       dictionaryStats: prepared.stats
     };
   }
@@ -842,6 +997,7 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
     nodes,
     deepest,
     elapsedMs,
+    arcConsistency,
     dictionaryStats: prepared.stats
   };
 }
