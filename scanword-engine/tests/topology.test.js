@@ -185,32 +185,20 @@ test('topology generation fails before search while the immutable geometry contr
   assert.equal(result.attempts, 0);
 });
 
-test.skip('generates varied, connected topologies rather than one fixed board layout while the geometry contract is contradictory', () => {
-  const patterns = new Set();
+test('ordinary topology requests fail before seed sampling while border requirements conflict', () => {
   for (let seed = 1; seed <= 24; seed++) {
     const result = generateTopology({ seed, includeSpecialEleven: false, maxAttempts: 128 });
-    assert.equal(result.ok, true, 'seed=' + seed + ' ' + JSON.stringify(result));
-    assert.equal(result.topology.validation.valid, true);
-    assert.equal(result.topology.metrics.totalCells, 96);
-    assert.equal(result.topology.pattern.length, 12);
-    assert.ok(result.topology.slots.length >= 19);
-    assert.ok(result.topology.slots.filter(slot => slot.length === 2).length <= 8);
-    assert.ok(result.topology.metrics.questionCells >= 20);
-    assert.ok(result.topology.metrics.centerQuestionCells >= 3);
-    patterns.add(result.topology.pattern.join('/'));
+    assert.equal(result.ok, false, 'seed=' + seed);
+    assert.equal(result.reason, 'CONTRADICTORY_TOP_RIGHT_CLUE');
+    assert.equal(result.attempts, 0);
   }
-  assert.ok(patterns.size >= 3, 'expected multiple distinct topologies, got ' + patterns.size);
 });
 
-test.skip('offers the exact optional eleven-letter vertical boundary slot while the geometry contract is contradictory', () => {
+test('special eleven-letter topology also fails before sampling under the same border conflict', () => {
   const result = generateTopology({ seed: 123, includeSpecialEleven: true, maxAttempts: 128 });
-  assert.equal(result.ok, true);
-  const special = result.topology.slots.find(slot => slot.special === 'ELEVEN_LETTER_BOTTOM_BOUNDARY');
-  assert.ok(special);
-  assert.equal(special.length, 11);
-  assert.deepEqual(special.directionOptions.map(item => item.direction), ['down']);
-  assert.deepEqual(special.coordinates[0], { row: 1, col: 1 });
-  assert.deepEqual(special.coordinates[10], { row: 11, col: 1 });
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'CONTRADICTORY_TOP_RIGHT_CLUE');
+  assert.equal(result.attempts, 0);
 });
 
 
