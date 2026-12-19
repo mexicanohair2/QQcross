@@ -544,6 +544,7 @@ export function generateScanword(inputDictionary, options = {}) {
         elapsedMs: solved.elapsedMs,
         lastDeadEnd: solved.lastDeadEnd,
         deepestDeadEnd: solved.deepestDeadEnd,
+        arcConsistency: solved.arcConsistency ?? null,
         ...(options.captureTrace && solved.searchTrace ? { searchTrace: solved.searchTrace } : {})
       });
       bestDiagnostic = solved;
@@ -643,6 +644,7 @@ export function generateScanword(inputDictionary, options = {}) {
         deepest: solved.deepest,
         elapsedMs: Math.round(now() - started),
         cspElapsedMs: solved.elapsedMs,
+        arcConsistency: solved.arcConsistency ?? null,
         score,
         specialElevenLetterQuestion: scanword.metadata.specialElevenLetterQuestion,
         specialElevenRequested: wantsEleven,
