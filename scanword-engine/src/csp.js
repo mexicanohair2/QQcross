@@ -88,7 +88,7 @@ function validateSlotGeometry(slot) {
       || endpoint.row < 0 || endpoint.row >= CONFIG.HEIGHT
       || endpoint.col < 0 || endpoint.col >= CONFIG.WIDTH
     )
-    || slot.directionOptions.length !== 2
+    || slot.directionOptions.length !== 1
   ) return false;
 
   const [start, end] = slot.endpoints;
