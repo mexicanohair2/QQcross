@@ -71,7 +71,7 @@ export function enforceArcConsistency({
     }
 
     for (const incomingArc of incoming.get(arc.leftId) ?? []) {
-      if (incomingArc.rightId !== arc.rightId) queue.push(incomingArc);
+      if (incomingArc.leftId !== arc.rightId) queue.push(incomingArc);
     }
     if (budgetExceeded) break;
   }
