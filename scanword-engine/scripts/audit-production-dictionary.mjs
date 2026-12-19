@@ -42,8 +42,15 @@ for (const item of raw) {
   if (answer.length === 1) oneLetterAnswers++;
   if (answer.length > 11) overlengthAnswers++;
   if (!clue) emptyClues++;
-  if (clue.length > 0 && clue.length < 15) shortClues++;
-  if (clue.length > 110) longClues++;
+  if (clue.length > 0 && clue.length < 15) shortCluesUnder15++;
+  if (clue.length > 0 && clue.length < 18) {
+    shortCluesUnder18++;
+    shortClueReview.push({ answer, clue, length: clue.length });
+  }
+  if (clue.length > 110) {
+    longClues++;
+    longClueReview.push({ answer, clue, length: clue.length });
+  }
   if (item?.imageKey) imageRecords++;
   if (item?.logic === true) logicRecords++;
   if (String(item?.category ?? '').trim()) {
@@ -115,8 +122,13 @@ const report = {
   recordsMarkedEditoriallyReviewed,
   validationStatuses,
   duplicateIds,
-  shortCluesUnder15Characters: shortClues,
+  shortCluesUnder15Characters: shortCluesUnder15,
+  shortCluesUnder18Characters: shortCluesUnder18,
   longCluesOver110Characters: longClues,
+  clueReviewSamples: {
+    short: shortClueReview.slice(0, 25),
+    long: longClueReview.slice(0, 25)
+  },
   oneLetterAnswers: oneLetterAnswers,
   answersOver11Letters: overlengthAnswers,
   emptyAnswers,
@@ -126,7 +138,8 @@ const report = {
   warningCounts: {
     duplicateAnswers: prepared.stats.duplicateAnswerWarnings,
     duplicateQuestions: prepared.stats.duplicateQuestionWarnings,
-    shortQuestionReview: prepared.stats.shortQuestionWarnings
+    shortQuestionReview: prepared.stats.shortQuestionWarnings,
+    longQuestionReview: prepared.stats.longQuestionWarnings
   }
 };
 
