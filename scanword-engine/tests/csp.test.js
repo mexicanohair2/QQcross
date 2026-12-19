@@ -590,7 +590,9 @@ test('rejects eleven-letter candidates with an impossible mandatory crossing bef
 
   assert.equal(result.ok, false);
   assert.equal(result.reason, 'NO_CSP_SOLUTION');
-  assert.equal(result.lastDeadEnd.reason, 'SPECIAL_CANDIDATES_UNSUPPORTED_AT_CROSSINGS');
+  assert.equal(result.lastDeadEnd.reason, 'AC3_EMPTY_DOMAIN');
+  assert.equal(result.arcConsistency.enabled, true);
+  assert.equal(result.arcConsistency.contradiction, true);
 });
 
 test('CSP respects the production RIGHT/DOWN allowlist', () => {
