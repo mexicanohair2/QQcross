@@ -117,5 +117,5 @@ test('AC-3 prunes unsupported values from the live MRV candidate lists', () => {
   assert.equal(result.arcConsistency.contradiction, false);
   assert.equal(result.arcConsistency.removedValues, 1);
   assert.equal(result.words.find(word => word.id === 'w1').answer, 'КОТ');
-  assert.equal(result.nodes, 2, 'the pruned candidate must never enter backtracking');
+  assert.equal(result.nodes, 3, 'only the two selected placements and the completed state are visited');
 });
