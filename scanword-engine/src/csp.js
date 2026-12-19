@@ -111,10 +111,11 @@ function validateSlotGeometry(slot) {
     ) return false;
   }
 
-  const expectedDirections = horizontal ? new Set(['right', 'left']) : new Set(['down', 'up']);
+  const expectedDirection = horizontal ? 'right' : 'down';
   if (
-    slot.directionOptions.length !== expectedDirections.size
-    || slot.directionOptions.some(option => !expectedDirections.has(option.direction))
+    !Array.isArray(slot.directionOptions)
+    || slot.directionOptions.length !== 1
+    || slot.directionOptions[0]?.direction !== expectedDirection
   ) return false;
 
   for (const option of slot.directionOptions ?? []) {
