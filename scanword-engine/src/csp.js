@@ -869,7 +869,8 @@ export function solveSlotsCsp(inputSlots, inputDictionary, options = {}) {
           allowedDirections,
           repeatWordPenalty: options.repeatWordPenalty,
           repeatQuestionPenalty: options.repeatQuestionPenalty,
-          allowedEntryIdsBySlot: options.allowedEntryIdsBySlot
+          allowedEntryIdsBySlot: options.allowedEntryIdsBySlot,
+          allowedPlacementKeysBySlot
         }, random);
 
         if (candidates.length === 0) {
