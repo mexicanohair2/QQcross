@@ -522,6 +522,10 @@ export function generateScanword(inputDictionary, options = {}) {
       signal: options.signal,
       repeatWordPenalty: options.repeatWordPenalty,
       repeatQuestionPenalty: options.repeatQuestionPenalty,
+      maxArcRevisions: options.maxArcRevisions,
+      maxArcOperations: options.maxArcOperations,
+      maxArcTimeMs: options.maxArcTimeMs,
+      maxArcDomainValues: options.maxArcDomainValues,
       preferredSpecialAnswer: specialPlan?.answer,
       allowedEntryIdsBySlot: specialPlan?.allowedEntryIdsBySlot,
       captureTrace: options.captureTrace === true
