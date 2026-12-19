@@ -1,0 +1,90 @@
+/**
+ * Bounded AC-3 domain propagation for binary CSP constraints.
+ *
+ * The caller owns domain values and supplies an index builder plus a support
+ * predicate. Domains are copied before mutation; the input map is not changed.
+ */
+export function enforceArcConsistency({
+  domains,
+  arcs,
+  buildSupportIndex,
+  hasSupport,
+  maxRevisions = 10000,
+  maxOperations = 2000000,
+  maxTimeMs = 150,
+  now = () => Date.now()
+}) {
+  const started = now();
+  const nextDomains = new Map(
+    [...domains].map(([key, values]) => [key, [...values]])
+  );
+  const queue = [...arcs];
+  const incoming = new Map();
+
+  for (const arc of arcs) {
+    if (!incoming.has(arc.leftId)) incoming.set(arc.leftId, []);
+    incoming.get(arc.leftId).push(arc);
+  }
+
+  let revisions = 0;
+  let operations = 0;
+  let removedValues = 0;
+  let budgetExceeded = false;
+  let emptiedVariable = null;
+
+  while (queue.length) {
+    if (
+      revisions >= maxRevisions
+      || operations >= maxOperations
+      || now() - started >= maxTimeMs
+    ) {
+      budgetExceeded = true;
+      break;
+    }
+
+    const arc = queue.shift();
+    revisions++;
+    const left = nextDomains.get(arc.leftId) ?? [];
+    const right = nextDomains.get(arc.rightId) ?? [];
+    const supportIndex = buildSupportIndex(right, arc);
+    operations += right.length;
+
+    const revised = [];
+    for (const value of left) {
+      if (operations >= maxOperations || now() - started >= maxTimeMs) {
+        budgetExceeded = true;
+        revised.push(value);
+        continue;
+      }
+      operations++;
+      if (hasSupport(value, supportIndex, arc)) revised.push(value);
+    }
+
+    if (revised.length === left.length) continue;
+
+    removedValues += left.length - revised.length;
+    nextDomains.set(arc.leftId, revised);
+    if (revised.length === 0) {
+      emptiedVariable = arc.leftId;
+      break;
+    }
+
+    for (const incomingArc of incoming.get(arc.leftId) ?? []) {
+      if (incomingArc.rightId !== arc.rightId) queue.push(incomingArc);
+    }
+    if (budgetExceeded) break;
+  }
+
+  return {
+    consistent: emptiedVariable === null,
+    complete: !budgetExceeded && queue.length === 0,
+    budgetExceeded,
+    emptiedVariable,
+    revisions,
+    operations,
+    removedValues,
+    remainingArcs: queue.length,
+    elapsedMs: now() - started,
+    domains: nextDomains
+  };
+}
